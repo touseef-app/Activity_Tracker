@@ -1,0 +1,57 @@
+# Gradle files
+.gradle/
+build/
+**/build/
+
+# Local configuration
+local.properties
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Keystore files
+*.jks
+*.keystore
+
+# Log files
+*.log
+
+# Android Studio specific
+.cxx/
+.externalNativeBuild/
+captures/
+output.json
+navigation.json
+
+# Kotlin-specific
+*.kotlin_module
+
+# OS generated
+.DS_Store
+Thumbs.db
+
+# Crashlytics/Firebase
+crashlytics-build.properties
+firebase-debug.log
+
+# Generated files
+generated/
+
+# Packaging files
+*.ap_
+*.apk
+*.aab
+
+# Gradle Wrapper
+!gradle/wrapper/gradle-wrapper.jar
+
+# Unit test files
+test-output/
+
+# Misc
+*.orig
+
+# NDK
+.obj/
+.libs/

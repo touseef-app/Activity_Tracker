@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import com.example.weatec.ui.theme.WeatecTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,12 +22,13 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         setContent {
             WeatecTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+//                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+//                    Greeting(
+//                        name = "Android",
+////                        modifier = Modifier.padding(innerPadding)
+//                    )
+                    TabNavigator()
+//                }
             }
         }
     }

@@ -184,7 +184,7 @@ fun SearchUserView() {
         )
 
 
-        SearchActionButton(
+        ActionButton(
             "Search",
         ) {
 
@@ -195,7 +195,7 @@ fun SearchUserView() {
 }
 
 @Composable
-fun SearchActionButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun ActionButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     OutlinedButton(
         onClick,
         modifier = Modifier

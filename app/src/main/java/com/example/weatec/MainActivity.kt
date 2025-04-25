@@ -6,45 +6,43 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.example.weatec.navigation.TabNavigator
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.example.weatec.navigation.RootNavHost
 import com.example.weatec.ui.theme.WeatecTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         installSplashScreen()
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
         setContent {
             WeatecTheme {
-//                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-//                    Greeting(
-//                        name = "Android",
-////                        modifier = Modifier.padding(innerPadding)
-//                    )
-                    TabNavigator()
+                val navController = rememberNavController()
 
-
-//                }
+                CompositionLocalProvider(LocalRootNavController provides navController) {
+                    RootNavHost(navController)
+                }
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+val LocalRootNavController = staticCompositionLocalOf<NavHostController> {
+    error("Root NavController not provided")
 }
 
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     WeatecTheme {
-        Greeting("Android")
+        Text("Android")
     }
 }

@@ -1,10 +1,13 @@
-package com.example.weatec.navigation
+package com.example.weatec.navigation.tabs
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key.Companion.Home
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -35,63 +39,91 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.weatec.features.dashboard.presentation.dashboard.DashboardScreen
 import com.example.weatec.R
+import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
+import com.example.weatec.features.dashboard.presentation.dashboard.DashboardScreen
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun TabNavigator() {
+fun BottomTabsNavigation(rootNavController: NavHostController) {
     val navController = rememberNavController()
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) },
         content = { padding ->
             Box(modifier = Modifier.padding(padding)) {
-                Navigation(navController = navController)
+                Navigation(rootNavController, navController)
             }
         },
     )
 }
 
 @Composable
-fun Navigation(navController: NavHostController) {
+private fun Navigation(
+    rootNavController: NavHostController,
+    navController: NavHostController
+) {
 
-    NavHost(navController,
-        startDestination = NavigationItem.Home.route,
+    NavHost(
+        navController,
+        startDestination = Dashboard.route,
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
-        ) {
-        composable(NavigationItem.Home.route) {
-            DashboardScreen()
+    ) {
+        dashboardNavGraph(rootNavController)
+
+        composable(LocalIncidents.route) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(LocalIncidents.route)
+            }
         }
-        composable(NavigationItem.LocalIncidents.route) {
-            Text(NavigationItem.LocalIncidents.title)
+        composable(Usage.route) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(Usage.route)
+            }
         }
-        composable(NavigationItem.Usage.route) {
-            Text(NavigationItem.Usage.title)
+        composable(Devices.route) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(Devices.route)
+            }
         }
-        composable(NavigationItem.Devices.route) {
-            Text(NavigationItem.Devices.title)
-        }
-        composable(NavigationItem.Users.route) {
-            Text(NavigationItem.Users.title)
+        composable(Users.route) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(Users.route)
+            }
         }
     }
 }
 
 @Composable
-fun BottomNavigationBar(navController: NavController) {
+private fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
-        NavigationItem.Usage,
-        NavigationItem.LocalIncidents,
-        NavigationItem.Home,
-        NavigationItem.Devices,
-        NavigationItem.Users
+        Usage,
+        LocalIncidents,
+        Dashboard,
+        Devices,
+        Users
     )
     Box {
         NavigationBar(
-            containerColor = Color.White,
-            contentColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .shadow(20.dp)
                 .background(MaterialTheme.colorScheme.primary),
@@ -106,28 +138,22 @@ fun BottomNavigationBar(navController: NavController) {
                             contentDescription = item.title,
                             modifier = Modifier.size(24.dp)
                         )
-                    },
-                    label = {
+                    }, label = {
                         Text(
-                            text = item.title,
-                            style = TextStyle(
+                            text = item.title, style = TextStyle(
                                 fontFamily = primaryFontFamily,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 10.sp,
                                 textAlign = TextAlign.Center,
                             )
                         )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
+                    }, colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = LocalColors.current.tabItem,
                         unselectedIconColor = LocalColors.current.tabItemSelected,
                         selectedTextColor = LocalColors.current.tabItem,
                         unselectedTextColor = LocalColors.current.tabItemSelected,
                         indicatorColor = Color.Transparent
-                    ),
-                    alwaysShowLabel = true,
-                    selected = currentRoute == item.route,
-                    onClick = {
+                    ), alwaysShowLabel = true, selected = currentRoute == item.route, onClick = {
                         navController.navigate(item.route) {
                             navController.graph.startDestinationRoute?.let { route ->
                                 popUpTo(route) {
@@ -137,8 +163,7 @@ fun BottomNavigationBar(navController: NavController) {
                             launchSingleTop = true
                             restoreState = true
                         }
-                    }
-                )
+                    })
             }
         }
 
@@ -150,7 +175,7 @@ fun BottomNavigationBar(navController: NavController) {
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable {
-                    navController.navigate(NavigationItem.Home.route) {
+                    navController.navigate(Dashboard.route) {
                         navController.graph.startDestinationRoute?.let { route ->
                             popUpTo(route) {
                                 saveState = true
@@ -159,8 +184,7 @@ fun BottomNavigationBar(navController: NavController) {
                         launchSingleTop = true
                         restoreState = true
                     }
-                },
-            contentAlignment = Alignment.Center
+                }, contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.tab_home),
@@ -170,13 +194,4 @@ fun BottomNavigationBar(navController: NavController) {
             )
         }
     }
-}
-
-
-sealed class NavigationItem(val route: String, val title: String, val icon: Int) {
-    object Home : NavigationItem("home", "Home", R.drawable.tab_dummy)
-    object LocalIncidents : NavigationItem("localIncidents", "Incidents", R.drawable.tab_incident)
-    object Usage : NavigationItem("usage", "Usage", R.drawable.tab_usage)
-    object Devices : NavigationItem("devices", "Devices", R.drawable.tab_devices)
-    object Users : NavigationItem("users", "Users", R.drawable.tab_users)
 }

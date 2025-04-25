@@ -22,14 +22,27 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Primary70,
-    secondary = Primary20,
-    tertiary = Primary10,
+    primary = Primary70, // main dark blue
 
-    background = Color(0xFFFFFFFF),
+    primaryContainer = Primary20, // medium blue for container
+    secondaryContainer = Primary10,// light blue for container
+
+
+    tertiaryContainer = Primary80,  // dashboard top header bg for now . deal conflict later
+
+
+    background = Color.White, // background for screens
+    surface = Color.White, // makes tab bar white
+
+
+//    onSurface = Primary40,// tab bar label selected
+//    onSecondaryContainer = Primary40,// tab bar icon selected
+//    onSurfaceVariant = Grey20,// tab un selected
+
+
+    surfaceContainerLow = Color.White // Elevated Card bg
 
     /* Other default colors to override
-    surface = Color(0xFFFFFBFE),
     onPrimary = Color.White,
     onSecondary = Color.White,
     onTertiary = Color.White,
@@ -68,20 +81,17 @@ fun WeatecTheme(
 
 @Immutable
 data class MyColors(
-    val homeTopHeader: Color,
     val tabItem: Color,
     val tabItemSelected: Color
 )
 
 val LightCustomColors = MyColors(
-    homeTopHeader = Primary80,
     tabItem = Primary40,
     tabItemSelected = Grey20
 )
 
 val DarkCustomColors = MyColors(
-    homeTopHeader = Primary80,
-    tabItem = Color(0xFFFFD54F),
+    tabItem = Primary40,
     tabItemSelected = Grey20
 )
 

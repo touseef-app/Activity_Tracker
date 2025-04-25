@@ -1,5 +1,8 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.enabled
+import android.R.attr.singleLine
+import android.R.attr.textStyle
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -31,14 +36,16 @@ import androidx.compose.ui.unit.sp
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun SearchBar(
+fun CustomTextField(
     value: String,
     onValueChange: (String) -> Unit,
     onSearchClicked: () -> Unit = {},
     modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Default.Search,
-    placeholder: String = "Search User...",
+    leadingIcon: Painter? = null,
+    trailingIcon: Painter? = null,
+    placeholder: String = "",
     isEnabled: (Boolean) = true,
+    readOnly: (Boolean) = false,
     height: Dp = 40.dp,
     cornerShape: Shape = RoundedCornerShape(20.dp),
     color: Color = Color.White,
@@ -53,25 +60,27 @@ fun SearchBar(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier
-                .padding(start = 8.dp)
-        )
+        if (leadingIcon != null) {
+            Icon(
+                painter = leadingIcon,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier
+                    .padding(start = 10.dp)
+            )
+        }
         BasicTextField(
-            modifier = modifier
+            modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+//                .fillMaxWidth()
                 .padding(horizontal = 6.dp),
             value = value,
             onValueChange = onValueChange,
             enabled = isEnabled,
+            readOnly = readOnly,
             textStyle = TextStyle(
                 color = color,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Normal,
+                fontSize = 14.sp,
                 fontFamily = primaryFontFamily,
             ),
             cursorBrush = SolidColor(Color.White),
@@ -81,8 +90,8 @@ fun SearchBar(
                         text = placeholder,
                         style = TextStyle(
                             fontFamily = primaryFontFamily,
-                            fontSize = 16.sp,
-                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 14.sp,
+                            color = color.copy(alpha = 0.7f),
                         ),
                     )
                 }
@@ -95,5 +104,14 @@ fun SearchBar(
             keyboardActions = KeyboardActions(onSearch = { onSearchClicked() }),
             singleLine = true
         )
+        if (trailingIcon != null) {
+            Icon(
+                painter = trailingIcon,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier
+                    .padding(end = 10.dp)
+            )
+        }
     }
 }

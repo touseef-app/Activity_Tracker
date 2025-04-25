@@ -1,4 +1,4 @@
-package com.example.weatec.Common
+package com.example.weatec.core.presentation
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button

@@ -16,24 +16,24 @@ import com.example.weatec.navigation.TabsNav
 fun NavGraphBuilder.authNavGraph(
     navController: NavHostController
 ) {
-    navigation(
-        startDestination = Login.route, route = AuthNav.route
-    ) {
-        composable(Login.route) {
-            LoginScreen(onLoginSuccess = {
-                navController.navigate(TabsNav.route) {
-                    popUpTo(
-                        Splash.route
-                    )
-                }
-            }, onRegister = { navController.navigate(Register.route) })
-        }
 
-        composable(Register.route) {
-            RegisterScreen(
-                onBack = { navController.popBackStack() })
+    navigation<AuthNav>(startDestination = Login) {
+        composable<Login> {
+            LoginScreen({
+                navController.navigate(TabsNav) {
+                    popUpTo(Splash)
+                }
+            }) {
+                navController.navigate(Register)
+            }
         }
     }
+
+    composable<Register> {
+        RegisterScreen(
+            onBack = { navController.popBackStack() })
+    }
+//    }
 }
 
 

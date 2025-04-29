@@ -16,9 +16,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 fun FilledButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Button(
         onClick,
-        modifier = Modifier
-            .height(50.dp)
-            .then(modifier)
+        modifier = modifier
+            .then(Modifier.height(50.dp))
     ) {
         Text(
             text,

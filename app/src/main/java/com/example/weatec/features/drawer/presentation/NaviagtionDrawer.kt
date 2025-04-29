@@ -1,0 +1,191 @@
+package com.example.weatec.features.drawer
+
+import android.R.attr.x
+import android.net.http.SslCertificate.restoreState
+import android.net.http.SslCertificate.saveState
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import com.example.weatec.R
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.features.drawer.DrawerItem
+import com.example.weatec.navigation.OpenIncidents
+import com.example.weatec.navigation.TabsNav
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+
+sealed class DrawerItem(val title: String, @DrawableRes val icon: Int) {
+    object Dashboard : DrawerItem("Home", R.drawable.drawer_dshboard)
+    object MyIncidents : DrawerItem("My Incidents", R.drawable.drawer_incidents)
+    object Apps : DrawerItem("Apps", R.drawable.drawer_apps)
+    object Logout : DrawerItem("Logout", R.drawable.drawer_logout)
+}
+
+@Composable
+fun Drawer(navController: NavHostController, content: @Composable () -> Unit) {
+
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    val drawerController = remember(drawerState, scope) {
+        DrawerController(drawerState, scope)
+    }
+
+    var selectedItemIndex by remember { mutableIntStateOf(0) }
+
+    CompositionLocalProvider(LocalDrawerController provides drawerController) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                        .padding(end = 80.dp)
+                ) {
+                    ModalDrawerSheet(drawerState, Modifier.fillMaxHeight()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(20.dp)
+                        ) {
+                            Image(
+                                painterResource(R.drawable.logo_drawer),
+                                contentDescription = "",
+                                modifier = Modifier
+                                    .height(76.dp)
+                                    .fillMaxWidth(),
+                                contentScale = ContentScale.FillHeight
+                            )
+
+                            val drawerItems = listOf(
+                                DrawerItem.Dashboard,
+                                DrawerItem.MyIncidents,
+//                                DrawerItem.Apps,
+                                DrawerItem.Logout
+                            )
+
+                            drawerItems.forEachIndexed { index, item ->
+                                NavigationDrawerItem(item, index == selectedItemIndex) {
+                                    selectedItemIndex = index
+                                    when (index) {
+                                        0 -> {
+                                            navController.navigate(TabsNav) {
+                                                popUpTo(navController.graph.startDestinationId) {
+                                                    saveState = true
+                                                }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        }
+                                        2 -> {
+                                            selectedItemIndex = 0
+                                            navController.popBackStack()
+                                        }
+                                        else -> { // Note the block
+                                            print("x is neither 1 nor 2")
+                                        }
+                                    }
+                                    scope.launch { drawerState.close() }
+                                }
+                            }
+                        }
+
+                    }
+                }
+            },
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun NavigationDrawerItem(
+    item: DrawerItem, selected: Boolean,
+    onItemSelected: () -> Unit
+) {
+    CustomElevatedCard(
+        modifier = Modifier.padding(horizontal = 20.dp)
+    ) {
+        NavigationDrawerItem(
+            label = { Text(item.title) },
+            selected = selected,
+            icon = {
+                Icon(
+                    painterResource(item.icon),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .width(20.dp)
+                        .height(20.dp)
+                )
+            },
+            shape = RectangleShape,
+            colors = NavigationDrawerItemDefaults.colors(
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                unselectedContainerColor = Color.White,
+                selectedIconColor = Color.White,
+                unselectedIconColor = MaterialTheme.colorScheme.primary,
+                selectedTextColor = Color.White
+            ),
+            onClick = { onItemSelected() },
+        )
+    }
+}
+
+class DrawerController(
+    private val drawerState: DrawerState,
+    private val scope: CoroutineScope
+) {
+    fun open() {
+        scope.launch { drawerState.open() }
+    }
+
+    fun close() {
+        scope.launch { drawerState.close() }
+    }
+}
+
+val LocalDrawerController = staticCompositionLocalOf<DrawerController> {
+    error("No DrawerController provided")
+}

@@ -1,95 +1,63 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
-import android.R.attr.text
-import android.R.attr.top
-import android.R.id
-import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.weatec.LocalRootNavController
-//import com.example.weatec.LocalRootNavController
 import com.example.weatec.R
+import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.CustomTextField
 import com.example.weatec.core.presentation.DropdownOptionPicker
 import com.example.weatec.core.presentation.FilledButton
-import com.example.weatec.navigation.tabs.LocalIncidents
+import com.example.weatec.core.presentation.IconWithText
+import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.drawer.LocalDrawerController
+import com.example.weatec.navigation.OpenIncidents
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
-
-
-@Composable
-private fun getStatusBarHeight(): Dp {
-    return WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-}
 
 @Composable
 fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
@@ -97,12 +65,11 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
     val rootNavController = LocalRootNavController.current
     val statusBarHeight = getStatusBarHeight()
 
-    Box {
+    Column {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(statusBarHeight)
-                .offset(y = (-statusBarHeight))
                 .background(MaterialTheme.colorScheme.tertiaryContainer)
         )
         Column(
@@ -135,14 +102,14 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
                     IncidentOptions()
                 }
                 item {
-                    UnreviewedIncidentReport()
+                    UnreviewedIncidentReport(viewModel)
                 }
 
                 item {
                     FilledButton(
                         stringResource(id = R.string.open_incidents), Modifier.fillMaxWidth()
                     ) {
-                        rootNavController.navigate(LocalIncidents.route)
+                        rootNavController.navigate(OpenIncidents)
                     }
                 }
 
@@ -150,12 +117,13 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
                     CommentsHeaderView()
                 }
 
-                items(5) { index ->
-                    CommentCard()
+                val commentsList = viewModel.userComments.value
+                items(commentsList) { item ->
+                    CommentCard(item)
                 }
 
                 item {
-                    Box(modifier = Modifier.padding(20.dp))
+                    Spacer(modifier = Modifier.padding(20.dp))
                 }
             }
         }
@@ -176,6 +144,7 @@ private fun CommentsHeaderView() {
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             )
             TextButton({
@@ -197,13 +166,13 @@ private fun CommentsHeaderView() {
 }
 
 @Composable
-private fun CommentCard() {
-    ElevatedCard {
+private fun CommentCard(text: String) {
+    CustomElevatedCard {
         Column(
             modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                "Combined 12 incidents into one. Incident numbers 469654, 469676, 469677, 469713, 470955, 476957, 494882, 496318, 500196, 501722, 505723, were added to 335885",
+                text,
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontSize = 14.sp,
@@ -216,30 +185,6 @@ private fun CommentCard() {
                 IconWithText("123213", painterResource(id = R.drawable.comment_id))
             }
         }
-    }
-}
-
-@Composable
-private fun IconWithText(text: String, icon: Painter) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = icon,
-            contentDescription = "Drawer",
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .width(15.dp)
-                .height(15.dp)
-
-        )
-        Text(
-            text, style = TextStyle(
-                fontFamily = primaryFontFamily,
-                fontSize = 12.sp,
-            )
-        )
     }
 }
 
@@ -257,6 +202,7 @@ private fun WelcomeBanner() {
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface
             )
         )
     }
@@ -265,8 +211,7 @@ private fun WelcomeBanner() {
 @Composable
 private fun SearchUserView(viewModel: DashboardViewModel) {
 
-    val context = LocalContext.current
-    val rootNavController = LocalRootNavController.current
+    val drawerController = LocalDrawerController.current
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -274,17 +219,21 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        Icon(
-            painter = painterResource(id = R.drawable.hamburger),
-            contentDescription = "Drawer",
-            tint = Color.White,
+        IconButton(
+            {
+                drawerController.open()
+            },
             modifier = Modifier
                 .width(30.dp)
                 .height(30.dp)
-                .clickable(onClick = {
-                    rootNavController.popBackStack()
-                })
-        )
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.hamburger),
+                contentDescription = "Drawer",
+                tint = Color.White,
+            )
+        }
+
 
         val focusManager = LocalFocusManager.current
 
@@ -299,8 +248,10 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
 
         ActionButton(
             "Search",
+            enabled = !viewModel.userSearchQuery.value.isEmpty()
         ) {
             focusManager.clearFocus()
+            viewModel.onSearchClick()
         }
 
     }
@@ -309,16 +260,8 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
 
 @Composable
 private fun IncidentOptions() {
-//    Box(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .border(
-//                0.25.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(12.dp)
-//            )
-//            .clip(RoundedCornerShape(12.dp))
-//            .background(MaterialTheme.colorScheme.surface),
-//    )
-    ElevatedCard() {
+
+    ElevatedCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -398,7 +341,7 @@ private fun ButtonWithBadge(
 }
 
 @Composable
-private fun UnreviewedIncidentReport() {
+private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
 //    Column(
 //        modifier = Modifier
 //            .fillMaxWidth()
@@ -429,36 +372,19 @@ private fun UnreviewedIncidentReport() {
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            var selected by remember { mutableStateOf("") }
-
             DropdownOptionPicker(
-                options = listOf(
-                    "Option 1",
-                    "Option 2",
-                    "Option 3",
-                    "Option 1",
-                    "Option 2",
-                    "Option 3",
-                    "Option 1",
-                    "Option 2",
-                    "Option 3",
-                    "Option 1",
-                    "Option 2",
-                    "Option 3",
-                    "Option 1",
-                    "Option 2",
-                    "Option 3"
-                ),
-                selectedOption = selected,
-                onOptionSelected = { selected = it },
+                options = viewModel.incidentReportOptions.value,
+                selectedOption = viewModel.incidentReportOption.value,
+                onOptionSelected = { viewModel.incidentReportOption.value = it },
                 modifier = Modifier.weight(1f)
             )
 
             ActionButton(
                 stringResource(id = R.string.view_reports),
-                MaterialTheme.colorScheme.primaryContainer
+                MaterialTheme.colorScheme.primaryContainer,
+                !viewModel.incidentReportOption.value.isEmpty()
             ) {
-
+                viewModel.onViewReportClick()
             }
         }
     }
@@ -468,15 +394,21 @@ private fun UnreviewedIncidentReport() {
 private fun ActionButton(
     text: String,
     fillColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     OutlinedButton(
         onClick,
         modifier = Modifier.height(30.dp),
+        enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = fillColor
+            containerColor = fillColor,
+            disabledContainerColor = fillColor.copy(0.3f)
         ),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.primary),
+        border = BorderStroke(
+            0.5.dp,
+            if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(0.3f)
+        ),
     ) {
         Text(
             text, style = TextStyle(
@@ -494,6 +426,9 @@ private fun ActionButton(
 @Composable
 private fun GreetingPreview() {
     WeatecTheme {
-        DashboardScreen(DashboardViewModel())
+        val navController = rememberNavController()
+        CompositionLocalProvider(LocalRootNavController provides navController) {
+            DashboardScreen(DashboardViewModel())
+        }
     }
 }

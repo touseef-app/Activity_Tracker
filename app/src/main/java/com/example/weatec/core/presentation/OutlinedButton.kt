@@ -15,12 +15,16 @@ import androidx.compose.ui.unit.sp
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun OutlinedButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun OutlinedButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = TextStyle(),
+    onClick: () -> Unit
+) {
     OutlinedButton(
         onClick,
-        modifier = Modifier
-            .height(50.dp)
-            .then(modifier),
+        modifier = modifier
+            .then(Modifier.height(50.dp)),
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
     ) {
         Text(
@@ -30,7 +34,7 @@ fun OutlinedButton(text: String, modifier: Modifier = Modifier, onClick: () -> U
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
-            )
+            ).merge(style)
         )
     }
 }

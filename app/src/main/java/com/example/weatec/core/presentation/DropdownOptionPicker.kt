@@ -37,7 +37,7 @@ fun DropdownOptionPicker(
             onValueChange = {},
             placeholder = stringResource(id = R.string.select_placeholder),
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable),
-            trailingIcon = painterResource(id = R.drawable.chevron_down),
+            trailingIcon = painterResource(id = R.drawable.drop_down),
             readOnly = true,
             color = color
         )

@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key.Companion.Home
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -34,78 +35,78 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.weatec.R
+import com.example.weatec.features.dashboard.navigation.DashboardGraph
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
-import com.example.weatec.features.dashboard.presentation.dashboard.DashboardScreen
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun BottomTabsNavigation(rootNavController: NavHostController) {
+fun BottomTabsNavigation() {
     val navController = rememberNavController()
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = { Spacer(Modifier.height(0.dp)) },
         bottomBar = { BottomNavigationBar(navController) },
         content = { padding ->
             Box(modifier = Modifier.padding(padding)) {
-                Navigation(rootNavController, navController)
+                Navigation(navController)
             }
         },
     )
 }
 
 @Composable
-private fun Navigation(
-    rootNavController: NavHostController,
-    navController: NavHostController
-) {
+private fun Navigation(navController: NavHostController) {
 
     NavHost(
         navController,
-        startDestination = Dashboard.route,
+        startDestination = BottomScreens.Dashboard.route,
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
     ) {
-        dashboardNavGraph(rootNavController)
+        dashboardNavGraph()
 
-        composable(LocalIncidents.route) {
+        composable<DummyScreen1> {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(LocalIncidents.route)
+                Text(BottomScreens.LocalIncidents.name)
             }
         }
-        composable(Usage.route) {
+        composable<DummyScreen2> {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(Usage.route)
+                Text(BottomScreens.Usage.name)
             }
         }
-        composable(Devices.route) {
+        composable<DummyScreen3> {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(Devices.route)
+                Text(BottomScreens.Devices.name)
             }
         }
-        composable(Users.route) {
+        composable<DummyScreen4> {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(Users.route)
+                Text(BottomScreens.Users.name)
             }
         }
     }
@@ -114,11 +115,11 @@ private fun Navigation(
 @Composable
 private fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
-        Usage,
-        LocalIncidents,
-        Dashboard,
-        Devices,
-        Users
+        BottomScreens.Usage,
+        BottomScreens.LocalIncidents,
+        BottomScreens.Dashboard,
+        BottomScreens.Devices,
+        BottomScreens.Users
     )
     Box {
         NavigationBar(
@@ -129,18 +130,20 @@ private fun BottomNavigationBar(navController: NavController) {
                 .background(MaterialTheme.colorScheme.primary),
         ) {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
-            val currentRoute = navBackStackEntry?.destination?.route
+            val currentDestination = navBackStackEntry?.destination
             items.forEach { item ->
+                val isSelected =
+                    currentDestination?.hierarchy?.any { it.route == item.route::class.qualifiedName } == true
                 NavigationBarItem(
                     icon = {
                         Icon(
                             painterResource(id = item.icon),
-                            contentDescription = item.title,
+                            contentDescription = item.name,
                             modifier = Modifier.size(24.dp)
                         )
                     }, label = {
                         Text(
-                            text = item.title, style = TextStyle(
+                            text = item.name, style = TextStyle(
                                 fontFamily = primaryFontFamily,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 10.sp,
@@ -149,11 +152,13 @@ private fun BottomNavigationBar(navController: NavController) {
                         )
                     }, colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = LocalColors.current.tabItem,
-                        unselectedIconColor = LocalColors.current.tabItemSelected,
+                        unselectedIconColor = LocalColors.current.tabItemUnSelected,
                         selectedTextColor = LocalColors.current.tabItem,
-                        unselectedTextColor = LocalColors.current.tabItemSelected,
+                        unselectedTextColor = LocalColors.current.tabItemUnSelected,
                         indicatorColor = Color.Transparent
-                    ), alwaysShowLabel = true, selected = currentRoute == item.route, onClick = {
+                    ), alwaysShowLabel = true,
+                    selected = isSelected,
+                    onClick = {
                         navController.navigate(item.route) {
                             navController.graph.startDestinationRoute?.let { route ->
                                 popUpTo(route) {
@@ -175,7 +180,7 @@ private fun BottomNavigationBar(navController: NavController) {
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable {
-                    navController.navigate(Dashboard.route) {
+                    navController.navigate(DashboardGraph) {
                         navController.graph.startDestinationRoute?.let { route ->
                             popUpTo(route) {
                                 saveState = true

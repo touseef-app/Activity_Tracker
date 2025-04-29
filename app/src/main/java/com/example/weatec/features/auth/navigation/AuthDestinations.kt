@@ -1,14 +1,7 @@
 package com.example.weatec.features.auth.navigation
 
+import kotlinx.serialization.Serializable
 
-sealed interface AuthDestination {
-    val route: String
-}
 
-data object Login : AuthDestination {
-    override val route = "login"
-}
-
-data object Register : AuthDestination {
-    override val route = "register"
-}
+@Serializable object Login
+@Serializable object Register

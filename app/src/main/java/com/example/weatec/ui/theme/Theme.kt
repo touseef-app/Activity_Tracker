@@ -1,5 +1,6 @@
 package com.example.weatec.ui.theme
 
+import android.R.attr.horizontalDivider
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -82,17 +83,20 @@ fun WeatecTheme(
 @Immutable
 data class MyColors(
     val tabItem: Color,
-    val tabItemSelected: Color
+    val tabItemUnSelected: Color,
+    val horizontalDivider: Color
 )
 
 val LightCustomColors = MyColors(
     tabItem = Primary40,
-    tabItemSelected = Grey20
+    tabItemUnSelected = Grey20,
+    horizontalDivider = DividerLine
 )
 
 val DarkCustomColors = MyColors(
     tabItem = Primary40,
-    tabItemSelected = Grey20
+    tabItemUnSelected = Grey20,
+    horizontalDivider = DividerLine
 )
 
 val LocalColors = staticCompositionLocalOf { LightCustomColors }

@@ -11,4 +11,29 @@ class DashboardViewModel @Inject constructor(
 ): ViewModel() {
 
     var userSearchQuery = mutableStateOf("")
+
+    var incidentReportOption = mutableStateOf("")
+
+    private val _incidentReportOptions = mutableStateOf<List<String>>(
+        listOf("Option A","Option B", "Option C")
+    )
+    val incidentReportOptions: State<List<String>> = _incidentReportOptions
+
+    private val _userComments = mutableStateOf<List<String>>(
+       listOf(
+           "asdd",
+           "asddasd  d d",
+           "asddadsd"
+       )
+    )
+    val userComments: State<List<String>> = _userComments
+
+    fun onSearchClick() {
+
+    }
+
+    fun onViewReportClick() {
+
+    }
+
 }

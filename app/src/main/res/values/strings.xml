@@ -2,6 +2,7 @@
     <string name="app_name">Weatec</string>
 
     //----- Dashboard -----//
+    <string name="close">Close</string>
     <string name="waiting_wmrc">Waiting for\nWMRC</string>
     <string name="waiting_deacon">Waiting for\nDeacon</string>
     <string name="waiting_admin">Waiting for\nAdmin</string>

@@ -48,7 +48,7 @@ import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun BottomTabsNavigation() {
+fun BottomTabsNavigation(rootController: NavHostController) {
     val navController = rememberNavController()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -56,14 +56,14 @@ fun BottomTabsNavigation() {
         bottomBar = { BottomNavigationBar(navController) },
         content = { padding ->
             Box(modifier = Modifier.padding(padding)) {
-                Navigation(navController)
+                Navigation(rootController, navController)
             }
         },
     )
 }
 
 @Composable
-private fun Navigation(navController: NavHostController) {
+private fun Navigation(rootController: NavHostController, navController: NavHostController) {
 
     NavHost(
         navController,
@@ -71,7 +71,7 @@ private fun Navigation(navController: NavHostController) {
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
     ) {
-        dashboardNavGraph()
+        dashboardNavGraph(rootController, navController)
 
         composable<DummyScreen1> {
             Column(

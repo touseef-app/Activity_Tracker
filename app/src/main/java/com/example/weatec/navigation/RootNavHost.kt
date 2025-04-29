@@ -22,11 +22,11 @@ fun RootNavHost(
         startDestination = Splash,
         modifier = modifier
     ) {
-        composable<Splash>(enterTransition = {EnterTransition.None}) {
+        composable<Splash>(enterTransition = { EnterTransition.None }) {
             SplashScreen(
                 onLoginSuccess = {
                     navController.navigate(TabsNav)
-                                 },
+                },
                 onLogin = {
                     navController.navigate(AuthNav)
                 })
@@ -35,11 +35,15 @@ fun RootNavHost(
         authNavGraph(navController)
 
         composable<TabsNav> {
-            BottomTabsNavigation()
+            BottomTabsNavigation(navController)
         }
 
         composable<OpenIncidents> {
-            OpenIncidentsScreen()
+            OpenIncidentsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
 
     }

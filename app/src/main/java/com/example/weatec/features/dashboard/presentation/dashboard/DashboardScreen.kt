@@ -44,8 +44,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.rememberNavController
-import com.example.weatec.LocalRootNavController
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.CustomTextField
@@ -60,9 +58,11 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
+fun DashboardScreen(
+    viewModel: DashboardViewModel = hiltViewModel(),
+    onOpenIncidentsClicked: () -> Unit
+) {
 
-    val rootNavController = LocalRootNavController.current
     val statusBarHeight = getStatusBarHeight()
 
     Column {
@@ -109,7 +109,7 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
                     FilledButton(
                         stringResource(id = R.string.open_incidents), Modifier.fillMaxWidth()
                     ) {
-                        rootNavController.navigate(OpenIncidents)
+                        onOpenIncidentsClicked()
                     }
                 }
 
@@ -407,7 +407,9 @@ private fun ActionButton(
         ),
         border = BorderStroke(
             0.5.dp,
-            if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(0.3f)
+            if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(
+                0.3f
+            )
         ),
     ) {
         Text(
@@ -426,9 +428,6 @@ private fun ActionButton(
 @Composable
 private fun GreetingPreview() {
     WeatecTheme {
-        val navController = rememberNavController()
-        CompositionLocalProvider(LocalRootNavController provides navController) {
-            DashboardScreen(DashboardViewModel())
-        }
+        DashboardScreen(DashboardViewModel(), onOpenIncidentsClicked = {})
     }
 }

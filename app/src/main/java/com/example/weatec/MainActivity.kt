@@ -31,27 +31,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             WeatecTheme {
                 val navController = rememberNavController()
-
-                CompositionLocalProvider(LocalRootNavController provides navController) {
-                    Drawer(navController) {
-                        RootNavHost(
-                            navController,
-                            modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                        )
-                    }
-
+                Drawer(navController) {
+                    RootNavHost(
+                        navController,
+                        modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                    )
                 }
             }
         }
     }
 }
-
-
-val LocalRootNavController = staticCompositionLocalOf<NavHostController> {
-    error("Root NavController not provided")
-}
-
-
 
 @Preview(showBackground = true)
 @Composable

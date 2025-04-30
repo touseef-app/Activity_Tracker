@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,8 +30,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,7 +55,9 @@ import com.example.weatec.core.presentation.CustomTextField
 import com.example.weatec.core.presentation.DropdownOptionPicker
 import com.example.weatec.core.presentation.FilledButton
 import com.example.weatec.core.presentation.IconWithText
+import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.navigation.OpenIncidents
 import com.example.weatec.ui.theme.LocalColors
@@ -60,7 +67,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
-    onOpenIncidentsClicked: () -> Unit
+    scrollState: LazyListState,
+    onOpenIncidentsClick: () -> Unit
 ) {
 
     val statusBarHeight = getStatusBarHeight()
@@ -82,8 +90,7 @@ fun DashboardScreen(
             ) {
                 Column(
                     modifier = Modifier
-                        .padding(bottom = 24.dp)
-                        .padding(horizontal = 16.dp),
+                        .padding(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
 
@@ -94,7 +101,7 @@ fun DashboardScreen(
                 }
             }
 
-            LazyColumn(
+            LazyColumn(state = scrollState,
                 modifier = Modifier.padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
@@ -109,7 +116,7 @@ fun DashboardScreen(
                     FilledButton(
                         stringResource(id = R.string.open_incidents), Modifier.fillMaxWidth()
                     ) {
-                        onOpenIncidentsClicked()
+                        onOpenIncidentsClick()
                     }
                 }
 
@@ -193,6 +200,7 @@ private fun WelcomeBanner() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(MaterialTheme.colorScheme.surface)
     ) {
@@ -213,48 +221,41 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
 
     val drawerController = LocalDrawerController.current
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    NavBar(
+        showDivider = false,
+        leftIcon = painterResource(id = R.drawable.hamburger),
+        leftIconTint = Color.White,
+        onLeftClick = {
+            drawerController.open()
+        },
+        rightView = {
+            val focusManager = LocalFocusManager.current
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CustomTextField(
+                    viewModel.userSearchQuery.value,
+                    { viewModel.userSearchQuery.value = it },
+                    onSearchClicked =  { focusManager.clearFocus() },
+                    placeholder = stringResource(id = R.string.search_user),
+                    modifier = Modifier.weight(1f),
+                    leadingIcon = painterResource(id = R.drawable.dash_ic_search)
+                )
 
-        IconButton(
-            {
-                drawerController.open()
-            },
-            modifier = Modifier
-                .width(30.dp)
-                .height(30.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.hamburger),
-                contentDescription = "Drawer",
-                tint = Color.White,
-            )
+                ActionButton(
+                    "Search",
+                    enabled = !viewModel.userSearchQuery.value.isEmpty()
+                ) {
+                    focusManager.clearFocus()
+                    viewModel.onSearchClick()
+                }
+            }
         }
-
-
-        val focusManager = LocalFocusManager.current
-
-        CustomTextField(
-            viewModel.userSearchQuery.value,
-            { viewModel.userSearchQuery.value = it },
-            { focusManager.clearFocus() },
-            placeholder = stringResource(id = R.string.search_user),
-            modifier = Modifier.weight(1f),
-            leadingIcon = painterResource(id = R.drawable.dash_ic_search)
-        )
-
-        ActionButton(
-            "Search",
-            enabled = !viewModel.userSearchQuery.value.isEmpty()
-        ) {
-            focusManager.clearFocus()
-            viewModel.onSearchClick()
-        }
-
-    }
+    )
 
 }
 
@@ -424,10 +425,17 @@ private fun ActionButton(
 }
 
 
-@Preview(showBackground = true)
-@Composable
-private fun GreetingPreview() {
-    WeatecTheme {
-        DashboardScreen(DashboardViewModel(), onOpenIncidentsClicked = {})
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//private fun GreetingPreview() {
+//    val drawerState = rememberDrawerState(DrawerValue.Closed)
+//    val scope = rememberCoroutineScope()
+//    val drawerController = remember(drawerState, scope) {
+//        DrawerController(drawerState, scope)
+//    }
+//    WeatecTheme {
+//        CompositionLocalProvider(LocalDrawerController provides drawerController) {
+//            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {})
+//        }
+//    }
+//}

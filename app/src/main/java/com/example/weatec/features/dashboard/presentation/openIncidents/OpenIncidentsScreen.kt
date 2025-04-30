@@ -42,7 +42,7 @@ fun OpenIncidentsScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-        NavBar(stringResource(id = R.string.open_incidents), onBackClick = {
+        NavBar(stringResource(id = R.string.open_incidents), onLeftClick = {
             onBackClick()
         })
 

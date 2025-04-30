@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.fontFamily
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -28,7 +31,14 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun NavBar(title: String, backIcon: Painter = painterResource(R.drawable.ic_back), onBackClick: () -> Unit) {
+fun NavBar(
+    title: String? = null,
+    showDivider: Boolean = true,
+    leftIcon: Painter = painterResource(R.drawable.ic_back),
+    leftIconTint: Color = MaterialTheme.colorScheme.onSurface,
+    onLeftClick: () -> Unit,
+    rightView: (@Composable () -> Unit)? = null
+) {
     Column(
         modifier = Modifier
             .height(50.dp)
@@ -42,32 +52,39 @@ fun NavBar(title: String, backIcon: Painter = painterResource(R.drawable.ic_back
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
-                onBackClick,
-                modifier = Modifier.padding(start = 8.dp)
+                onLeftClick,
+                modifier = Modifier.padding(start = 8.dp).size(30.dp)
             ) {
                 Icon(
-                    painter = backIcon,
+                    painter = leftIcon,
                     contentDescription = "",
-                    tint = MaterialTheme.colorScheme.onSurface
+                    tint = leftIconTint
                 )
             }
-            Text(
-                title,
-                modifier = Modifier
-                    .fillMaxWidth(),
-                style = TextStyle(
-                    fontFamily = primaryFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface
+            if (title != null) {
+                Text(
+                    title,
+//                    modifier = Modifier
+//                        .fillMaxWidth(),
+                    style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
+            }
+            if (rightView != null ) {
+                rightView()
+            }
+        }
+        if (showDivider) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                color = LocalColors.current.horizontalDivider,
+                thickness = 0.5.dp
             )
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 14.dp),
-            color = LocalColors.current.horizontalDivider,
-            thickness = 0.5.dp
-        )
     }
 }
 
@@ -78,7 +95,7 @@ private fun NavBarPreview() {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            NavBar(title = "Title", onBackClick = {})
+            NavBar(title = "Title", onLeftClick = {})
         }
     }
 }

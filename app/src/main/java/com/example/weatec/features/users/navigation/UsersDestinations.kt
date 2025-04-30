@@ -1,0 +1,10 @@
+package com.example.weatec.features.dashboard.navigation
+
+import kotlinx.serialization.Serializable
+
+
+@Serializable object UsersGraph
+
+@Serializable object UsersListScreen
+
+@Serializable object UsersFilterScreen

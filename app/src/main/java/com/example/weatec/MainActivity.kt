@@ -29,17 +29,23 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            WeatecTheme {
-                val navController = rememberNavController()
-                Drawer(navController) {
-                    RootNavHost(
-                        navController,
-                        modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                    )
+            CompositionLocalProvider(LocalActivity provides this@MainActivity) {
+                WeatecTheme {
+                    val navController = rememberNavController()
+                    Drawer(navController) {
+                        RootNavHost(
+                            navController,
+                            modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+val LocalActivity = staticCompositionLocalOf<ComponentActivity> {
+    error("LocalActivity is not present")
 }
 
 @Preview(showBackground = true)

@@ -84,19 +84,22 @@ fun WeatecTheme(
 data class MyColors(
     val tabItem: Color,
     val tabItemUnSelected: Color,
-    val horizontalDivider: Color
+    val horizontalDivider: Color,
+    val dialogColor: Color
 )
 
 val LightCustomColors = MyColors(
     tabItem = Primary40,
     tabItemUnSelected = Grey20,
-    horizontalDivider = DividerLine
+    horizontalDivider = DividerLine,
+    dialogColor = Grey60
 )
 
 val DarkCustomColors = MyColors(
     tabItem = Primary40,
     tabItemUnSelected = Grey20,
-    horizontalDivider = DividerLine
+    horizontalDivider = DividerLine,
+    dialogColor = Grey60
 )
 
 val LocalColors = staticCompositionLocalOf { LightCustomColors }

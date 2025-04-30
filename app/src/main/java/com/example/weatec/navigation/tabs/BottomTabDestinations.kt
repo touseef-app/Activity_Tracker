@@ -3,6 +3,7 @@ package com.example.weatec.navigation.tabs
 import androidx.annotation.DrawableRes
 import com.example.weatec.R
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
+import com.example.weatec.features.dashboard.navigation.UsersGraph
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -51,10 +52,10 @@ sealed class BottomScreens<T>(
     )
 
     @Serializable
-    data object Users : BottomScreens<DummyScreen4>(
+    data object Users : BottomScreens<UsersGraph>(
         name = "Users",
         icon = R.drawable.tab_users,
-        route = DummyScreen4
+        route = UsersGraph
     )
 
 }

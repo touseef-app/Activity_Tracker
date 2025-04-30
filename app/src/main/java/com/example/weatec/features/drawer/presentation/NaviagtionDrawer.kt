@@ -5,7 +5,10 @@ import android.net.http.SslCertificate.restoreState
 import android.net.http.SslCertificate.saveState
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.DrawerDefaults.scrimColor
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -76,65 +80,75 @@ fun Drawer(navController: NavHostController, content: @Composable () -> Unit) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
-                Column(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fillMaxHeight()
-                        .padding(end = 80.dp)
+                        .clickable(onClick = {
+                            scope.launch { drawerState.close() }
+                        })
                 ) {
-                    ModalDrawerSheet(drawerState, Modifier.fillMaxHeight()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .verticalScroll(rememberScrollState()),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(20.dp)
-                        ) {
-                            Image(
-                                painterResource(R.drawable.logo_drawer),
-                                contentDescription = "",
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight()
+                            .padding(end = 80.dp)
+                    ) {
+                        ModalDrawerSheet(drawerState, Modifier.fillMaxHeight()) {
+                            Column(
                                 modifier = Modifier
-                                    .height(76.dp)
-                                    .fillMaxWidth(),
-                                contentScale = ContentScale.FillHeight
-                            )
+                                    .fillMaxHeight()
+                                    .verticalScroll(rememberScrollState()),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(20.dp)
+                            ) {
+                                Image(
+                                    painterResource(R.drawable.logo_drawer),
+                                    contentDescription = "",
+                                    modifier = Modifier
+                                        .height(76.dp)
+                                        .fillMaxWidth(),
+                                    contentScale = ContentScale.FillHeight
+                                )
 
-                            val drawerItems = listOf(
-                                DrawerItem.Dashboard,
-                                DrawerItem.MyIncidents,
+                                val drawerItems = listOf(
+                                    DrawerItem.Dashboard,
+                                    DrawerItem.MyIncidents,
 //                                DrawerItem.Apps,
-                                DrawerItem.Logout
-                            )
+                                    DrawerItem.Logout
+                                )
 
-                            drawerItems.forEachIndexed { index, item ->
-                                NavigationDrawerItem(item, index == selectedItemIndex) {
-                                    selectedItemIndex = index
-                                    when (index) {
-                                        0 -> {
-                                            navController.navigate(TabsNav) {
-                                                popUpTo(navController.graph.startDestinationId) {
-                                                    saveState = true
+                                drawerItems.forEachIndexed { index, item ->
+                                    NavigationDrawerItem(item, index == selectedItemIndex) {
+                                        selectedItemIndex = index
+                                        when (index) {
+                                            0 -> {
+                                                navController.navigate(TabsNav) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
                                                 }
-                                                launchSingleTop = true
-                                                restoreState = true
+                                            }
+
+                                            2 -> {
+                                                selectedItemIndex = 0
+                                                navController.popBackStack()
+                                            }
+
+                                            else -> { // Note the block
+                                                print("x is neither 1 nor 2")
                                             }
                                         }
-                                        2 -> {
-                                            selectedItemIndex = 0
-                                            navController.popBackStack()
-                                        }
-                                        else -> { // Note the block
-                                            print("x is neither 1 nor 2")
-                                        }
+                                        scope.launch { drawerState.close() }
                                     }
-                                    scope.launch { drawerState.close() }
                                 }
                             }
                         }
-
                     }
                 }
             },
+            gesturesEnabled = false,
             content = content
         )
     }

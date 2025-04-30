@@ -22,5 +22,6 @@ val Primary10 = Color(0xFFEAF2FF)
 
 
 val Grey20 = Color(0xFFCCCCCC)
+val Grey60 = Color(0xFF7A7A7A)
 
 val DividerLine = Color(0xFFEFEFEF)

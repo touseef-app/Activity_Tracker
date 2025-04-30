@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +46,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.weatec.R
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
+import com.example.weatec.features.dashboard.navigation.usersNavGraph
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -65,13 +68,16 @@ fun BottomTabsNavigation(rootController: NavHostController) {
 @Composable
 private fun Navigation(rootController: NavHostController, navController: NavHostController) {
 
+    val scrollStates = remember { mutableMapOf<String, LazyListState>() }
+
     NavHost(
         navController,
-        startDestination = BottomScreens.Dashboard.route,
+        startDestination = DashboardGraph,
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
     ) {
-        dashboardNavGraph(rootController, navController)
+
+        dashboardNavGraph(scrollStates, rootController, navController)
 
         composable<DummyScreen1> {
             Column(
@@ -100,15 +106,9 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
                 Text(BottomScreens.Devices.name)
             }
         }
-        composable<DummyScreen4> {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(BottomScreens.Users.name)
-            }
-        }
+
+        usersNavGraph(scrollStates, rootController, navController)
+
     }
 }
 
@@ -160,13 +160,13 @@ private fun BottomNavigationBar(navController: NavController) {
                     selected = isSelected,
                     onClick = {
                         navController.navigate(item.route) {
+                            launchSingleTop = true
+                            restoreState = true
                             navController.graph.startDestinationRoute?.let { route ->
                                 popUpTo(route) {
                                     saveState = true
                                 }
                             }
-                            launchSingleTop = true
-                            restoreState = true
                         }
                     })
             }
@@ -181,13 +181,13 @@ private fun BottomNavigationBar(navController: NavController) {
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable {
                     navController.navigate(DashboardGraph) {
+                        launchSingleTop = true
+                        restoreState = true
                         navController.graph.startDestinationRoute?.let { route ->
                             popUpTo(route) {
                                 saveState = true
                             }
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
                 }, contentAlignment = Alignment.Center
         ) {

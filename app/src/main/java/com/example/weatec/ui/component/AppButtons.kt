@@ -1,0 +1,295 @@
+package com.example.weatec.ui.component
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.weatec.R
+import com.example.weatec.ui.ThemedPreview
+
+
+@Composable
+fun AppFilledButton(
+    modifier: Modifier = Modifier,
+    text: String,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(
+//        disabledContainerColor = MaterialTheme.colorScheme.tertiary,
+//        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
+    ),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    onClick: () -> Unit,
+) = Button(
+    modifier = modifier
+        .then(Modifier.height(dimensionResource(id = R.dimen.button_large_height))),
+    shape = RoundedCornerShape(50.dp),
+    onClick = onClick,
+    enabled = enabled,
+    contentPadding = contentPadding,
+    colors = colors,
+) {
+    Text(
+        text = text,
+        color = MaterialTheme.colorScheme.surface,
+        style = MaterialTheme.typography.headlineLarge
+    )
+}
+
+//@Composable
+//fun AppFilledButtonSmall(
+//    modifier: Modifier = Modifier,
+//    text: String,
+//    enabled: Boolean = true,
+//    colors: ButtonColors = ButtonDefaults.buttonColors(
+//        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+//        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
+//    ),
+//    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+//    onClick: () -> Unit,
+//) = Button(
+//    modifier = modifier.height(dimensionResource(id = R.dimen.button_small_height)),
+//    shape = MaterialTheme.shapes.extraSmall,
+//    onClick = onClick,
+//    enabled = enabled,
+//    contentPadding = contentPadding,
+//    colors = colors,
+//) {
+//    Text(
+//        text = text,
+//        style = MaterialTheme.typography.bodyMedium
+//    )
+//}
+
+@Composable
+fun AppTextButton(
+    modifier: Modifier = Modifier,
+    text: String,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    textStyle : TextStyle = MaterialTheme.typography.bodySmall.copy(
+        textAlign = TextAlign.Start,
+        platformStyle = PlatformTextStyle(includeFontPadding = false)
+    ),
+    onClick: () -> Unit,
+) = TextButton(
+    modifier = modifier,
+    enabled = enabled,
+    onClick = onClick,
+    colors = ButtonColors(
+        contentColor = MaterialTheme.colorScheme.primary,
+        containerColor = MaterialTheme.colorScheme.surface,
+        disabledContentColor = MaterialTheme.colorScheme.primary,
+        disabledContainerColor = MaterialTheme.colorScheme.surface
+    ),
+//    shape = MaterialTheme.shapes.small,
+    contentPadding = contentPadding
+) {
+    Text(
+        text = text,
+        style = textStyle
+    )
+}
+
+@Composable
+fun TonalButton(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.surface
+    ),
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) = FilledTonalButton(
+    modifier = modifier,
+    contentPadding = contentPadding,
+    shape = RoundedCornerShape(50.dp),
+    onClick = onClick,
+    colors = colors,
+) {
+    content()
+}
+
+@Composable
+fun CircularFloatingActionButton(
+    modifier: Modifier = Modifier,
+    size: Dp = 50.dp,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) = FloatingActionButton(
+    modifier = modifier.size(size),
+    shape = CircleShape,
+    onClick = onClick,
+    containerColor = containerColor,
+    contentColor = contentColor,
+    content = content
+)
+
+//@Composable
+//fun RoundedFloatingActionButton(
+//    modifier: Modifier = Modifier,
+//    size: Dp = 40.dp,
+//    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+//    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+//    onClick: () -> Unit,
+//    content: @Composable () -> Unit
+//) = FloatingActionButton(
+//    modifier = modifier.size(size),
+//    shape = MaterialTheme.shapes.small,
+//    onClick = onClick,
+//    containerColor = containerColor,
+//    contentColor = contentColor,
+//    content = content
+//)
+//
+//@Composable
+//fun RoundedFilledIconButton(
+//    modifier: Modifier = Modifier,
+//    enabled: Boolean = true,
+//    onClick: () -> Unit,
+//    content: @Composable () -> Unit
+//) {
+//    FilledIconButton(
+//        modifier = modifier,
+//        enabled = enabled,
+//        shape = MaterialTheme.shapes.extraSmall,
+//        onClick = onClick,
+//        content = content
+//    )
+//}
+
+//@Composable
+//fun RoundedOutlinedIconButton(
+//    modifier: Modifier = Modifier,
+//    enabled: Boolean = true,
+//    colors: IconButtonColors = IconButtonDefaults.outlinedIconButtonColors(
+//        contentColor = MaterialTheme.colorScheme.primary,
+//    ),
+//    borderStroke: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+//    onClick: () -> Unit,
+//    content: @Composable () -> Unit
+//) {
+//    OutlinedIconButton(
+//        modifier = modifier,
+//        enabled = enabled,
+//        shape = MaterialTheme.shapes.extraSmall,
+//        border = borderStroke,
+//        colors = colors,
+//        onClick = onClick,
+//        content = content
+//    )
+//}
+
+@Composable
+fun AppOutlinedFilledButton(
+    modifier: Modifier = Modifier,
+    text: String,
+    shape: Shape = RoundedCornerShape(dimensionResource(R.dimen.button_large_height)),
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = MaterialTheme.colorScheme.primary,
+        containerColor = Color.Transparent,
+    ),
+    border: BorderStroke? = BorderStroke(
+        width = 2.dp,
+        color = MaterialTheme.colorScheme.primary,
+    ),
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        modifier = modifier.then(Modifier.height(dimensionResource(R.dimen.button_large_height))),
+        onClick = onClick,
+        shape = shape,
+        colors = colors,
+        border = border,
+        content = {
+            Text(
+                text = text,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.headlineLarge
+            )
+        }
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewButtons() {
+    ThemedPreview {
+        Surface {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                AppFilledButton(text = "Filled Button") {
+
+                }
+
+//                AppFilledButtonSmall(text = "Filled Button Small") {
+//
+//                }
+
+                AppFilledButton(text = "Filled Button Disabled", enabled = false) {
+
+                }
+
+                AppTextButton(text = "Text Button") {
+
+                }
+
+//                TonalButton(
+//                    onClick = { },
+//                    modifier = Modifier
+//                        .width(70.dp)
+//                        .size(36.dp),
+//                    contentPadding = PaddingValues(horizontal = 8.dp)
+//                ) {
+//                    Icon(
+//                        Icons.Rounded.Email,
+//                        contentDescription = "email",
+//                        modifier = Modifier.size(16.dp)
+//                    )
+//                }
+
+//                FloatingActionButton(
+//                    modifier = Modifier.height(dimensionResource(id = R.dimen.button_small_height)),
+//                    onClick = { /*TODO*/ }
+//                ) {
+//
+//                }
+
+                AppOutlinedFilledButton(
+                    text = "Outline",
+                    onClick = { /*TODO*/ }
+                )
+            }
+        }
+    }
+}

@@ -151,9 +151,9 @@ private fun BottomNavigationBar(navController: NavController) {
                             )
                         )
                     }, colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = LocalColors.current.tabItem,
+                        selectedIconColor = LocalColors.current.tabItemSelected,
                         unselectedIconColor = LocalColors.current.tabItemUnSelected,
-                        selectedTextColor = LocalColors.current.tabItem,
+                        selectedTextColor = LocalColors.current.tabItemSelected,
                         unselectedTextColor = LocalColors.current.tabItemUnSelected,
                         indicatorColor = Color.Transparent
                     ), alwaysShowLabel = true,

@@ -21,7 +21,7 @@ fun SplashScreen(onLoginSuccess: () -> Unit, onLogin: () -> Unit) {
 
     LaunchedEffect(Unit) {
         delay(500)
-        val isLoggedIn = true
+        val isLoggedIn = false
         if (isLoggedIn) {
             onLoginSuccess()
         } else {

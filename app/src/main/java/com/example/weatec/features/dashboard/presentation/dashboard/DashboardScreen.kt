@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -22,19 +21,13 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,23 +38,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.CustomTextField
-import com.example.weatec.core.presentation.DropdownOptionPicker
-import com.example.weatec.core.presentation.FilledButton
 import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.drawer.DrawerController
+import com.example.weatec.ui.component.AppTextField
 import com.example.weatec.features.drawer.LocalDrawerController
-import com.example.weatec.navigation.OpenIncidents
+import com.example.weatec.ui.component.AppFilledButton
+import com.example.weatec.ui.component.AppDropDown
 import com.example.weatec.ui.theme.LocalColors
-import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -113,8 +102,9 @@ fun DashboardScreen(
                 }
 
                 item {
-                    FilledButton(
-                        stringResource(id = R.string.open_incidents), Modifier.fillMaxWidth()
+                    AppFilledButton(
+                        Modifier.fillMaxWidth(),
+                        stringResource(id = R.string.open_incidents),
                     ) {
                         onOpenIncidentsClick()
                     }
@@ -163,7 +153,7 @@ private fun CommentsHeaderView() {
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
-                        color = LocalColors.current.tabItem
+                        color = LocalColors.current.tabItemSelected
                     )
                 )
             }
@@ -237,14 +227,27 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CustomTextField(
+
+                AppTextField(
+                    Modifier.weight(1f),
                     viewModel.userSearchQuery.value,
-                    { viewModel.userSearchQuery.value = it },
-                    onSearchClicked =  { focusManager.clearFocus() },
-                    placeholder = stringResource(id = R.string.search_user),
-                    modifier = Modifier.weight(1f),
-                    leadingIcon = painterResource(id = R.drawable.dash_ic_search)
+                    placeHolderText = stringResource(id = R.string.search_user),
+                    callBack = { viewModel.userSearchQuery.value = it },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(id = R.drawable.dash_ic_search),
+                            contentDescription = null
+                        )
+                    }
                 )
+//                CustomTextField(
+//                    viewModel.userSearchQuery.value,
+//                    { viewModel.userSearchQuery.value = it },
+//                    onSearchClicked =  { focusManager.clearFocus() },
+//                    placeholder = stringResource(id = R.string.search_user),
+//                    modifier = Modifier.weight(1f),
+//                    leadingIcon = painterResource(id = R.drawable.dash_ic_search)
+//                )
 
                 ActionButton(
                     "Search",
@@ -373,12 +376,23 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            DropdownOptionPicker(
-                options = viewModel.incidentReportOptions.value,
+            AppDropDown(
+                list = viewModel.incidentReportOptions.value,
+                placeholderText = "Select a recovery option",
                 selectedOption = viewModel.incidentReportOption.value,
-                onOptionSelected = { viewModel.incidentReportOption.value = it },
-                modifier = Modifier.weight(1f)
+                callBack = { viewModel.incidentReportOption.value = it },
+                modifier = Modifier.weight(1f),
+                hintTextStyle = TextStyle(
+                    fontSize = 12.sp
+                )
             )
+
+//            DropdownOptionPicker(
+//                options = viewModel.incidentReportOptions.value,
+//                selectedOption = viewModel.incidentReportOption.value,
+//                onOptionSelected = { viewModel.incidentReportOption.value = it },
+//                modifier = Modifier.weight(1f)
+//            )
 
             ActionButton(
                 stringResource(id = R.string.view_reports),

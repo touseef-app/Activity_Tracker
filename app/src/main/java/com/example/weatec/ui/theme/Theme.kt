@@ -19,21 +19,24 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = Primary70,
     secondary = Primary20,
-    tertiary = Primary10
+    tertiary = Neutral100,
+    surface = Neutral0,
+    onSurface = Neutral70
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Primary70, // main dark blue
+    secondary = Primary20,
+    tertiary = Neutral100, //
 
     primaryContainer = Primary20, // medium blue for container
     secondaryContainer = Primary10,// light blue for container
-
-
     tertiaryContainer = Primary80,  // dashboard top header bg for now . deal conflict later
 
+//    onSurface = Neutral70, -------- >conflict
 
-    background = Color.White, // background for screens
-    surface = Color.White, // makes tab bar white
+    background = Neutral0, // background for screens
+    surface = Neutral0, // makes tab bar white
 
 
 //    onSurface = Primary40,// tab bar label selected
@@ -82,24 +85,27 @@ fun WeatecTheme(
 
 @Immutable
 data class MyColors(
-    val tabItem: Color,
+    val tabItemSelected: Color,
     val tabItemUnSelected: Color,
     val horizontalDivider: Color,
-    val dialogColor: Color
+    val dialogColor: Color,
+    val textFieldHint: Color
 )
 
 val LightCustomColors = MyColors(
-    tabItem = Primary40,
-    tabItemUnSelected = Grey20,
+    tabItemSelected = Primary40,
+    tabItemUnSelected = Neutral20,
     horizontalDivider = DividerLine,
-    dialogColor = Grey60
+    dialogColor = Neutral60,
+    textFieldHint = Neutral70
 )
 
 val DarkCustomColors = MyColors(
-    tabItem = Primary40,
-    tabItemUnSelected = Grey20,
+    tabItemSelected = Primary40,
+    tabItemUnSelected = Neutral20,
     horizontalDivider = DividerLine,
-    dialogColor = Grey60
+    dialogColor = Neutral60,
+    textFieldHint = Neutral70
 )
 
 val LocalColors = staticCompositionLocalOf { LightCustomColors }

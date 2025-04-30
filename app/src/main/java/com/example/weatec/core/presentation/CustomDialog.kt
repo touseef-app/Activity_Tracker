@@ -3,27 +3,39 @@ package com.example.weatec.core.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.weatec.R
+import com.example.weatec.ui.component.AppFilledButton
+import com.example.weatec.ui.component.AppOutlinedFilledButton
+import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun CustomDialog(
     primaryButtonTitle: String,
-    onActionClick: () -> Unit = {},
+    secondaryButtonTitle: String = "",
+    onPrimaryClick: () -> Unit = {},
+    onSecondaryClick: () -> Unit = {},
     onCloseClick: () -> Unit = {},
     content: (@Composable () -> Unit)
 ) {
+
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -53,13 +65,42 @@ fun CustomDialog(
             ) {
                 content()
             }
-
-            FilledButton(
-                primaryButtonTitle,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+            Row(
+                modifier = Modifier.padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                onActionClick()
+                if (!secondaryButtonTitle.isEmpty()) {
+                    AppOutlinedFilledButton(
+                        text = secondaryButtonTitle,
+                        modifier = Modifier
+                            .weight(1f)
+                    ) {
+                        onSecondaryClick()
+                    }
+                }
+                AppFilledButton(
+                    modifier = Modifier
+                        .weight(1f),
+                    primaryButtonTitle,
+                ) {
+                    onPrimaryClick()
+                }
             }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NavBarPreview() {
+    WeatecTheme {
+        CustomDialog(
+            "Search",
+            secondaryButtonTitle = "Close",
+            onPrimaryClick =  {},
+            onSecondaryClick =  {},
+            onCloseClick = {}) {
+            Text("erferfe")
         }
     }
 }

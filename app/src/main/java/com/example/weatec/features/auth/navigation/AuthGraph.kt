@@ -1,4 +1,15 @@
 package com.example.weatec.features.auth.navigation
 
-class AuthGraph {
-}
+import kotlinx.serialization.Serializable
+
+@Serializable
+object LoginScreenContent
+
+@Serializable
+object ForgotPasswordScreenContent
+
+@Serializable
+object OtpVerificationScreenContent
+
+@Serializable
+object ResetPasswordScreenContent

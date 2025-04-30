@@ -21,4 +21,17 @@ val Primary20 = Color(0xFFC5DCFF)
 val Primary10 = Color(0xFFEAF2FF)
 
 
+val Neutral100 = Color(0xFF000000)
+val Neutral90 = Color(0xFF292929)
+val Neutral80 = Color(0xFF3D3D3D)
+val Neutral70 = Color(0xFF666666)
+val Neutral60 = Color(0xFF7A7A7A)
+val Neutral50 = Color(0xFF8F8F8F)
+val Neutral40 = Color(0xFFA3A3A3)
+val Neutral30 = Color(0xFFB8B8B8)
+val Neutral20 = Color(0xFFCCCCCC)
+val Neutral10 = Color(0xFFE0E0E0)
+val Neutral0 = Color(0xFFFFFFFF)
+
+
 val Grey20 = Color(0xFFCCCCCC)

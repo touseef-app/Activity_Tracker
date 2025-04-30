@@ -18,13 +18,17 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = Primary70,
     secondary = Primary20,
-    tertiary = Primary10
+    tertiary = Neutral100,
+    surface = Neutral0,
+    onSurface = Neutral70
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Primary70,
     secondary = Primary20,
-    tertiary = Primary10,
+    tertiary = Neutral100,
+    surface = Neutral0,
+    onSurface = Neutral70,
 
     background = Color(0xFFFFFFFF),
 
@@ -70,19 +74,22 @@ fun WeatecTheme(
 data class MyColors(
     val homeTopHeader: Color,
     val tabItem: Color,
-    val tabItemSelected: Color
+    val tabItemSelected: Color,
+    val textFieldHint: Color
 )
 
 val LightCustomColors = MyColors(
     homeTopHeader = Primary80,
     tabItem = Primary40,
-    tabItemSelected = Grey20
+    tabItemSelected = Grey20,
+    textFieldHint = Neutral70
 )
 
 val DarkCustomColors = MyColors(
     homeTopHeader = Primary80,
     tabItem = Color(0xFFFFD54F),
-    tabItemSelected = Grey20
+    tabItemSelected = Grey20,
+    textFieldHint = Neutral70
 )
 
 val LocalColors = staticCompositionLocalOf { LightCustomColors }

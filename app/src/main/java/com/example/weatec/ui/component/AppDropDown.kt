@@ -44,6 +44,7 @@ fun AppDropdown(
     height: Dp = dimensionResource(R.dimen.button_large_height),
     modifier: Modifier = Modifier,
     borderColor: Color = MaterialTheme.colorScheme.tertiary,
+    backgroundColor: Color = MaterialTheme.colorScheme.background,
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
 ) {
@@ -86,6 +87,7 @@ fun AppDropdown(
                 height = height,
                 readOnly = true,
                 borderColor = borderColor,
+                backgroundColor = backgroundColor,
                 textStyle = textStyle,
                 placeholderTextStyle = placeholderTextStyle,
             )

@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Weatec</string>
 
+    <string name="save">Save</string>
     <string name="close">Close</string>
     <string name="waiting_wmrc">Waiting for\nWMRC</string>
     <string name="waiting_deacon">Waiting for\nDeacon</string>
@@ -14,7 +15,34 @@
     <string name="comments_header">User Comments</string>
     <string name="view_more">View More</string>
     <string name="open_incidents">Open Incidents</string>
+
+    <string name="user_settings">User Settings</string>
     <string name="users">Users</string>
+    <string name="full_name">"Full Name"</string>
+    <string name="user_name">"User Name"</string>
+    <string name="company_name">"Company Name"</string>
+    <string name="user_type">"User Type"</string>
+    <string name="email">"Email"</string>
+    <string name="address">"Address"</string>
+    <string name="state">"State"</string>
+    <string name="city">"City"</string>
+    <string name="zip_code">"Zip Code"</string>
+    <string name="primary_phone">"Primary Phone"</string>
+    <string name="secondary_phone">"Secondary Phone"</string>
+    <string name="confirm_password">"Confirm Password"</string>
+    <string name="logins_last_30_days">"Logins in last 30 days"</string>
+    <string name="congregation">"Congregation"</string>
+    <string name="wmrc_group">"WMRC Group"</string>
+    <string name="billable_device">"Billable Devices"</string>
+    <string name="temp_division_access">"Temporary Division Access"</string>
+    <string name="note">"Note"</string>
+    <string name="insert_random_password">"Insert Random Password"</string>
+    <string name="email_new_password">"Email New Password"</string>
+    <string name="personal_info">"Personal Information"</string>
+    <string name="login_info">"Login Information"</string>
+    <string name="other_info">"Other Info"</string>
+    <string name="contacts">"Contacts"</string>
+    <string name="update">"Update"</string>
 
     <string name="login">Login</string>
     <string name="forgot_password_button">Forgot Password?</string>

@@ -47,7 +47,7 @@ fun ColoredLabel(text: String, type: ColorType) {
             style = TextStyle(
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
+                fontSize = 10.sp,
                 textAlign = TextAlign.Center,
                 color = type.text
             )

@@ -44,7 +44,7 @@ private val LightColorScheme = lightColorScheme(
 //    onSurfaceVariant = Grey20,// tab un selected
 
 
-    surfaceContainerLow = Color.White // Elevated Card bg
+    surfaceContainerLow = Neutral0 // Elevated Card bg
 
     /* Other default colors to override
     onPrimary = Color.White,

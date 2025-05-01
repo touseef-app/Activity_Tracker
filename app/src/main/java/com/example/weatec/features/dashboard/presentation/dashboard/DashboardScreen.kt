@@ -21,13 +21,18 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,15 +54,16 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.ui.component.AppFilledButton
 import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
-    scrollState: LazyListState,
     onOpenIncidentsClick: () -> Unit
 ) {
 
@@ -90,7 +97,7 @@ fun DashboardScreen(
                 }
             }
 
-            LazyColumn(state = scrollState,
+            LazyColumn(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
@@ -172,7 +179,7 @@ private fun CommentCard(text: String) {
                 text,
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
-                    fontSize = 14.sp,
+                    fontSize = 12.sp,
                 )
             )
             Row(
@@ -222,8 +229,7 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
             val focusManager = LocalFocusManager.current
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = 16.dp),
+                    .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -235,11 +241,14 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
                     modifier = Modifier.weight(1f),
                     height = 40.dp,
                     borderColor = Color.White,
+                    backgroundColor = Color.Transparent,
                     textStyle = TextStyle(
-                        color = Color.White
+                        color = Color.White,
+                        fontSize = 12.sp
                     ),
                     placeholderTextStyle = TextStyle(
-                        color = Color.White
+                        color = Color.White,
+                        fontSize = 12.sp
                     ),
                     leadingIcon = {
                         Icon(
@@ -338,7 +347,7 @@ private fun ButtonWithBadge(
                     text, textAlign = TextAlign.Center, style = TextStyle(
                         fontFamily = primaryFontFamily,
                         fontWeight = FontWeight.Medium,
-                        fontSize = 10.sp,
+                        fontSize = 8.sp,
                         textAlign = TextAlign.Center,
                     )
                 )
@@ -387,11 +396,14 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
                 modifier = Modifier.weight(1f),
                 height = 40.dp,
                 borderColor = MaterialTheme.colorScheme.primary,
+                backgroundColor = Color.Transparent,
                 textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 12.sp
                 ),
                 placeholderTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 12.sp
                 ),
             )
 
@@ -432,7 +444,7 @@ private fun ActionButton(
             text, style = TextStyle(
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 10.sp,
+                fontSize = 8.sp,
                 textAlign = TextAlign.Center,
             )
         )
@@ -440,17 +452,17 @@ private fun ActionButton(
 }
 
 
-//@Preview(showBackground = true)
-//@Composable
-//private fun GreetingPreview() {
-//    val drawerState = rememberDrawerState(DrawerValue.Closed)
-//    val scope = rememberCoroutineScope()
-//    val drawerController = remember(drawerState, scope) {
-//        DrawerController(drawerState, scope)
-//    }
-//    WeatecTheme {
-//        CompositionLocalProvider(LocalDrawerController provides drawerController) {
-//            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {})
-//        }
-//    }
-//}
+@Preview(showBackground = true)
+@Composable
+private fun GreetingPreview() {
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val drawerController = remember(drawerState, scope) {
+        DrawerController(drawerState, scope)
+    }
+    WeatecTheme {
+        CompositionLocalProvider(LocalDrawerController provides drawerController) {
+            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {})
+        }
+    }
+}

@@ -45,6 +45,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.weatec.R
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
+import com.example.weatec.features.dashboard.navigation.DashboardScreen
+import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
+import com.example.weatec.features.dashboard.navigation.UsersListScreen
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
 import com.example.weatec.features.dashboard.navigation.usersNavGraph
 import com.example.weatec.ui.theme.LocalColors
@@ -53,13 +56,42 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun BottomTabsNavigation(rootController: NavHostController) {
     val navController = rememberNavController()
+    val currentBackStack by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStack?.destination?.route
+    val scrollStates = remember { mutableMapOf<String, LazyListState>() }
+
+    // routes where to show tab bar
+    val items = listOf(
+        DashboardScreen,
+        UsersListScreen,
+        UsersFilterScreen,
+        DummyScreen1,
+        DummyScreen2,
+        DummyScreen3
+    )
+    val routes = items.map { it.toString().substringBefore("@") }
+    val showBottomBar = currentRoute in routes
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = { Spacer(Modifier.height(0.dp)) },
         bottomBar = { BottomNavigationBar(navController) },
+//        bottomBar = {
+//            AnimatedVisibility(
+//                visible = showBottomBar,
+//                enter = slideInVertically(
+//                    initialOffsetY = { it }
+//                ),
+//                exit = slideOutVertically(
+//                    targetOffsetY = { it }
+//                )
+//            ) {
+//                BottomNavigationBar(navController)
+//            }
+//        },
         content = { padding ->
             Box(modifier = Modifier.padding(padding)) {
-                Navigation(rootController, navController)
+                Navigation(rootController,navController)
             }
         },
     )
@@ -68,16 +100,13 @@ fun BottomTabsNavigation(rootController: NavHostController) {
 @Composable
 private fun Navigation(rootController: NavHostController, navController: NavHostController) {
 
-    val scrollStates = remember { mutableMapOf<String, LazyListState>() }
 
     NavHost(
         navController,
         startDestination = DashboardGraph,
-        enterTransition = { EnterTransition.None },
-        exitTransition = { ExitTransition.None },
     ) {
 
-        dashboardNavGraph(scrollStates, rootController, navController)
+        dashboardNavGraph(rootController, navController)
 
         composable<DummyScreen1> {
             Column(
@@ -107,7 +136,7 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
             }
         }
 
-        usersNavGraph(scrollStates, rootController, navController)
+        usersNavGraph(rootController, navController)
 
     }
 }

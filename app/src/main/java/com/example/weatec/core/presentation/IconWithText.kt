@@ -34,7 +34,7 @@ fun IconWithText(text: String, icon: Painter) {
         Text(
             text, style = TextStyle(
                 fontFamily = primaryFontFamily,
-                fontSize = 12.sp,
+                fontSize = 10.sp,
             )
         )
     }

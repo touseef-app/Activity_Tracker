@@ -1,4 +1,4 @@
-package com.example.weatec.features.splash
+package com.example.weatec.features.splash.presentation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

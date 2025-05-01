@@ -3,10 +3,12 @@ package com.example.weatec.ui.component
 import android.R.attr.label
 import android.R.attr.textStyle
 import android.R.attr.value
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -39,11 +42,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -64,6 +69,7 @@ fun AppTextField(
     height: Dp = dimensionResource(R.dimen.button_large_height),
     cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.button_large_height).div(2)),
     borderColor: Color = MaterialTheme.colorScheme.tertiary,
+    backgroundColor: Color = MaterialTheme.colorScheme.background,
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
 ) {
@@ -96,6 +102,8 @@ fun AppTextField(
         Row(
             modifier = Modifier
                 .height(height)
+                .background(backgroundColor, shape = cornerShape)
+                .clip(RoundedCornerShape(160.dp))
                 .border(
                     1.dp,
                     color = if (isFocused) MaterialTheme.colorScheme.primary else borderColor,
@@ -163,6 +171,25 @@ fun AppTextField(
             } else {
                 Spacer(modifier = Modifier.width(10.dp))
             }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun Preview() {
+
+    WeatecTheme {
+        Box(
+            modifier = Modifier
+                .background(Color.Green)
+                .padding(20.dp)
+        ) {
+            AppTextField(
+                value = "",
+                onValueChange = {},
+                placeholder = "Company Name",
+            )
         }
     }
 }

@@ -16,7 +16,8 @@ import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.ui.component.AppTextField
 import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.users.data.UsersListFilters
-import com.example.weatec.ui.component.AppDropDown
+import com.example.weatec.ui.component.AppDropdown
+import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -40,52 +41,25 @@ fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilter
         ) {
 
             AppTextField(
-                Modifier,
                 userName,
-                placeHolderText = stringResource(id = R.string.search_user),
-                callBack = { userName = it },
-//                colors = TextFieldDefaults.colors(
-//
-//                )
+                { userName = it },
+                "Full Name:",
+                borderColor = LocalColors.current.dialogColor
             )
-
             AppTextField(
-                Modifier,
                 companyName,
-                placeHolderText = stringResource(id = R.string.search_user),
-                callBack = { companyName = it },
-//                colors = TextFieldDefaults.colors(
-//
-//                )
+                { companyName = it },
+                "Company Name:",
+                borderColor = LocalColors.current.dialogColor
             )
 
-//            CustomTextField(
-//                userName,
-//                { userName = it },
-//                "Full Name:",
-//                color = LocalColors.current.dialogColor
-//            )
-//            CustomTextField(
-//                companyName,
-//                { companyName = it },
-//                "Company Name:",
-//                color = LocalColors.current.dialogColor
-//            )
-
-            AppDropDown(
-                list = userTypes,
-                placeholderText = "Select a recovery option",
+            AppDropdown(
+                options = userTypes,
                 selectedOption = selectedUserType.value,
-                callBack = { selectedUserType.value = it }
+                onOptionSelected = { selectedUserType.value = it },
+                label = "User Type:",
+                borderColor = LocalColors.current.dialogColor
             )
-
-//            DropdownOptionPicker(
-//                options = userTypes,
-//                selectedOption = selectedUserType,
-//                onOptionSelected = { selectedUserType = it },
-//                label = "User Type:",
-//                color = LocalColors.current.dialogColor
-//            )
         }
     }
 

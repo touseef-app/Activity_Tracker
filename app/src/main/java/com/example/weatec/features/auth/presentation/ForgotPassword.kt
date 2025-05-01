@@ -19,11 +19,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
-import com.example.weatec.core.presentation.NavBar
-import com.example.weatec.ui.component.AppDropDown
 import com.example.weatec.ui.component.AppTextField
+import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.ui.component.AppDropdown
 import com.example.weatec.ui.component.AppFilledButton
 
 @Composable
@@ -73,19 +75,19 @@ fun ForgotPassword(
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.login_margin_top)))
 
-            AppDropDown(
-                list = listOf("Email", "Phone"),
-                placeholderText = "Select a recovery option",
+            AppDropdown(
+                options = listOf("Email", "Phone"),
                 selectedOption = selectedRecoveryOptionText.value,
-                callBack = { selectedRecoveryOptionText.value = it}
+                onOptionSelected = { selectedRecoveryOptionText.value = it},
+                placeholder = "Select a recovery option",
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))
 
             AppTextField(
                 modifier = Modifier.fillMaxWidth(),
-                callBack = { newValue -> },
-                placeHolderText = "Email",
+                onValueChange = { newValue -> },
+                placeholder = "Email",
                 value = ""
             )
 
@@ -93,18 +95,18 @@ fun ForgotPassword(
 
             AppTextField(
                 modifier = Modifier.fillMaxWidth(),
-                callBack = { newValue -> },
-                placeHolderText = "Username",
+                onValueChange = { newValue -> },
+                placeholder = "Username",
                 value = ""
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))
 
-            AppDropDown(
-                list = listOf("717 821-0659", "717 821-0659"),
-                placeholderText = "Select a phone",
+            AppDropdown(
+                options = listOf("717 821-0659", "717 821-0659"),
                 selectedOption = selectedPhoneOptionText.value,
-                callBack = { selectedPhoneOptionText.value = it }
+                onOptionSelected = { selectedPhoneOptionText.value = it},
+                placeholder = "Select a phone",
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_20)))

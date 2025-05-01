@@ -1,112 +1,168 @@
 package com.example.weatec.ui.component
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import android.R.attr.label
+import android.R.attr.textStyle
+import android.R.attr.value
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusState
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun AppTextField(
-    modifier: Modifier = Modifier,
     value: String,
-    isEnabled: Boolean = true,
-    placeHolderText: String?,
-    allowOnlyCharacters: Boolean = false,
-    maxCharacters: Int = 50,
-    action: ImeAction = ImeAction.Done,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    callBack: (String) -> Unit?,
-    maxLines: Int = 1,
-    colors: TextFieldColors = TextFieldDefaults.colors(
-        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-        unfocusedIndicatorColor = MaterialTheme.colorScheme.onSurface,
-        cursorColor = Color.Black,
-        focusedContainerColor = MaterialTheme.colorScheme.surface,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surface
-    ),
-    textFieldHeight: Dp? = null,
-    isPasswordField: Boolean = false,
-    textStyle: TextStyle = MaterialTheme.typography.bodyMedium.copy(
-        textAlign = TextAlign.Start,
-        color = MaterialTheme.colorScheme.tertiary,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    hintTextStyle: TextStyle = MaterialTheme.typography.bodyMedium.copy(
-        textAlign = TextAlign.Start,
-        color = MaterialTheme.colorScheme.onSurface,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    isTextStyleMediumOrBold: Boolean = false,
-    onDoneClicked: (() -> Unit?)? = null,
-    onFocusChanged: ((FocusState) -> Unit?)? = null,
+    onValueChange: (String) -> Unit,
+    label: String? = null,
+    onActionClicked: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    isPassword: Boolean = false,
     leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null
+    trailingIcon: @Composable (() -> Unit)? = null,
+    placeholder: String = "",
+    keyboardType: KeyboardType = KeyboardType.Text,
+    keyboardAction: ImeAction = ImeAction.Done,
+    isEnabled: (Boolean) = true,
+    readOnly: (Boolean) = false,
+    height: Dp = dimensionResource(R.dimen.button_large_height),
+    cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.button_large_height).div(2)),
+    borderColor: Color = MaterialTheme.colorScheme.tertiary,
+    textStyle: TextStyle? = null,
+    placeholderTextStyle: TextStyle? = null,
 ) {
-    val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
-    val passwordField by remember { mutableStateOf(isPasswordField) }
-    OutlinedTextField(
-        shape = RoundedCornerShape(50.dp),
-        modifier = Modifier
-            .height(dimensionResource(id = R.dimen.button_large_height))
-            .fillMaxWidth()
-            .onFocusChanged {
-                onFocusChanged?.invoke(it)
-            },
-        enabled = isEnabled,
-        value = value,
-        onValueChange = {
-            callBack.invoke(it)
-        },
-        colors = colors,
-        maxLines = maxLines,
-        singleLine = maxLines <= 1,
-        keyboardOptions = KeyboardOptions(imeAction = action, keyboardType = keyboardType),
-        keyboardActions = KeyboardActions(onSearch = {
-            keyboardController?.hide()
-            focusManager.clearFocus()
-        }, onDone = {
-            keyboardController?.hide()
-            focusManager.clearFocus()
-            onDoneClicked?.invoke()
-        }, onGo = {
-            keyboardController?.hide()
-            focusManager.clearFocus()
-            onDoneClicked?.invoke()
-        }),
-        textStyle = textStyle,
-        placeholder = {
-            Text(text = placeHolderText ?: "", style = hintTextStyle)
-        },
-        visualTransformation = if (passwordField) PasswordVisualTransformation() else VisualTransformation.None,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon
-    )
+
+    var passwordVisible by remember { mutableStateOf(false) }
+
+    val visualTransformation = when {
+        isPassword && !passwordVisible -> PasswordVisualTransformation()
+        else -> VisualTransformation.None
+    }
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (label != null) {
+            Text(
+                label, style = TextStyle(
+                    color = LocalColors.current.dialogColor,
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.sp
+                )
+            )
+        }
+        Row(
+            modifier = Modifier
+                .height(height)
+                .border(
+                    1.dp,
+                    color = if (isFocused) MaterialTheme.colorScheme.primary else borderColor,
+                    cornerShape
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leadingIcon != null) {
+                leadingIcon()
+            } else {
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+            BasicTextField(
+                modifier = Modifier
+                    .weight(1f)
+//                .fillMaxWidth()
+                    .padding(horizontal = 6.dp),
+                value = value,
+                onValueChange = onValueChange,
+                enabled = isEnabled,
+                readOnly = readOnly,
+                textStyle = TextStyle(
+                    color = MaterialTheme.colorScheme.tertiary,
+                    fontSize = 14.sp,
+                    fontFamily = primaryFontFamily,
+                ).merge(textStyle),
+                cursorBrush = SolidColor(borderColor),
+                interactionSource = interactionSource,
+                decorationBox = { innerTextField ->
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            style = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
+                            ).merge(placeholderTextStyle),
+                        )
+                    }
+                    innerTextField()
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = keyboardType,
+                    imeAction = keyboardAction
+                ),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        onActionClicked()
+                        focusManager.clearFocus()
+                    },
+                    onDone = {
+                        onActionClicked()
+                        focusManager.clearFocus()
+                    },
+                    onGo = {
+                        onActionClicked()
+                        focusManager.clearFocus()
+                    }
+                ),
+                singleLine = true,
+                visualTransformation = visualTransformation,
+            )
+            if (trailingIcon != null) {
+                trailingIcon()
+            } else {
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+        }
+    }
 }

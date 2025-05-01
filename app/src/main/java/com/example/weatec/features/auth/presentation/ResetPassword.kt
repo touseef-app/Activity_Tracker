@@ -55,8 +55,8 @@ fun ResetPassword(
 
             AppTextField(
                 modifier = Modifier.fillMaxWidth(),
-                callBack = {newValue -> },
-                placeHolderText = stringResource(R.string.password),
+                onValueChange = {newValue -> },
+                placeholder = stringResource(R.string.password),
                 value = ""
             )
 
@@ -64,8 +64,8 @@ fun ResetPassword(
 
             AppTextField(
                 modifier = Modifier.fillMaxWidth(),
-                callBack = {newValue -> },
-                placeHolderText = stringResource(R.string.reenter_password),
+                onValueChange = {newValue -> },
+                placeholder = stringResource(R.string.reenter_password),
                 value = ""
             )
 

@@ -22,12 +22,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.weatec.R
 import com.example.weatec.ui.component.AppTextField
@@ -39,6 +42,10 @@ fun LoginScreen(
     navigateToDashboard: () -> Unit,
     navigateToForgotPasswordScreen: () -> Unit
 ) {
+
+    val email = remember { mutableStateOf("") }
+    val password = remember { mutableStateOf("") }
+
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -58,18 +65,20 @@ fun LoginScreen(
 
             AppTextField(
                 modifier = Modifier.fillMaxWidth(),
-                callBack = { newValue -> },
-                placeHolderText = "Email",
-                value = ""
+                onValueChange = { email.value = it },
+                placeholder = "Email",
+                value = email.value
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))
 
             AppTextField(
                 modifier = Modifier.fillMaxWidth(),
-                callBack = { newValue -> },
-                placeHolderText = "Password",
-                value = ""
+                onValueChange = { password.value = it },
+                placeholder = "Password",
+                value = password.value,
+                keyboardType = KeyboardType.Password,
+                isPassword = true
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_20)))

@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +58,7 @@ import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.ui.component.AppFilledButton
+import com.example.weatec.ui.component.AppTextButton
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -151,19 +153,12 @@ private fun CommentsHeaderView() {
                     color = MaterialTheme.colorScheme.onSurface
                 )
             )
-            TextButton({
 
-            }) {
-                Text(
-                    stringResource(id = R.string.view_more), style = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center,
-                        color = LocalColors.current.tabItemSelected
-                    )
-                )
-            }
+            AppTextButton(
+                text = stringResource(id = R.string.view_more),
+                onClick = {  }
+            )
+
         }
 
     }

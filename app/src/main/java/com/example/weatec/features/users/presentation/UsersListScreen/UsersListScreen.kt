@@ -14,18 +14,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
@@ -34,9 +40,12 @@ import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ColoredLabel
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.features.incidents.data.User
+import com.example.weatec.features.users.presentation.component.IconAndTextRow
 import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun UsersListScreen(
@@ -130,7 +139,10 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
+                .padding(
+                    vertical = 2.dp,
+                  horizontal =  dimensionResource(R.dimen.padding_cards_content)
+                ),
         ) {
             IconAndTextRow(
                 "Jonathan",
@@ -172,54 +184,19 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
     }
 }
 
+
+
+@Preview(showBackground = true)
 @Composable
-fun IconAndTextRow(
-    text: String,
-    icon: Painter,
-    rightView: (@Composable () -> Unit)? = null,
-    showDivider: Boolean = true
-) {
-    Box(
-        modifier = Modifier
-            .height(35.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconWithText(
-                text,
-                icon
-            )
-            if (rightView != null) {
-                rightView()
-            }
-        }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier
-                    .padding(horizontal = 2.dp)
-                    .align(Alignment.BottomStart),
-                color = LocalColors.current.horizontalDivider,
-                thickness = 1.0.dp
-            )
+private fun GreetingPreview() {
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val drawerController = remember(drawerState, scope) {
+        DrawerController(drawerState, scope)
+    }
+    WeatecTheme {
+        CompositionLocalProvider(LocalDrawerController provides drawerController) {
+            UsersListScreen(onFilterClick =  {}, onAddClick =  {})
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//private fun GreetingPreview() {
-//    val drawerState = rememberDrawerState(DrawerValue.Closed)
-//    val scope = rememberCoroutineScope()
-//    val drawerController = remember(drawerState, scope) {
-//        DrawerController(drawerState, scope)
-//    }
-//    WeatecTheme {
-//        CompositionLocalProvider(LocalDrawerController provides drawerController) {
-//            UsersListScreen(UsersListViewModel(UsersFilterViewModel())) {}
-//        }
-//    }
-//}

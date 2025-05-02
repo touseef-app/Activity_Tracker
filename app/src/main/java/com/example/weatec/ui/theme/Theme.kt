@@ -15,13 +15,23 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.example.weatec.ui.theme.Neutral100
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Primary70,
+    primary = Primary70, // main dark blue
     secondary = Primary20,
-    tertiary = Neutral100,
-    surface = Neutral0,
-    onSurface = Neutral70
+    tertiary = Neutral100, //
+
+    onSurface = Neutral100,
+    onBackground =  Neutral100,
+    onSurfaceVariant = Neutral100,
+
+    primaryContainer = Primary20, // medium blue for container
+    secondaryContainer = Primary10,// light blue for container
+    tertiaryContainer = Primary80,  // dashboard top header bg for now . deal conflict later
+    background = Neutral0, // background for screens
+    surface = Neutral0, // makes tab bar white
+    surfaceContainerLow = Neutral0 // Elevated Card bg
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -29,11 +39,13 @@ private val LightColorScheme = lightColorScheme(
     secondary = Primary20,
     tertiary = Neutral100, //
 
+    onSurface = Neutral100,
+    onBackground =  Neutral100,
+    onSurfaceVariant = Neutral100,
+
     primaryContainer = Primary20, // medium blue for container
     secondaryContainer = Primary10,// light blue for container
     tertiaryContainer = Primary80,  // dashboard top header bg for now . deal conflict later
-
-//    onSurface = Neutral70, -------- >conflict
 
     background = Neutral0, // background for screens
     surface = Neutral0, // makes tab bar white

@@ -1,32 +1,42 @@
 package com.example.weatec.features.users.presentation.AssignContactScreen
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.presentation.AppCheckbox
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.users.presentation.AddUserScreen.AddUserScreen
+import com.example.weatec.features.incidents.data.User
+import com.example.weatec.features.users.presentation.component.IconAndTextRow
 import com.example.weatec.ui.component.AppFilledButton
 import com.example.weatec.ui.component.AppOutlinedFilledButton
 import com.example.weatec.ui.theme.WeatecTheme
@@ -38,6 +48,9 @@ fun AssignContactScreen(
     contactLabel: String,
     onBackClick: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val selectedUser = remember { mutableStateOf("") }
+
     Column(
         modifier = Modifier
             .fillMaxHeight()
@@ -53,6 +66,7 @@ fun AssignContactScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(dimensionResource(R.dimen.padding_screens)),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
@@ -70,9 +84,24 @@ fun AssignContactScreen(
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
 
+                item {}
+
+                val users = viewModel.users.value
+                items(users) { item ->
+                    ContactInfoCard(item, selectedUser.value == item.name) {
+                        if (selectedUser.value != item.name) {
+                            selectedUser.value = item.name
+                        } else {
+                            selectedUser.value = ""
+                        }
+                    }
+                }
+
+                item {}
             }
 
             Row(
+                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_between_content)),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
                 AppOutlinedFilledButton(
@@ -84,8 +113,73 @@ fun AssignContactScreen(
                 AppFilledButton(
                     text = "OK", modifier = Modifier.weight(1f)
                 ) {
-
+                    if (selectedUser.value.isEmpty()) {
+                        Toast.makeText(context, "Please select a contact first", Toast.LENGTH_SHORT).show()
+                        return@AppFilledButton
+                    }
+                    onBackClick()
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
+
+    CustomElevatedCard(
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    vertical = 2.dp,
+                    horizontal =  dimensionResource(R.dimen.padding_cards_content)
+                ),
+        ) {
+            IconAndTextRow(
+                user.name,
+                painterResource(R.drawable.ic_name),
+                rightView = {
+                    AppCheckbox(selected, { })
+                }
+            )
+
+            IconAndTextRow(
+                "Tech Support One LLC",
+                painterResource(R.drawable.ic_company)
+            )
+
+            IconAndTextRow(
+                "mountainview1@weatec.com",
+                painterResource(R.drawable.ic_email),
+            )
+
+            IconAndTextRow(
+                "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535",
+                painterResource(R.drawable.ic_location),
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(35.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconWithText(
+                    "(717)723-8903",
+                    painterResource(R.drawable.ic_call)
+                )
+                VerticalDivider(
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                IconWithText(
+                    "(717)723-8903",
+                    painterResource(R.drawable.ic_call)
+                )
             }
         }
     }

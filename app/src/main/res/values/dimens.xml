@@ -8,7 +8,7 @@
     <dimen name="text_filed_padding_bottom">12dp</dimen>
     <dimen name="icon_size">16dp</dimen>
 
-    <dimen name="padding_horizontal_buttons">10dp</dimen> // padding berween 2 horizontal buttons
+    <dimen name="padding_horizontal_buttons">10dp</dimen> // padding between 2 horizontal buttons
     <dimen name="padding_between_content">20dp</dimen> // padding between content sections in screens
     <dimen name="padding_screens">20dp</dimen> // screens horizontal padding
     <dimen name="padding_between_form_components">12dp</dimen> // form textfields between padding
@@ -26,11 +26,10 @@
     <dimen name="padding_30">30dp</dimen>
 
 
-    <!-- Onboarding -->
-    <dimen name="login_margin_top">46dp</dimen>
+    <dimen name="screen_margin_large">46dp</dimen>
+    <dimen name="login_logo_margin_top">100dp</dimen>
     <dimen name="login_vertical_padding">40dp</dimen>
 
-    <!-- home -->
     <dimen name="profile_image_size">60dp</dimen>
     <dimen name="text_field_height_large">180dp</dimen>
     <dimen name="bottom_bar_icon_size">18dp</dimen>

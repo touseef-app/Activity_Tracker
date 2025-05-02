@@ -22,7 +22,6 @@
     <string name="user_name">"User Name"</string>
     <string name="company_name">"Company Name"</string>
     <string name="user_type">"User Type"</string>
-    <string name="email">"Email"</string>
     <string name="address">"Address"</string>
     <string name="state">"State"</string>
     <string name="city">"City"</string>
@@ -58,4 +57,8 @@
     <string name="reset_password">Reset Password</string>
     <string name="reenter_password">Re-enter Password</string>
     <string name="password">Password</string>
+    <string name="email">Email</string>
+    <string name="username">Username</string>
+    <string name="select_a_recovery_option">Select a recovery option</string>
+    <string name="select_a_phone">Select a phone</string>
 </resources>

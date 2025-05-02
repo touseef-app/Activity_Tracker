@@ -42,7 +42,7 @@ fun NavBar(
     Column(
         modifier = Modifier
             .height(50.dp)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
@@ -53,7 +53,7 @@ fun NavBar(
         ) {
             IconButton(
                 onLeftClick,
-                modifier = Modifier.padding(start = 8.dp).size(30.dp)
+                modifier = Modifier.size(30.dp)
             ) {
                 Icon(
                     painter = leftIcon,

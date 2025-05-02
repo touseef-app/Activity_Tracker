@@ -29,4 +29,8 @@
     <string name="reset_password">Reset Password</string>
     <string name="reenter_password">Re-enter Password</string>
     <string name="password">Password</string>
+    <string name="email">Email</string>
+    <string name="username">Username</string>
+    <string name="select_a_recovery_option">Select a recovery option</string>
+    <string name="select_a_phone">Select a phone</string>
 </resources>

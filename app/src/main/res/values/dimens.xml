@@ -20,11 +20,10 @@
     <dimen name="padding_30">30dp</dimen>
 
 
-    <!-- Onboarding -->
-    <dimen name="login_margin_top">46dp</dimen>
+    <dimen name="screen_margin_large">46dp</dimen>
+    <dimen name="login_logo_margin_top">100dp</dimen>
     <dimen name="login_vertical_padding">40dp</dimen>
 
-    <!-- home -->
     <dimen name="profile_image_size">60dp</dimen>
     <dimen name="text_field_height_large">180dp</dimen>
     <dimen name="bottom_bar_icon_size">18dp</dimen>

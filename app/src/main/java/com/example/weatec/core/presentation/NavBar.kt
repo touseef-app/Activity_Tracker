@@ -69,7 +69,7 @@ fun NavBar(
                     style = TextStyle(
                         fontFamily = primaryFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 )

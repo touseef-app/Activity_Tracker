@@ -17,17 +17,6 @@ class PersonalInformationViewModel @Inject constructor(
     var zipCode = mutableStateOf("")
     var primaryPhone = mutableStateOf("")
     var secondaryPhone = mutableStateOf("")
-    var userType = mutableStateOf("")
-    var userName = mutableStateOf("")
-    var password = mutableStateOf("")
-    var lastLogins = mutableStateOf("")
 
-//    var billableDevicesCount = mutableStateOf("")
-//    var congregation = mutableStateOf("")
-//    var wmrcGroup = mutableStateOf("")
-//    var note = mutableStateOf("")
-//    var tempDivisionAccess = mutableStateOf("")
-//
-//    var autoDeviceBilling = mutableStateOf(false)
 
 }

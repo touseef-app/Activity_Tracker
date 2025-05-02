@@ -7,7 +7,6 @@ import javax.inject.Inject
 class LoginInformationViewModel @Inject constructor(
 ) : ViewModel() {
 
-    var state = mutableStateOf("")
     var userType = mutableStateOf("")
     var userName = mutableStateOf("")
     var password = mutableStateOf("")

@@ -8,6 +8,12 @@
     <dimen name="text_filed_padding_bottom">12dp</dimen>
     <dimen name="icon_size">16dp</dimen>
 
+    <dimen name="padding_horizontal_buttons">10dp</dimen> // padding berween 2 horizontal buttons
+    <dimen name="padding_between_content">20dp</dimen> // padding between content sections in screens
+    <dimen name="padding_screens">20dp</dimen> // screens horizontal padding
+    <dimen name="padding_between_form_components">12dp</dimen> // form textfields between padding
+    <dimen name="padding_cards_content">10dp</dimen> // screens horizontal padding
+
     <dimen name="padding_2">2dp</dimen>
     <dimen name="padding_4">4dp</dimen>
     <dimen name="padding_5">5dp</dimen>

@@ -1,7 +1,5 @@
 package com.example.weatec.navigation.tabs
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +47,7 @@ import com.example.weatec.features.dashboard.navigation.DashboardScreen
 import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
-import com.example.weatec.features.dashboard.navigation.usersNavGraph
+import com.example.weatec.features.users.navigation.usersNavGraph
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 

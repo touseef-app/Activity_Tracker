@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,8 +50,8 @@ fun OpenIncidentsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxHeight()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .padding(dimensionResource(R.dimen.padding_screens)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
             val commentsList = viewModel.users.value
             items(commentsList) { item ->
@@ -60,7 +61,7 @@ fun OpenIncidentsScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.padding(20.dp))
+                Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_between_content)))
             }
         }
 
@@ -76,7 +77,7 @@ private fun IncidentRow(onClick: () -> Unit) {
     ) {
         Row(
             modifier = Modifier
-                .padding(8.dp)
+                .padding(dimensionResource(R.dimen.padding_cards_content))
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically

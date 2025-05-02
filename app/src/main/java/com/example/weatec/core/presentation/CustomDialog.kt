@@ -67,7 +67,7 @@ fun CustomDialog(
             }
             Row(
                 modifier = Modifier.padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
                 if (!secondaryButtonTitle.isEmpty()) {
                     AppOutlinedFilledButton(

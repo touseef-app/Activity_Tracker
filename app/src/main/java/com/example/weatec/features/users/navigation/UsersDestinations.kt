@@ -10,3 +10,5 @@ import kotlinx.serialization.Serializable
 @Serializable object UsersFilterScreen
 
 @Serializable object AddUserScreen
+
+@Serializable data class AssignContactScreen(val contactLabel: String)

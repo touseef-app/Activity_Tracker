@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -31,8 +32,8 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
             Text(
                 stringResource(R.string.login_info),
@@ -53,6 +54,7 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
                 value = viewModel.password.value,
                 onValueChange = { viewModel.password.value = it },
                 placeholder = stringResource(R.string.password),
+                isPassword = true
             )
 
             Row(
@@ -76,6 +78,7 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
                 value = viewModel.confirmPassword.value,
                 onValueChange = { viewModel.confirmPassword.value = it },
                 placeholder = stringResource(R.string.confirm_password),
+                isPassword = true
             )
 
             val userTypes = UserType.entries.map { it.name }
@@ -87,8 +90,8 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
             )
 
             FormTextField(
-                value = viewModel.password.value,
-                onValueChange = { viewModel.password.value = it },
+                value = "",
+                onValueChange = {  },
                 placeholder = stringResource(R.string.logins_last_30_days),
                 isEnabled = false
             )

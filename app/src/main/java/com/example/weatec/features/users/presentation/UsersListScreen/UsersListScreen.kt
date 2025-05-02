@@ -94,29 +94,15 @@ fun UsersListScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-//                    OutlinedButton(
-//                        "Add User",
-//                        modifier = Modifier
-//                            .height(35.dp)
-//                            .background(MaterialTheme.colorScheme.secondaryContainer),
-//                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-//                        shape = RoundedCornerShape(10.dp),
-//                        style = TextStyle(
-//                            fontSize = 14.sp
-//                        )
-//                    ) {
-//
-//                    }
                 }
             }
         )
 
         LazyColumn(
-//            state = scrollState,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = dimensionResource(R.dimen.padding_20)),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
             item {
                 Spacer(modifier = Modifier.padding(1.dp))
@@ -130,7 +116,7 @@ fun UsersListScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.padding(20.dp))
+                Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_between_content)))
             }
         }
     }
@@ -144,7 +130,7 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
         ) {
             IconAndTextRow(
                 "Jonathan",

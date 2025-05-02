@@ -1,19 +1,21 @@
-package com.example.weatec.features.dashboard.navigation
+package com.example.weatec.features.users.navigation
 
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
+import com.example.weatec.features.dashboard.navigation.AddUserScreen
+import com.example.weatec.features.dashboard.navigation.AssignContactScreen
+import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
+import com.example.weatec.features.dashboard.navigation.UsersGraph
+import com.example.weatec.features.dashboard.navigation.UsersListScreen
 import com.example.weatec.features.users.presentation.AddUserScreen.AddUserScreen
+import com.example.weatec.features.users.presentation.AssignContactScreen.AssignContactScreen
 import com.example.weatec.features.users.presentation.UsersFilterScreen.UsersFilterScreen
 import com.example.weatec.features.users.presentation.UsersListScreen.UsersListScreen
 import com.example.weatec.features.users.presentation.UsersListScreen.UsersListViewModel
@@ -62,7 +64,25 @@ fun NavGraphBuilder.usersNavGraph(
             AddUserScreen(
                 onBackClick = {
                     navController.popBackStack()
-                })
+                },
+                onAssignContactClick = { label ->
+                    navController.navigate(
+                        AssignContactScreen(
+                            contactLabel = label
+                        )
+                    )
+                }
+            )
+        }
+
+        composable<AssignContactScreen> { backStackEntry ->
+            val obj: AssignContactScreen = backStackEntry.toRoute()
+            AssignContactScreen(
+                contactLabel = obj.contactLabel,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
         }
     }
 

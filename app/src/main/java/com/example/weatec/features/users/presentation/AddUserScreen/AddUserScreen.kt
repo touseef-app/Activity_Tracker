@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.AddUserScreen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +42,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun AddUserScreen(
     viewModel: AddUserViewModel = hiltViewModel(),
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onAssignContactClick: (String) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -55,31 +57,30 @@ fun AddUserScreen(
         })
 
         LazyColumn(
-//            state = scrollState,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = dimensionResource(R.dimen.padding_20)),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
             item {
                 Spacer(modifier = Modifier.height(0.dp))
             }
 
-//            item {
-//                PersonalInformation(PersonalInformationViewModel())
-//            }
-
             item {
-                LoginInformation(LoginInformationViewModel())
+                PersonalInformation(viewModel.personalInfoViewModel)
             }
 
             item {
-                OtherInformation(OtherInformationViewModel())
+                LoginInformation(viewModel.loginInfoViewModel)
             }
 
             item {
-                ContactsList()
+                OtherInformation(viewModel.otherInfoViewModel)
+            }
+
+            item {
+                ContactsList(onAssignContactClick)
             }
 
             item {
@@ -92,19 +93,18 @@ fun AddUserScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_20)))
+                Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)))
             }
         }
     }
 }
 
 @Composable
-private fun ContactsList() {
+private fun ContactsList(onAssignContactClick: (String) -> Unit) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
     ) {
         Text(
             stringResource(R.string.contacts),
@@ -116,22 +116,22 @@ private fun ContactsList() {
             )
         )
 
-        ContactsListRow("Primary*")
-        ContactsListRow("Secondary")
-        ContactsListRow("Home Deacon")
-        ContactsListRow("WMRC")
-        ContactsListRow("Weatec Deacon")
-        ContactsListRow("Bill Contacts")
+        ContactsListRow("Primary*", onAssignContactClick)
+        ContactsListRow("Secondary", onAssignContactClick)
+        ContactsListRow("Home Deacon", onAssignContactClick)
+        ContactsListRow("WMRC", onAssignContactClick)
+        ContactsListRow("Weatec Deacon", onAssignContactClick)
+        ContactsListRow("Bill Contacts", onAssignContactClick)
 
     }
 }
 
 @Composable
-private fun ContactsListRow(text: String) {
-    CustomElevatedCard {
+private fun ContactsListRow(text: String, onAssignContactClick: (String) -> Unit) {
+    CustomElevatedCard{
         Row(
             modifier = Modifier
-                .padding(8.dp)
+                .padding(dimensionResource(R.dimen.padding_cards_content))
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -152,7 +152,7 @@ private fun ContactsListRow(text: String) {
                     fontSize = 12.sp
                 )
             ) {
-
+                onAssignContactClick(text)
             }
         }
     }

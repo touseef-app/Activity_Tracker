@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,7 +39,7 @@ fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilter
         onCloseClick =  onCloseClick
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
             AppTextField(
@@ -64,7 +65,7 @@ fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilter
                 options = userTypes,
                 selectedOption = selectedUserType.value,
                 onOptionSelected = { selectedUserType.value = it },
-                label = stringResource(R.string.user_type)+ ":",
+                label = stringResource(R.string.user_type) + ":",
                 borderColor = LocalColors.current.dialogColor,
                 textStyle = TextStyle(
                     color = LocalColors.current.dialogColor

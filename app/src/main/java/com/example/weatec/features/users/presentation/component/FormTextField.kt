@@ -14,7 +14,8 @@ fun FormTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isEnabled: (Boolean) = true
+    isEnabled: (Boolean) = true,
+    isPassword: Boolean = false,
 ) {
     AppTextField(
         value = value,
@@ -29,7 +30,8 @@ fun FormTextField(
             fontSize = 10.sp
         ),
         modifier = modifier,
-        isEnabled = isEnabled
+        isEnabled = isEnabled,
+        isPassword = isPassword
     )
 
 }

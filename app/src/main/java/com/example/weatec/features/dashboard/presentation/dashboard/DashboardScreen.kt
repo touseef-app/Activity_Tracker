@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -100,8 +101,8 @@ fun DashboardScreen(
             }
 
             LazyColumn(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
                 item {
                     IncidentOptions()
@@ -129,7 +130,7 @@ fun DashboardScreen(
                 }
 
                 item {
-                    Spacer(modifier = Modifier.padding(20.dp))
+                    Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_between_content)))
                 }
             }
         }
@@ -156,7 +157,7 @@ private fun CommentsHeaderView() {
 
             AppTextButton(
                 text = stringResource(id = R.string.view_more),
-                onClick = {  }
+                onClick = { }
             )
 
         }
@@ -168,7 +169,8 @@ private fun CommentsHeaderView() {
 private fun CommentCard(text: String) {
     CustomElevatedCard {
         Column(
-            modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_cards_content))
         ) {
             Text(
                 text,
@@ -276,7 +278,8 @@ private fun IncidentOptions() {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp),
+//                .padding(top = 8.dp)
+            ,
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             ButtonWithBadge(stringResource(id = R.string.waiting_wmrc), R.drawable.dash_wmrc) {
@@ -353,61 +356,54 @@ private fun ButtonWithBadge(
 
 @Composable
 private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
-//    Column(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .border(
-//                0.25.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(12.dp)
-//            )
-//            .clip(RoundedCornerShape(12.dp))
-//            .background(MaterialTheme.colorScheme.tertiary),
-//    )
     ElevatedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
         ),
     ) {
-        Text(
-            stringResource(id = R.string.unreviewed_incident_reports), style = TextStyle(
-                fontFamily = primaryFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.primary
-            ), modifier = Modifier
-                .padding(horizontal = 10.dp)
-                .padding(top = 10.dp)
-        )
-        Row(
-            modifier = Modifier.padding(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_cards_content))
         ) {
-
-            AppDropdown(
-                options = viewModel.incidentReportOptions.value,
-                selectedOption = viewModel.incidentReportOption.value,
-                onOptionSelected = { viewModel.incidentReportOption.value = it },
-                placeholder = stringResource(id = R.string.select_placeholder),
-                modifier = Modifier.weight(1f),
-                height = 40.dp,
-                borderColor = MaterialTheme.colorScheme.primary,
-                backgroundColor = Color.Transparent,
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 12.sp
-                ),
-                placeholderTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 12.sp
-                ),
+            Text(
+                stringResource(id = R.string.unreviewed_incident_reports), style = TextStyle(
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary
+                ), modifier = Modifier
             )
-
-            ActionButton(
-                stringResource(id = R.string.view_reports),
-                MaterialTheme.colorScheme.primaryContainer,
-                !viewModel.incidentReportOption.value.isEmpty()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                viewModel.onViewReportClick()
+
+                AppDropdown(
+                    options = viewModel.incidentReportOptions.value,
+                    selectedOption = viewModel.incidentReportOption.value,
+                    onOptionSelected = { viewModel.incidentReportOption.value = it },
+                    placeholder = stringResource(id = R.string.select_placeholder),
+                    modifier = Modifier.weight(1f),
+                    height = 40.dp,
+                    borderColor = MaterialTheme.colorScheme.primary,
+                    backgroundColor = Color.Transparent,
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 12.sp
+                    ),
+                    placeholderTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 12.sp
+                    ),
+                )
+
+                ActionButton(
+                    stringResource(id = R.string.view_reports),
+                    MaterialTheme.colorScheme.primaryContainer,
+                    !viewModel.incidentReportOption.value.isEmpty()
+                ) {
+                    viewModel.onViewReportClick()
+                }
             }
         }
     }

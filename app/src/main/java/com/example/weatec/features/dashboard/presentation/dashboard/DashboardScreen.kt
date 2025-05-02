@@ -79,9 +79,7 @@ fun DashboardScreen(
                 .height(statusBarHeight)
                 .background(MaterialTheme.colorScheme.tertiaryContainer)
         )
-        Column(
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
+        Column {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -104,6 +102,9 @@ fun DashboardScreen(
                 modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_screens)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
+                item {
+                    Spacer(modifier = Modifier.padding(0.dp))
+                }
                 item {
                     IncidentOptions()
                 }

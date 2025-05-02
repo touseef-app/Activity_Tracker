@@ -105,7 +105,7 @@ fun UsersListScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
             item {
-                Spacer(modifier = Modifier.padding(1.dp))
+                Spacer(modifier = Modifier.padding(0.dp))
             }
 
             val users = viewModel.users.value

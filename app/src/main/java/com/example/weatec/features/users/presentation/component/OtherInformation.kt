@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppCheckbox
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -48,15 +50,15 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
             ) {
                 FormDropdown(
                     listOf("asd", "asd"),
-                    value = viewModel.congregation.value,
-                    onValueChange = { viewModel.congregation.value = it },
+                    selectedOption = viewModel.congregation.value,
+                    onOptionSelected = { viewModel.congregation.value = it },
                     placeholder = stringResource(R.string.congregation),
                     modifier = Modifier.weight(1f)
                 )
                 FormDropdown(
                     listOf("asd", "asd"),
-                    value = viewModel.wmrcGroup.value,
-                    onValueChange = { viewModel.wmrcGroup.value = it },
+                    selectedOption = viewModel.wmrcGroup.value,
+                    onOptionSelected = { viewModel.wmrcGroup.value = it },
                     placeholder = stringResource(R.string.wmrc_group),
                     modifier = Modifier.weight(1f)
                 )
@@ -64,8 +66,8 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
 
             FormDropdown(
                 listOf("asd", "asd"),
-                value = viewModel.tempDivisionAccess.value,
-                onValueChange = { viewModel.tempDivisionAccess.value = it },
+                selectedOption = viewModel.tempDivisionAccess.value,
+                onOptionSelected = { viewModel.tempDivisionAccess.value = it },
                 placeholder = stringResource(R.string.temp_division_access),
             )
 

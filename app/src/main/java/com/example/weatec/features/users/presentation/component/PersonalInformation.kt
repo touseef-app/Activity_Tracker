@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -89,8 +91,8 @@ fun PersonalInformation(viewModel: PersonalInformationViewModel) {
 
             FormDropdown(
                 listOf("asd", "asd"),
-                value = viewModel.state.value,
-                onValueChange = { viewModel.state.value = it },
+                selectedOption = viewModel.state.value,
+                onOptionSelected = { viewModel.state.value = it },
                 placeholder = stringResource(R.string.state),
             )
 

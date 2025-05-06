@@ -1,4 +1,4 @@
-package com.example.weatec.features.users.presentation.component
+package com.example.weatec.core.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,17 +11,19 @@ import com.example.weatec.ui.component.AppDropdown
 @Composable
 fun FormDropdown(
     options: List<String>,
-    placeholder: String,
-    value: String,
-    onValueChange: (String) -> Unit,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit,
+    placeholder: String = "",
     modifier: Modifier = Modifier,
+    label: String? = null,
 ) {
 
     AppDropdown(
         options = options,
-        selectedOption = value,
-        onOptionSelected = onValueChange,
+        selectedOption = selectedOption,
+        onOptionSelected = onOptionSelected,
         placeholder = placeholder,
+        label = label,
         height = 30.dp,
         borderColor = Color(0xFF717171),
         textStyle = TextStyle(

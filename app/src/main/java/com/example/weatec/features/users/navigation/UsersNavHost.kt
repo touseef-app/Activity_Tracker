@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.features.devices.navigation.AddDeviceToUserScreen
 import com.example.weatec.features.dashboard.navigation.AddUserScreen
 import com.example.weatec.features.dashboard.navigation.AssignContactScreen
 import com.example.weatec.features.dashboard.navigation.EditUserScreen
@@ -16,6 +17,7 @@ import com.example.weatec.features.dashboard.navigation.NewContactScreen
 import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
 import com.example.weatec.features.dashboard.navigation.UsersGraph
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
+import com.example.weatec.features.devices.presentation.AddDeviceToUser.AddDeviceToUserScreen
 import com.example.weatec.features.users.presentation.AddUserScreen.AddUserScreen
 import com.example.weatec.features.users.presentation.AssignContactScreen.AssignContactScreen
 import com.example.weatec.features.users.presentation.EditUserScreen.EditUserScreen
@@ -106,8 +108,21 @@ fun NavGraphBuilder.usersNavGraph(
             EditUserScreen(
                 onBackClick = {
                     navController.popBackStack()
+                },
+                onAddDeviceToUserClick = {
+                    navController.navigate(AddDeviceToUserScreen)
                 }
             )
+        }
+
+        dialog<AddDeviceToUserScreen>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false, dismissOnClickOutside = false
+            )
+        ) { backStackEntry ->
+            AddDeviceToUserScreen(onCloseClick = {
+                navController.popBackStack()
+            })
         }
     }
 

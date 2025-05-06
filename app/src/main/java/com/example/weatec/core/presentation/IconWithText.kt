@@ -28,20 +28,22 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun IconWithText(text: String, icon: Painter) {
+fun IconWithText(text: String, icon: Painter?) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Icon(
-            painter = icon,
-            contentDescription = "Drawer",
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .width(15.dp)
-                .height(15.dp)
+        if (icon != null) {
+            Icon(
+                painter = icon,
+                contentDescription = "Drawer",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .width(15.dp)
+                    .height(15.dp)
 
-        )
+            )
+        }
         Text(
             text,
             style = TextStyle(

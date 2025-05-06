@@ -35,6 +35,8 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.presentation.UserDevices.UserDevicesList
 import com.example.weatec.features.users.presentation.component.LoginInformation
 import com.example.weatec.features.users.presentation.component.LoginInformationViewModel
 import com.example.weatec.features.users.presentation.component.OtherInformation
@@ -46,7 +48,8 @@ import com.example.weatec.ui.theme.WeatecTheme
 @Composable
 fun EditUserScreen(
     viewModel: EditUserViewModel = hiltViewModel(),
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onAddDeviceToUserClick: () -> Unit = {}
 ) {
 
     var selectedTab by remember { mutableStateOf<TabInfo>(TabInfo.UserProfile) }
@@ -65,7 +68,7 @@ fun EditUserScreen(
         Column(
             modifier = Modifier
                 .padding(dimensionResource(R.dimen.padding_screens)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             TabView(
                 listOf(
@@ -84,7 +87,14 @@ fun EditUserScreen(
                 when (selectedTab) {
                     TabInfo.UserProfile -> UserProfile(viewModel)
                     TabInfo.Contacts -> Box {}
-                    TabInfo.Devices -> Box {}
+                    TabInfo.Devices -> UserDevicesList(
+                        listOf(
+                            Device("Ernest G. Martion", "Online"),
+                            Device("Ernest G. Martion", "Offline"),
+                            Device("Ernest G. Martion", "Online"),
+                        ),
+                        onAddDeviceToUserClick
+                    )
                     TabInfo.DirectoryLogins -> Box {}
                     TabInfo.RulesForUser -> Box {}
                 }
@@ -100,6 +110,8 @@ private fun UserProfile(viewModel: EditUserViewModel) {
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
     ) {
+
+        item {}
 
         item {
             PersonalInformation(viewModel.personalInfoViewModel)

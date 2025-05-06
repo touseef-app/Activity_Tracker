@@ -28,12 +28,14 @@ import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun IconAndTextRow(
+    modifier: Modifier = Modifier,
     text: String,
-    icon: Painter,
+    icon: Painter?,
     rightView: (@Composable () -> Unit)? = null,
     showDivider: Boolean = true
 ) {
     Box(
+        modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -72,21 +74,21 @@ private fun GreetingPreview() {
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             IconAndTextRow(
-                "40 Sportsman Lane Velit qui veli",
-                painterResource(R.drawable.ic_email),
+                text = "40 Sportsman Lane Velit qui veli",
+                icon = painterResource(R.drawable.ic_email),
             )
 
             IconAndTextRow(
-                "40 Sportsman Lane Velit qui veli",
-                painterResource(R.drawable.ic_email),
+                text = "40 Sportsman Lane Velit qui veli",
+                icon = painterResource(R.drawable.ic_email),
                 rightView = {
                     ColoredLabel("Admin", ColorType.Green)
                 }
             )
 
             IconAndTextRow(
-                "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535",
-                painterResource(R.drawable.ic_email),
+                text = "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535",
+                icon = painterResource(R.drawable.ic_email),
             )
         }
     }

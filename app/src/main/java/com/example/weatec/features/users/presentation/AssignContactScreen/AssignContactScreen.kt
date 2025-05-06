@@ -140,26 +140,26 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
                 ),
         ) {
             IconAndTextRow(
-                user.name,
-                painterResource(R.drawable.ic_name),
+                text = user.name,
+                icon = painterResource(R.drawable.ic_name),
                 rightView = {
                     AppCheckbox(selected, { onClick() })
                 }
             )
 
             IconAndTextRow(
-                "Tech Support One LLC",
-                painterResource(R.drawable.ic_company)
+                text = "Tech Support One LLC",
+                icon = painterResource(R.drawable.ic_company)
             )
 
             IconAndTextRow(
-                "mountainview1@weatec.com",
-                painterResource(R.drawable.ic_email),
+                text = "mountainview1@weatec.com",
+                icon = painterResource(R.drawable.ic_email),
             )
 
             IconAndTextRow(
-                "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535",
-                painterResource(R.drawable.ic_location),
+                text = "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535",
+                icon = painterResource(R.drawable.ic_location),
             )
 
             Row(

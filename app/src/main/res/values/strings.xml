@@ -15,6 +15,9 @@
     <string name="comments_header">User Comments</string>
     <string name="view_more">View More</string>
     <string name="open_incidents">Open Incidents</string>
+    <string name="users_devices">Users Devices</string>
+    <string name="ok">Ok</string>
+    <string name="cancel">Cancel</string>
 
     <string name="user_settings">User Settings</string>
     <string name="users">Users</string>
@@ -45,6 +48,11 @@
     <string name="add_contact">"Add Contact"</string>
     <string name="enter_new_contact">"Enter New Contact"</string>
     <string name="edit_user">"Edit User"</string>
+    <string name="select_devices_for_user">"Select the devices you wish to add to this user and click ok."</string>
+    <string name="device_name">"Device Name"</string>
+    <string name="device_source">"Device Source"</string>
+    <string name="device_platform">"Device Platform"</string>
+    <string name="device_assignment">"Device Assignment"</string>
 
     <string name="login">Login</string>
     <string name="forgot_password_button">Forgot Password?</string>

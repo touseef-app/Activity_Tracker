@@ -114,9 +114,7 @@ fun UsersListScreen(
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            item {
-                Spacer(modifier = Modifier.padding(0.dp))
-            }
+            item {}
 
             val users = viewModel.users.value
             items(users) { item ->
@@ -133,7 +131,7 @@ fun UsersListScreen(
 }
 
 @Composable
-fun UserInfoCard(user: User, onClick: () -> Unit) {
+private fun UserInfoCard(user: User, onClick: () -> Unit) {
     CustomElevatedCard(
         modifier = Modifier.clickable(onClick = onClick)
     ) {
@@ -146,19 +144,19 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
                 ),
         ) {
             IconAndTextRow(
-                "Jonathan",
-                painterResource(R.drawable.ic_name),
+                text = "Jonathan",
+                icon = painterResource(R.drawable.ic_name),
                 rightView = { ColoredLabel(user.type.name, user.type.color()) }
             )
 
             IconAndTextRow(
-                "Tech Support One LLC",
-                painterResource(R.drawable.ic_company)
+                text = "Tech Support One LLC",
+                icon = painterResource(R.drawable.ic_company)
             )
 
             IconAndTextRow(
-                "mountainview1@weatec.com",
-                painterResource(R.drawable.ic_email),
+                text = "mountainview1@weatec.com",
+                icon = painterResource(R.drawable.ic_email),
             )
 
             Row(

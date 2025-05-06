@@ -47,6 +47,7 @@ fun AssignContactScreen(
     viewModel: AssignContactScreenViewModel = hiltViewModel(),
     contactLabel: String,
     onBackClick: () -> Unit = {},
+    onAddNewClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val selectedUser = remember { mutableStateOf("") }
@@ -107,7 +108,7 @@ fun AssignContactScreen(
                 AppOutlinedFilledButton(
                     text = "New", modifier = Modifier.weight(1f)
                 ) {
-
+                    onAddNewClick()
                 }
 
                 AppFilledButton(
@@ -142,7 +143,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
                 user.name,
                 painterResource(R.drawable.ic_name),
                 rightView = {
-                    AppCheckbox(selected, { })
+                    AppCheckbox(selected, { onClick() })
                 }
             )
 

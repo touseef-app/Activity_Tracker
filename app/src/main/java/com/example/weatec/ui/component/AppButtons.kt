@@ -217,6 +217,7 @@ fun AppOutlinedFilledButton(
         contentColor = MaterialTheme.colorScheme.primary,
         containerColor = Color.Transparent,
     ),
+    textColor: Color = MaterialTheme.colorScheme.primary,
     border: BorderStroke? = BorderStroke(
         width = 2.dp,
         color = MaterialTheme.colorScheme.primary,
@@ -232,7 +233,7 @@ fun AppOutlinedFilledButton(
         content = {
             Text(
                 text = text,
-                color = MaterialTheme.colorScheme.primary,
+                color = textColor,
                 style = MaterialTheme.typography.headlineLarge
             )
         }

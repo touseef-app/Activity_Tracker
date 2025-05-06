@@ -50,6 +50,8 @@ private val LightColorScheme = lightColorScheme(
     background = Neutral0, // background for screens
     surface = Neutral0, // makes tab bar white
 
+    error = Color.Red, // for red buttons
+
 
 //    onSurface = Primary40,// tab bar label selected
 //    onSecondaryContainer = Primary40,// tab bar icon selected

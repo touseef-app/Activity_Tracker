@@ -11,11 +11,15 @@ import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.example.weatec.features.dashboard.navigation.AddUserScreen
 import com.example.weatec.features.dashboard.navigation.AssignContactScreen
+import com.example.weatec.features.dashboard.navigation.EditUserScreen
+import com.example.weatec.features.dashboard.navigation.NewContactScreen
 import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
 import com.example.weatec.features.dashboard.navigation.UsersGraph
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
 import com.example.weatec.features.users.presentation.AddUserScreen.AddUserScreen
 import com.example.weatec.features.users.presentation.AssignContactScreen.AssignContactScreen
+import com.example.weatec.features.users.presentation.EditUserScreen.EditUserScreen
+import com.example.weatec.features.users.presentation.NewContactScreen.NewContactScreen
 import com.example.weatec.features.users.presentation.UsersFilterScreen.UsersFilterScreen
 import com.example.weatec.features.users.presentation.UsersListScreen.UsersListScreen
 import com.example.weatec.features.users.presentation.UsersListScreen.UsersListViewModel
@@ -38,6 +42,8 @@ fun NavGraphBuilder.usersNavGraph(
                 navController.navigate(UsersFilterScreen)
             }, onAddClick = {
                 navController.navigate(AddUserScreen)
+            }, onUserClick = { user ->
+                navController.navigate(EditUserScreen)
             })
         }
 
@@ -82,6 +88,25 @@ fun NavGraphBuilder.usersNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
+                onAddNewClick = {
+                    navController.navigate(NewContactScreen)
+                }
+            )
+        }
+
+        composable<NewContactScreen> { backStackEntry ->
+            NewContactScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable<EditUserScreen> { backStackEntry ->
+            EditUserScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
             )
         }
     }

@@ -51,7 +51,8 @@ import com.example.weatec.ui.theme.WeatecTheme
 fun UsersListScreen(
     viewModel: UsersListViewModel = hiltViewModel(),
     onFilterClick: () -> Unit,
-    onAddClick: () -> Unit
+    onAddClick: () -> Unit,
+    onUserClick: (User) -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -120,7 +121,7 @@ fun UsersListScreen(
             val users = viewModel.users.value
             items(users) { item ->
                 UserInfoCard(item) {
-
+                    onUserClick(item)
                 }
             }
 
@@ -141,7 +142,7 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .padding(
                     vertical = 2.dp,
-                  horizontal =  dimensionResource(R.dimen.padding_cards_content)
+                    horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {
             IconAndTextRow(
@@ -185,7 +186,6 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
 }
 
 
-
 @Preview(showBackground = true)
 @Composable
 private fun GreetingPreview() {
@@ -196,7 +196,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            UsersListScreen(onFilterClick =  {}, onAddClick =  {})
+            UsersListScreen(onFilterClick = {}, onAddClick = {}, onUserClick = {})
         }
     }
 }

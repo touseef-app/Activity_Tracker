@@ -43,6 +43,8 @@
     <string name="contacts">"Contacts"</string>
     <string name="update">"Update"</string>
     <string name="add_contact">"Add Contact"</string>
+    <string name="enter_new_contact">"Enter New Contact"</string>
+    <string name="edit_user">"Edit User"</string>
 
     <string name="login">Login</string>
     <string name="forgot_password_button">Forgot Password?</string>
@@ -58,6 +60,7 @@
     <string name="reenter_password">Re-enter Password</string>
     <string name="password">Password</string>
     <string name="email">Email</string>
+    <string name="alternate_email">Alternate Email</string>
     <string name="username">Username</string>
     <string name="select_a_recovery_option">Select a recovery option</string>
     <string name="select_a_phone">Select a phone</string>

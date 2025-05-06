@@ -1,25 +1,19 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
-import androidx.annotation.DrawableRes
+import android.R.attr.text
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
@@ -28,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -50,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.ui.component.AppDropdown
 import com.example.weatec.ui.component.AppTextField
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -60,7 +54,6 @@ import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.ui.component.AppFilledButton
 import com.example.weatec.ui.component.AppTextButton
-import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -105,6 +98,7 @@ fun DashboardScreen(
                 item {
                     Spacer(modifier = Modifier.padding(0.dp))
                 }
+
                 item {
                     IncidentOptions()
                 }
@@ -279,77 +273,46 @@ private fun IncidentOptions() {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-//                .padding(top = 8.dp)
-            ,
-            horizontalArrangement = Arrangement.SpaceEvenly
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
         ) {
-            ButtonWithBadge(stringResource(id = R.string.waiting_wmrc), R.drawable.dash_wmrc) {
-
-            }
-            ButtonWithBadge(
-                stringResource(id = R.string.waiting_deacon), R.drawable.dash_deacon, badge = 1
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.waiting_wmrc),
+                icon = R.drawable.dash_wmrc
             ) {
 
             }
-            ButtonWithBadge(
-                stringResource(id = R.string.waiting_admin), R.drawable.dash_admin, badge = 10
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.waiting_deacon),
+                icon = R.drawable.dash_deacon,
+                badge = 1
             ) {
 
             }
-            ButtonWithBadge(
-                stringResource(id = R.string.unreviewed_flags), R.drawable.dash_flags, badge = 10
-            ) {
-
-            }
-            ButtonWithBadge(
-                stringResource(id = R.string.awaiting_comments),
-                R.drawable.dash_comments,
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.waiting_admin),
+                icon = R.drawable.dash_admin,
                 badge = 10
             ) {
 
             }
-        }
-    }
-}
-
-@Composable
-private fun ButtonWithBadge(
-    text: String, @DrawableRes icon: Int, badge: Int = 0, onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .padding(8.dp)
-            .clickable(onClick = onClick)
-    ) {
-        BadgedBox(
-            badge = {
-                if (badge > 0) {
-                    Badge(
-                        containerColor = Color.Red, contentColor = Color.White
-                    ) {
-                        Text("$badge")
-                    }
-                }
-            }) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.unreviewed_flags),
+                icon = R.drawable.dash_flags,
+                badge = 10
             ) {
 
-                Icon(
-                    painter = painterResource(id = icon),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(48.dp)
-                )
-                Text(
-                    text, textAlign = TextAlign.Center, style = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 8.sp,
-                        textAlign = TextAlign.Center,
-                    )
-                )
+            }
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.awaiting_comments),
+                icon = R.drawable.dash_comments,
+                badge = 10
+            ) {
+
             }
         }
     }

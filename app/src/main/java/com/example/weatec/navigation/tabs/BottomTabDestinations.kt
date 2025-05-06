@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import com.example.weatec.R
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
 import com.example.weatec.features.dashboard.navigation.UsersGraph
+import com.example.weatec.features.usage_record.navigation.UsageRecordGraph
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -38,10 +39,10 @@ sealed class BottomScreens<T>(
     )
 
     @Serializable
-    data object Usage : BottomScreens<DummyScreen2>(
+    data object Usage : BottomScreens<UsageRecordGraph>(
         name = "Usage",
         icon = R.drawable.tab_usage,
-        route = DummyScreen2
+        route = UsageRecordGraph
     )
 
     @Serializable

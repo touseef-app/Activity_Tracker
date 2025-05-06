@@ -47,6 +47,7 @@ import com.example.weatec.features.dashboard.navigation.DashboardScreen
 import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
+import com.example.weatec.features.usage_record.navigation.usageRecordNavGraph
 import com.example.weatec.features.users.navigation.usersNavGraph
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -115,6 +116,7 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
                 Text(BottomScreens.LocalIncidents.name)
             }
         }
+        usageRecordNavGraph(rootController, navController)
         composable<DummyScreen2> {
             Column(
                 modifier = Modifier.fillMaxSize(),

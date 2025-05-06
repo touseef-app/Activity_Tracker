@@ -1,7 +1,5 @@
 package com.example.weatec.ui.theme
 
-import android.R.attr.horizontalDivider
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +13,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.example.weatec.ui.theme.Neutral100
 
 private val DarkColorScheme = darkColorScheme(
     primary = Primary70, // main dark blue
@@ -31,7 +28,8 @@ private val DarkColorScheme = darkColorScheme(
     tertiaryContainer = Primary80,  // dashboard top header bg for now . deal conflict later
     background = Neutral0, // background for screens
     surface = Neutral0, // makes tab bar white
-    surfaceContainerLow = Neutral0 // Elevated Card bg
+    surfaceContainerLow = Neutral0, // Elevated Card bg
+    surfaceVariant = Neutral40, // grey text
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -56,7 +54,8 @@ private val LightColorScheme = lightColorScheme(
 //    onSurfaceVariant = Grey20,// tab un selected
 
 
-    surfaceContainerLow = Neutral0 // Elevated Card bg
+    surfaceContainerLow = Neutral0, // Elevated Card bg
+    surfaceVariant = Neutral40, // grey text
 
     /* Other default colors to override
     onPrimary = Color.White,

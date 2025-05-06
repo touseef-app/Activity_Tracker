@@ -1,9 +1,5 @@
 package com.example.weatec.features.auth.navigation
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -60,33 +56,3 @@ fun NavGraphBuilder.authNavGraph(
 
 }
 
-
-@Composable
-fun LoginScreen(onLoginSuccess: () -> Unit, onRegister: () -> Unit) {
-    Column {
-
-        Button({
-            onRegister()
-        }) {
-            Text("Register")
-        }
-
-        Button({
-            onLoginSuccess()
-        }) {
-            Text("Home after login")
-        }
-    }
-}
-
-@Composable
-fun RegisterScreen(onBack: () -> Unit) {
-    Column {
-
-        Button({
-            onBack()
-        }) {
-            Text("Back")
-        }
-    }
-}

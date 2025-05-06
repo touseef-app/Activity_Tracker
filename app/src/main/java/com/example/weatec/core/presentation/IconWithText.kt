@@ -28,7 +28,14 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun IconWithText(text: String, icon: Painter) {
+fun IconWithText(
+    text: String,
+    icon: Painter,
+    textStyle: TextStyle = TextStyle(
+        fontFamily = primaryFontFamily,
+        fontSize = 10.sp,
+    ),
+    ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top
@@ -44,10 +51,7 @@ fun IconWithText(text: String, icon: Painter) {
         )
         Text(
             text,
-            style = TextStyle(
-                fontFamily = primaryFontFamily,
-                fontSize = 10.sp,
-            ),
+            style = textStyle,
             modifier = Modifier
                 .padding(top = 1.5.dp)
         )

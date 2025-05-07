@@ -129,7 +129,7 @@ fun AssignContactScreen(
 fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
 
     CustomElevatedCard(
-        modifier = Modifier.clickable(onClick = onClick)
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier
@@ -148,19 +148,19 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
             )
 
             IconAndTextRow(
-                text = "Tech Support One LLC",
+                text = user.companyName,
                 icon = painterResource(R.drawable.ic_company),
                 showDivider = false
             )
 
             IconAndTextRow(
-                text = "mountainview1@weatec.com",
+                text = user.email,
                 icon = painterResource(R.drawable.ic_email),
                 showDivider = false
             )
 
             IconAndTextRow(
-                text = "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535",
+                text = user.location,
                 icon = painterResource(R.drawable.ic_location),
             )
 
@@ -172,7 +172,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconWithText(
-                    "(717)723-8903",
+                    user.primaryPhone,
                     painterResource(R.drawable.ic_call)
                 )
                 VerticalDivider(
@@ -180,7 +180,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.primary,
                 )
                 IconWithText(
-                    "(717)723-8903",
+                    user.secondaryPhone,
                     painterResource(R.drawable.ic_call)
                 )
             }

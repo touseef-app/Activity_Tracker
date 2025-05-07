@@ -128,7 +128,7 @@ fun UsersListScreen(
 @Composable
 private fun UserInfoCard(user: User, onClick: () -> Unit) {
     CustomElevatedCard(
-        modifier = Modifier.clickable(onClick = onClick)
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier
@@ -139,19 +139,19 @@ private fun UserInfoCard(user: User, onClick: () -> Unit) {
                 ),
         ) {
             IconAndTextRow(
-                text = "Jonathan",
+                text = user.name,
                 icon = painterResource(R.drawable.ic_name),
                 rightView = { ColoredLabel(user.type.name, user.type.color()) }
             )
 
             IconAndTextRow(
-                text = "Tech Support One LLC",
+                text = user.companyName,
                 icon = painterResource(R.drawable.ic_company),
                 showDivider = false
             )
 
             IconAndTextRow(
-                text = "mountainview1@weatec.com",
+                text = user.email,
                 icon = painterResource(R.drawable.ic_email),
             )
 
@@ -163,7 +163,7 @@ private fun UserInfoCard(user: User, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconWithText(
-                    "(717)723-8903",
+                    user.primaryPhone,
                     painterResource(R.drawable.ic_call)
                 )
                 VerticalDivider(
@@ -171,7 +171,7 @@ private fun UserInfoCard(user: User, onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.primary,
                 )
                 IconWithText(
-                    "(717)723-8903",
+                    user.secondaryPhone,
                     painterResource(R.drawable.ic_call)
                 )
             }

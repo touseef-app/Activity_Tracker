@@ -59,9 +59,7 @@ fun AddUserScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            item {
-                Spacer(modifier = Modifier.height(0.dp))
-            }
+            item { }
 
             item {
                 PersonalInformation(viewModel.personalInfoViewModel)
@@ -88,9 +86,6 @@ fun AddUserScreen(
                 }
             }
 
-            item {
-                Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)))
-            }
         }
     }
 }

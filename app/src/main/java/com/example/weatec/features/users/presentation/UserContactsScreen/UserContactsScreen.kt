@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.UserContactsScreen
 
+import android.R.attr.fontFamily
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppCheckbox
+import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.ColorType
 import com.example.weatec.core.presentation.ColoredLabel
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -45,8 +47,7 @@ fun UserContactsScreen(
     onBackClick: () -> Unit = {},
 ) {
     LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
     ) {
         item {}
@@ -68,23 +69,21 @@ fun UserContactsScreen(
 @Composable
 private fun ContactInfoCard(user: User, onClick: () -> Unit) {
     CustomElevatedCard(
-        modifier = Modifier.clickable(onClick = onClick)
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    vertical = 2.dp,
-                    horizontal = dimensionResource(R.dimen.padding_cards_content)
+                    vertical = 2.dp, horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {
             IconAndTextRow(
-                text = "Jonathan Groff",
-                icon = null
+                text = user.name, icon = null
             )
 
             IconAndTextRow(
-                text = "mountainview1@weatec.com",
+                text = user.email,
                 icon = painterResource(R.drawable.ic_email),
                 showDivider = false
             )
@@ -96,63 +95,69 @@ private fun ContactInfoCard(user: User, onClick: () -> Unit) {
             )
 
             IconAndTextRow(
-                text = "(717)723-8903",
+                text = user.primaryPhone,
                 icon = painterResource(R.drawable.ic_phone),
                 showDivider = false
             )
             IconAndTextRow(
-                text = "(717)723-8903",
+                text = user.secondaryPhone,
                 icon = painterResource(R.drawable.ic_call),
             )
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(35.dp),
+                    .height(40.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
                 AppCheckbox(
-                    false,
-                    {},
-                    label = "SMS",
-                    labelStyle = TextStyle(
+                    false, {}, label = "SMS", labelStyle = TextStyle(
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium,
                         fontSize = 10.sp,
                     )
                 )
 
-                OutlinedButton(
+                AppOutlinedFilledButton(
                     modifier = Modifier.height(25.dp),
-                    onClick = {
-
-                    },
-                    shape = RoundedCornerShape(8.dp),
+                    text = "Edit",
+                    contentPadding = PaddingValues(0.dp),
                     border = BorderStroke(
                         width = 1.dp,
                         color = LocalColors.current.tabItemSelected,
                     ),
-                    contentPadding = PaddingValues(0.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    ),
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Text(
-                        text = "Edit",
-                        style = TextStyle(
-                            fontFamily = primaryFontFamily,
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    )
+
                 }
 
-                Box(
-                    modifier = Modifier.clickable(onClick = {})
+                AppOutlinedFilledButton(
+                    modifier = Modifier.height(25.dp),
+                    text = "Remove",
+                    contentPadding = PaddingValues(0.dp),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = ColorType.Orange.fill,
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = ColorType.Orange.fill
+                    ),
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontSize = 12.sp,
+                        color = ColorType.Orange.text
+                    )
                 ) {
-                    ColoredLabel("Remove", ColorType.Orange)
+
                 }
             }
         }

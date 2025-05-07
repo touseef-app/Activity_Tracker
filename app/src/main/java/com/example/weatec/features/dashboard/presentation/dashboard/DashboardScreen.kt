@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -247,7 +246,7 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
 @Composable
 private fun IncidentOptions() {
 
-    ElevatedCard {
+    CustomElevatedCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -298,7 +297,7 @@ private fun IncidentOptions() {
 
 @Composable
 private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
-    ElevatedCard(
+    CustomElevatedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
         ),

@@ -50,12 +50,14 @@ fun IconWithText(
         }
         Text(
             text,
-            style = TextStyle(
-                fontFamily = primaryFontFamily,
-                fontSize = 10.sp,
-            ).merge(textStyle),
-            modifier = Modifier
-                .padding(top = 1.5.dp)
+            style =
+//                TextStyle(
+//                fontFamily = primaryFontFamily,
+//                fontSize = 10.sp,
+//            )
+                MaterialTheme.typography.labelSmall
+                .merge(textStyle),
+            modifier = Modifier.padding(top = 1.5.dp)
         )
     }
 }
@@ -72,6 +74,11 @@ private fun GreetingPreview() {
             IconWithText(
                 "40 Sportsman Lane Velit qui veli",
                 painterResource(R.drawable.ic_email),
+            )
+
+            IconWithText(
+                "40 Sportsman Lane Velit qui veli",
+                null,
             )
 
             IconWithText(

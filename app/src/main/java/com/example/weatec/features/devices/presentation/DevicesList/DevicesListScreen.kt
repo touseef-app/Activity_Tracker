@@ -117,7 +117,7 @@ fun DevicesListScreen(
 @Composable
 private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
     CustomElevatedCard(
-        modifier = Modifier.clickable(onClick = onClick)
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier
@@ -128,7 +128,7 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 ),
         ) {
             IconAndTextRow(
-                text = "ernest_martin",
+                text = device.name,
                 icon = null,
                 rightView = { ColoredLabel(device.status, if (device.status == "Online") ColorType.Green else ColorType.Orange) }
             )
@@ -136,13 +136,13 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = "Ernest G. Martion",
+                    text = device.subscription,
                     icon = painterResource(R.drawable.ic_device_subscription),
                     showDivider = false
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = "9.2.3.0",
+                    text = device.eaVersion,
                     icon = painterResource(R.drawable.ic_device_version),
                     showDivider = false
                 )
@@ -150,13 +150,13 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = "Windows",
+                    text = device.platform,
                     icon = painterResource(R.drawable.ic_device_platform),
                     showDivider = false
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = "Phone",
+                    text = device.type,
                     icon = painterResource(R.drawable.ic_device_type),
                     showDivider = false
                 )
@@ -164,13 +164,13 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = "Ever Accountable",
+                    text = device.source,
                     icon = painterResource(R.drawable.ic_device_organization),
                     showDivider = false
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = "martincenter@emypeople.net",
+                    text = device.email,
                     icon = painterResource(R.drawable.ic_email),
                     showDivider = false
                 )

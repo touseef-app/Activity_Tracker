@@ -40,15 +40,18 @@ fun IconAndTextRow(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp),
+                .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconWithText(
-                text,
-                icon
-            )
+            Box(
+                modifier = Modifier.padding(vertical = 10.dp)
+            ) {
+                IconWithText(
+                    text,
+                    icon
+                )
+            }
             if (rightView != null) {
                 rightView()
             }

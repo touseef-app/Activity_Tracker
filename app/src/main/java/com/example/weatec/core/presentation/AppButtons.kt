@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.textColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -217,7 +218,11 @@ fun AppOutlinedFilledButton(
         contentColor = MaterialTheme.colorScheme.primary,
         containerColor = Color.Transparent,
     ),
-    textColor: Color = MaterialTheme.colorScheme.primary,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+//    textColor: Color = MaterialTheme.colorScheme.primary,
+    textStyle: TextStyle = MaterialTheme.typography.headlineLarge.merge(
+        color = MaterialTheme.colorScheme.primary
+    ),
     border: BorderStroke? = BorderStroke(
         width = 2.dp,
         color = MaterialTheme.colorScheme.primary,
@@ -230,11 +235,11 @@ fun AppOutlinedFilledButton(
         shape = shape,
         colors = colors,
         border = border,
+        contentPadding = contentPadding,
         content = {
             Text(
                 text = text,
-                color = textColor,
-                style = MaterialTheme.typography.headlineLarge
+                style = textStyle
             )
         }
     )

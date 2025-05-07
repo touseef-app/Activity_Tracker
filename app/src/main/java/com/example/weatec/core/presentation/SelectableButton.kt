@@ -2,8 +2,10 @@ package com.example.weatec.core.presentation
 
 import android.R.attr.text
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,10 +45,9 @@ fun SelectableButton(
     badge: Int = 0,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
-        modifier = modifier
-//            .padding(8.dp)
-            .clickable(onClick = onClick),
+        modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
         BadgedBox(
@@ -67,7 +69,8 @@ fun SelectableButton(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer),
+                        .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
+                        .clickable(onClick = onClick),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -78,12 +81,20 @@ fun SelectableButton(
                     )
                 }
                 Text(
-                    text, textAlign = TextAlign.Center, style = TextStyle(
+                    text,
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(
                         fontFamily = primaryFontFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 8.sp,
                         textAlign = TextAlign.Center,
-                    )
+                    ),
+                    modifier = Modifier
+                        .clickable(
+                            indication = null,
+                            interactionSource = interactionSource,
+                            onClick = onClick
+                        ),
                 )
             }
         }
@@ -96,9 +107,13 @@ private fun GreetingPreview() {
 
     WeatecTheme {
         Column {
-            SelectableButton(text = "Button", icon = R.drawable.dash_wmrc, onClick = {})
+            SelectableButton(text = "Button", icon = R.drawable.dash_wmrc, onClick = {}, badge = 8)
 
-            SelectableButton(text = "Button", icon = R.drawable.dash_wmrc, selected = true, onClick = {})
+            SelectableButton(
+                text = "Button",
+                icon = R.drawable.dash_wmrc,
+                selected = true,
+                onClick = {}, badge = 99)
         }
     }
 }

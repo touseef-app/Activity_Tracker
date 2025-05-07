@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +38,7 @@ fun CustomDialog(
     content: (@Composable ColumnScope.() -> Unit)
 ) {
 
-    ElevatedCard(
+    CustomElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),

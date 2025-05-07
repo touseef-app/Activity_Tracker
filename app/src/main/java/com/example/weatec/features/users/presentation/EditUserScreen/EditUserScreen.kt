@@ -1,7 +1,10 @@
 package com.example.weatec.features.users.presentation.EditUserScreen
 
+import android.R.attr.textStyle
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,6 +40,13 @@ import com.example.weatec.features.users.presentation.component.OtherInformation
 import com.example.weatec.features.users.presentation.component.PersonalInformation
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
+import com.example.weatec.features.users.data.ChurchDirectoryLogin
+import com.example.weatec.features.users.data.UserRules
+import com.example.weatec.features.users.presentation.component.ChurchDirectoryLogins
+import com.example.weatec.features.users.presentation.component.IconAndTextRow
+import com.example.weatec.features.users.presentation.component.RulesSpecificToUser
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -68,14 +79,14 @@ fun EditUserScreen(
                     TabInfo.UserProfile,
                     TabInfo.Devices,
                     TabInfo.Contacts,
+                    TabInfo.DirectoryLogins,
                     TabInfo.RulesForUser,
-                    TabInfo.DirectoryLogins
                 ),
                 selectedIndex = selectedTab,
                 onTabSelected = { selectedTab = it }
             )
             Box(
-                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_between_content))
+//                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_between_content))
             ) {
                 when (selectedTab) {
                     TabInfo.UserProfile -> UserProfile(viewModel)
@@ -88,8 +99,33 @@ fun EditUserScreen(
                         ),
                         onAddDeviceToUserClick
                     )
-                    TabInfo.DirectoryLogins -> Box {}
-                    TabInfo.RulesForUser -> Box {}
+
+                    TabInfo.DirectoryLogins -> ChurchDirectoryLogins(
+                        listOf(
+                            ChurchDirectoryLogin(
+                                deviceName = "asdwqd2ewdqweqdw",
+                                firstUseDate = "06-20-2023 4:18 AM",
+                                lastAuthDate = "06-20-2023 4:18 AM",
+                                tokenExpiryDate = "06-20-2023 4:18 AM"
+                            ),
+                            ChurchDirectoryLogin(
+                                deviceName = "asdwqd2ewdqweqdw",
+                                firstUseDate = "06-20-2023 4:18 AM",
+                                lastAuthDate = "06-20-2023 4:18 AM",
+                                tokenExpiryDate = "06-20-2023 4:18 AM"
+                            )
+                        )
+                    )
+
+                    TabInfo.RulesForUser -> RulesSpecificToUser(
+                        listOf(
+                            UserRules(),
+                            UserRules(),
+                            UserRules(),
+                            UserRules(),
+                            UserRules()
+                        )
+                    )
                 }
             }
         }
@@ -131,7 +167,9 @@ private fun UserProfile(viewModel: EditUserViewModel) {
                 AppOutlinedFilledButton(
                     text = "Delete",
                     modifier = Modifier.weight(1f),
-                    textColor = MaterialTheme.colorScheme.error,
+                    textStyle = MaterialTheme.typography.headlineLarge.merge(
+                        color = MaterialTheme.colorScheme.error
+                    ),
                     border = BorderStroke(
                         width = 2.dp,
                         color = MaterialTheme.colorScheme.error,
@@ -187,7 +225,7 @@ private fun TabView(
     selectedIndex: TabInfo,
     onTabSelected: (TabInfo) -> Unit
 ) {
-    ElevatedCard {
+    CustomElevatedCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

@@ -72,4 +72,18 @@
     <string name="username">Username</string>
     <string name="select_a_recovery_option">Select a recovery option</string>
     <string name="select_a_phone">Select a phone</string>
+
+
+    <string name="usage_records">Usage Records</string>
+    <string name="search">Search</string>
+    <string name="page_title">Page Title</string>
+    <string name="score_from">Score From</string>
+    <string name="to">To</string>
+    <string name="app_name_field_title">App Name</string>
+    <string name="url">Url</string>
+    <string name="user_name_field_title">User Name</string>
+    <string name="source">Source</string>
+    <string name="type">Type</string>
+    <string name="start_date">Start Date</string>
+    <string name="end_date">End Date</string>
 </resources>

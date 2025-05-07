@@ -149,12 +149,14 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
 
             IconAndTextRow(
                 text = "Tech Support One LLC",
-                icon = painterResource(R.drawable.ic_company)
+                icon = painterResource(R.drawable.ic_company),
+                showDivider = false
             )
 
             IconAndTextRow(
                 text = "mountainview1@weatec.com",
                 icon = painterResource(R.drawable.ic_email),
+                showDivider = false
             )
 
             IconAndTextRow(

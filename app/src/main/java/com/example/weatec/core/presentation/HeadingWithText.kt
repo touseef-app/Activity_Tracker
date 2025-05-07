@@ -1,0 +1,51 @@
+package com.example.weatec.core.presentation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.weatec.R
+import com.example.weatec.ui.theme.WeatecTheme
+
+@Composable
+fun HeadingWithText(
+    modifier: Modifier,
+    headingText: String,
+    text: String,
+    headingTextStyle : TextStyle = MaterialTheme.typography.labelSmall,
+    textStyle : TextStyle = MaterialTheme.typography.labelSmall
+        .copy(color = MaterialTheme.colorScheme.surfaceVariant),
+
+
+
+    ) {
+    Column(
+        modifier = modifier
+    ) {
+        Text(
+            headingText,
+            style = headingTextStyle
+        )
+        Spacer(Modifier.height(dimensionResource(R.dimen.heading_text_spacer_size)))
+        Text(
+            text,
+            style = textStyle
+        )
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun HeadingWithTextPreview() {
+    WeatecTheme {
+        HeadingWithText(Modifier.fillMaxWidth(),"Heading here","Detail text")
+    }
+}

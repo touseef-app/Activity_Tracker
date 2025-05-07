@@ -17,6 +17,8 @@ import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.users.data.UsersListFilters
 import com.example.weatec.core.presentation.AppDropdown
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -40,34 +42,22 @@ fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilter
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            AppTextField(
+            FormTextField(
                 userName,
                 { userName = it },
-                stringResource(R.string.full_name)+ ":",
-                borderColor = LocalColors.current.dialogColor,
-                textStyle = TextStyle(
-                    color = LocalColors.current.dialogColor
-                )
+                label = stringResource(R.string.full_name)+ ":",
             )
-            AppTextField(
+            FormTextField(
                 companyName,
                 { companyName = it },
-                stringResource(R.string.company_name) + ":",
-                borderColor = LocalColors.current.dialogColor,
-                textStyle = TextStyle(
-                    color = LocalColors.current.dialogColor
-                )
+                label = stringResource(R.string.company_name) + ":",
             )
 
-            AppDropdown(
+            FormDropdown(
                 options = userTypes,
                 selectedOption = selectedUserType.value,
                 onOptionSelected = { selectedUserType.value = it },
                 label = stringResource(R.string.user_type) + ":",
-                borderColor = LocalColors.current.dialogColor,
-                textStyle = TextStyle(
-                    color = LocalColors.current.dialogColor
-                )
             )
         }
     }

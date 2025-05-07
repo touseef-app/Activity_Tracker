@@ -1,5 +1,13 @@
 package com.example.weatec.navigation.tabs
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +55,12 @@ import com.example.weatec.features.dashboard.navigation.DashboardScreen
 import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
+import com.example.weatec.features.devices.navigation.DevicesFilterScreen
+import com.example.weatec.features.devices.navigation.DevicesListScreen
 import com.example.weatec.features.devices.navigation.devicesNavGraph
+import com.example.weatec.features.usage_record.navigation.UsageRecordFilterScreen
+import com.example.weatec.features.usage_record.navigation.UsageRecordListScreen
+import com.example.weatec.features.usage_record.navigation.usageRecordNavGraph
 import com.example.weatec.features.users.navigation.usersNavGraph
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -64,9 +77,11 @@ fun BottomTabsNavigation(rootController: NavHostController) {
         DashboardScreen,
         UsersListScreen,
         UsersFilterScreen,
-        DummyScreen1,
-        DummyScreen2,
-        DummyScreen3
+        DevicesListScreen,
+        DevicesFilterScreen,
+        UsageRecordListScreen,
+        UsageRecordFilterScreen,
+        DummyScreen1
     )
     val routes = items.map { it.toString().substringBefore("@") }
     val showBottomBar = currentRoute in routes
@@ -74,23 +89,25 @@ fun BottomTabsNavigation(rootController: NavHostController) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = { Spacer(Modifier.height(0.dp)) },
-        bottomBar = { BottomNavigationBar(navController) },
-//        bottomBar = {
-//            AnimatedVisibility(
-//                visible = showBottomBar,
+//        bottomBar = { if (showBottomBar) BottomNavigationBar(navController) },
+        bottomBar = {
+            AnimatedVisibility(
+                visible = showBottomBar,
 //                enter = slideInVertically(
 //                    initialOffsetY = { it }
 //                ),
+                enter = EnterTransition.None,
+                exit = ExitTransition.None
 //                exit = slideOutVertically(
 //                    targetOffsetY = { it }
 //                )
-//            ) {
-//                BottomNavigationBar(navController)
-//            }
-//        },
+            ) {
+                BottomNavigationBar(navController)
+            }
+        },
         content = { padding ->
             Box(modifier = Modifier.padding(padding)) {
-                Navigation(rootController,navController)
+                Navigation(rootController, navController)
             }
         },
     )
@@ -101,7 +118,7 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
 
 
     NavHost(
-        navController,
+        navController = navController,
         startDestination = DashboardGraph,
     ) {
 
@@ -116,15 +133,8 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
                 Text(BottomScreens.LocalIncidents.name)
             }
         }
-        composable<DummyScreen2> {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(BottomScreens.Usage.name)
-            }
-        }
+
+        usageRecordNavGraph(rootController, navController)
 
         devicesNavGraph(rootController, navController)
 

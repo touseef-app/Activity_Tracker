@@ -16,6 +16,8 @@ import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.features.devices.data.DevicesListFilters
 import com.example.weatec.core.presentation.AppDropdown
 import com.example.weatec.core.presentation.AppTextField
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -42,47 +44,31 @@ fun DevicesFilterScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            AppTextField(
+            FormTextField(
                 name,
                 { name = it },
-                stringResource(R.string.device_name) + ":",
-                borderColor = LocalColors.current.dialogColor,
-                textStyle = TextStyle(
-                    color = LocalColors.current.dialogColor
-                ),
+                label = stringResource(R.string.device_name) + ":",
             )
 
-            AppDropdown(
+            FormDropdown(
                 options = list,
                 selectedOption = source.value,
                 onOptionSelected = { source.value = it },
                 label = stringResource(R.string.device_source) + ":",
-                borderColor = LocalColors.current.dialogColor,
-                textStyle = TextStyle(
-                    color = LocalColors.current.dialogColor
-                ),
             )
 
-            AppDropdown(
+            FormDropdown(
                 options = list,
                 selectedOption = platform.value,
                 onOptionSelected = { platform.value = it },
                 label = stringResource(R.string.device_platform) + ":",
-                borderColor = LocalColors.current.dialogColor,
-                textStyle = TextStyle(
-                    color = LocalColors.current.dialogColor
-                ),
             )
 
-            AppDropdown(
+            FormDropdown(
                 options = list,
                 selectedOption = assignment.value,
                 onOptionSelected = { assignment.value = it },
                 label = stringResource(R.string.device_assignment) + ":",
-                borderColor = LocalColors.current.dialogColor,
-                textStyle = TextStyle(
-                    color = LocalColors.current.dialogColor
-                ),
             )
 
         }

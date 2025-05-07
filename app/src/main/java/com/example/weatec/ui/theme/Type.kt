@@ -48,6 +48,13 @@ val Typography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.4.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = primaryFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 10.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.4.sp
     )
     /* Other default text styles to override
     titleLarge = TextStyle(

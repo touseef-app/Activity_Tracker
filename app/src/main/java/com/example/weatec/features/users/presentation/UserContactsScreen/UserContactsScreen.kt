@@ -86,33 +86,23 @@ private fun ContactInfoCard(user: User, onClick: () -> Unit) {
             IconAndTextRow(
                 text = "mountainview1@weatec.com",
                 icon = painterResource(R.drawable.ic_email),
+                showDivider = false
             )
 
             IconAndTextRow(
                 text = "Secondary",
                 icon = painterResource(R.drawable.ic_contact_type),
+                showDivider = false
             )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(0.dp)
-            ) {
-                IconAndTextRow(
-                    text = "(717)723-8903",
-                    icon = painterResource(R.drawable.ic_phone),
-                    modifier = Modifier.weight(1f),
-                    showDivider = false
-                )
-                IconAndTextRow(
-                    text = "(717)723-8903",
-                    icon = painterResource(R.drawable.ic_call),
-                    modifier = Modifier.weight(1f),
-                    showDivider = false
-                )
-            }
-
-            HorizontalDivider(
-                color = LocalColors.current.horizontalDivider,
-                thickness = 1.0.dp
+            IconAndTextRow(
+                text = "(717)723-8903",
+                icon = painterResource(R.drawable.ic_phone),
+                showDivider = false
+            )
+            IconAndTextRow(
+                text = "(717)723-8903",
+                icon = painterResource(R.drawable.ic_call),
             )
 
             Row(
@@ -131,7 +121,8 @@ private fun ContactInfoCard(user: User, onClick: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium,
                         fontSize = 10.sp,
-                    ))
+                    )
+                )
 
                 OutlinedButton(
                     modifier = Modifier.height(25.dp),

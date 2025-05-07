@@ -1,8 +1,5 @@
-package com.example.weatec.ui.component
+package com.example.weatec.core.presentation
 
-import android.R.attr.label
-import android.R.attr.textStyle
-import android.R.attr.value
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -19,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,11 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
@@ -67,7 +61,7 @@ fun AppTextField(
     isEnabled: (Boolean) = true,
     readOnly: (Boolean) = false,
     height: Dp = dimensionResource(R.dimen.button_large_height),
-    cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.button_large_height).div(2)),
+    cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     borderColor: Color = MaterialTheme.colorScheme.tertiary,
     backgroundColor: Color = MaterialTheme.colorScheme.background,
     textStyle: TextStyle? = null,
@@ -103,7 +97,6 @@ fun AppTextField(
             modifier = Modifier
                 .height(height)
                 .background(backgroundColor, shape = cornerShape)
-                .clip(RoundedCornerShape(160.dp))
                 .border(
                     1.dp,
                     color = if (isFocused) MaterialTheme.colorScheme.primary else borderColor,

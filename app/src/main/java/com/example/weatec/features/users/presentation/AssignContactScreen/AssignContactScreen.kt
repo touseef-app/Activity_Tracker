@@ -37,8 +37,8 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.incidents.data.User
 import com.example.weatec.features.users.presentation.component.IconAndTextRow
-import com.example.weatec.ui.component.AppFilledButton
-import com.example.weatec.ui.component.AppOutlinedFilledButton
+import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 

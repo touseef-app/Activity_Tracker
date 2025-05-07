@@ -36,6 +36,7 @@ fun AppCheckbox(
         checkedColor = MaterialTheme.colorScheme.primary,
         uncheckedColor = MaterialTheme.colorScheme.primary,
     ),
+    labelStyle: TextStyle? = null
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -58,7 +59,7 @@ fun AppCheckbox(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.checkedBoxColor
-            )
+            ).merge(labelStyle)
         )
     }
 }

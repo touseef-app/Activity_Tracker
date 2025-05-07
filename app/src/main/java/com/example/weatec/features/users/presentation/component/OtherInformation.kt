@@ -19,17 +19,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppCheckbox
+import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun OtherInformation(viewModel: OtherInformationViewModel) {
-    ElevatedCard(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        ),
-    ) {
+    CustomElevatedCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -41,7 +38,7 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
                     fontSize = 12.sp,
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.tertiary
                 )
             )
 

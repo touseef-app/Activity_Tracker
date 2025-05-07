@@ -23,15 +23,17 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = Neutral100, //
 
     onSurface = Neutral100,
-    onBackground =  Neutral100,
+    onBackground = Neutral100,
     onSurfaceVariant = Neutral100,
 
     primaryContainer = Primary20, // medium blue for container
     secondaryContainer = Primary10,// light blue for container
     tertiaryContainer = Primary80,  // dashboard top header bg for now . deal conflict later
+
     background = Neutral0, // background for screens
     surface = Neutral0, // makes tab bar white
-    surfaceContainerLow = Neutral0 // Elevated Card bg
+    surfaceContainerLow = Neutral0, // Elevated Card bg
+    error = Color.Red, // for red buttons
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -40,7 +42,7 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Neutral100, //
 
     onSurface = Neutral100,
-    onBackground =  Neutral100,
+    onBackground = Neutral100,
     onSurfaceVariant = Neutral100,
 
     primaryContainer = Primary20, // medium blue for container
@@ -49,16 +51,13 @@ private val LightColorScheme = lightColorScheme(
 
     background = Neutral0, // background for screens
     surface = Neutral0, // makes tab bar white
-
+    surfaceContainerLow = Neutral0, // Elevated Card bg
     error = Color.Red, // for red buttons
 
 
 //    onSurface = Primary40,// tab bar label selected
 //    onSecondaryContainer = Primary40,// tab bar icon selected
 //    onSurfaceVariant = Grey20,// tab un selected
-
-
-    surfaceContainerLow = Neutral0 // Elevated Card bg
 
     /* Other default colors to override
     onPrimary = Color.White,

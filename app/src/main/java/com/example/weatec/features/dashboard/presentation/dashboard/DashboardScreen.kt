@@ -1,6 +1,5 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
-import android.R.attr.text
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,16 +43,17 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.SelectableButton
-import com.example.weatec.ui.component.AppDropdown
-import com.example.weatec.ui.component.AppTextField
+import com.example.weatec.core.presentation.AppDropdown
+import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
-import com.example.weatec.ui.component.AppFilledButton
-import com.example.weatec.ui.component.AppTextButton
+import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.core.presentation.AppTextButton
+import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -224,31 +224,11 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                AppTextField(
+                SearchTextField(
+                    modifier = Modifier.weight(1f),
                     viewModel.userSearchQuery.value,
                     { viewModel.userSearchQuery.value = it },
                     placeholder = stringResource(id = R.string.search_user),
-                    modifier = Modifier.weight(1f),
-                    height = 40.dp,
-                    borderColor = Color.White,
-                    backgroundColor = Color.Transparent,
-                    textStyle = TextStyle(
-                        color = Color.White,
-                        fontSize = 12.sp
-                    ),
-                    placeholderTextStyle = TextStyle(
-                        color = Color.White,
-                        fontSize = 12.sp
-                    ),
-                    leadingIcon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.dash_ic_search),
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier
-                                .padding(start = 10.dp)
-                        )
-                    }
                 )
 
                 ActionButton(

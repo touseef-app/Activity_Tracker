@@ -20,7 +20,7 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.ui.component.AppFilledButton
+import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable

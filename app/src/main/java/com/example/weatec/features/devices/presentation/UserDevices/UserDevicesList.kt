@@ -23,7 +23,7 @@ import com.example.weatec.R
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.presentation.DevicesList.DevicesListViewModel
 import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
-import com.example.weatec.ui.component.AppFilledButton
+import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable

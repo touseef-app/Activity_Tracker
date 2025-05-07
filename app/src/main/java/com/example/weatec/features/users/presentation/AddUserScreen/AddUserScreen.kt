@@ -1,6 +1,5 @@
 package com.example.weatec.features.users.presentation.AddUserScreen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,12 +28,9 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.users.presentation.component.LoginInformation
-import com.example.weatec.features.users.presentation.component.LoginInformationViewModel
 import com.example.weatec.features.users.presentation.component.OtherInformation
-import com.example.weatec.features.users.presentation.component.OtherInformationViewModel
 import com.example.weatec.features.users.presentation.component.PersonalInformation
-import com.example.weatec.features.users.presentation.component.PersonalInformationViewModel
-import com.example.weatec.ui.component.AppFilledButton
+import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily

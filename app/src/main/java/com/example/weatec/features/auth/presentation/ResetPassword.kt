@@ -21,8 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.weatec.R
 import com.example.weatec.core.presentation.NavBar
-import com.example.weatec.ui.component.AppTextField
-import com.example.weatec.ui.component.AppFilledButton
+import com.example.weatec.core.presentation.AppTextField
+import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -74,8 +74,7 @@ fun ResetPassword(
 
                 AppFilledButton(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(dimensionResource(id = R.dimen.button_large_height)),
+                        .fillMaxWidth(),
                     text = stringResource(id = R.string.reset_password),
                     onClick = {
                         navigateToLoginScreen()

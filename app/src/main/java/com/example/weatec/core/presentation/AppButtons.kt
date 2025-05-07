@@ -1,4 +1,4 @@
-package com.example.weatec.ui.component
+package com.example.weatec.core.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -48,7 +48,7 @@ fun AppFilledButton(
 ) = Button(
     modifier = modifier
         .then(Modifier.height(dimensionResource(id = R.dimen.button_large_height))),
-    shape = RoundedCornerShape(50.dp),
+    shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     onClick = onClick,
     enabled = enabled,
     contentPadding = contentPadding,
@@ -129,7 +129,7 @@ fun TonalButton(
 ) = FilledTonalButton(
     modifier = modifier,
     contentPadding = contentPadding,
-    shape = RoundedCornerShape(50.dp),
+    shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     onClick = onClick,
     colors = colors,
 ) {
@@ -212,7 +212,7 @@ fun CircularFloatingActionButton(
 fun AppOutlinedFilledButton(
     modifier: Modifier = Modifier,
     text: String,
-    shape: Shape = RoundedCornerShape(dimensionResource(R.dimen.button_large_height)),
+    shape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     colors: ButtonColors = ButtonDefaults.outlinedButtonColors(
         contentColor = MaterialTheme.colorScheme.primary,
         containerColor = Color.Transparent,

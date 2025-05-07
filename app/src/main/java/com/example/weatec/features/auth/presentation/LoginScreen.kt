@@ -31,9 +31,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.weatec.R
-import com.example.weatec.ui.component.AppTextField
-import com.example.weatec.ui.component.AppTextButton
-import com.example.weatec.ui.component.TonalButton
+import com.example.weatec.core.presentation.AppTextField
+import com.example.weatec.core.presentation.AppTextButton
+import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable

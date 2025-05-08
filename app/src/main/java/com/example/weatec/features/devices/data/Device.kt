@@ -10,9 +10,8 @@ data class Device(
     val source: String = "EverAccountable",
     val platform: String = "Windows",
     val eaVersion: String = "22-39-525-Jan-2025",
+    val osVersion: String = "Microsoft Windows 11",
     val deviceId: String = "z56edwqmtyzhrc2j3msh9xkxb8xwhy",
     val email: String = "martincenter@emypeople.net",
-    val notes: String = "",
-) {
-
-}
+    val notes: String = "this is note",
+)

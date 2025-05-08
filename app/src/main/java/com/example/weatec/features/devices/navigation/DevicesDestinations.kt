@@ -9,3 +9,5 @@ import kotlinx.serialization.Serializable
 @Serializable object DevicesFilterScreen
 
 @Serializable object AddDeviceToUserScreen
+
+@Serializable object DeviceDetailsScreen

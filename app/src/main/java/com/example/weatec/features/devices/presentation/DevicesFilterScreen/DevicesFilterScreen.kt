@@ -2,11 +2,13 @@ package com.example.weatec.features.devices.presentation.DevicesFilterScreen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -56,21 +58,25 @@ fun DevicesFilterScreen(
                 onOptionSelected = { source.value = it },
                 label = stringResource(R.string.device_source) + ":",
             )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                FormDropdown(
+                    modifier = Modifier.weight(1f),
+                    options = list,
+                    selectedOption = platform.value,
+                    onOptionSelected = { platform.value = it },
+                    label = stringResource(R.string.device_platform) + ":",
+                )
 
-            FormDropdown(
-                options = list,
-                selectedOption = platform.value,
-                onOptionSelected = { platform.value = it },
-                label = stringResource(R.string.device_platform) + ":",
-            )
-
-            FormDropdown(
-                options = list,
-                selectedOption = assignment.value,
-                onOptionSelected = { assignment.value = it },
-                label = stringResource(R.string.device_assignment) + ":",
-            )
-
+                FormDropdown(
+                    modifier = Modifier.weight(1f),
+                    options = list,
+                    selectedOption = assignment.value,
+                    onOptionSelected = { assignment.value = it },
+                    label = stringResource(R.string.device_assignment) + ":",
+                )
+            }
         }
     }
 

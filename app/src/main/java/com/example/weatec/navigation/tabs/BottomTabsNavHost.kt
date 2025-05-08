@@ -3,6 +3,8 @@ package com.example.weatec.navigation.tabs
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -36,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -85,28 +89,39 @@ fun BottomTabsNavigation(rootController: NavHostController) {
     )
     val routes = items.map { it.toString().substringBefore("@") }
     val showBottomBar = currentRoute in routes
+    val layoutDirection = LocalLayoutDirection.current
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+//            .animateContentSize(animationSpec = tween(300))
+        ,
         topBar = { Spacer(Modifier.height(0.dp)) },
 //        bottomBar = { if (showBottomBar) BottomNavigationBar(navController) },
         bottomBar = {
             AnimatedVisibility(
                 visible = showBottomBar,
-//                enter = slideInVertically(
-//                    initialOffsetY = { it }
-//                ),
-                enter = EnterTransition.None,
-                exit = ExitTransition.None
-//                exit = slideOutVertically(
-//                    targetOffsetY = { it }
-//                )
+                enter = slideInVertically(
+                    animationSpec = tween(durationMillis = 350),
+                    initialOffsetY = { it }
+                ),
+                exit = slideOutVertically(
+                    animationSpec = tween(durationMillis = 350),
+                    targetOffsetY = { it }
+                )
             ) {
                 BottomNavigationBar(navController)
             }
         },
         content = { padding ->
-            Box(modifier = Modifier.padding(padding)) {
+            Box(
+                modifier = Modifier
+                    .padding(top = padding.calculateTopPadding())
+                    .padding(start = padding.calculateLeftPadding(layoutDirection))
+                    .padding(end = padding.calculateRightPadding(layoutDirection))
+                    .padding(bottom = padding.calculateBottomPadding() - 14.dp)
+                    .animateContentSize(animationSpec = tween(100))
+            ) {
                 Navigation(rootController, navController)
             }
         },
@@ -152,13 +167,18 @@ private fun BottomNavigationBar(navController: NavController) {
         BottomScreens.Devices,
         BottomScreens.Users
     )
-    Box {
+    Box(
+        modifier = Modifier
+            .height(125.dp)
+            .fillMaxWidth()
+    ) {
         NavigationBar(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .shadow(20.dp)
-                .background(MaterialTheme.colorScheme.primary),
+                .background(MaterialTheme.colorScheme.primary)
+                .align(Alignment.BottomCenter),
         ) {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry?.destination
@@ -207,7 +227,6 @@ private fun BottomNavigationBar(navController: NavController) {
             modifier = Modifier
                 .size(64.dp)
                 .align(Alignment.TopCenter)
-                .offset(y = (-24).dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable {

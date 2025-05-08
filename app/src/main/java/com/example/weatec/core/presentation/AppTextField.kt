@@ -1,5 +1,7 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.enabled
+import android.R.attr.singleLine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -16,6 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +66,7 @@ fun AppTextField(
     keyboardAction: ImeAction = ImeAction.Done,
     isEnabled: (Boolean) = true,
     readOnly: (Boolean) = false,
+    multiLine: (Boolean) = false,
     height: Dp = dimensionResource(R.dimen.button_large_height),
     cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     borderColor: Color = MaterialTheme.colorScheme.tertiary,
@@ -110,10 +117,17 @@ fun AppTextField(
                 Spacer(modifier = Modifier.width(10.dp))
             }
             BasicTextField(
-                modifier = Modifier
-                    .weight(1f)
-//                .fillMaxWidth()
-                    .padding(horizontal = 6.dp),
+                modifier = if (!multiLine) {
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = 6.dp)
+                } else {
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(horizontal = 6.dp)
+                        .padding(vertical = 12.dp)
+                },
                 value = value,
                 onValueChange = onValueChange,
                 enabled = isEnabled,
@@ -156,7 +170,7 @@ fun AppTextField(
                         focusManager.clearFocus()
                     }
                 ),
-                singleLine = true,
+                singleLine = !multiLine,
                 visualTransformation = visualTransformation,
             )
             if (trailingIcon != null) {
@@ -173,7 +187,7 @@ fun AppTextField(
 private fun Preview() {
 
     WeatecTheme {
-        Box(
+        Column(
             modifier = Modifier
                 .background(Color.Green)
                 .padding(20.dp)
@@ -182,6 +196,23 @@ private fun Preview() {
                 value = "",
                 onValueChange = {},
                 placeholder = "Company Name",
+            )
+
+            AppTextField(
+                value = "",
+                onValueChange = {},
+                placeholder = "Company Name",
+                leadingIcon = {
+                    Icon(Icons.Default.Home, contentDescription = null)
+                }
+            )
+
+            AppTextField(
+                value = "",
+                onValueChange = {},
+                placeholder = "Company Name",
+                multiLine = true,
+//                height = 100.dp
             )
         }
     }

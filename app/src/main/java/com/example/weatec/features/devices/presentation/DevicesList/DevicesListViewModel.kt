@@ -20,6 +20,9 @@ class DevicesListViewModel @Inject constructor(
             Device("Ernest G. Martion", "Online"),
             Device("Ernest G. Martion", "Offline"),
             Device("Ernest G. Martion", "Online"),
+            Device("Ernest G. Martion", "Online"),
+            Device("Ernest G. Martion", "Offline"),
+            Device("Ernest G. Martion", "Online"),
         )
     )
     val devices: State<List<Device>> = _devices

@@ -67,29 +67,29 @@ fun PersonalInformation(viewModel: PersonalInformationViewModel) {
             FormTextField(
                 value = viewModel.fullName.value,
                 onValueChange = { viewModel.fullName.value = it },
-                placeholder = stringResource(R.string.full_name),
+                label = stringResource(R.string.full_name),
             )
             FormTextField(
                 value = viewModel.companyName.value,
                 onValueChange = { viewModel.companyName.value = it },
-                placeholder = stringResource(R.string.company_name),
+                label = stringResource(R.string.company_name),
             )
             FormTextField(
                 value = viewModel.email.value,
                 onValueChange = { viewModel.email.value = it },
-                placeholder = stringResource(R.string.email),
+                label = stringResource(R.string.email),
             )
             FormTextField(
                 value = viewModel.address.value,
                 onValueChange = { viewModel.address.value = it },
-                placeholder = stringResource(R.string.address),
+                label = stringResource(R.string.address),
             )
 
             FormDropdown(
                 listOf("asd", "asd"),
                 selectedOption = viewModel.state.value,
                 onOptionSelected = { viewModel.state.value = it },
-                placeholder = stringResource(R.string.state),
+                label = stringResource(R.string.state),
             )
 
             Row(
@@ -98,13 +98,13 @@ fun PersonalInformation(viewModel: PersonalInformationViewModel) {
                 FormTextField(
                     value = viewModel.city.value,
                     onValueChange = { viewModel.city.value = it },
-                    placeholder = stringResource(R.string.city),
+                    label = stringResource(R.string.city),
                     modifier = Modifier.weight(1f)
                 )
                 FormTextField(
                     value = viewModel.zipCode.value,
                     onValueChange = { viewModel.zipCode.value = it },
-                    placeholder = stringResource(R.string.zip_code),
+                    label = stringResource(R.string.zip_code),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -115,13 +115,13 @@ fun PersonalInformation(viewModel: PersonalInformationViewModel) {
                 FormTextField(
                     value = viewModel.primaryPhone.value,
                     onValueChange = { viewModel.primaryPhone.value = it },
-                    placeholder = stringResource(R.string.primary_phone),
+                    label = stringResource(R.string.primary_phone),
                     modifier = Modifier.weight(1f)
                 )
                 FormTextField(
                     value = viewModel.secondaryPhone.value,
                     onValueChange = { viewModel.secondaryPhone.value = it },
-                    placeholder = stringResource(R.string.secondary_phone),
+                    label = stringResource(R.string.secondary_phone),
                     modifier = Modifier.weight(1f)
                 )
             }

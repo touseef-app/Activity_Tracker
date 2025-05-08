@@ -8,3 +8,5 @@ import kotlinx.serialization.Serializable
 @Serializable object UsageRecordListScreen
 
 @Serializable object UsageRecordFilterScreen
+
+@Serializable object UsageRecordDetailsScreen

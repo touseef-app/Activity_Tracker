@@ -45,18 +45,18 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
             FormTextField(
                 value = viewModel.userName.value,
                 onValueChange = { viewModel.userName.value = it },
-                placeholder = stringResource(R.string.user_name),
+                label = stringResource(R.string.user_name),
             )
             FormTextField(
                 value = viewModel.password.value,
                 onValueChange = { viewModel.password.value = it },
-                placeholder = stringResource(R.string.password),
+                label = stringResource(R.string.password),
                 isPassword = true
             )
 
             Row(
-                modifier = Modifier.padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceAround//spacedBy(10.dp)
             ) {
 
                 AppUnderlineButton(
@@ -74,7 +74,7 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
             FormTextField(
                 value = viewModel.confirmPassword.value,
                 onValueChange = { viewModel.confirmPassword.value = it },
-                placeholder = stringResource(R.string.confirm_password),
+                label = stringResource(R.string.confirm_password),
                 isPassword = true
             )
 
@@ -83,13 +83,13 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
                 userTypes,
                 selectedOption = viewModel.userType.value,
                 onOptionSelected = { viewModel.userType.value = it },
-                placeholder = stringResource(R.string.user_type),
+                label = stringResource(R.string.user_type),
             )
 
             FormTextField(
                 value = "",
                 onValueChange = { },
-                placeholder = stringResource(R.string.logins_last_30_days),
+                label = stringResource(R.string.logins_last_30_days),
                 isEnabled = false
             )
 

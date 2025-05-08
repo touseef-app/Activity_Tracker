@@ -2,6 +2,8 @@
     <string name="app_name">Weatec</string>
 
     <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="unassign">Unassign</string>
     <string name="close">Close</string>
     <string name="waiting_wmrc">Waiting for\nWMRC</string>
     <string name="waiting_deacon">Waiting for\nDeacon</string>
@@ -9,6 +11,7 @@
     <string name="unreviewed_flags">Unreviewed\nFlags</string>
     <string name="awaiting_comments">Awaiting\nComments</string>
     <string name="search_user">Search User...</string>
+    <string name="search_device">Search Device...</string>
     <string name="unreviewed_incident_reports">Unreviewed Incident Reports</string>
     <string name="view_reports">View Reports</string>
     <string name="select_placeholder">Select...</string>
@@ -16,10 +19,13 @@
     <string name="view_more">View More</string>
     <string name="open_incidents">Open Incidents</string>
     <string name="users_devices">Users Devices</string>
+    <string name="devices">Devices</string>
     <string name="ok">Ok</string>
     <string name="cancel">Cancel</string>
 
     <string name="user_settings">User Settings</string>
+    <string name="device_details">Device Details</string>
+    <string name="event_details">Event Details</string>
     <string name="users">Users</string>
     <string name="full_name">"Full Name"</string>
     <string name="user_name">"User Name"</string>
@@ -50,9 +56,25 @@
     <string name="edit_user">"Edit User"</string>
     <string name="select_devices_for_user">"Select the devices you wish to add to this user and click ok."</string>
     <string name="device_name">"Device Name"</string>
+    <string name="device">"Device"</string>
     <string name="device_source">"Device Source"</string>
+    <string name="os_version">"OS Version"</string>
     <string name="device_platform">"Device Platform"</string>
+    <string name="ea_version">"EA Version"</string>
     <string name="device_assignment">"Device Assignment"</string>
+    <string name="device_type">"Device Type"</string>
+    <string name="mdm_device_id">"MDM Device ID"</string>
+    <string name="alarm_threshould">"Alarm Threshould"</string>
+    <string name="previous_alarm_threshould">"Previous Alarm Threshould"</string>
+    <string name="total_incidents">"Total Incidents"</string>
+    <string name="subscription_name">"Subscription Name"</string>
+    <string name="subscription_email">"Subscription Email"</string>
+    <string name="created_date">"Created Date"</string>
+    <string name="assigned_date">"Assigned Date"</string>
+    <string name="last_incident">"Last Incident"</string>
+    <string name="last_usage">"Last Usage"</string>
+    <string name="subscription_reminder">"Subscription Reminder"</string>
+    <string name="total_usage">"Total Usage"</string>
 
     <string name="login">Login</string>
     <string name="forgot_password_button">Forgot Password?</string>
@@ -77,9 +99,18 @@
     <string name="usage_records">Usage Records</string>
     <string name="search">Search</string>
     <string name="page_title">Page Title</string>
+    <string name="title">Title</string>
     <string name="score_from">Score From</string>
+    <string name="app">App</string>
     <string name="to">To</string>
+    <string name="name">Name</string>
+    <string name="level">Level</string>
+    <string name="original_weight">Original Weight</string>
+    <string name="app_package_name">App Package Name</string>
+    <string name="installer_source_name">Installer Source Name</string>
     <string name="app_name_field_title">App Name</string>
+    <string name="go_to_device">Go to Device</string>
+    <string name="go_to_user">Go to User</string>
     <string name="url">Url</string>
     <string name="user_name_field_title">User Name</string>
     <string name="source">Source</string>

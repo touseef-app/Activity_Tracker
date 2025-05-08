@@ -8,14 +8,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import com.example.weatec.features.dashboard.navigation.EditUserScreen
+import com.example.weatec.features.devices.navigation.DeviceDetailsScreen
+import com.example.weatec.features.usage_record.navigation.UsageRecordDetailsScreen
 import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen
+import com.example.weatec.features.usage_record.presentation.usage_record_details_screen.UsageRecordDetailsScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListViewModel
-import com.example.weatec.features.users.presentation.UsersListScreen.UsersListViewModel
 
 fun NavGraphBuilder.usageRecordNavGraph(
-    rootController: NavHostController,
-    navController: NavHostController
+    rootController: NavHostController, navController: NavHostController
 ) {
 
     navigation<UsageRecordGraph>(startDestination = UsageRecordListScreen) {
@@ -24,6 +26,8 @@ fun NavGraphBuilder.usageRecordNavGraph(
 
             UsageRecordListScreen(onFilterClick = {
                 navController.navigate(UsageRecordFilterScreen)
+            }, onRecordClick = {
+                navController.navigate(UsageRecordDetailsScreen)
             })
         }
 
@@ -43,6 +47,16 @@ fun NavGraphBuilder.usageRecordNavGraph(
                 navController.popBackStack()
             }, onCloseClick = {
                 navController.popBackStack()
+            })
+        }
+
+        composable<UsageRecordDetailsScreen> { backStackEntry ->
+            UsageRecordDetailsScreen(onBackClick = {
+                navController.popBackStack()
+            }, onGoToDeviceClick = {
+                navController.navigate(DeviceDetailsScreen)
+            }, onGoToUserClick = {
+                navController.navigate(EditUserScreen)
             })
         }
     }

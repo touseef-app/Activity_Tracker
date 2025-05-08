@@ -6,14 +6,17 @@ enum class UserName {
 }
 
 data class UsageRecord(
-    val title: String? = null,
-    val score: String? = null,
-    val appName: String? = null,
-    val appPackageName: String? = null,
-    val type: String? = null,
-    val unScoreAble: String? = null,
-    val url: String? = null,
-    val userName: String? = null,
-    val createdAt: String? = null,
+    val title: String = "",
+    val score: String = "",
+    val appName: String = "",
+    val appPackageName: String = "",
+    val type: String = "",
+    val unScoreAble: String = "",
+    val url: String = "",
+    val userName: String = "",
+    val createdAt: String = "",
+    val device: String = "",
+    val source: String = "EverAccountable",
+    val installerSourceName: String = "com.google.android.apps.maps",
 )
 

@@ -47,7 +47,8 @@ import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun UsageRecordListScreen(
-    onFilterClick: () -> Unit
+    onFilterClick: () -> Unit,
+    onRecordClick: (UsageRecord) -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -76,7 +77,29 @@ fun UsageRecordListScreen(
                     url = "https://www.figma.com/design/iSCA1fKSLRkH1n6o1YZRS5/BOSEDU---Business-Education-App--Community-?node-id=2085-2740&t=aObB6ngbY3aNoGQz-0",
                     userName = "Johanas",
                     createdAt = "22-03-2025 11:59 PM"
-                    )
+                    ),
+                UsageRecord(
+                    title = "General Concept of FnB Budgeting",
+                    score = "750.00",
+                    appName = "Facebook",
+                    appPackageName = "martincentre@emypeople.net",
+                    type = "visited Url",
+                    unScoreAble = "false",
+                    url = "https://www.figma.com/design/iSCA1fKSLRkH1n6o1YZRS5/BOSEDU---Business-Education-App--Community-?node-id=2085-2740&t=aObB6ngbY3aNoGQz-0",
+                    userName = "Johanas",
+                    createdAt = "22-03-2025 11:59 PM"
+                ),
+                UsageRecord(
+                    title = "General Concept of FnB Budgeting",
+                    score = "750.00",
+                    appName = "Facebook",
+                    appPackageName = "martincentre@emypeople.net",
+                    type = "visited Url",
+                    unScoreAble = "false",
+                    url = "https://www.figma.com/design/iSCA1fKSLRkH1n6o1YZRS5/BOSEDU---Business-Education-App--Community-?node-id=2085-2740&t=aObB6ngbY3aNoGQz-0",
+                    userName = "Johanas",
+                    createdAt = "22-03-2025 11:59 PM"
+                )
             )
         )
     }
@@ -126,17 +149,16 @@ fun UsageRecordListScreen(
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            item {
-                Spacer(modifier = Modifier.padding(0.dp))
-            }
+            item {}
 
             items(usageRecords.value) { item ->
                 UserRecordCard(item) {
+                    onRecordClick(item)
                 }
             }
 
             item {
-                Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_between_content)))
+                Spacer(modifier = Modifier.padding(5.dp))
             }
         }
     }
@@ -252,7 +274,7 @@ private fun UsageRecordListScreenPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            UsageRecordListScreen(onFilterClick =  {})
+            UsageRecordListScreen(onFilterClick =  {}, onRecordClick = {})
         }
     }
 }

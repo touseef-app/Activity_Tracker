@@ -63,6 +63,7 @@ fun UserContactsScreen(
             ContactInfoCard(user = item) {}
         }
 
+        item {}
     }
 }
 

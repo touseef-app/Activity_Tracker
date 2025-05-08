@@ -108,7 +108,7 @@ val LightCustomColors = MyColors(
     tabItemUnSelected = Neutral20,
     horizontalDivider = DividerLine,
     dialogColor = Neutral60,
-    textFieldHint = Neutral70
+    textFieldHint = Neutral60
 )
 
 val DarkCustomColors = MyColors(
@@ -116,7 +116,7 @@ val DarkCustomColors = MyColors(
     tabItemUnSelected = Neutral20,
     horizontalDivider = DividerLine,
     dialogColor = Neutral60,
-    textFieldHint = Neutral70
+    textFieldHint = Neutral60
 )
 
 val LocalColors = staticCompositionLocalOf { LightCustomColors }

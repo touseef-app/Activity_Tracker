@@ -25,6 +25,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.ui.theme.LocalColors
 import java.util.Date
 import java.util.Locale
 
@@ -70,9 +71,10 @@ fun DatePickerTextField(
             placeholder = placeholder,
             label = label,
             height = 40.dp,
-            borderColor = Color(0xFF717171),
+            borderColor = LocalColors.current.textFieldHint,
             textStyle = TextStyle(
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                color = LocalColors.current.textFieldHint
             ),
             placeholderTextStyle = TextStyle(
                 fontSize = 12.sp

@@ -8,10 +8,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import com.example.weatec.features.dashboard.navigation.EditUserScreen
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
+import com.example.weatec.features.devices.presentation.DeviceDetailsScreen.DeviceDetailsScreen
 import com.example.weatec.features.devices.presentation.DevicesFilterScreen.DevicesFilterScreen
 import com.example.weatec.features.devices.presentation.DevicesList.DevicesListScreen
 import com.example.weatec.features.devices.presentation.DevicesList.DevicesListViewModel
+import com.example.weatec.features.users.presentation.EditUserScreen.EditUserScreen
 
 fun NavGraphBuilder.devicesNavGraph(
     rootController: NavHostController,
@@ -28,6 +31,8 @@ fun NavGraphBuilder.devicesNavGraph(
 
             DevicesListScreen(viewModel, onFilterClick = {
                 navController.navigate(DevicesFilterScreen)
+            }, onDeviceClick = { device ->
+                navController.navigate(DeviceDetailsScreen)
             })
         }
 
@@ -48,6 +53,14 @@ fun NavGraphBuilder.devicesNavGraph(
             }, onCloseClick = {
                 navController.popBackStack()
             })
+        }
+
+        composable<DeviceDetailsScreen> { backStackEntry ->
+            DeviceDetailsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 

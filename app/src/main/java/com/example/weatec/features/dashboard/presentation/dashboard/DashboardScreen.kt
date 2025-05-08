@@ -122,7 +122,7 @@ fun DashboardScreen(
                 }
 
                 item {
-                    Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_between_content)))
+                    Spacer(modifier = Modifier.padding(5.dp))
                 }
             }
         }

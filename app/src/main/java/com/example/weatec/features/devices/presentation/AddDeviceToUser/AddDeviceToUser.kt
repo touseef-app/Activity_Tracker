@@ -70,7 +70,7 @@ fun AddDeviceToUserScreen(onCloseClick: () -> Unit) {
             SearchTextField(
                 value  = "",
                 onValueChange =  {  },
-                placeholder = stringResource(id = R.string.search_user),
+                placeholder = stringResource(id = R.string.search_device),
                 color = LocalColors.current.textFieldHint
             )
 

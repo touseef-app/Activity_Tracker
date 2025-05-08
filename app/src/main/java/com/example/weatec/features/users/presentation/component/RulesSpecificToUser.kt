@@ -1,6 +1,7 @@
 package com.example.weatec.features.users.presentation.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,10 +58,9 @@ private fun RulesCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    vertical = 2.dp, horizontal = dimensionResource(R.dimen.padding_cards_content)
-                ),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_cards_content))
+                .padding( horizontal =  dimensionResource(R.dimen.padding_cards_content))
+                .padding( bottom =  dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
             IconAndTextRow(
                 text = info.keyword, icon = null
@@ -117,7 +118,7 @@ private fun RulesCard(
                 )
             }
 
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_5)))
+//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_5)))
 
         }
     }

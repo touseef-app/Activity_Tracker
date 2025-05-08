@@ -61,7 +61,7 @@ fun UsageRecordFilterScreen(
 
             Row(
                 modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
                 FormTextField(
                     modifier = Modifier.weight(1f),
@@ -79,7 +79,7 @@ fun UsageRecordFilterScreen(
 
             Row(
                 modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
                 FormTextField(
                     modifier = Modifier.weight(1f),
@@ -99,7 +99,7 @@ fun UsageRecordFilterScreen(
 
             Row(
                 modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
                 FormDropdown(
                     modifier = Modifier.weight(1f),
@@ -120,7 +120,7 @@ fun UsageRecordFilterScreen(
 
             Row(
                 modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
                 FormDropdown(
                     modifier = Modifier.weight(1f),
@@ -140,7 +140,7 @@ fun UsageRecordFilterScreen(
 
             Row(
                 modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
 
                 DatePickerTextField(

@@ -19,24 +19,20 @@ fun HeadingWithText(
     modifier: Modifier,
     headingText: String,
     text: String,
-    headingTextStyle : TextStyle = MaterialTheme.typography.labelSmall,
-    textStyle : TextStyle = MaterialTheme.typography.labelSmall
-        .copy(color = MaterialTheme.colorScheme.surfaceVariant),
-
-
-
-    ) {
+    headingTextStyle: TextStyle? = null,
+    textStyle: TextStyle? = null
+) {
     Column(
         modifier = modifier
     ) {
         Text(
-            headingText,
-            style = headingTextStyle
+            headingText, style = MaterialTheme.typography.labelSmall.merge(headingTextStyle)
         )
         Spacer(Modifier.height(dimensionResource(R.dimen.heading_text_spacer_size)))
         Text(
-            text,
-            style = textStyle
+            text, style = MaterialTheme.typography.labelSmall
+                .copy(color = MaterialTheme.colorScheme.surfaceVariant)
+                .merge(textStyle)
         )
     }
 }
@@ -46,6 +42,6 @@ fun HeadingWithText(
 @Composable
 private fun HeadingWithTextPreview() {
     WeatecTheme {
-        HeadingWithText(Modifier.fillMaxWidth(),"Heading here","Detail text")
+        HeadingWithText(Modifier.fillMaxWidth(), "Heading here", "Detail text")
     }
 }

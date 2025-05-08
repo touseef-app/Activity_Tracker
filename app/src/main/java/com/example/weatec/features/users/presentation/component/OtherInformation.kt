@@ -48,14 +48,14 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
                     listOf("asd", "asd"),
                     selectedOption = viewModel.congregation.value,
                     onOptionSelected = { viewModel.congregation.value = it },
-                    placeholder = stringResource(R.string.congregation),
+                    label = stringResource(R.string.congregation),
                     modifier = Modifier.weight(1f)
                 )
                 FormDropdown(
                     listOf("asd", "asd"),
                     selectedOption = viewModel.wmrcGroup.value,
                     onOptionSelected = { viewModel.wmrcGroup.value = it },
-                    placeholder = stringResource(R.string.wmrc_group),
+                    label = stringResource(R.string.wmrc_group),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -64,13 +64,13 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
                 listOf("asd", "asd"),
                 selectedOption = viewModel.tempDivisionAccess.value,
                 onOptionSelected = { viewModel.tempDivisionAccess.value = it },
-                placeholder = stringResource(R.string.temp_division_access),
+                label = stringResource(R.string.temp_division_access),
             )
 
             FormTextField(
                 value = viewModel.billableDevicesCount.value,
                 onValueChange = { viewModel.billableDevicesCount.value = it },
-                placeholder = stringResource(R.string.billable_device),
+                label = stringResource(R.string.billable_device),
             )
 
             AppCheckbox(
@@ -82,7 +82,7 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
             FormTextField(
                 value = viewModel.note.value,
                 onValueChange = { viewModel.note.value = it },
-                placeholder = stringResource(R.string.note),
+                label = stringResource(R.string.note),
             )
 
         }

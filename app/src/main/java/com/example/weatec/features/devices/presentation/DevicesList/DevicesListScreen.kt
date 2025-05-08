@@ -48,6 +48,7 @@ import com.example.weatec.ui.theme.WeatecTheme
 fun DevicesListScreen(
     viewModel: DevicesListViewModel = hiltViewModel(),
     onFilterClick: () -> Unit,
+    onDeviceClick: (Device) -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -61,7 +62,7 @@ fun DevicesListScreen(
 
         NavBar(
             stringResource(
-                id = R.string.users_devices
+                id = R.string.devices
             ),
             leftIcon = painterResource(R.drawable.hamburger),
             onLeftClick = {
@@ -102,12 +103,12 @@ fun DevicesListScreen(
             val users = viewModel.devices.value
             items(users) { item ->
                 DeviceInfoCard(item) {
-//                    onUserClick(item)
+                    onDeviceClick(item)
                 }
             }
 
             item {
-                Spacer(modifier = Modifier.padding(dimensionResource(R.dimen.padding_between_content)))
+                Spacer(modifier = Modifier.padding(5.dp))
             }
         }
 
@@ -191,7 +192,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DevicesListScreen(DevicesListViewModel(), onFilterClick = {})
+            DevicesListScreen(DevicesListViewModel(), onFilterClick = {}, onDeviceClick = {})
         }
     }
 }

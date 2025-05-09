@@ -68,6 +68,8 @@ import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.incidents.data.User
 import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.usage_record.data.CategoryInfo
+import com.example.weatec.features.usage_record.data.EventLog
+import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
@@ -206,10 +208,10 @@ fun UsageRecordDetailsScreen(
                     when (tabIndex) {
                         0 -> {
                             val users = listOf(
-                                CategoryInfo(), CategoryInfo(), CategoryInfo(),
+                                EventRule(), EventRule(), EventRule(),
                             )
                             items(users) { item ->
-                                CategoryInfoCard(
+                                EventRulesCard(
                                     info = item,
                                 )
                             }
@@ -230,10 +232,10 @@ fun UsageRecordDetailsScreen(
 
                         2 -> {
                             val users = listOf(
-                                CategoryInfo(), CategoryInfo()
+                                EventLog(), EventLog()
                             )
                             items(users) { item ->
-                                CategoryInfoCard(
+                                EventLogCard(
                                     info = item,
                                 )
                             }
@@ -284,6 +286,141 @@ private fun CategoryInfoCard(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.created_date),
                     text = info.createdAt,
+                )
+            }
+
+        }
+    }
+}
+
+@Composable
+private fun EventLogCard(
+    modifier: Modifier = Modifier,
+    info: EventLog,
+) {
+    CustomElevatedCard(
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.device_source),
+                    text = info.description,
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.reference),
+                    text = info.reference,
+                )
+            }
+
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.action),
+                    text = info.action,
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.source),
+                    text = info.source,
+                )
+            }
+
+            HeadingWithText(
+                modifier = Modifier,
+                headingText = stringResource(R.string.created_date),
+                text = info.createdDate,
+            )
+
+        }
+    }
+}
+
+@Composable
+private fun EventRulesCard(
+    modifier: Modifier = Modifier,
+    info: EventRule,
+) {
+    CustomElevatedCard(
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.url_keyword),
+                    text = info.url,
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.created_date),
+                    text = info.createdDate,
+                )
+            }
+
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.rule_type),
+                    text = info.ruleType,
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.each_rule_points),
+                    text = info.eachRulePoints,
+                )
+            }
+
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.max_points),
+                    text = info.maxPoints,
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.total_points),
+                    text = info.totalPoints,
+                )
+            }
+
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.times_seen),
+                    text = info.timesSeen,
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.points_type),
+                    text = info.pointsType,
+                )
+            }
+
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.start_time),
+                    text = info.startTime,
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.end_time),
+                    text = info.endTime,
                 )
             }
 

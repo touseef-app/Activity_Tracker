@@ -27,7 +27,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.IconWithText
+import com.example.weatec.core.presentation.IconAndTextRow
+//import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.ui.theme.WeatecTheme
@@ -84,8 +85,8 @@ private fun IncidentRow(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconWithText("Jack", painterResource(id = R.drawable.ic_name))
-            IconWithText("123213", painterResource(id = R.drawable.comment_id))
+            IconAndTextRow(modifier = Modifier,text = "Jack", icon = painterResource(id = R.drawable.ic_name))
+            IconAndTextRow(modifier = Modifier,text = "123213", icon = painterResource(id = R.drawable.comment_id))
             Icon(
                 painter = painterResource(id = R.drawable.chevron_right),
                 contentDescription = null,

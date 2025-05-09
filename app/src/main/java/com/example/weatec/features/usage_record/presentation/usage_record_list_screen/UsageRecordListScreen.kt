@@ -31,13 +31,16 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.IconWithText
+//import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
@@ -173,25 +176,29 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    vertical = dimensionResource(R.dimen.padding_10),
+                    vertical = 2.dp,
                     horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    usageRecord.title ?: "",
-                    style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.weight(1f))
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_flag),
-                    contentDescription = null,
-                    tint = Color.Gray,
-                    modifier = Modifier.size(dimensionResource(R.dimen.card_icon_size))
+                IconAndTextRow(
+                    modifier = Modifier.weight(1f),
+                    text = usageRecord.title ?: "",
+                    icon = null,
+                    textStyle = TextStyle(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    hideDivider = false
                 )
-                Text(
-                    usageRecord.score ?: "",
-                    style = MaterialTheme.typography.labelSmall
-                        .copy(color = MaterialTheme.colorScheme.surfaceVariant)
+                IconAndTextRow(
+                    modifier = Modifier,
+                    text = usageRecord.score ?: "",
+                    icon = painterResource(id = R.drawable.ic_flag),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    textStyle = TextStyle(
+                        color = LocalColors.current.textFieldHint
+                    ),
+                    hideDivider = false
                 )
             }
 
@@ -210,7 +217,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                     )
             }
 
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
             Row {
                 HeadingWithText(
@@ -224,14 +231,14 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                     text = usageRecord.unScoreAble ?: "",
                     )
             }
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
             HeadingWithText(
                 modifier = Modifier.fillMaxWidth(),
                 headingText = "URL",
                 text = usageRecord.url ?: "",
             )
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
             HorizontalDivider(
                 modifier = Modifier
@@ -240,21 +247,22 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 thickness = 1.0.dp
             )
 
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconWithText(
-                    usageRecord.userName ?: "",
-                    painterResource(R.drawable.ic_name),
+                IconAndTextRow(
+                    modifier = Modifier.weight(1f),
+                    text = usageRecord.userName ?: "",
+                    icon = painterResource(R.drawable.ic_name),
                     textStyle = TextStyle(color = MaterialTheme.colorScheme.surfaceVariant)
                 )
-                Spacer(Modifier.weight(1f))
-                IconWithText(
-                    usageRecord.createdAt ?: "",
-                    painterResource(R.drawable.ic_clock),
+                IconAndTextRow(
+                    modifier = Modifier.weight(1f),
+                    text = usageRecord.createdAt ?: "",
+                    icon = painterResource(R.drawable.ic_clock),
                     textStyle = TextStyle(color = MaterialTheme.colorScheme.surfaceVariant)
                 )
             }

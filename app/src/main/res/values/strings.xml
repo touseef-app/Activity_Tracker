@@ -58,6 +58,9 @@
     <string name="device_name">"Device Name"</string>
     <string name="device">"Device"</string>
     <string name="device_source">"Device Source"</string>
+    <string name="description">"Description"</string>
+    <string name="reference">"Reference"</string>
+    <string name="action">"Action"</string>
     <string name="os_version">"OS Version"</string>
     <string name="device_platform">"Device Platform"</string>
     <string name="ea_version">"EA Version"</string>
@@ -117,4 +120,17 @@
     <string name="type">Type</string>
     <string name="start_date">Start Date</string>
     <string name="end_date">End Date</string>
+    <string name="start_time">Start Time</string>
+    <string name="end_time">End Time</string>
+
+    <string name="rule_type">Rule Type</string>
+    <string name="each_rule_points">Each Rule Points</string>
+    <string name="max_points">Max Points</string>
+    <string name="total_points">Total Points</string>
+    <string name="times_seen">Times Seen</string>
+    <string name="points_type">Points Type</string>
+    <string name="url_keyword">URL/Keyword</string>
+
+    <string name="incidents">Local Incidents</string>
+
 </resources>

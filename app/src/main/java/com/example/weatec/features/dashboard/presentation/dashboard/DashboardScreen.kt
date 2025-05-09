@@ -45,13 +45,14 @@ import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.presentation.AppDropdown
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.IconWithText
+//import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppTextButton
+import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -172,10 +173,11 @@ private fun CommentCard(text: String) {
                 )
             )
             Row(
-                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconWithText("Jack", painterResource(id = R.drawable.ic_name))
-                IconWithText("123213", painterResource(id = R.drawable.comment_id))
+                IconAndTextRow(modifier = Modifier, text = "Jack", icon = painterResource(id = R.drawable.ic_name))
+                IconAndTextRow(modifier = Modifier, text = "123213", icon = painterResource(id = R.drawable.comment_id))
             }
         }
     }

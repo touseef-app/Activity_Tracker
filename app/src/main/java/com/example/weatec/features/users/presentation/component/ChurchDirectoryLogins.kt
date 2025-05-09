@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -104,7 +105,8 @@ private fun ChurchDirectoryLoginCard(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_cards_content))
         ) {
             IconAndTextRow(
-                text = info.deviceName, icon = null, rightView = rightView
+                text = info.deviceName, icon = null, rightView = rightView,
+                hideDivider = false
             )
 
             Row {

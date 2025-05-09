@@ -62,6 +62,8 @@ import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
 import com.example.weatec.features.devices.navigation.DevicesFilterScreen
 import com.example.weatec.features.devices.navigation.DevicesListScreen
 import com.example.weatec.features.devices.navigation.devicesNavGraph
+import com.example.weatec.features.incidents.navigation.IncidentsListScreen
+import com.example.weatec.features.incidents.navigation.incidentsNavGraph
 import com.example.weatec.features.usage_record.navigation.UsageRecordFilterScreen
 import com.example.weatec.features.usage_record.navigation.UsageRecordListScreen
 import com.example.weatec.features.usage_record.navigation.usageRecordNavGraph
@@ -85,7 +87,7 @@ fun BottomTabsNavigation(rootController: NavHostController) {
         DevicesFilterScreen,
         UsageRecordListScreen,
         UsageRecordFilterScreen,
-        DummyScreen1
+        IncidentsListScreen
     )
     val routes = items.map { it.toString().substringBefore("@") }
     val showBottomBar = currentRoute in routes
@@ -139,15 +141,7 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
 
         dashboardNavGraph(rootController, navController)
 
-        composable<DummyScreen1> {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(BottomScreens.LocalIncidents.name)
-            }
-        }
+        incidentsNavGraph(rootController, navController)
 
         usageRecordNavGraph(rootController, navController)
 

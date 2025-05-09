@@ -8,13 +8,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
-import com.example.weatec.features.dashboard.navigation.EditUserScreen
-import com.example.weatec.features.dashboard.navigation.UsersListScreen
-import com.example.weatec.features.devices.presentation.DeviceDetailsScreen.DeviceDetailsScreen
-import com.example.weatec.features.devices.presentation.DevicesFilterScreen.DevicesFilterScreen
-import com.example.weatec.features.devices.presentation.DevicesList.DevicesListScreen
-import com.example.weatec.features.devices.presentation.DevicesList.DevicesListViewModel
-import com.example.weatec.features.users.presentation.EditUserScreen.EditUserScreen
+import com.example.weatec.features.devices.presentation.device_details_screen.DeviceDetailsScreen
+import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterScreen
+import com.example.weatec.features.devices.presentation.devices_list.DevicesListScreen
+import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
 
 fun NavGraphBuilder.devicesNavGraph(
     rootController: NavHostController,

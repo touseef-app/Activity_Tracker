@@ -1,0 +1,69 @@
+package com.example.weatec.features.users.presentation.users_filter_screen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.weatec.R
+import com.example.weatec.core.presentation.CustomDialog
+import com.example.weatec.features.incidents.data.UserType
+import com.example.weatec.features.users.data.UsersListFilters
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.ui.theme.WeatecTheme
+
+@Composable
+fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilters) -> Unit, onCloseClick: () -> Unit) {
+
+    var userName by remember { mutableStateOf(filters.userName) }
+    var companyName by remember { mutableStateOf(filters.companyName) }
+    var selectedUserType = remember { mutableStateOf(filters.selectedUserType) }
+    val userTypes = UserType.entries.map { it.name }
+
+
+    CustomDialog(
+        primaryButtonTitle = "Search",
+       onPrimaryClick =  {
+            onActionClick(UsersListFilters(userName, companyName, selectedUserType.value))
+        },
+        onCloseClick =  onCloseClick
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+
+            FormTextField(
+                userName,
+                { userName = it },
+                label = stringResource(R.string.full_name)+ ":",
+            )
+            FormTextField(
+                companyName,
+                { companyName = it },
+                label = stringResource(R.string.company_name) + ":",
+            )
+
+            FormDropdown(
+                options = userTypes,
+                selectedOption = selectedUserType.value,
+                onOptionSelected = { selectedUserType.value = it },
+                label = stringResource(R.string.user_type) + ":",
+            )
+        }
+    }
+
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NavBarPreview() {
+    WeatecTheme {
+        UsersFilterScreen(UsersListFilters(), {}, {})
+    }
+}

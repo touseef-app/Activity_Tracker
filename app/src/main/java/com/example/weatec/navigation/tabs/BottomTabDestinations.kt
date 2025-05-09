@@ -5,6 +5,7 @@ import com.example.weatec.R
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
 import com.example.weatec.features.devices.navigation.DevicesGraph
 import com.example.weatec.features.dashboard.navigation.UsersGraph
+import com.example.weatec.features.incidents.navigation.IncidentsGraph
 import com.example.weatec.features.usage_record.navigation.UsageRecordGraph
 import kotlinx.serialization.Serializable
 
@@ -27,10 +28,10 @@ sealed class BottomScreens<T>(
     )
 
     @Serializable
-    data object LocalIncidents : BottomScreens<DummyScreen1>(
+    data object LocalIncidents : BottomScreens<IncidentsGraph>(
         name = "Incidents",
         icon = R.drawable.tab_incident,
-        route = DummyScreen1
+        route = IncidentsGraph
     )
 
     @Serializable

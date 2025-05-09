@@ -17,14 +17,14 @@ import com.example.weatec.features.dashboard.navigation.NewContactScreen
 import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
 import com.example.weatec.features.dashboard.navigation.UsersGraph
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
-import com.example.weatec.features.devices.presentation.AddDeviceToUser.AddDeviceToUserScreen
-import com.example.weatec.features.users.presentation.AddUserScreen.AddUserScreen
-import com.example.weatec.features.users.presentation.AssignContactScreen.AssignContactScreen
-import com.example.weatec.features.users.presentation.EditUserScreen.EditUserScreen
-import com.example.weatec.features.users.presentation.NewContactScreen.NewContactScreen
-import com.example.weatec.features.users.presentation.UsersFilterScreen.UsersFilterScreen
-import com.example.weatec.features.users.presentation.UsersListScreen.UsersListScreen
-import com.example.weatec.features.users.presentation.UsersListScreen.UsersListViewModel
+import com.example.weatec.features.devices.presentation.add_device_to_user.AddDeviceToUserScreen
+import com.example.weatec.features.users.presentation.add_user_screen.AddUserScreen
+import com.example.weatec.features.users.presentation.assign_contact_screen.AssignContactScreen
+import com.example.weatec.features.users.presentation.edit_user_screen.EditUserScreen
+import com.example.weatec.features.users.presentation.new_contact_screen.NewContactScreen
+import com.example.weatec.features.users.presentation.users_filter_screen.UsersFilterScreen
+import com.example.weatec.features.users.presentation.users_list_screen.UsersListScreen
+import com.example.weatec.features.users.presentation.users_list_screen.UsersListViewModel
 
 fun NavGraphBuilder.usersNavGraph(
     rootController: NavHostController,

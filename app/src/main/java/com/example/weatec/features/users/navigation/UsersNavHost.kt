@@ -44,9 +44,9 @@ fun NavGraphBuilder.usersNavGraph(
                 navController.navigate(UsersFilterScreen)
             }, onAddClick = {
                 navController.navigate(AddUserScreen)
-            }, onUserClick = { user ->
+            }/*, onUserClick = { user ->
                 navController.navigate(EditUserScreen)
-            })
+            }*/)
         }
 
         dialog<UsersFilterScreen>(

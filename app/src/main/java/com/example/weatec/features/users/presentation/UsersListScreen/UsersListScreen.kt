@@ -46,8 +46,7 @@ import com.example.weatec.ui.theme.WeatecTheme
 fun UsersListScreen(
     viewModel: UsersListViewModel = hiltViewModel(),
     onFilterClick: () -> Unit,
-    onAddClick: () -> Unit,
-    onUserClick: (User) -> Unit
+    onAddClick: () -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -109,12 +108,14 @@ fun UsersListScreen(
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            item {}
+            item {
+                Spacer(modifier = Modifier.padding(0.dp))
+            }
 
             val users = viewModel.users.value
             items(users) { item ->
                 UserInfoCard(item) {
-                    onUserClick(item)
+
                 }
             }
 
@@ -126,7 +127,7 @@ fun UsersListScreen(
 }
 
 @Composable
-private fun UserInfoCard(user: User, onClick: () -> Unit) {
+fun UserInfoCard(user: User, onClick: () -> Unit) {
     CustomElevatedCard(
         modifier = Modifier.clickable(onClick = onClick)
     ) {
@@ -135,7 +136,7 @@ private fun UserInfoCard(user: User, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .padding(
                     vertical = 2.dp,
-                    horizontal = dimensionResource(R.dimen.padding_cards_content)
+                  horizontal =  dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {
             IconAndTextRow(
@@ -146,8 +147,7 @@ private fun UserInfoCard(user: User, onClick: () -> Unit) {
 
             IconAndTextRow(
                 text = "Tech Support One LLC",
-                icon = painterResource(R.drawable.ic_company),
-                showDivider = false
+                icon = painterResource(R.drawable.ic_company)
             )
 
             IconAndTextRow(
@@ -190,7 +190,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            UsersListScreen(onFilterClick = {}, onAddClick = {}, onUserClick = {})
+            UsersListScreen(onFilterClick =  {}, onAddClick =  {})
         }
     }
 }

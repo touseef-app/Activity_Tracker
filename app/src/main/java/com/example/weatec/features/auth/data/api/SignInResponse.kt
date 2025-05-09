@@ -1,0 +1,19 @@
+package com.example.weatec.features.auth.data.api
+
+import com.example.weatec.core.data.api.User
+import com.example.weatec.features.auth.data.Permission
+import com.google.gson.annotations.SerializedName
+
+/**
+ * Created by Touseef Zia on 07/05/2025
+ */
+data class SignInResponse(
+    @SerializedName("accessToken")
+    val accessToken: String? = null,
+    @SerializedName("token_type")
+    val tokenType: String? = null,
+    @SerializedName("user")
+    val user: User? = null,
+    @SerializedName("permissions")
+    val permissions: List<Permission?>? = null,
+)

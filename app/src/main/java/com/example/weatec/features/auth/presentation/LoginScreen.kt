@@ -18,6 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -30,20 +33,67 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.weatec.MainViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.AppTextButton
+import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.ui.theme.WeatecTheme
+import kotlinx.coroutines.flow.collectLatest
+import nl.qrfit.qrfit.view.registration.presentation.components.ValidationDialog
 
 @Composable
 fun LoginScreen(
     navigateToDashboard: () -> Unit,
-    navigateToForgotPasswordScreen: () -> Unit
+    navigateToForgotPasswordScreen: () -> Unit,
+    viewModel: AuthViewModel = hiltViewModel(),
+    mainViewModel: MainViewModel = hiltViewModel(),
 ) {
 
+    val showLoginValidationDialog = remember { mutableStateOf(false) }
+    val loginValidationMessage = remember { mutableStateOf("") }
+    val showLoader = remember { mutableStateOf(false) }
     val email = remember { mutableStateOf("") }
     val password = remember { mutableStateOf("") }
+
+
+    LaunchedEffect(Unit) {
+        viewModel.loginUiState.collectLatest { event ->
+            when (event) {
+                AuthViewModel.LoginUiEvent.LoadingState -> {
+                    showLoader.value = true
+                }
+                is AuthViewModel.LoginUiEvent.ShowError -> {
+                    showLoader.value = false
+                    loginValidationMessage.value = event.errorMessage
+                    showLoginValidationDialog.value = true
+                }
+                AuthViewModel.LoginUiEvent.LoggedInSuccessfully -> {
+                    showLoader.value = false
+                    navigateToDashboard.invoke()
+                }
+                AuthViewModel.LoginUiEvent.Idle -> Unit
+            }
+        }
+    }
+
+    if (showLoader.value) {
+        ProgressDialog()
+    }
+
+    if (showLoginValidationDialog.value) {
+        val title = stringResource(id = R.string.login_failed)
+        ValidationDialog(
+            showAlertDialog = showLoginValidationDialog,
+            title = title,
+            message = loginValidationMessage.value,
+        ) {
+            showLoginValidationDialog.value = false
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -102,7 +152,11 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_20)))
 
                 TonalButton(
-                    onClick = { navigateToDashboard.invoke() },
+                    onClick = {
+                        viewModel.signInUser()
+//                        navigateToDashboard.invoke()
+//                        mainViewModel.logOutUser()
+                              },
                     modifier = Modifier.height(dimensionResource(id = R.dimen.button_large_height)),
                 ) {
                     Box(

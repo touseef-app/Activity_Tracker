@@ -133,4 +133,10 @@
 
     <string name="incidents">Local Incidents</string>
 
+
+    <string name="bad_request_error">We are unable to fetch data based on your request</string>
+    <string name="something_went_wrong_please_try_again">Something went wrong. Please try again</string>
+    <string name="no_internet_connection">It seems you are not connected to the internet. Please try again, or contact Weatec</string>
+    <string name="server_error">We are facing trouble connecting to the server. Please try again.</string>
+    <string name="login_failed">Login Failed!</string>
 </resources>

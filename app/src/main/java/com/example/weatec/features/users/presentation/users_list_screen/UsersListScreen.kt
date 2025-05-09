@@ -107,7 +107,9 @@ fun UsersListScreen(
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            item {}
+            item {
+                Spacer(modifier = Modifier.padding(0.dp))
+            }
 
             val users = viewModel.users.value
             items(users) { item ->
@@ -124,7 +126,7 @@ fun UsersListScreen(
 }
 
 @Composable
-private fun UserInfoCard(user: User, onClick: () -> Unit) {
+fun UserInfoCard(user: User, onClick: () -> Unit) {
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -133,7 +135,7 @@ private fun UserInfoCard(user: User, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .padding(
                     vertical = 2.dp,
-                    horizontal = dimensionResource(R.dimen.padding_cards_content)
+                  horizontal =  dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {
             IconAndTextRow(
@@ -190,7 +192,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            UsersListScreen(onFilterClick = {}, onAddClick = {}, onUserClick = {})
+            UsersListScreen(onFilterClick =  {}, onAddClick =  {}, onUserClick = {})
         }
     }
 }

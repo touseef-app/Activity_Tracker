@@ -257,13 +257,11 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                     modifier = Modifier.weight(1f),
                     text = usageRecord.userName ?: "",
                     icon = painterResource(R.drawable.ic_name),
-                    textStyle = TextStyle(color = MaterialTheme.colorScheme.surfaceVariant)
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
                     text = usageRecord.createdAt ?: "",
                     icon = painterResource(R.drawable.ic_clock),
-                    textStyle = TextStyle(color = MaterialTheme.colorScheme.surfaceVariant)
                 )
             }
         }

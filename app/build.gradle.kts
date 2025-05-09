@@ -7,6 +7,7 @@ plugins {
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
     kotlin("plugin.serialization")
+    id("kotlin-parcelize")
 }
 
 android {
@@ -24,7 +25,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/api/v1/\"" )
+        }
         release {
+            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/api/v1/\"" )
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -40,6 +45,7 @@ android {
         jvmTarget = "11"
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }
@@ -69,4 +75,16 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    implementation(libs.gson)
+
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.coroutines.android)
+
+    implementation(libs.okhttp.logging.interceptor)
+
+    implementation(libs.datastore.preferences)
+//    implementation(libs.security.crypto) // for encrypted store
 }

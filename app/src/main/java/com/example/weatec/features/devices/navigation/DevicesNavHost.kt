@@ -13,7 +13,7 @@ import com.example.weatec.features.devices.presentation.devices_filter_screen.De
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListScreen
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
 
-fun NavGraphBuilder.devicesNavGraph(
+fun NavGraphBuilder.devicesTabNavGraph(
     rootController: NavHostController,
     navController: NavHostController
 ) {
@@ -29,7 +29,7 @@ fun NavGraphBuilder.devicesNavGraph(
             DevicesListScreen(viewModel, onFilterClick = {
                 navController.navigate(DevicesFilterScreen)
             }, onDeviceClick = { device ->
-                navController.navigate(DeviceDetailsScreen)
+                rootController.navigate(DeviceDetailsScreen)
             })
         }
 
@@ -51,7 +51,14 @@ fun NavGraphBuilder.devicesNavGraph(
                 navController.popBackStack()
             })
         }
+    }
 
+}
+
+fun NavGraphBuilder.devicesNavGraph(
+    navController: NavHostController
+) {
+    navigation<DevicesGraph>(startDestination = DeviceDetailsScreen) {
         composable<DeviceDetailsScreen> { backStackEntry ->
             DeviceDetailsScreen(
                 onBackClick = {

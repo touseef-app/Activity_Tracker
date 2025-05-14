@@ -89,6 +89,7 @@ class MainViewModel @Inject constructor(
                             println("Logout -> Success: $logOutResponse")
                         }
                     }
+                    preferencesRepository.clearData()
                 }
         }
     }

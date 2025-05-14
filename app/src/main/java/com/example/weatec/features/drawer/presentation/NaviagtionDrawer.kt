@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import com.example.weatec.MainViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.drawer.DrawerItem
@@ -65,7 +66,7 @@ sealed class DrawerItem(val title: String, @DrawableRes val icon: Int) {
 }
 
 @Composable
-fun Drawer(navController: NavHostController, content: @Composable () -> Unit) {
+fun Drawer(navController: NavHostController, mainViewModel: MainViewModel, content: @Composable () -> Unit) {
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -132,8 +133,7 @@ fun Drawer(navController: NavHostController, content: @Composable () -> Unit) {
                                             }
 
                                             2 -> {
-                                                selectedItemIndex = 0
-                                                navController.popBackStack()
+                                                mainViewModel.logOutUser()
                                             }
 
                                             else -> { // Note the block

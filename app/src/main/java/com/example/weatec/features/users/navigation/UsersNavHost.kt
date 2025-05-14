@@ -26,7 +26,7 @@ import com.example.weatec.features.users.presentation.users_filter_screen.UsersF
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListScreen
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListViewModel
 
-fun NavGraphBuilder.usersNavGraph(
+fun NavGraphBuilder.usersTabNavGraph(
     rootController: NavHostController,
     navController: NavHostController
 ) {
@@ -43,9 +43,9 @@ fun NavGraphBuilder.usersNavGraph(
             UsersListScreen(viewModel, onFilterClick = {
                 navController.navigate(UsersFilterScreen)
             }, onAddClick = {
-                navController.navigate(AddUserScreen)
+                rootController.navigate(AddUserScreen)
             }, onUserClick = { user ->
-                navController.navigate(EditUserScreen)
+                rootController.navigate(EditUserScreen)
             })
         }
 
@@ -67,6 +67,15 @@ fun NavGraphBuilder.usersNavGraph(
                 navController.popBackStack()
             })
         }
+    }
+
+}
+
+fun NavGraphBuilder.usersNavGraph(
+    navController: NavHostController
+) {
+
+    navigation<UsersGraph>(startDestination = AddUserScreen) {
 
         composable<AddUserScreen> { backStackEntry ->
             AddUserScreen(

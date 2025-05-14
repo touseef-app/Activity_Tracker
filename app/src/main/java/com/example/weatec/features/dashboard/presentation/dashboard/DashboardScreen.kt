@@ -1,6 +1,9 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
 //import com.example.weatec.core.presentation.IconWithText
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -68,8 +73,21 @@ fun DashboardScreen(
     val statusBarHeight = getStatusBarHeight()
     val dashboardState by viewModel.dashboardState.collectAsState()
 
+    val context = LocalContext.current as ComponentActivity
+
     LaunchedEffect(Unit) {
         viewModel.getIncidentStatusWise()
+    }
+
+    DisposableEffect(Unit) {
+        context.enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.argb(255f, 1f, 75f,186f))
+        )
+        onDispose {
+            context.enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+            )
+        }
     }
 
     Column {

@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object IncidentsFilterScreen
 
-@Serializable data class IncidentDetailsScreen(val incident: String)
+@Serializable object IncidentDetailsScreen//(val incident: String)
 
 @Serializable object IncidentLogsScreen
 

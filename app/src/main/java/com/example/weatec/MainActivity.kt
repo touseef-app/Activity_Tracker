@@ -38,7 +38,6 @@ class MainActivity : ComponentActivity() {
             val viewState by mainViewModel.mainViewState.collectAsState()
             CompositionLocalProvider(LocalActivity provides this@MainActivity) {
                 WeatecTheme {
-                    val navController = rememberNavController()
                     Column {
                         when(viewState){
                             MainViewState.Default -> {
@@ -46,7 +45,8 @@ class MainActivity : ComponentActivity() {
                             }
 
                             MainViewState.LoggedIn -> {
-                                Drawer(navController) {
+                                val navController = rememberNavController()
+                                Drawer(navController, mainViewModel) {
                                     RootNavHost(
                                         navController = navController,
                                         startDestination = TabsNav,
@@ -55,11 +55,14 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             MainViewState.LoggedOut -> {
-                                RootNavHost(
-                                    navController = navController,
-                                    startDestination = AuthNav,
-                                    modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                                )
+                                val navController = rememberNavController()
+                                Drawer(navController, mainViewModel) {
+                                    RootNavHost(
+                                        navController = navController,
+                                        startDestination = AuthNav,
+                                        modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                                    )
+                                }
                             }
                         }
 

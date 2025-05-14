@@ -16,7 +16,7 @@ import com.example.weatec.features.usage_record.presentation.usage_record_detail
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListViewModel
 
-fun NavGraphBuilder.usageRecordNavGraph(
+fun NavGraphBuilder.usageRecordTabNavGraph(
     rootController: NavHostController, navController: NavHostController
 ) {
 
@@ -27,7 +27,7 @@ fun NavGraphBuilder.usageRecordNavGraph(
             UsageRecordListScreen(onFilterClick = {
                 navController.navigate(UsageRecordFilterScreen)
             }, onRecordClick = {
-                navController.navigate(UsageRecordDetailsScreen)
+                rootController.navigate(UsageRecordDetailsScreen)
             })
         }
 
@@ -49,7 +49,14 @@ fun NavGraphBuilder.usageRecordNavGraph(
                 navController.popBackStack()
             })
         }
+    }
 
+}
+
+fun NavGraphBuilder.usageRecordNavGraph(
+    navController: NavHostController
+) {
+    navigation<UsageRecordGraph>(startDestination = UsageRecordDetailsScreen) {
         composable<UsageRecordDetailsScreen> { backStackEntry ->
             UsageRecordDetailsScreen(onBackClick = {
                 navController.popBackStack()
@@ -60,5 +67,4 @@ fun NavGraphBuilder.usageRecordNavGraph(
             })
         }
     }
-
 }

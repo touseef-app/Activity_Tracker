@@ -44,11 +44,6 @@ fun NavGraphBuilder.authNavGraph(
         }
         composable<ResetPasswordScreenContent> {
             ResetPassword(
-                navigateToLoginScreen = {
-                    navController.navigate(TabsNav) {
-                        popUpTo(Splash)
-                    }
-                },
                 onBackPress = { navController.popBackStack() }
             )
         }

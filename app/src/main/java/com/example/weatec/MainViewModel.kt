@@ -10,10 +10,14 @@ import com.example.weatec.core.domain.use_case.LogoutUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,24 +26,51 @@ class MainViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository
 ): ViewModel(){
     private val _scope: CoroutineScope = viewModelScope
+    private var _mainViewState: MutableStateFlow<MainViewState> = MutableStateFlow(MainViewState.Default)
+    var mainViewState: MutableStateFlow<MainViewState> = _mainViewState
 
     init {
-        Log.d("MainViewModel", "MainViewModel init")
-        preferencesRepository.getUserToken()
+        Log.d("MainClass", "MainViewModel init")
+
+        viewModelScope.launch(Dispatchers.IO) {
+            preferencesRepository.getUserToken()
+                .collectLatest { userToken ->
+                    AppState.userToken = userToken ?: ""
+                    val viewState = when {
+                        userToken.isNullOrEmpty() -> MainViewState.LoggedOut
+                        else -> MainViewState.LoggedIn
+                    }
+                    withContext(Dispatchers.Main) {
+                        updateMainViewState(viewState)
+                    }
+                }
+        }
+
+
+        /*preferencesRepository.getUserToken()
+            .flowOn(Dispatchers.IO)
             .onEach { userToken ->
                 AppState.userToken = userToken ?: ""
-//                val viewState = when {
-//                    userToken.isNullOrEmpty() -> MainViewState.LoggedOut
-//                    AppState.shouldPresentDocumentRegistration -> MainViewState.DocumentsRegistration
-//                    else -> MainViewState.LoggedIn
-//                }
-//                action(MainAction.SetViewState(viewState))
+                val viewState = when {
+                    userToken.isNullOrEmpty() -> MainViewState.LoggedOut
+                    else -> MainViewState.LoggedIn
+                }
+                Log.d("MainClass", "Going to call.. $viewState")
+                updateMainViewState(viewState)
             }
-            .launchIn(_scope)
+            .launchIn(_scope)*/
     }
 
-    fun printMe(){
-        Log.d("MainViewModel", "Print me")
+    private fun updateMainViewState(state: MainViewState) {
+        val current = _mainViewState.value
+
+        if (current != state) {
+            Log.d("MainClass", "Updating mainViewState = $state")
+            _mainViewState.value = state
+
+        } else {
+            Log.d("MainClass", "State is already $state, skipping update")
+        }
     }
 
     fun logOutUser() {
@@ -56,16 +87,18 @@ class MainViewModel @Inject constructor(
                         is ApiResource.Success -> {
                             val logOutResponse : String? = logoutResult.data?.message
                             println("Logout -> Success: $logOutResponse")
-//                            signInResponse?.accessToken?.let { token ->
-//                                println("Logged In -> Token received: $token")
-////                                preferencesRepository.saveUserToken(token)
-//                            }
                         }
                     }
+                    preferencesRepository.clearData()
                 }
         }
     }
 
 
 
+}
+sealed class MainViewState {
+    data object Default : MainViewState()
+    data object LoggedIn : MainViewState()
+    data object LoggedOut : MainViewState()
 }

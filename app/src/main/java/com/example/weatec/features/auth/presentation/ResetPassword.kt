@@ -27,7 +27,6 @@ import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun ResetPassword(
-    navigateToLoginScreen: () -> Unit,
     onBackPress: () -> Unit
 ) {
 
@@ -77,7 +76,6 @@ fun ResetPassword(
                         .fillMaxWidth(),
                     text = stringResource(id = R.string.reset_password),
                     onClick = {
-                        navigateToLoginScreen()
                     }
                 )
 
@@ -91,6 +89,6 @@ fun ResetPassword(
 @Composable
 private fun ResetPasswordPreview() {
     WeatecTheme {
-        ResetPassword({}, {})
+        ResetPassword({})
     }
 }

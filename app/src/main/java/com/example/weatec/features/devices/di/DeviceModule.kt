@@ -1,10 +1,6 @@
-package com.example.weatec.features.auth.di
+package com.example.weatec.features.devices.di
 
 import android.content.Context
-import com.example.weatec.features.auth.data.AuthRepositoryImpl
-import com.example.weatec.features.auth.data.api.AuthService
-import com.example.weatec.features.auth.domain.repository.AuthRepository
-import com.example.weatec.features.auth.domain.use_case.SignInUseCase
 import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
 import com.example.weatec.features.devices.data.DeviceRepositoryImpl
 import com.example.weatec.features.devices.data.api.DeviceService

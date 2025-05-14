@@ -5,10 +5,6 @@ import com.example.weatec.core.data.api.UserService
 import com.example.weatec.core.data.repository.UserRepositoryImpl
 import com.example.weatec.core.domain.repository.UserRepository
 import com.example.weatec.core.domain.use_case.LogoutUseCase
-import com.example.weatec.features.auth.data.AuthRepositoryImpl
-import com.example.weatec.features.auth.data.api.AuthService
-import com.example.weatec.features.auth.domain.repository.AuthRepository
-import com.example.weatec.features.auth.domain.use_case.SignInUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,6 +20,7 @@ object AppModule {
 
 
     @Provides
+    @Singleton
     fun provideUserService(
         @Named("Retrofit") retrofit: Retrofit
     ): UserService {

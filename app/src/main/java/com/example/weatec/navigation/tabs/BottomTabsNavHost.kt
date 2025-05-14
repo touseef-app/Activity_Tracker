@@ -1,20 +1,17 @@
 package com.example.weatec.navigation.tabs
 
+import android.R.attr.layoutDirection
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -54,7 +51,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.weatec.R
@@ -63,67 +59,71 @@ import com.example.weatec.features.dashboard.navigation.DashboardScreen
 import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
 import com.example.weatec.features.dashboard.navigation.UsersListScreen
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
+import com.example.weatec.features.dashboard.navigation.dashboardTabNavGraph
 import com.example.weatec.features.devices.navigation.DevicesFilterScreen
 import com.example.weatec.features.devices.navigation.DevicesListScreen
 import com.example.weatec.features.devices.navigation.devicesNavGraph
+import com.example.weatec.features.devices.navigation.devicesTabNavGraph
 import com.example.weatec.features.incidents.navigation.IncidentsFilterScreen
 import com.example.weatec.features.incidents.navigation.IncidentsListScreen
 import com.example.weatec.features.incidents.navigation.incidentsNavGraph
+import com.example.weatec.features.incidents.navigation.incidentsTabNavGraph
 import com.example.weatec.features.usage_record.navigation.UsageRecordFilterScreen
 import com.example.weatec.features.usage_record.navigation.UsageRecordListScreen
 import com.example.weatec.features.usage_record.navigation.usageRecordNavGraph
+import com.example.weatec.features.usage_record.navigation.usageRecordTabNavGraph
 import com.example.weatec.features.users.navigation.usersNavGraph
+import com.example.weatec.features.users.navigation.usersTabNavGraph
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun BottomTabsNavigation(rootController: NavHostController) {
     val navController = rememberNavController()
-    val currentBackStack by navController.currentBackStackEntryAsState()
-    val currentRoute = currentBackStack?.destination?.route
+//    val currentBackStack by navController.currentBackStackEntryAsState()
+//    val currentRoute = currentBackStack?.destination?.route
 
-    // routes where to show tab bar
-    val items = listOf(
-        DashboardScreen,
-        UsersListScreen,
-        UsersFilterScreen,
-        DevicesListScreen,
-        DevicesFilterScreen,
-        UsageRecordListScreen,
-        UsageRecordFilterScreen,
-        IncidentsListScreen,
-        IncidentsFilterScreen
-    )
-    val routes = items.map { it.toString().substringBefore("@") }
-    val showBottomBar = currentRoute in routes
+//    // routes where to show tab bar
+//    val items = listOf(
+//        DashboardScreen,
+//        UsersListScreen,
+//        UsersFilterScreen,
+//        DevicesListScreen,
+//        DevicesFilterScreen,
+//        UsageRecordListScreen,
+//        UsageRecordFilterScreen,
+//        IncidentsListScreen,
+//        IncidentsFilterScreen
+//    )
+//    val routes = items.map { it.toString().substringBefore("@") }
+//    val showBottomBar = currentRoute in routes
     val layoutDirection = LocalLayoutDirection.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { Spacer(Modifier.height(0.dp)) },
+//        topBar = { Spacer(Modifier.height(0.dp)) },
         bottomBar = {
-            AnimatedVisibility(
-                visible = showBottomBar,
-                enter = slideInVertically(
-                    animationSpec = tween(durationMillis = 350),
-                    initialOffsetY = { it }
-                ),
-                exit = slideOutVertically(
-                    animationSpec = tween(durationMillis = 350),
-                    targetOffsetY = { it }
-                )
-            ) {
+//            AnimatedVisibility(
+//                visible = showBottomBar,
+//                enter = slideInVertically(
+//                    animationSpec = tween(durationMillis = 350),
+//                    initialOffsetY = { it }
+//                ),
+//                exit = slideOutVertically(
+//                    animationSpec = tween(durationMillis = 350),
+//                    targetOffsetY = { it }
+//                )
+//            ) {
                 BottomNavigationBar(navController)
-            }
+//            }
         },
         content = { padding ->
             Box(
                 modifier = Modifier
-                    .padding(top = padding.calculateTopPadding())
-                    .padding(start = padding.calculateLeftPadding(layoutDirection))
-                    .padding(end = padding.calculateRightPadding(layoutDirection))
-                    .padding(bottom = padding.calculateBottomPadding() - 14.dp)
-                    .animateContentSize(animationSpec = tween(100))
+                    .padding( start =  padding.calculateLeftPadding(layoutDirection))
+                    .padding( end =  padding.calculateRightPadding(layoutDirection))
+                    .padding( bottom =  padding.calculateBottomPadding())
+//                    .animateContentSize(animationSpec = tween(100))
             ) {
                 Navigation(rootController, navController)
             }
@@ -140,15 +140,15 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
         startDestination = DashboardGraph,
     ) {
 
-        dashboardNavGraph(rootController, navController)
+        dashboardTabNavGraph(rootController)
 
-        incidentsNavGraph(rootController, navController)
+        incidentsTabNavGraph(rootController, navController)
 
-        usageRecordNavGraph(rootController, navController)
+        usageRecordTabNavGraph(rootController, navController)
 
-        devicesNavGraph(rootController, navController)
+        devicesTabNavGraph(rootController, navController)
 
-        usersNavGraph(rootController, navController)
+        usersTabNavGraph(rootController, navController)
 
     }
 }

@@ -16,19 +16,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -41,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.presentation.AppDropdown
 import com.example.weatec.core.presentation.AppTextField
@@ -53,9 +57,12 @@ import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.SearchTextField
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentsUseCase
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun DashboardScreen(
@@ -64,6 +71,11 @@ fun DashboardScreen(
 ) {
 
     val statusBarHeight = getStatusBarHeight()
+    val dashboardState by viewModel.dashboardState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.getIncidentStatusWise()
+    }
 
     Column {
         Box(
@@ -98,7 +110,7 @@ fun DashboardScreen(
                 item {}
 
                 item {
-                    IncidentOptions()
+                    IncidentOptions(state = dashboardState)
                 }
                 item {
                     UnreviewedIncidentReport(viewModel)
@@ -246,9 +258,129 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
 }
 
 @Composable
-private fun IncidentOptions() {
+private fun IncidentOptions(state: DashboardState) {
+
+//    when (state.statusWiseIncidentState) {
+//        DataState.STATE_LOADING -> {
+////            ProgressDialog()
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(165.dp), contentAlignment = Alignment.Center
+//            ) {
+//                Loader()
+//            }
+//        }
+//        DataState.STATE_ERROR -> {
+//            Text("Some error occur")
+//        }
+//        DataState.STATE_NO_DATA_FOUND -> {
+//
+//            Text("STATE_NO_DATA_FOUND")
+//        }
+//        DataState.STATE_COMPLETED -> {
+//
+//            CustomElevatedCard {
+//                Row(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .padding(dimensionResource(R.dimen.padding_cards_content)),
+//                ) {
+//                    SelectableButton(
+//                        modifier = Modifier.weight(1f),
+//                        text = stringResource(id = R.string.waiting_wmrc),
+//                        icon = R.drawable.dash_wmrc
+//                    ) {
+//
+//                    }
+//                    SelectableButton(
+//                        modifier = Modifier.weight(1f),
+//                        text = stringResource(id = R.string.waiting_deacon),
+//                        icon = R.drawable.dash_deacon,
+//                        badge = 1
+//                    ) {
+//
+//                    }
+//                    SelectableButton(
+//                        modifier = Modifier.weight(1f),
+//                        text = stringResource(id = R.string.waiting_admin),
+//                        icon = R.drawable.dash_admin,
+//                        badge = 10
+//                    ) {
+//
+//                    }
+//                    SelectableButton(
+//                        modifier = Modifier.weight(1f),
+//                        text = stringResource(id = R.string.unreviewed_flags),
+//                        icon = R.drawable.dash_flags,
+//                        badge = 10
+//                    ) {
+//
+//                    }
+//                    SelectableButton(
+//                        modifier = Modifier.weight(1f),
+//                        text = stringResource(id = R.string.awaiting_comments),
+//                        icon = R.drawable.dash_comments,
+//                        badge = 10
+//                    ) {
+//
+//                    }
+//                }
+//            }
+//
+//        }
+//    }
 
     CustomElevatedCard {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+        ) {
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.waiting_wmrc),
+                icon = R.drawable.dash_wmrc,
+                badge = state.statusWiseIncidents?.waitingForWMRCCount ?: 0
+            ) {
+
+            }
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.waiting_deacon),
+                icon = R.drawable.dash_deacon,
+                badge = state.statusWiseIncidents?.waitingForDeaconCount ?: 0
+            ) {
+
+            }
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.waiting_admin),
+                icon = R.drawable.dash_admin,
+                badge = state.statusWiseIncidents?.waitingForAdminCount ?: 0
+            ) {
+
+            }
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.unreviewed_flags),
+                icon = R.drawable.dash_flags,
+                badge = state.statusWiseIncidents?.openCount ?: 0
+            ) {
+
+            }
+            SelectableButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(id = R.string.awaiting_comments),
+                icon = R.drawable.dash_comments,
+                badge = state.statusWiseIncidents?.awaitingUserCommentCount ?: 0
+            ) {
+
+            }
+        }
+    }
+
+    /*CustomElevatedCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -294,7 +426,7 @@ private fun IncidentOptions() {
 
             }
         }
-    }
+    }*/
 }
 
 @Composable
@@ -396,7 +528,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {})
+//            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {})
         }
     }
 }

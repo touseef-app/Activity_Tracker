@@ -21,11 +21,6 @@ import java.util.concurrent.TimeoutException
 open class BaseRepository(
     private val context: Context
 ) {
-    /*protected fun getApiService(): FitService {
-        return FitContainer.getFitService(
-            token = sharedPreferences.getString(Static.USER_TOKEN, null) ?: ""
-        )
-    }*/
 
     protected suspend fun <T> getResult(
         apiCall: suspend () -> Response<ApiResponse<T>>

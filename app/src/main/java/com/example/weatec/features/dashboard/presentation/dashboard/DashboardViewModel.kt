@@ -67,17 +67,24 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun getIncidentStatusWise() {
+        updateStatusWiseIncidentState(DataState.STATE_LOADING, null)
         viewModelScope.launch(Dispatchers.IO) {
             getIncidentStatusWiseUseCase.invoke()
-                .collectLatest { result ->
+                .onSuccess {
+                    updateStatusWiseIncidentState(DataState.STATE_COMPLETED, it.first())
+                }
+                .onFailure {
+                    updateStatusWiseIncidentState(DataState.STATE_ERROR, null)
+                }
+                /*.collectLatest { result ->
                     when(result) {
                         is ApiResource.Loading -> {
                             Log.e("MainClass","getIncidentStatusWiseUseCase Loading")
-                            updateStatusWiseIncidentState(DataState.STATE_LOADING, null)
+
                         }
                         is ApiResource.Error -> {
                             Log.e("MainClass","getIncidentStatusWiseUseCase Error")
-                            updateStatusWiseIncidentState(DataState.STATE_ERROR, null)
+
                         }
                         is ApiResource.Success -> {
                             Log.e("MainClass","getIncidentStatusWiseUseCase Success")
@@ -91,7 +98,7 @@ class DashboardViewModel @Inject constructor(
 
                         }
                     }
-                }
+                }*/
         }
     }
 

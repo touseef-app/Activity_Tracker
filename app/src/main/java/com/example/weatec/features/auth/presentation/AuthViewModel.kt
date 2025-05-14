@@ -40,10 +40,27 @@ class AuthViewModel @Inject constructor(
     }
 
     fun signInUser(context: Context, userName: String?, pass: String?) {
+        updateLoginUiState(LoginUiEvent.LoadingState)
         if(validateLoginForm(context = context, userName = userName, password = pass)){
             viewModelScope.launch(Dispatchers.IO) {
+
                 signInUseCase.invoke(signInInfo = SignInInfo(usernameTx = userName, hashTx = pass))
-                    .collectLatest { signInResult ->
+                    .onSuccess {
+                        updateLoginUiState(LoginUiEvent.LoggedInSuccessfully)
+                    }.onFailure {
+
+                        updateLoginUiState(LoginUiEvent.ShowError(errorMessage = it.message ?: "Login Failed"))
+                    }
+
+
+                    /*.collectLatest { signInResult ->
+
+                        signInResult.onSuccess {
+
+                        }.onFailure {
+
+                        }
+                         //false
                         when(signInResult) {
                             is ApiResource.Error -> {
                                 updateLoginUiState(LoginUiEvent.ShowError(errorMessage = signInResult.message ?: signInResult.data?.message ?: "Login Failed"))
@@ -52,15 +69,15 @@ class AuthViewModel @Inject constructor(
                                 updateLoginUiState(LoginUiEvent.LoadingState)
                             }
                             is ApiResource.Success -> {
-                                val signInResponse : SignInResponse? = signInResult.data?.data
-                                signInResponse?.accessToken?.let { token ->
+                                val signInResponse : SignInResponse = signInResult.data.data
+                                signInResponse.accessToken?.let { token ->
                                     println("signInUser -> Token received: $token")
                                     preferencesRepository.saveUserToken(token)
                                     updateLoginUiState(LoginUiEvent.LoggedInSuccessfully)
                                 }
                             }
                         }
-                    }
+                    }*/
             }
         }
     }

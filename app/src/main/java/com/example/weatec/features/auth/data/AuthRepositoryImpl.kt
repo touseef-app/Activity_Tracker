@@ -1,22 +1,41 @@
 package com.example.weatec.features.auth.data
 
 import android.content.Context
-import com.example.weatec.core.data.api.ApiResource
-import com.example.weatec.core.data.api.ApiResponse
+import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.auth.data.api.AuthService
 import com.example.weatec.features.auth.data.api.SignInInfo
 import com.example.weatec.features.auth.data.api.SignInResponse
 import com.example.weatec.features.auth.domain.repository.AuthRepository
-import kotlinx.coroutines.flow.Flow
 
 class AuthRepositoryImpl(
     private val context: Context,
+    private val preferencesRepository: PreferencesRepository,
     private val authService: AuthService
 ) : AuthRepository, BaseRepository(context = context) {
 
 
-    override suspend fun signIn(signInInfo: SignInInfo): Flow<ApiResource<ApiResponse<SignInResponse>>> {
-        return getResult { authService.signInWithEmail(signInInfo) }
+    override suspend fun signIn(signInInfo: SignInInfo): Result<SignInResponse> {
+        val result = getResult(
+            apiCall = { authService.signInWithEmail(signInInfo) },
+            mapper = { it.data }
+        )
+
+        result.getOrNull()?.accessToken?.let { token ->
+            preferencesRepository.saveUserToken(token)
+        }
+
+        return result
+
+
+        /*return getResult(
+            apiCall = { authService.signInWithEmail(signInInfo) },
+            mapper = {
+                val obj = it.data
+                obj.accessToken
+                //TODO: save
+                obj
+            }
+        )*/
     }
 }

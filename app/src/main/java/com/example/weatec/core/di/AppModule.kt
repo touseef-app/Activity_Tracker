@@ -3,6 +3,7 @@ package com.example.weatec.core.di
 import android.content.Context
 import com.example.weatec.core.data.api.UserService
 import com.example.weatec.core.data.repository.UserRepositoryImpl
+import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.repository.UserRepository
 import com.example.weatec.core.domain.use_case.LogoutUseCase
 import dagger.Module
@@ -32,10 +33,12 @@ object AppModule {
     @Singleton
     fun provideUserRepository(
         @ApplicationContext context: Context,
+        preferencesRepository: PreferencesRepository,
         userService: UserService
     ): UserRepository {
         return UserRepositoryImpl(
             context = context,
+            preferencesRepository = preferencesRepository,
             userService = userService
         )
     }

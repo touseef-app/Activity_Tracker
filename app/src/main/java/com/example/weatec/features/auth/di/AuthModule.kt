@@ -1,6 +1,7 @@
 package com.example.weatec.features.auth.di
 
 import android.content.Context
+import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.features.auth.data.AuthRepositoryImpl
 import com.example.weatec.features.auth.data.api.AuthService
 import com.example.weatec.features.auth.domain.repository.AuthRepository
@@ -28,9 +29,10 @@ object AuthModule {
     @Provides
     fun provideAuthRepository(
         @ApplicationContext context: Context,
+        preferencesRepository: PreferencesRepository,
         authService: AuthService
     ): AuthRepository {
-        return AuthRepositoryImpl(context = context, authService = authService)
+        return AuthRepositoryImpl(context = context,preferencesRepository = preferencesRepository, authService = authService)
     }
 
     @Provides

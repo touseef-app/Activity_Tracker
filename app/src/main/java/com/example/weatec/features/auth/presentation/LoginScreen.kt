@@ -19,23 +19,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.weatec.MainViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.AppTextButton
@@ -50,32 +48,38 @@ fun LoginScreen(
     navigateToDashboard: () -> Unit,
     navigateToForgotPasswordScreen: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel(),
-    mainViewModel: MainViewModel = hiltViewModel(),
+//    mainViewModel: MainViewModel = hiltViewModel(),
 ) {
 
+    val context = LocalContext.current
     val showLoginValidationDialog = remember { mutableStateOf(false) }
     val loginValidationMessage = remember { mutableStateOf("") }
     val showLoader = remember { mutableStateOf(false) }
-    val email = remember { mutableStateOf("") }
+    val userName = remember { mutableStateOf("") }
     val password = remember { mutableStateOf("") }
 
 
     LaunchedEffect(Unit) {
         viewModel.loginUiState.collectLatest { event ->
             when (event) {
-                AuthViewModel.LoginUiEvent.LoadingState -> {
+                is LoginUiEvent.LoadingState -> {
                     showLoader.value = true
                 }
-                is AuthViewModel.LoginUiEvent.ShowError -> {
+                is LoginUiEvent.ShowValidationDialog -> {
+                    showLoader.value = false
+                    loginValidationMessage.value = event.validationMessage
+                    showLoginValidationDialog.value = true
+                }
+                is LoginUiEvent.ShowError -> {
                     showLoader.value = false
                     loginValidationMessage.value = event.errorMessage
                     showLoginValidationDialog.value = true
                 }
-                AuthViewModel.LoginUiEvent.LoggedInSuccessfully -> {
+                LoginUiEvent.LoggedInSuccessfully -> {
                     showLoader.value = false
-                    navigateToDashboard.invoke()
+//                    navigateToDashboard.invoke()
                 }
-                AuthViewModel.LoginUiEvent.Idle -> Unit
+                LoginUiEvent.Idle -> Unit
             }
         }
     }
@@ -122,9 +126,10 @@ fun LoginScreen(
 
                 AppTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    onValueChange = { email.value = it },
-                    placeholder = stringResource(R.string.email),
-                    value = email.value
+                    onValueChange = { userName.value = it },
+                    placeholder = stringResource(R.string.username),
+                    value = userName.value,
+                    keyboardAction = ImeAction.Next
                 )
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_between_form_components)))
@@ -153,8 +158,12 @@ fun LoginScreen(
 
                 TonalButton(
                     onClick = {
-//                        viewModel.signInUser()
-                        navigateToDashboard.invoke()
+                        viewModel.signInUser(
+                            context = context,
+                            userName = userName.value,
+                            pass = password.value
+                        )
+//                        navigateToDashboard.invoke()
 //                        mainViewModel.logOutUser()
                               },
                     modifier = Modifier.height(dimensionResource(id = R.dimen.button_large_height)),

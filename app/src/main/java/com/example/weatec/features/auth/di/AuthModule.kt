@@ -10,13 +10,12 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
 import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
-@InstallIn(SingletonComponent::class)
+@InstallIn(ViewModelComponent::class)
 object AuthModule {
 
     @Provides
@@ -27,7 +26,6 @@ object AuthModule {
     }
 
     @Provides
-    @Singleton
     fun provideAuthRepository(
         @ApplicationContext context: Context,
         authService: AuthService
@@ -36,7 +34,6 @@ object AuthModule {
     }
 
     @Provides
-    @Singleton
     fun provideSignInUseCase(authRepository: AuthRepository): SignInUseCase {
         return SignInUseCase(authRepository)
     }

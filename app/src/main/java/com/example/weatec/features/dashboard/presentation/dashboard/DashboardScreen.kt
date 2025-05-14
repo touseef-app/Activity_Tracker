@@ -1,5 +1,6 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
+//import com.example.weatec.core.presentation.IconWithText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,13 +17,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -41,19 +44,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
-import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.presentation.AppDropdown
-import com.example.weatec.core.presentation.AppTextField
+import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.CustomElevatedCard
-//import com.example.weatec.core.presentation.IconWithText
+import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.SearchTextField
+import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
-import com.example.weatec.core.presentation.AppFilledButton
-import com.example.weatec.core.presentation.AppTextButton
-import com.example.weatec.core.presentation.IconAndTextRow
-import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -65,6 +66,11 @@ fun DashboardScreen(
 ) {
 
     val statusBarHeight = getStatusBarHeight()
+    val dashboardState by viewModel.dashboardState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.getIncidentStatusWise()
+    }
 
     Column {
         Box(
@@ -99,7 +105,7 @@ fun DashboardScreen(
                 item {}
 
                 item {
-                    IncidentOptions()
+                    IncidentOptions(state = dashboardState)
                 }
                 item {
                     UnreviewedIncidentReport(viewModel)
@@ -166,10 +172,10 @@ private fun CommentCard(text: String) {
     CustomElevatedCard {
         Column(
             modifier = Modifier
-                .padding(horizontal =  dimensionResource(R.dimen.padding_cards_content))
-                .padding(top =  dimensionResource(R.dimen.padding_cards_content)),
+                .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
+                .padding(top = dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
-        )  {
+        ) {
             Text(
                 text,
                 style = TextStyle(
@@ -181,8 +187,16 @@ private fun CommentCard(text: String) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconAndTextRow(modifier = Modifier, text = "Jack", icon = painterResource(id = R.drawable.ic_name))
-                IconAndTextRow(modifier = Modifier, text = "123213", icon = painterResource(id = R.drawable.comment_id))
+                IconAndTextRow(
+                    modifier = Modifier,
+                    text = "Jack",
+                    icon = painterResource(id = R.drawable.ic_name)
+                )
+                IconAndTextRow(
+                    modifier = Modifier,
+                    text = "123213",
+                    icon = painterResource(id = R.drawable.comment_id)
+                )
             }
         }
     }
@@ -251,18 +265,19 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
 }
 
 @Composable
-private fun IncidentOptions() {
+private fun IncidentOptions(state: DashboardState) {
 
     CustomElevatedCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
+                .padding(vertical = dimensionResource(R.dimen.padding_cards_content)),
         ) {
             SelectableButton(
                 modifier = Modifier.weight(1f),
                 text = stringResource(id = R.string.waiting_wmrc),
-                icon = R.drawable.dash_wmrc
+                icon = R.drawable.dash_wmrc,
+                badge = state.statusWiseIncidents?.waitingForWMRCCount ?: 0
             ) {
 
             }
@@ -270,7 +285,7 @@ private fun IncidentOptions() {
                 modifier = Modifier.weight(1f),
                 text = stringResource(id = R.string.waiting_deacon),
                 icon = R.drawable.dash_deacon,
-                badge = 1
+                badge = state.statusWiseIncidents?.waitingForDeaconCount ?: 0
             ) {
 
             }
@@ -278,7 +293,7 @@ private fun IncidentOptions() {
                 modifier = Modifier.weight(1f),
                 text = stringResource(id = R.string.waiting_admin),
                 icon = R.drawable.dash_admin,
-                badge = 10
+                badge = state.statusWiseIncidents?.waitingForAdminCount ?: 0
             ) {
 
             }
@@ -286,7 +301,7 @@ private fun IncidentOptions() {
                 modifier = Modifier.weight(1f),
                 text = stringResource(id = R.string.unreviewed_flags),
                 icon = R.drawable.dash_flags,
-                badge = 10
+                badge = state.statusWiseIncidents?.openCount ?: 0
             ) {
 
             }
@@ -294,12 +309,13 @@ private fun IncidentOptions() {
                 modifier = Modifier.weight(1f),
                 text = stringResource(id = R.string.awaiting_comments),
                 icon = R.drawable.dash_comments,
-                badge = 10
+                badge = state.statusWiseIncidents?.awaitingUserCommentCount ?: 0
             ) {
 
             }
         }
     }
+
 }
 
 @Composable
@@ -401,7 +417,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {}, onViewCommentsClick = {})
+            DashboardScreen(onOpenIncidentsClick = {}, onViewCommentsClick = {})
         }
     }
 }

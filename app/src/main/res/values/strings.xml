@@ -98,6 +98,8 @@
     <string name="username">Username</string>
     <string name="select_a_recovery_option">Select a recovery option</string>
     <string name="select_a_phone">Select a phone</string>
+    <string name="fill_username_message">Please enter username</string>
+    <string name="fill_password_message">Please enter password</string>
 
 
     <string name="usage_records">Usage Records</string>

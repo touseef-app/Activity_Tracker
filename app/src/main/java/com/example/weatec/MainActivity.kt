@@ -6,17 +6,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
 import com.example.weatec.features.drawer.Drawer
+import com.example.weatec.navigation.AuthNav
 import com.example.weatec.navigation.RootNavHost
+import com.example.weatec.navigation.TabsNav
 import com.example.weatec.ui.theme.WeatecTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -26,19 +31,44 @@ class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        installSplashScreen().setKeepOnScreenCondition{mainViewModel.mainViewState.value == MainViewState.Default}
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        mainViewModel.printMe()
         setContent {
+            val viewState by mainViewModel.mainViewState.collectAsState()
             CompositionLocalProvider(LocalActivity provides this@MainActivity) {
                 WeatecTheme {
                     val navController = rememberNavController()
-                    Drawer(navController) {
-                        RootNavHost(
-                            navController,
-                            modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                        )
+                    Column {
+                        when(viewState){
+                            MainViewState.Default -> {
+                                // Custom Splash Screen for future use
+                            }
+
+                            MainViewState.LoggedIn -> {
+                                Drawer(navController) {
+                                    RootNavHost(
+                                        navController = navController,
+                                        startDestination = TabsNav,
+                                        modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                                    )
+                                }
+                            }
+                            MainViewState.LoggedOut -> {
+                                RootNavHost(
+                                    navController = navController,
+                                    startDestination = AuthNav,
+                                    modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                                )
+                            }
+                        }
+
+                        /*Drawer(navController) {
+                            RootNavHost(
+                                navController = navController,
+                                startDestination = TabsNav,
+                                modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                            )*/
                     }
                 }
             }

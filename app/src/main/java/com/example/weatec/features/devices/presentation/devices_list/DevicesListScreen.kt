@@ -182,7 +182,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DevicesListScreen(DevicesListViewModel(), onFilterClick = {}, onDeviceClick = {})
+            DevicesListScreen(onFilterClick = {}, onDeviceClick = {})
         }
     }
 }

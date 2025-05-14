@@ -99,6 +99,13 @@ fun UserDevicesList(devices: List<Device>, onAddClick:() -> Unit) {
 @Composable
 private fun GreetingPreview() {
     WeatecTheme {
-        UserDevicesList(DevicesListViewModel().devices.value) {}
+        UserDevicesList(listOf(
+            Device("Ernest G. Martion", "Online"),
+            Device("Ernest G. Martion", "Offline"),
+            Device("Ernest G. Martion", "Online"),
+            Device("Ernest G. Martion", "Online"),
+            Device("Ernest G. Martion", "Offline"),
+            Device("Ernest G. Martion", "Online"),
+        )) {}
     }
 }

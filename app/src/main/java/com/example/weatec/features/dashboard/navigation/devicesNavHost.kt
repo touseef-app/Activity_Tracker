@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import com.example.weatec.features.dashboard.presentation.dashboard.DashboardScreen
 import com.example.weatec.features.dashboard.presentation.openIncidents.OpenIncidentsScreen
+import com.example.weatec.features.incidents.navigation.IncidentCommentsScreen
 import com.example.weatec.navigation.OpenIncidents
 import kotlin.collections.getOrPut
 
@@ -20,6 +21,9 @@ fun NavGraphBuilder.dashboardNavGraph(rootController: NavHostController, navCont
             DashboardScreen(
                 onOpenIncidentsClick = {
                     navController.navigate(OpenIncidents)
+                },
+                onViewCommentsClick = {
+                    navController.navigate(IncidentCommentsScreen)
                 }
             )
         }

@@ -16,6 +16,7 @@
     <string name="view_reports">View Reports</string>
     <string name="select_placeholder">Select...</string>
     <string name="comments_header">User Comments</string>
+    <string name="comments">Comments</string>
     <string name="view_more">View More</string>
     <string name="open_incidents">Open Incidents</string>
     <string name="users_devices">Users Devices</string>
@@ -132,7 +133,15 @@
     <string name="url_keyword">URL/Keyword</string>
 
     <string name="incidents">Local Incidents</string>
-
+    <string name="incident_id">Incident Id</string>
+    <string name="incident_name">Incident Name</string>
+    <string name="status">Status</string>
+    <string name="incident_details">Incident Details</string>
+    <string name="send_and_save">Send and Save</string>
+    <string name="incident_logs">"Incident Logs"</string>
+    <string name="event_logs">"Event Logs"</string>
+    <string name="incident_comments">"Incident Comments"</string>
+    <string name="next_incident">"Next Incident"</string>
 
     <string name="bad_request_error">We are unable to fetch data based on your request</string>
     <string name="something_went_wrong_please_try_again">Something went wrong. Please try again</string>

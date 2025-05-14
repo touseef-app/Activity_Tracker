@@ -26,15 +26,15 @@ class IncidentsListViewModel @Inject constructor(
     private val _incidents = mutableStateOf(
         listOf(
             Incident(),
-            Incident(),
-            Incident(),
-            Incident(),
-            Incident(),
-            Incident(),
-            Incident(),
-            Incident(),
-            Incident(),
-            Incident(),
+            Incident(image = "https://picsum.photos/seed/picsum/300/200"),
+//            Incident(),
+//            Incident(),
+//            Incident(),
+//            Incident(),
+//            Incident(),
+//            Incident(),
+//            Incident(),
+//            Incident(),
         )
     )
     val incidents: State<List<Incident>> = _incidents

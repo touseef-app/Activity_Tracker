@@ -15,6 +15,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -23,6 +24,8 @@ import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
+import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
+import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
  fun IncidentInfoCard(incident: Incident, onClick: () -> Unit) {
@@ -109,8 +112,8 @@ import com.example.weatec.R
 
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = "",
-                    icon = null,
+                    text = "   ",
+                    icon = painterResource(R.drawable.tab_dummy),
                     hideDivider = false
                 )
             }
@@ -124,15 +127,23 @@ import com.example.weatec.R
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
                     text = incident.userName,
-                    icon = painterResource(R.drawable.ic_user_profile),
+                    icon = painterResource(R.drawable.ic_name),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.createdAt,
+                    text = incident.deviceName,
                     icon = painterResource(R.drawable.ic_clock),
                 )
             }
 
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun GreetingPreview() {
+    WeatecTheme {
+        IncidentInfoCard(Incident(), onClick = {})
     }
 }

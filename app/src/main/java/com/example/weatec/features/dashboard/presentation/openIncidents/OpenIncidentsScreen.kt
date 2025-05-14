@@ -80,13 +80,21 @@ private fun IncidentRow(onClick: () -> Unit) {
     ) {
         Row(
             modifier = Modifier
-                .padding(dimensionResource(R.dimen.padding_cards_content))
+                .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconAndTextRow(modifier = Modifier,text = "Jack", icon = painterResource(id = R.drawable.ic_name))
-            IconAndTextRow(modifier = Modifier,text = "123213", icon = painterResource(id = R.drawable.comment_id))
+            IconAndTextRow(
+                modifier = Modifier,
+                text = "Jack",
+                icon = painterResource(id = R.drawable.ic_name)
+            )
+            IconAndTextRow(
+                modifier = Modifier,
+                text = "123213",
+                icon = painterResource(id = R.drawable.comment_id)
+            )
             Icon(
                 painter = painterResource(id = R.drawable.chevron_right),
                 contentDescription = null,

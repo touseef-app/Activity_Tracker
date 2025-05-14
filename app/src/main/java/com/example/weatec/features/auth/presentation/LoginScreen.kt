@@ -153,8 +153,8 @@ fun LoginScreen(
 
                 TonalButton(
                     onClick = {
-                        viewModel.signInUser()
-//                        navigateToDashboard.invoke()
+//                        viewModel.signInUser()
+                        navigateToDashboard.invoke()
 //                        mainViewModel.logOutUser()
                               },
                     modifier = Modifier.height(dimensionResource(id = R.dimen.button_large_height)),

@@ -60,7 +60,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
-    onOpenIncidentsClick: () -> Unit
+    onOpenIncidentsClick: () -> Unit,
+    onViewCommentsClick: () -> Unit
 ) {
 
     val statusBarHeight = getStatusBarHeight()
@@ -114,7 +115,7 @@ fun DashboardScreen(
                 }
 
                 item {
-                    CommentsHeaderView()
+                    CommentsHeaderView(onViewCommentsClick)
                 }
 
                 val commentsList = viewModel.userComments.value
@@ -131,7 +132,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun CommentsHeaderView() {
+private fun CommentsHeaderView(onViewCommentsClick: () -> Unit) {
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -150,7 +151,9 @@ private fun CommentsHeaderView() {
 
             AppTextButton(
                 text = stringResource(id = R.string.view_more),
-                onClick = { }
+                onClick = {
+                    onViewCommentsClick()
+                }
             )
 
         }
@@ -162,9 +165,11 @@ private fun CommentsHeaderView() {
 private fun CommentCard(text: String) {
     CustomElevatedCard {
         Column(
-            modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_cards_content))
-        ) {
+            modifier = Modifier
+                .padding(horizontal =  dimensionResource(R.dimen.padding_cards_content))
+                .padding(top =  dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
+        )  {
             Text(
                 text,
                 style = TextStyle(
@@ -396,7 +401,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {})
+            DashboardScreen(DashboardViewModel(), onOpenIncidentsClick = {}, onViewCommentsClick = {})
         }
     }
 }

@@ -78,12 +78,14 @@ fun IconAndTextRow(
 
                 )
             }
-            Text(
-                text,
-                style = MaterialTheme.typography.labelSmall
-                    .merge(textStyle),
-                modifier = Modifier.padding(top = 1.5.dp)
-            )
+            if (!text.isEmpty()) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.labelSmall
+                        .merge(textStyle),
+                    modifier = Modifier.padding(top = 1.5.dp)
+                )
+            }
         }
 
         if (rightView != null) {

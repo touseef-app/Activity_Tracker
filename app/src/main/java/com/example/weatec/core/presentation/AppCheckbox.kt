@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -36,9 +37,11 @@ fun AppCheckbox(
         checkedColor = MaterialTheme.colorScheme.primary,
         uncheckedColor = MaterialTheme.colorScheme.primary,
     ),
-    labelStyle: TextStyle? = null
+    labelStyle: TextStyle? = null,
+    modifier: Modifier = Modifier
 ) {
     Row(
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

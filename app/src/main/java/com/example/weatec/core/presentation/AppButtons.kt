@@ -1,6 +1,8 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.text
 import android.R.attr.textColor
+import android.R.attr.textStyle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -97,17 +99,18 @@ fun AppTextButton(
         textAlign = TextAlign.Start,
         platformStyle = PlatformTextStyle(includeFontPadding = false)
     ),
-    onClick: () -> Unit,
-) = TextButton(
-    modifier = modifier,
-    enabled = enabled,
-    onClick = onClick,
-    colors = ButtonColors(
+    colors: ButtonColors = ButtonColors(
         contentColor = MaterialTheme.colorScheme.primary,
         containerColor = MaterialTheme.colorScheme.surface,
         disabledContentColor = MaterialTheme.colorScheme.primary,
         disabledContainerColor = MaterialTheme.colorScheme.surface
     ),
+    onClick: () -> Unit,
+) = TextButton(
+    modifier = modifier,
+    enabled = enabled,
+    onClick = onClick,
+    colors = colors,
 //    shape = MaterialTheme.shapes.small,
     contentPadding = contentPadding
 ) {

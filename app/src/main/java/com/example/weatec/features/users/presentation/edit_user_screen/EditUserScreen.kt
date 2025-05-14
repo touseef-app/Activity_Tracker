@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -166,6 +168,10 @@ private fun UserProfile(viewModel: EditUserViewModel) {
                     border = BorderStroke(
                         width = 2.dp,
                         color = MaterialTheme.colorScheme.error,
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                        containerColor = Color.Transparent,
                     )
                 ) {
 
@@ -188,7 +194,7 @@ private fun UserProfile(viewModel: EditUserViewModel) {
 sealed class TabInfo(val name: String, @DrawableRes val icon: Int) {
     data object UserProfile : TabInfo(
         name = "User Profile",
-        icon = R.drawable.ic_user_profile
+        icon = R.drawable.ic_name
     )
 
     data object Devices : TabInfo(

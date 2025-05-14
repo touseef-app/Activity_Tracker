@@ -16,9 +16,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -62,6 +66,7 @@ import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
 import com.example.weatec.features.devices.navigation.DevicesFilterScreen
 import com.example.weatec.features.devices.navigation.DevicesListScreen
 import com.example.weatec.features.devices.navigation.devicesNavGraph
+import com.example.weatec.features.incidents.navigation.IncidentsFilterScreen
 import com.example.weatec.features.incidents.navigation.IncidentsListScreen
 import com.example.weatec.features.incidents.navigation.incidentsNavGraph
 import com.example.weatec.features.usage_record.navigation.UsageRecordFilterScreen
@@ -76,7 +81,6 @@ fun BottomTabsNavigation(rootController: NavHostController) {
     val navController = rememberNavController()
     val currentBackStack by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStack?.destination?.route
-    val scrollStates = remember { mutableMapOf<String, LazyListState>() }
 
     // routes where to show tab bar
     val items = listOf(
@@ -87,19 +91,16 @@ fun BottomTabsNavigation(rootController: NavHostController) {
         DevicesFilterScreen,
         UsageRecordListScreen,
         UsageRecordFilterScreen,
-        IncidentsListScreen
+        IncidentsListScreen,
+        IncidentsFilterScreen
     )
     val routes = items.map { it.toString().substringBefore("@") }
     val showBottomBar = currentRoute in routes
     val layoutDirection = LocalLayoutDirection.current
 
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-//            .animateContentSize(animationSpec = tween(300))
-        ,
+        modifier = Modifier.fillMaxSize(),
         topBar = { Spacer(Modifier.height(0.dp)) },
-//        bottomBar = { if (showBottomBar) BottomNavigationBar(navController) },
         bottomBar = {
             AnimatedVisibility(
                 visible = showBottomBar,
@@ -161,9 +162,10 @@ private fun BottomNavigationBar(navController: NavController) {
         BottomScreens.Devices,
         BottomScreens.Users
     )
+    val insets = WindowInsets.navigationBars.asPaddingValues()
     Box(
         modifier = Modifier
-            .height(125.dp)
+            .height(100.dp.plus(insets.calculateBottomPadding()))
             .fillMaxWidth()
     ) {
         NavigationBar(

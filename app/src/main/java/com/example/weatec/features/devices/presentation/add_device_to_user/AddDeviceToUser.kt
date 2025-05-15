@@ -31,8 +31,8 @@ fun AddDeviceToUserScreen(onCloseClick: () -> Unit) {
     val selectedDevices = remember { mutableStateListOf<Device>() }
 
     val devices = listOf(
-        Device("Ernest G. 1", "Online"),
-        Device("Ernest G. 2", "Offline"),
+        Device(name = "Ernest G. 1", _status = "Online"),
+        Device("Ernest G. 2", _status = "Offline"),
         Device("Ernest G. 3", "Online"),
         Device("Ernest G. 4", "Online"),
     )

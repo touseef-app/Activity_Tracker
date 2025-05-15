@@ -10,25 +10,25 @@ data class Device(
     @SerializedName("online_yn")
     private val _status: String = "",
     @SerializedName("subscription_name_tx")
-    val subscription: String? = "",
+    val subscription: String? = null,
     @SerializedName("device_type_name_tx")
-    val type: String = "",
+    val type: String? = null,
     @SerializedName("activ_yn")
-    val activeState: String = "",
+    val activeState: String? = null,
     @SerializedName("type_tx")
-    val source: String = "",
+    val source: String? = null,
     @SerializedName("platform_tx")
-    val platform: String = "Windows",
+    val platform: String? = null,
     @SerializedName("ever_accountable_version_tx")
-    val eaVersion: String = "22-39-525-Jan-2025",
+    val eaVersion: String? = null,
     @SerializedName("os_version_tx")
-    val osVersion: String = "Microsoft Windows 11",
+    val osVersion: String? = null,
     @SerializedName("device_tx")
-    val deviceId: String = "z56edwqmtyzhrc2j3msh9xkxb8xwhy",
+    val deviceId: String? = null,
     @SerializedName("external_user_email")
-    val email: String = "martincenter@emypeople.net",
+    val email: String? = null,
     @SerializedName("note_tx")
-    val notes: String = "this is note",
+    val notes: String? = null,
 ) {
     val status: String
         get() = if (_status == "Y") "Online" else "Offline"

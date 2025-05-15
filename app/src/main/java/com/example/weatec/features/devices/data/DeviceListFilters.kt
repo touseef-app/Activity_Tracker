@@ -5,4 +5,9 @@ data class DeviceListFilters(
     val deviceSource: String = "",
     val devicePlatform: String = "",
     val deviceAssignment: String = ""
-)
+) {
+    fun appliedFiltersCount():Int  {
+        val list = listOf(deviceName,deviceSource,devicePlatform,deviceAssignment)
+        return list.filter { !it.isEmpty() }.size
+    }
+}

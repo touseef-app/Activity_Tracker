@@ -6,7 +6,6 @@ import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
 import com.example.weatec.features.devices.data.api.DeviceService
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
 import com.example.weatec.core.data.api.PaginationResponse
-import com.example.weatec.features.devices.data.api.toQueryMap
 
 
 class DeviceRepositoryImpl(
@@ -16,7 +15,7 @@ class DeviceRepositoryImpl(
 
     override suspend fun getAllDevices(params: GetDevicesRequest): Result<PaginationResponse<List<Device>>> {
         return getResult(
-            apiCall = { deviceService.getAllDevices(params.toQueryMap()) },
+            apiCall = { deviceService.getAllDevices(params) },
             mapper = { it.data }
         )
 

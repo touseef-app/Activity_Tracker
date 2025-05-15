@@ -45,7 +45,7 @@ fun DeviceInfoCard(
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.deviceId,
+                    text = device.deviceId ?:"",
                     icon = painterResource(R.drawable.ic_device_code),
                 )
             }
@@ -57,31 +57,31 @@ fun DeviceInfoCard(
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.type,
+                    text = device.type ?:"",
                     icon = painterResource(R.drawable.ic_device_type),
                 )
             }
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.platform,
+                    text = device.platform ?:"",
                     icon = painterResource(R.drawable.ic_device_platform),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.source,
+                    text = device.source ?:"",
                     icon = painterResource(R.drawable.ic_device_organization),
                 )
             }
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.activeState,
+                    text = device.activeState ?:"",
                     icon = painterResource(R.drawable.ic_device_state),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.notes,
+                    text = device.notes ?:"",
                     icon = painterResource(R.drawable.ic_device_notes),
                 )
             }

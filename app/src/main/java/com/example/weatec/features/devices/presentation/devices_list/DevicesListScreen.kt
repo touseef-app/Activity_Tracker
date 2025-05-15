@@ -14,9 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,8 +30,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -43,6 +49,7 @@ import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.ui.theme.WeatecTheme
@@ -58,7 +65,9 @@ fun DevicesListScreen(
 
     val drawerController = LocalDrawerController.current
     val context = LocalContext.current
-    var showLoader by remember { mutableStateOf(true) }
+    var showLoader by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -76,11 +85,18 @@ fun DevicesListScreen(
             }
         }
     }
-    LaunchedEffect(Unit) {
-        viewModel.getDevices()
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            if (index == viewModel.devices.value.lastIndex) {
+                viewModel.loadNextPage()
+            }
+        }
     }
 
-    if (showLoader) {
+    if (showLoader && viewModel.currentPage == 1) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -110,19 +126,32 @@ fun DevicesListScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    IconButton(
-                        {
-                            onFilterClick()
-                        }, modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_filter), contentDescription = null
-                        )
+                    val badge = viewModel.selectedFilters.value.appliedFiltersCount()
+                    BadgedBox(
+                        badge = {
+                            if (badge > 0) {
+                                Badge(
+                                    containerColor = Color.Red, contentColor = Color.White
+                                ) {
+                                    Text("$badge")
+                                }
+                            }
+                        }) {
+                        IconButton(
+                            {
+                                onFilterClick()
+                            }, modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_filter), contentDescription = null
+                            )
+                        }
                     }
                 }
             })
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
@@ -139,6 +168,19 @@ fun DevicesListScreen(
 
             item {
                 Spacer(modifier = Modifier.padding(5.dp))
+            }
+
+            if (showLoader && viewModel.currentPage > 1) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Loader()
+                    }
+                }
             }
         }
 
@@ -175,31 +217,31 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.eaVersion,
+                    text = device.eaVersion ?: "",
                     icon = painterResource(R.drawable.ic_device_version),
                 )
             }
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.platform,
+                    text = device.platform ?: "",
                     icon = painterResource(R.drawable.ic_device_platform),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.type,
+                    text = device.type ?: "",
                     icon = painterResource(R.drawable.ic_device_type),
                 )
             }
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.source,
+                    text = device.source ?: "",
                     icon = painterResource(R.drawable.ic_device_organization),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.email,
+                    text = device.email ?: "",
                     icon = painterResource(R.drawable.ic_email),
                 )
             }

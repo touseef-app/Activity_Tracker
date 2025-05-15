@@ -125,7 +125,7 @@ fun DeviceDetailsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    IconAndTextRow(text = device.deviceId, icon = painterResource(R.drawable.comment_id))
+                    IconAndTextRow(text = device.deviceId ?:"", icon = painterResource(R.drawable.comment_id))
                 }
             }
 
@@ -170,7 +170,7 @@ fun DeviceDetailsScreen(
 
                     val notes = remember { mutableStateOf(device.notes) }
                     AppTextField(
-                        notes.value,
+                        notes.value ?:"",
                         { notes.value = it },
                         height = 190.dp,
                         multiLine = true,
@@ -242,7 +242,7 @@ private fun DetailsForm(device: Device) {
         ) {
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = device.source,
+                value = device.source ?:"",
                 onValueChange = { },
                 label = stringResource(R.string.device_source) + ":",
                 isEnabled = false
@@ -250,7 +250,7 @@ private fun DetailsForm(device: Device) {
 
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = device.platform,
+                value = device.platform ?:"",
                 onValueChange = { },
                 label = stringResource(R.string.device_platform) + ":",
                 isEnabled = false
@@ -262,7 +262,7 @@ private fun DetailsForm(device: Device) {
         ) {
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = device.osVersion,
+                value = device.osVersion ?:"",
                 onValueChange = { },
                 label = stringResource(R.string.os_version) + ":",
                 isEnabled = false
@@ -270,7 +270,7 @@ private fun DetailsForm(device: Device) {
 
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = device.eaVersion,
+                value = device.eaVersion ?:"",
                 onValueChange = { },
                 label = stringResource(R.string.ea_version) + ":",
                 isEnabled = false
@@ -302,7 +302,7 @@ private fun DetailsForm(device: Device) {
         ) {
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = device.type,
+                value = device.type ?:"",
                 onValueChange = { },
                 label = stringResource(R.string.device_type) + ":",
                 isEnabled = false
@@ -345,7 +345,7 @@ private fun DetailsForm(device: Device) {
         )
 
         FormTextField(
-            value = device.email,
+            value = device.email ?:"",
             onValueChange = { },
             label = stringResource(R.string.subscription_email) + ":",
             isEnabled = false

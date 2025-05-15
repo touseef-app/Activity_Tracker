@@ -13,6 +13,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.LocalActivity
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomDialog
@@ -24,8 +25,10 @@ import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun DevicesFilterScreen(
-    viewModel: DeviceFilterScreenViewModel = hiltViewModel(LocalActivity.current),
     filters: DeviceListFilters,
+    deviceSources: List<DropdownItem>,
+    devicePlatforms: List<DropdownItem>,
+    deviceAssignments: List<DropdownItem>,
     onActionClick: (DeviceListFilters) -> Unit,
     onCloseClick: () -> Unit
 ) {
@@ -52,7 +55,7 @@ fun DevicesFilterScreen(
                 label = stringResource(R.string.device_name) + ":",
             )
             FormDropdown(
-                options = viewModel.deviceSources.value,
+                options = deviceSources,
                 selectedOption = source.value,
                 onOptionSelected = { source.value = it },
                 label = stringResource(R.string.device_source) + ":",
@@ -62,7 +65,7 @@ fun DevicesFilterScreen(
             ) {
                 FormDropdown(
                     modifier = Modifier.weight(1f),
-                    options = list,
+                    options = devicePlatforms,
                     selectedOption = platform.value,
                     onOptionSelected = { platform.value = it },
                     label = stringResource(R.string.device_platform) + ":",
@@ -70,7 +73,7 @@ fun DevicesFilterScreen(
 
                 FormDropdown(
                     modifier = Modifier.weight(1f),
-                    options = list,
+                    options = deviceAssignments,
                     selectedOption = assignment.value,
                     onOptionSelected = { assignment.value = it },
                     label = stringResource(R.string.device_assignment) + ":",
@@ -85,6 +88,6 @@ fun DevicesFilterScreen(
 @Composable
 private fun NavBarPreview() {
     WeatecTheme {
-        DevicesFilterScreen(filters = DeviceListFilters(), onActionClick = {}, onCloseClick = {})
+        DevicesFilterScreen(filters = DeviceListFilters(), deviceSources = emptyList(), devicePlatforms = emptyList(), deviceAssignments = emptyList(), onActionClick = {}, onCloseClick = {})
     }
 }

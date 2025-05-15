@@ -44,6 +44,9 @@ fun NavGraphBuilder.devicesTabNavGraph(
 
             DevicesFilterScreen(
                 filters = viewModel.selectedFilters.value,
+                deviceSources = viewModel.deviceSources.value,
+                devicePlatforms = viewModel.devicePlatforms.value,
+                deviceAssignments = viewModel.deviceAssignments,
                 onActionClick = { filters ->
                     viewModel.updateFilters(filters)
                     navController.popBackStack()

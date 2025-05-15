@@ -338,7 +338,7 @@ private fun DetailsForm(device: Device) {
         }
 
         FormTextField(
-            value = device.subscription,
+            value = device.subscription ?:"",
             onValueChange = { },
             label = stringResource(R.string.subscription_name) + ":",
             isEnabled = false

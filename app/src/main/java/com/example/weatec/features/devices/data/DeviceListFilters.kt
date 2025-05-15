@@ -1,6 +1,6 @@
 package com.example.weatec.features.devices.data
 
-data class DevicesListFilters(
+data class DeviceListFilters(
     val deviceName: String = "",
     val deviceSource: String = "",
     val devicePlatform: String = "",

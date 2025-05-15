@@ -33,14 +33,14 @@ fun DeviceInfoCard(
                 ),
         ) {
             IconAndTextRow(
-                text = device.name, icon = null, rightView = rightView,
+                text = device.name ?:"", icon = null, rightView = rightView,
                 hideDivider = false
             )
 
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.subscription,
+                    text = device.subscription ?:"",
                     icon = painterResource(R.drawable.ic_device_subscription),
                 )
                 IconAndTextRow(
@@ -99,7 +99,7 @@ private fun GreetingPreview() {
         ) {
 
             DeviceInfoCard(
-                device = Device(name = "asdasd\nsdsdfreferf\nreferf", status = "Online"),
+                device = Device(name = "asdasd\nsdsdfreferf\nreferf", _status = "Online"),
                 rightView = {
                     Image(
                         painterResource(R.drawable.ic_trash),
@@ -110,7 +110,7 @@ private fun GreetingPreview() {
                 }
             )
 
-            DeviceInfoCard(device = Device(name = "", status = "Online"))
+            DeviceInfoCard(device = Device(name = "", _status = "Online"))
         }
     }
 }

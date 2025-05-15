@@ -8,14 +8,18 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
+import retrofit2.http.QueryMap
 
 
 interface DeviceService {
 
     @GET(Path.GET_ALL_DEVICES)
-    suspend fun getAllDevices(): Response<ApiResponse<List<Device>>>
+    suspend fun getAllDevices(
+        @QueryMap options: Map<String, String>
+    ): Response<ApiResponse<PaginationResponse<List<Device>>>>
 
-    private object Path {
+    companion object Path {
         const val GET_ALL_DEVICES = "devices"
     }
 }

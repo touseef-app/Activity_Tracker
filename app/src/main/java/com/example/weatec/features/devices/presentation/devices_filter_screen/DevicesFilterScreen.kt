@@ -14,15 +14,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomDialog
-import com.example.weatec.features.devices.data.DevicesListFilters
+import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun DevicesFilterScreen(
-    filters: DevicesListFilters,
-    onActionClick: (DevicesListFilters) -> Unit,
+    filters: DeviceListFilters,
+    onActionClick: (DeviceListFilters) -> Unit,
     onCloseClick: () -> Unit
 ) {
 
@@ -35,7 +35,7 @@ fun DevicesFilterScreen(
 
     CustomDialog(
         primaryButtonTitle = "Search", onPrimaryClick = {
-            onActionClick(DevicesListFilters(name, source.value, platform.value, assignment.value))
+            onActionClick(DeviceListFilters(name, source.value, platform.value, assignment.value))
         }, onCloseClick = onCloseClick
     ) {
         Column(
@@ -82,6 +82,6 @@ fun DevicesFilterScreen(
 @Composable
 private fun NavBarPreview() {
     WeatecTheme {
-        DevicesFilterScreen(DevicesListFilters(), {}, {})
+        DevicesFilterScreen(DeviceListFilters(), {}, {})
     }
 }

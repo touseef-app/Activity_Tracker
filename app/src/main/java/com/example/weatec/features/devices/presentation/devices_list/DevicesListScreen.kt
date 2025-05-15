@@ -124,7 +124,7 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 ),
         ) {
             IconAndTextRow(
-                text = device.name,
+                text = device.name ?:"",
                 icon = null,
                 rightView = { ColoredLabel(device.status, if (device.status == "Online") ColorType.Green else ColorType.Orange) },
                 hideDivider = false
@@ -133,7 +133,7 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.subscription,
+                    text = device.subscription ?:"",
                     icon = painterResource(R.drawable.ic_device_subscription),
                 )
                 IconAndTextRow(

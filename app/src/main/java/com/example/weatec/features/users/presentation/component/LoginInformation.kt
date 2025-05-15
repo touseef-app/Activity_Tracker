@@ -22,6 +22,7 @@ import androidx.compose.ui.text.TextStyle
 import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.devices.data.DropdownItem
 
 @Composable
 fun LoginInformation(viewModel: LoginInformationViewModel) {
@@ -78,7 +79,7 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
                 isPassword = true
             )
 
-            val userTypes = UserType.entries.map { it.name }
+            val userTypes = UserType.entries.map { DropdownItem(label = it.name) }
             FormDropdown(
                 userTypes,
                 selectedOption = viewModel.userType.value,

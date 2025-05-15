@@ -21,6 +21,7 @@ import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -95,7 +96,7 @@ fun NewContactScreen(
 
                 item {
                     FormDropdown(
-                        listOf("asd", "asd"),
+                        listOf(DropdownItem(label = "asd", value = "asdd")),
                         selectedOption = viewModel.state.value,
                         onOptionSelected = { viewModel.state.value = it },
                         label = stringResource(R.string.state),

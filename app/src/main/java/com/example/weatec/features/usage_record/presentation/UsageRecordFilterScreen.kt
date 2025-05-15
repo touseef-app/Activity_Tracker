@@ -17,6 +17,7 @@ import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.ui.theme.WeatecTheme
@@ -41,7 +42,7 @@ fun UsageRecordFilterScreen(
     var endDate by remember { mutableStateOf(filters.endDate) }
 
 //    var selectedUserType = remember { mutableStateOf(filters.selectedUserType) }
-    val userTypes = UserType.entries.map { it.name }
+    val userTypes = UserType.entries.map { DropdownItem(label = it.name, value = it.name) }
 
 
     CustomDialog(

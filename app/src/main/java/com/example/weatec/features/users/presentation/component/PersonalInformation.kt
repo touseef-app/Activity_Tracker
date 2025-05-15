@@ -21,6 +21,7 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -86,7 +87,7 @@ fun PersonalInformation(viewModel: PersonalInformationViewModel) {
             )
 
             FormDropdown(
-                listOf("asd", "asd"),
+                listOf(DropdownItem(label = "asd", value = "asdd")),
                 selectedOption = viewModel.state.value,
                 onOptionSelected = { viewModel.state.value = it },
                 label = stringResource(R.string.state),

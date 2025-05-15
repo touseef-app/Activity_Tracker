@@ -21,6 +21,7 @@ import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -45,14 +46,14 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FormDropdown(
-                    listOf("asd", "asd"),
+                    listOf(DropdownItem(label = "asd", value = "asdd")),
                     selectedOption = viewModel.congregation.value,
                     onOptionSelected = { viewModel.congregation.value = it },
                     label = stringResource(R.string.congregation),
                     modifier = Modifier.weight(1f)
                 )
                 FormDropdown(
-                    listOf("asd", "asd"),
+                    listOf(DropdownItem(label = "asd", value = "asdd")),
                     selectedOption = viewModel.wmrcGroup.value,
                     onOptionSelected = { viewModel.wmrcGroup.value = it },
                     label = stringResource(R.string.wmrc_group),
@@ -61,7 +62,7 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
             }
 
             FormDropdown(
-                listOf("asd", "asd"),
+                listOf(DropdownItem(label = "asd", value = "asdd")),
                 selectedOption = viewModel.tempDivisionAccess.value,
                 onOptionSelected = { viewModel.tempDivisionAccess.value = it },
                 label = stringResource(R.string.temp_division_access),

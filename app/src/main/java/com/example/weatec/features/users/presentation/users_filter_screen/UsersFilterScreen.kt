@@ -16,6 +16,7 @@ import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.users.data.UsersListFilters
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -24,7 +25,7 @@ fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilter
     var userName by remember { mutableStateOf(filters.userName) }
     var companyName by remember { mutableStateOf(filters.companyName) }
     var selectedUserType = remember { mutableStateOf(filters.selectedUserType) }
-    val userTypes = UserType.entries.map { it.name }
+    val userTypes = UserType.entries.map { DropdownItem(label = it.name, value = it.name) }
 
 
     CustomDialog(

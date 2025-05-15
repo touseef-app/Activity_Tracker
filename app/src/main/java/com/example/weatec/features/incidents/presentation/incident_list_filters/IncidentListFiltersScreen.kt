@@ -17,6 +17,7 @@ import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
@@ -39,8 +40,7 @@ fun IncidentListFiltersScreen(
     var startDate by remember { mutableStateOf(filters.startDate) }
     var endDate by remember { mutableStateOf(filters.endDate) }
 
-    val userTypes = UserType.entries.map { it.name }
-
+    val userTypes = UserType.entries.map { DropdownItem(label = it.name, value = it.name) }
 
     CustomDialog(
         primaryButtonTitle = stringResource(R.string.search), onPrimaryClick = {

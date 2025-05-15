@@ -12,21 +12,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.weatec.LocalActivity
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun DevicesFilterScreen(
+    viewModel: DeviceFilterScreenViewModel = hiltViewModel(LocalActivity.current),
     filters: DeviceListFilters,
     onActionClick: (DeviceListFilters) -> Unit,
     onCloseClick: () -> Unit
 ) {
 
-    val list = listOf("asd", "asdas")
+    val list = listOf(DropdownItem(label = "asd", value = "asdd"))
 
     var name by remember { mutableStateOf(filters.deviceName) }
     var source = remember { mutableStateOf(filters.deviceSource) }
@@ -47,9 +51,8 @@ fun DevicesFilterScreen(
                 { name = it },
                 label = stringResource(R.string.device_name) + ":",
             )
-
             FormDropdown(
-                options = list,
+                options = viewModel.deviceSources.value,
                 selectedOption = source.value,
                 onOptionSelected = { source.value = it },
                 label = stringResource(R.string.device_source) + ":",
@@ -82,6 +85,6 @@ fun DevicesFilterScreen(
 @Composable
 private fun NavBarPreview() {
     WeatecTheme {
-        DevicesFilterScreen(DeviceListFilters(), {}, {})
+        DevicesFilterScreen(filters = DeviceListFilters(), onActionClick = {}, onCloseClick = {})
     }
 }

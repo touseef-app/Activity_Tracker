@@ -42,12 +42,14 @@ fun NavGraphBuilder.devicesTabNavGraph(
 
             val viewModel: DevicesListViewModel = hiltViewModel(LocalActivity.current)
 
-            DevicesFilterScreen(viewModel.selectedFilters.value, onActionClick = { filters ->
-                viewModel.updateFilters(filters)
-                navController.popBackStack()
-            }, onCloseClick = {
-                navController.popBackStack()
-            })
+            DevicesFilterScreen(
+                filters = viewModel.selectedFilters.value,
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                }, onCloseClick = {
+                    navController.popBackStack()
+                })
         }
     }
 

@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import com.example.weatec.LocalActivity
 import com.example.weatec.features.devices.presentation.device_details_screen.DeviceDetailsScreen
 import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterScreen
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListScreen
@@ -21,10 +22,10 @@ fun NavGraphBuilder.devicesTabNavGraph(
 
         composable<DevicesListScreen> { backStackEntry ->
 
-            val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(DevicesListScreen)
-            }
-            val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
+//            val parentEntry = remember(backStackEntry) {
+//                navController.getBackStackEntry(DevicesListScreen)
+//            }
+            val viewModel: DevicesListViewModel = hiltViewModel(LocalActivity.current)
 
             DevicesListScreen(viewModel, onFilterClick = {
                 navController.navigate(DevicesFilterScreen)
@@ -39,10 +40,7 @@ fun NavGraphBuilder.devicesTabNavGraph(
             )
         ) { backStackEntry ->
 
-            val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(DevicesListScreen)
-            }
-            val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
+            val viewModel: DevicesListViewModel = hiltViewModel(LocalActivity.current)
 
             DevicesFilterScreen(viewModel.selectedFilters.value, onActionClick = { filters ->
                 viewModel.updateFilters(filters)

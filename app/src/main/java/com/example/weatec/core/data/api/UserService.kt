@@ -5,10 +5,10 @@ import retrofit2.http.GET
 
 interface UserService {
 
-    @GET(Path.LOGOUT)
+    @GET(EndPoint.LOGOUT)
     suspend fun logout(): Response<ApiResponse<NoData>>
 
-    private object Path {
+    private object EndPoint {
         const val LOGOUT = "logout"
     }
 }

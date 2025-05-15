@@ -1,10 +1,13 @@
 package com.example.weatec.features.devices.presentation.devices_list
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,10 +20,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,13 +39,15 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.ColorType
 import com.example.weatec.core.presentation.ColoredLabel
 import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
-import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.ui.theme.WeatecTheme
+import kotlinx.coroutines.flow.collectLatest
+import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun DevicesListScreen(
@@ -47,6 +57,37 @@ fun DevicesListScreen(
 ) {
 
     val drawerController = LocalDrawerController.current
+    val context = LocalContext.current
+    var showLoader by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collectLatest { event ->
+            when (event) {
+                is DeviceListUiEvent.Loading -> showLoader = true
+
+                is DeviceListUiEvent.Success -> {
+                    showLoader = false
+                }
+
+                is DeviceListUiEvent.Error -> {
+                    showLoader = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        viewModel.getDevices()
+    }
+
+    if (showLoader) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Loader()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -58,12 +99,9 @@ fun DevicesListScreen(
         NavBar(
             stringResource(
                 id = R.string.devices
-            ),
-            leftIcon = painterResource(R.drawable.hamburger),
-            onLeftClick = {
+            ), leftIcon = painterResource(R.drawable.hamburger), onLeftClick = {
                 drawerController.open()
-            },
-            rightView = {
+            }, rightView = {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -75,17 +113,14 @@ fun DevicesListScreen(
                     IconButton(
                         {
                             onFilterClick()
-                        },
-                        modifier = Modifier.size(30.dp)
+                        }, modifier = Modifier.size(30.dp)
                     ) {
                         Icon(
-                            painterResource(R.drawable.ic_filter),
-                            contentDescription = null
+                            painterResource(R.drawable.ic_filter), contentDescription = null
                         )
                     }
                 }
-            }
-        )
+            })
 
         LazyColumn(
             modifier = Modifier
@@ -108,6 +143,7 @@ fun DevicesListScreen(
         }
 
     }
+
 }
 
 @Composable
@@ -119,21 +155,22 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    vertical = 2.dp,
-                    horizontal = dimensionResource(R.dimen.padding_cards_content)
+                    vertical = 2.dp, horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {
             IconAndTextRow(
-                text = device.name ?:"",
-                icon = null,
-                rightView = { ColoredLabel(device.status, if (device.status == "Online") ColorType.Green else ColorType.Orange) },
-                hideDivider = false
+                text = device.name ?: "", icon = null, rightView = {
+                    ColoredLabel(
+                        device.status,
+                        if (device.status == "Online") ColorType.Green else ColorType.Orange
+                    )
+                }, hideDivider = false
             )
 
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.subscription ?:"",
+                    text = device.subscription ?: "",
                     icon = painterResource(R.drawable.ic_device_subscription),
                 )
                 IconAndTextRow(

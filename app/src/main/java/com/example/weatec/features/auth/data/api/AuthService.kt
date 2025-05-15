@@ -6,12 +6,12 @@ import retrofit2.http.POST
 
 interface AuthService {
 
-    @POST(Path.SIGN_IN)
+    @POST(EndPoint.SIGN_IN)
     suspend fun signInWithEmail(
         @Body body: SignInInfo
     ): Response<ApiResponse<SignInResponse>>
 
-    private object Path {
+    private object EndPoint {
         const val SIGN_IN = "login"
     }
 }

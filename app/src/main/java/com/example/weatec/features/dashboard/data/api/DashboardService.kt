@@ -6,10 +6,10 @@ import retrofit2.http.GET
 
 interface DashboardService {
 
-    @GET(Path.STATUS_WISE_INCIDENT)
+    @GET(EndPoint.STATUS_WISE_INCIDENT)
     suspend fun getIncidentStatusWise(): Response<ApiResponse<List<StatusWiseIncident>>>
 
-    private object Path {
+    private object EndPoint {
         const val STATUS_WISE_INCIDENT = "wmrc_dashboard/get_status_wise_incident_count"
     }
 }

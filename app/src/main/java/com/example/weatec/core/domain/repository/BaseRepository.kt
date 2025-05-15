@@ -1,12 +1,9 @@
 package com.example.weatec.core.domain.repository
 
 import android.content.Context
-import android.content.SharedPreferences
 import com.example.weatec.R
 import com.example.weatec.core.data.api.ApiResource
 import com.example.weatec.core.data.api.ApiResponse
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import okhttp3.ResponseBody
 import org.json.JSONObject
 import retrofit2.Response
@@ -22,29 +19,28 @@ open class BaseRepository(
     private val context: Context
 ) {
 
-    protected suspend fun <T> getResult(
-        apiCall: suspend () -> Response<ApiResponse<T>>
-    ): Flow<ApiResource<ApiResponse<T>>> {
-        return flow {
-            emit(value = ApiResource.Loading(isLoading = true))
-            try {
-                val response = apiCall()
-                if (response.isSuccessful) {
-                    val parsedResponse = response.body() as ApiResponse<T>
-                    emit(
-                        value = ApiResource.Success(
-                            data = parsedResponse,
-                            meta = parsedResponse.meta
-                        )
-                    )
-                } else {
-                    val error = handleError(response.errorBody(), response.code())
-                    emit(value = throwError(error.first, error.second, error.third))
-                }
-            } catch (exception: Exception) {
-                val exp = handleException(exception = exception)
-                emit(value = throwError(exp.first, exp.second, ""))
+    protected suspend fun <T, R> getResult(
+        apiCall: suspend () -> Response<ApiResponse<T>>,
+        mapper: (ApiResponse<T>) -> R
+    ): Result<R> {
+        try {
+            val response = apiCall()
+            if (response.isSuccessful) {
+                val parsedResponse = response.body() as ApiResponse<T>
+                return Result.success(mapper(parsedResponse))
             }
+            val error = handleError(response.errorBody(), response.code())
+            val ex = NetworkException(
+                error.first, error.second, error.third
+            )
+            return Result.failure(ex)
+        } catch (exception: Exception) {
+            val exp = handleException(exception = exception).let {
+                NetworkException(
+                    it.first, it.second, ""
+                )
+            }
+            return Result.failure(exp)
         }
     }
 
@@ -148,3 +144,9 @@ open class BaseRepository(
         )
     }
 }
+
+data class NetworkException(
+    val code: Int,
+    val msg: String,
+    val messageKey: String
+) : Exception(msg)

@@ -63,7 +63,6 @@ class MainViewModel @Inject constructor(
 
     private fun updateMainViewState(state: MainViewState) {
         val current = _mainViewState.value
-
         if (current != state) {
             Log.d("MainClass", "Updating mainViewState = $state")
             _mainViewState.value = state
@@ -76,20 +75,11 @@ class MainViewModel @Inject constructor(
     fun logOutUser() {
         viewModelScope.launch(Dispatchers.IO) {
             logoutUseCase.invoke()
-                .collectLatest { logoutResult ->
-                    when(logoutResult) {
-                        is ApiResource.Error -> {
-                            println("Logout -> Failed: ${logoutResult.data?.message}")
-                        }
-                        is ApiResource.Loading -> {
-                            println("Logout -> Loading")
-                        }
-                        is ApiResource.Success -> {
-                            val logOutResponse : String? = logoutResult.data?.message
-                            println("Logout -> Success: $logOutResponse")
-                        }
-                    }
-                    preferencesRepository.clearData()
+                .onSuccess {
+                    println("Logout -> Success: $it")
+                }
+                .onFailure {
+                    println("Logout -> Failed: ${it.message}")
                 }
         }
     }

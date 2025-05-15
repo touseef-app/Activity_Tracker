@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.weatec.features.dashboard.data.DashboardRepositoryImpl
 import com.example.weatec.features.dashboard.data.api.DashboardService
 import com.example.weatec.features.dashboard.domain.repository.DashboardRepository
+import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import dagger.Module
 import dagger.Provides
@@ -40,6 +41,10 @@ object DashboardModule {
     @Provides
     fun provideGetIncidentStatusWiseUseCase(dashboardRepository: DashboardRepository): GetIncidentStatusWiseUseCase {
         return GetIncidentStatusWiseUseCase(dashboardRepository = dashboardRepository)
+    }
+    @Provides
+    fun provideGetUsersForUnreviewedFilterUseCase(dashboardRepository: DashboardRepository): GetUsersForUnreviewedFilterUseCase {
+        return GetUsersForUnreviewedFilterUseCase(dashboardRepository = dashboardRepository)
     }
 
 }

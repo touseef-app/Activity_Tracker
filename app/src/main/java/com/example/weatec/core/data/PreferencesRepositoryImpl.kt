@@ -4,7 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.example.weatec.core.data.api.User
+import com.example.weatec.core.data.api.CurrentUser
 import com.example.weatec.core.domain.PreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -15,20 +15,20 @@ class PreferencesRepositoryImpl @Inject constructor(
 ) : PreferencesRepository {
 
 
-    override suspend fun saveUser(user: User) {
+    override suspend fun saveUser(currentUser: CurrentUser) {
         preferenceDataStore.edit {
-            user.userId?.let { userId -> it[PreferencesKeys.USER_ID] = userId.toString() }
-            user.name?.let { name -> it[PreferencesKeys.NAME] = name }
-            user.userName?.let { userName -> it[PreferencesKeys.USER_NAME] = userName }
-            user.email?.let { email -> it[PreferencesKeys.USER_EMAIL] = email }
-            user.role?.let { role -> it[PreferencesKeys.USER_ROLE] = role }
+            currentUser.userId?.let { userId -> it[PreferencesKeys.USER_ID] = userId.toString() }
+            currentUser.name?.let { name -> it[PreferencesKeys.NAME] = name }
+            currentUser.userName?.let { userName -> it[PreferencesKeys.USER_NAME] = userName }
+            currentUser.email?.let { email -> it[PreferencesKeys.USER_EMAIL] = email }
+            currentUser.role?.let { role -> it[PreferencesKeys.USER_ROLE] = role }
         }
     }
 
 
-    override fun getUser(): Flow<User> {
+    override fun getUser(): Flow<CurrentUser> {
         return preferenceDataStore.data.map {
-            User(
+            CurrentUser(
                 userId = it[PreferencesKeys.USER_ID]?.toIntOrNull(),
                 name = it[PreferencesKeys.NAME],
                 userName = it[PreferencesKeys.USER_NAME],

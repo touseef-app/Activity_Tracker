@@ -1,15 +1,24 @@
 package com.example.weatec.features.dashboard.data.api
 
 import com.example.weatec.core.data.api.ApiResponse
+import com.example.weatec.core.data.api.User
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 
 interface DashboardService {
 
     @GET(EndPoint.STATUS_WISE_INCIDENT)
     suspend fun getIncidentStatusWise(): Response<ApiResponse<List<StatusWiseIncident>>>
 
+    @POST(EndPoint.FILTER_USERS)
+    suspend fun getUsersForUnreviewedFilter(
+        @Body filterInfo: UnreviewedFilterUsersInfo
+    ): Response<ApiResponse<List<User>>>
+
     private object EndPoint {
         const val STATUS_WISE_INCIDENT = "wmrc_dashboard/get_status_wise_incident_count"
+        const val FILTER_USERS = "users/filter"
     }
 }

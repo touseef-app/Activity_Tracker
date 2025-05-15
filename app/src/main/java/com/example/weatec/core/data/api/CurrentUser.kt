@@ -1,0 +1,19 @@
+package com.example.weatec.core.data.api
+
+import com.google.gson.annotations.SerializedName
+
+/**
+ * Created by Touseef Zia on 07/05/2025
+ */
+data class CurrentUser(
+    @SerializedName("user_id")
+    val userId: Int? = null,
+    @SerializedName("name")
+    val name: String? = null,
+    @SerializedName("username")
+    val userName: String? = null,
+    @SerializedName("email")
+    val email: String? = null,
+    @SerializedName("role")
+    val role: String? = null,
+)

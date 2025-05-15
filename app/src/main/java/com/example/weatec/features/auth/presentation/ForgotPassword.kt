@@ -76,7 +76,9 @@ fun ForgotPassword(
                     options = listOf("Email", "Phone"),
                     selectedOption = selectedRecoveryOptionText.value,
                     onOptionSelected = { selectedRecoveryOptionText.value = it },
+                    getLabel = { it },
                     placeholder = stringResource(R.string.select_a_recovery_option),
+                    onClearDropDown = {}
                 )
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))
@@ -103,7 +105,9 @@ fun ForgotPassword(
                     options = listOf("717 821-0659", "717 821-0659"),
                     selectedOption = selectedPhoneOptionText.value,
                     onOptionSelected = { selectedPhoneOptionText.value = it },
+                    getLabel = { it },
                     placeholder = stringResource(R.string.select_a_phone),
+                    onClearDropDown = {}
                 )
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_20)))

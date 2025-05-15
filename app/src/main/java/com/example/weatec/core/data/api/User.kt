@@ -8,12 +8,8 @@ import com.google.gson.annotations.SerializedName
 data class User(
     @SerializedName("user_id")
     val userId: Int? = null,
-    @SerializedName("name")
+    @SerializedName("name_tx")
     val name: String? = null,
-    @SerializedName("username")
+    @SerializedName("username_tx")
     val userName: String? = null,
-    @SerializedName("email")
-    val email: String? = null,
-    @SerializedName("role")
-    val role: String? = null,
 )

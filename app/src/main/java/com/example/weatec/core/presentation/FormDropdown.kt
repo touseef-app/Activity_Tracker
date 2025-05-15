@@ -30,6 +30,7 @@ fun FormDropdown(
             val item = options.find { it.label == selected }
             if (item != null) onOptionSelected(item.value)
         },
+        getLabel = { it },
         placeholder = placeholder,
         label = label,
         height = 40.dp,
@@ -41,7 +42,8 @@ fun FormDropdown(
         placeholderTextStyle = TextStyle(
             fontSize = 12.sp
         ),
-        modifier = modifier
+        modifier = modifier,
+        onClearDropDown = {}
     )
 
 }

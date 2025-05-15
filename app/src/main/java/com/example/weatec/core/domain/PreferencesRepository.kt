@@ -1,13 +1,13 @@
 package com.example.weatec.core.domain
 
-import com.example.weatec.core.data.api.User
+import com.example.weatec.core.data.api.CurrentUser
 import kotlinx.coroutines.flow.Flow
 
 interface PreferencesRepository {
 
-    suspend fun saveUser(user: User)
+    suspend fun saveUser(currentUser: CurrentUser)
 
-    fun getUser(): Flow<User>
+    fun getUser(): Flow<CurrentUser>
 
     suspend fun saveUserToken(token: String)
 

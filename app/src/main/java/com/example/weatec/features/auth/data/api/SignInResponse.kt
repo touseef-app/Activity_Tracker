@@ -1,6 +1,6 @@
 package com.example.weatec.features.auth.data.api
 
-import com.example.weatec.core.data.api.User
+import com.example.weatec.core.data.api.CurrentUser
 import com.example.weatec.features.auth.data.Permission
 import com.google.gson.annotations.SerializedName
 
@@ -13,7 +13,7 @@ data class SignInResponse(
     @SerializedName("token_type")
     val tokenType: String? = null,
     @SerializedName("user")
-    val user: User? = null,
+    val currentUser: CurrentUser? = null,
     @SerializedName("permissions")
     val permissions: List<Permission?>? = null,
 )

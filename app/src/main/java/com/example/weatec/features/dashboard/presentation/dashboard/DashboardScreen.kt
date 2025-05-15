@@ -1,6 +1,5 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
-//import com.example.weatec.core.presentation.IconWithText
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.AppDropdown
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppTextButton
@@ -76,7 +76,8 @@ fun DashboardScreen(
     val context = LocalContext.current as ComponentActivity
 
     LaunchedEffect(Unit) {
-        viewModel.getIncidentStatusWise()
+//        viewModel.getIncidentStatusWise()
+//        viewModel.getFilterUsers()
     }
 
     DisposableEffect(Unit) {
@@ -126,7 +127,7 @@ fun DashboardScreen(
                     IncidentOptions(state = dashboardState)
                 }
                 item {
-                    UnreviewedIncidentReport(viewModel)
+                    UnreviewedIncidentReport(viewModel, state = dashboardState)
                 }
 
                 item {
@@ -337,7 +338,7 @@ private fun IncidentOptions(state: DashboardState) {
 }
 
 @Composable
-private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
+private fun UnreviewedIncidentReport(viewModel: DashboardViewModel,state: DashboardState) {
     CustomElevatedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -361,9 +362,10 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
             ) {
 
                 AppDropdown(
-                    options = viewModel.incidentReportOptions.value,
-                    selectedOption = viewModel.incidentReportOption.value,
-                    onOptionSelected = { viewModel.incidentReportOption.value = it },
+                    options = state.unreviewedFilterUsersList,
+                    selectedOption = viewModel.incidentReportSelectedUser.value,
+                    onOptionSelected = { viewModel.incidentReportSelectedUser.value = it },
+                    getLabel = { it.name ?: "" },
                     placeholder = stringResource(id = R.string.select_placeholder),
                     modifier = Modifier.weight(1f),
                     height = 40.dp,
@@ -377,12 +379,14 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel) {
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 12.sp
                     ),
+                    isLoading = state.unreviewedFilterUsersState == DataState.STATE_LOADING,
+                    onClearDropDown = {},
                 )
 
                 ActionButton(
                     stringResource(id = R.string.view_reports),
                     MaterialTheme.colorScheme.primaryContainer,
-                    !viewModel.incidentReportOption.value.isEmpty()
+                    viewModel.incidentReportSelectedUser.value != null
                 ) {
                     viewModel.onViewReportClick()
                 }

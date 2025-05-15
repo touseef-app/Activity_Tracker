@@ -23,6 +23,7 @@
     <string name="devices">Devices</string>
     <string name="ok">Ok</string>
     <string name="cancel">Cancel</string>
+    <string name="loading">Loading…</string>
 
     <string name="user_settings">User Settings</string>
     <string name="device_details">Device Details</string>

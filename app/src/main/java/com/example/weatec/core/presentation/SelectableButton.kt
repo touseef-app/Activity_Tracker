@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,54 +47,56 @@ fun SelectableButton(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        BadgedBox(
-            badge = {
-                if (badge > 0) {
-                    Badge(
-                        containerColor = Color.Red, contentColor = Color.White
-                    ) {
-                        Text("$badge")
-                    }
-                }
-            }) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
 
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
-                        .clickable(onClick = onClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = icon),
-                        contentDescription = null,
-                        tint = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Text(
-                    text,
-                    textAlign = TextAlign.Center,
-                    style = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 8.sp,
-                        textAlign = TextAlign.Center,
-                    ),
-                    modifier = Modifier
-                        .clickable(
-                            indication = null,
-                            interactionSource = interactionSource,
-                            onClick = onClick
-                        ),
+        Column(
+            modifier = Modifier.padding(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
+                    .clickable(onClick = onClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = icon),
+                    contentDescription = null,
+                    tint = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
                 )
             }
+            Text(
+                text,
+                textAlign = TextAlign.Center,
+                style = TextStyle(
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 8.sp,
+                    textAlign = TextAlign.Center,
+                ),
+                modifier = Modifier
+                    .clickable(
+                        indication = null,
+                        interactionSource = interactionSource,
+                        onClick = onClick
+                    ),
+            )
         }
+
+        if (badge > 0) {
+            Badge(
+                modifier = Modifier
+                    .align(Alignment.TopEnd),
+                containerColor = Color.Red, contentColor = Color.White
+            ) {
+                Text("$badge")
+            }
+        }
+
     }
 }
 
@@ -108,7 +112,8 @@ private fun GreetingPreview() {
                 text = "Button",
                 icon = R.drawable.dash_wmrc,
                 selected = true,
-                onClick = {}, badge = 99)
+                onClick = {}, badge = 999999
+            )
         }
     }
 }

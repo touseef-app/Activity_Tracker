@@ -1,6 +1,7 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
 //import com.example.weatec.core.presentation.IconWithText
+import android.R.attr.text
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -290,9 +291,10 @@ private fun IncidentOptions(state: DashboardState) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = dimensionResource(R.dimen.padding_cards_content)),
+            horizontalArrangement = Arrangement.SpaceAround
         ) {
             SelectableButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,//.weight(1f),
                 text = stringResource(id = R.string.waiting_wmrc),
                 icon = R.drawable.dash_wmrc,
                 badge = state.statusWiseIncidents?.waitingForWMRCCount ?: 0
@@ -300,7 +302,7 @@ private fun IncidentOptions(state: DashboardState) {
 
             }
             SelectableButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,//.weight(1f),
                 text = stringResource(id = R.string.waiting_deacon),
                 icon = R.drawable.dash_deacon,
                 badge = state.statusWiseIncidents?.waitingForDeaconCount ?: 0
@@ -308,7 +310,7 @@ private fun IncidentOptions(state: DashboardState) {
 
             }
             SelectableButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,//.weight(1f),
                 text = stringResource(id = R.string.waiting_admin),
                 icon = R.drawable.dash_admin,
                 badge = state.statusWiseIncidents?.waitingForAdminCount ?: 0
@@ -316,7 +318,7 @@ private fun IncidentOptions(state: DashboardState) {
 
             }
             SelectableButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,//.weight(1f),
                 text = stringResource(id = R.string.unreviewed_flags),
                 icon = R.drawable.dash_flags,
                 badge = state.statusWiseIncidents?.openCount ?: 0
@@ -324,7 +326,7 @@ private fun IncidentOptions(state: DashboardState) {
 
             }
             SelectableButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,//.weight(1f),
                 text = stringResource(id = R.string.awaiting_comments),
                 icon = R.drawable.dash_comments,
                 badge = state.statusWiseIncidents?.awaitingUserCommentCount ?: 0

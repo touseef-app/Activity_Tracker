@@ -1,6 +1,7 @@
 package com.example.weatec.features.incidents.presentation.incident_comments_screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,15 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,17 +45,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
-import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.dashboard.data.api.CommentData
-import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
-import com.example.weatec.features.incidents.presentation.incident_logs_screen.IncidentLogsScreen
-import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import nl.qrfit.qrfit.composeViews.Loader
@@ -191,6 +184,8 @@ fun IncidentCommentsScreen(
 
 @Composable
 private fun LogCard(commentData: CommentData) {
+    var isExpanded by remember { mutableStateOf(false) }
+
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -199,23 +194,37 @@ private fun LogCard(commentData: CommentData) {
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
         ) {
             Text(
-                "Combined 12 incidents into one. Incident numbers 469654, 469676, 469677, 469713, 470955, 476957, 494882, 496318, 500196, 501722, 505723, were added to 335885",
+                commentData.comment ?: "",
+                maxLines = if (isExpanded) Int.MAX_VALUE else 3,
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontSize = 12.sp,
                 )
             )
+            if ((commentData.comment?.length ?: 0) > 200) {
+                Text(
+                    text = if (isExpanded) stringResource(R.string.show_less) else stringResource(R.string.read_more),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontSize = 12.sp,
+                    ),
+                    modifier = Modifier
+                        .clickable { isExpanded = !isExpanded }
+                        .padding(top = 4.dp)
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = "44179",
+                    text = commentData.commentId.toString(),
                     icon = painterResource(id = R.drawable.comment_id)
                 )
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = "02-03-2025 11:59 PM",
+                    text = commentData.createdAt ?: "",
                     icon = painterResource(id = R.drawable.ic_clock)
                 )
             }

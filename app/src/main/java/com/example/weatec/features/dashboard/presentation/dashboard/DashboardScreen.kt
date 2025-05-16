@@ -5,6 +5,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -206,6 +209,8 @@ private fun CommentsHeaderView(onViewCommentsClick: () -> Unit) {
 
 @Composable
 private fun CommentCard(item: CommentData) {
+    var isExpanded by remember { mutableStateOf(false) }
+
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -215,11 +220,25 @@ private fun CommentCard(item: CommentData) {
         ) {
             Text(
                 item.comment ?: "",
+                maxLines = if (isExpanded) Int.MAX_VALUE else 3,
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontSize = 12.sp,
                 )
             )
+            if ((item.comment?.length ?: 0) > 200) {
+                Text(
+                    text = if (isExpanded) stringResource(R.string.show_less) else stringResource(R.string.read_more),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontSize = 12.sp,
+                    ),
+                    modifier = Modifier
+                        .clickable { isExpanded = !isExpanded }
+                        .padding(top = 4.dp)
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween

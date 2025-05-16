@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
@@ -31,11 +32,30 @@ class MainViewModel @Inject constructor(
 
     init {
         Log.d("MainClass", "MainViewModel init")
+        preferencesRepository.run {
+            getUserToken()
+                .combine(getUser()) { userToken, currentUser ->
+                    Pair(userToken, currentUser)
+                }.onEach { (userToken, currentUser) ->
+                    AppState.userToken = userToken.orEmpty()
+                    AppState.setCurrentUser(currentUser)
+                    Log.d("MainClass", "MainViewModel userToken = $userToken User = ${currentUser.name} appState = ${AppState.currentUser.value?.name}")
 
-        viewModelScope.launch(Dispatchers.IO) {
+                    val viewState = when {
+                        userToken.isNullOrEmpty() -> MainViewState.LoggedOut
+                        else -> MainViewState.LoggedIn
+                    }
+
+                    updateMainViewState(viewState)
+                }
+                .launchIn(_scope)
+        }
+
+        /*viewModelScope.launch(Dispatchers.IO) {
             preferencesRepository.getUserToken()
                 .collectLatest { userToken ->
                     AppState.userToken = userToken ?: ""
+                    Log.d("MainClass", "MainViewModel userToken = $userToken")
                     val viewState = when {
                         userToken.isNullOrEmpty() -> MainViewState.LoggedOut
                         else -> MainViewState.LoggedIn
@@ -44,7 +64,10 @@ class MainViewModel @Inject constructor(
                         updateMainViewState(viewState)
                     }
                 }
-        }
+            preferencesRepository.getUser().collectLatest { currentUser ->
+                AppState.currentUser = currentUser
+            }
+        }*/
 
 
         /*preferencesRepository.getUserToken()

@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -22,10 +25,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -38,7 +44,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormTextField
@@ -46,17 +54,44 @@ import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.dashboard.data.api.CommentData
+import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
 import com.example.weatec.features.incidents.presentation.incident_logs_screen.IncidentLogsScreen
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun IncidentCommentsScreen(
+    viewModel: IncidentCommentsViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {}
 ) {
 
+    val state by viewModel.incidentCommentsState.collectAsState()
+    val listState = rememberLazyListState()
     var comment by remember { mutableStateOf("") }
+
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            if (index == state.commentsList.lastIndex) {
+                viewModel.loadNextPage()
+            }
+        }
+    }
+
+
+    if (state.commentsState == DataState.Loading && viewModel.currentPage == 1) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Loader()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -70,6 +105,7 @@ fun IncidentCommentsScreen(
         })
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -79,9 +115,25 @@ fun IncidentCommentsScreen(
 
             item {}
 
-            val logs = listOf("a", "b", "c","a", "b", "c","a", "b", "c","a", "b", "c")
-            items(logs) { item ->
-                LogCard()
+            items(state.commentsList) { item ->
+                LogCard(item)
+            }
+
+            item {
+                Spacer(modifier = Modifier.padding(5.dp))
+            }
+
+            if (state.commentsState == DataState.Loading && viewModel.currentPage > 1) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Loader()
+                    }
+                }
             }
 
             item {}
@@ -138,7 +190,7 @@ fun IncidentCommentsScreen(
 }
 
 @Composable
-private fun LogCard() {
+private fun LogCard(commentData: CommentData) {
     CustomElevatedCard {
         Column(
             modifier = Modifier

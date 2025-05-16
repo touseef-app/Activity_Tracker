@@ -1,12 +1,13 @@
 package com.example.weatec.features.dashboard.presentation.dashboard
 
 import android.util.Log
-import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.domain.use_case.GetIncidentCommentsUseCase
+import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
 import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
@@ -22,6 +23,7 @@ import javax.inject.Inject
 class DashboardViewModel @Inject constructor(
     private val getIncidentStatusWiseUseCase: GetIncidentStatusWiseUseCase,
     private val getUsersForUnreviewedFilterUseCase: GetUsersForUnreviewedFilterUseCase,
+    private val getIncidentCommentsUseCase: GetIncidentCommentsUseCase,
 ): ViewModel() {
 
     private var _dashboardState = MutableStateFlow(DashboardState())
@@ -30,6 +32,7 @@ class DashboardViewModel @Inject constructor(
     init {
         getIncidentStatusWise()
         getFilterUsers()
+        getIncidentComments()
         Log.d("ViewModel", "DashboardViewModel init")
 
     }
@@ -37,21 +40,6 @@ class DashboardViewModel @Inject constructor(
     var userSearchQuery = mutableStateOf("")
 
     var incidentReportSelectedUser = mutableStateOf<User?>(null)
-//    var incidentReportOption = mutableStateOf("")
-
-    private val _incidentReportOptions = mutableStateOf<List<String>>(
-        listOf("Option A","Option B", "Option C")
-    )
-    val incidentReportOptions: State<List<String>> = _incidentReportOptions
-
-    private val _userComments = mutableStateOf<List<String>>(
-       listOf(
-           "asdd",
-           "asddasd  d d",
-           "asddadsd"
-       )
-    )
-    val userComments: State<List<String>> = _userComments
 
     fun onSearchClick() {
 
@@ -61,42 +49,64 @@ class DashboardViewModel @Inject constructor(
 
     }
 
-    private fun updateStatusWiseIncidentState(state: String, data: StatusWiseIncident?) {
+    private fun updateStatusWiseIncidentState(state: DataState, data: StatusWiseIncident?) {
         _dashboardState.update {
             it.copy(statusWiseIncidentState = state, statusWiseIncidents = data)
         }
     }
-    private fun updateUnreviewedFilterUsersState(state: String, data: List<User>) {
+    private fun updateUnreviewedFilterUsersState(state: DataState, data: List<User>) {
         _dashboardState.update {
             it.copy(unreviewedFilterUsersState = state, unreviewedFilterUsersList = data)
         }
     }
+    private fun updateCommentsList(data: List<CommentData>) {
+        _dashboardState.update { it.copy(commentsList = it.commentsList + data) }
+    }
+    private fun updateCommentsState(state: DataState) {
+        _dashboardState.update { it.copy(commentsState = state,) }
+    }
 
-    fun getIncidentStatusWise() {
-        updateStatusWiseIncidentState(DataState.STATE_LOADING, null)
+    private fun getIncidentStatusWise() {
+        updateStatusWiseIncidentState(DataState.Loading, null)
         viewModelScope.launch(Dispatchers.IO) {
             getIncidentStatusWiseUseCase.invoke()
                 .onSuccess {
-                    updateStatusWiseIncidentState(DataState.STATE_COMPLETED, it.first())
+                    updateStatusWiseIncidentState(DataState.Success, it.first())
                 }
                 .onFailure {
-                    updateStatusWiseIncidentState(DataState.STATE_ERROR, null)
+                    updateStatusWiseIncidentState(DataState.Error(it.message ?: ""), null)
                 }
         }
     }
 
 
-    fun getFilterUsers() {
-        updateUnreviewedFilterUsersState(DataState.STATE_LOADING, emptyList())
+    private fun getFilterUsers() {
+        updateUnreviewedFilterUsersState(DataState.Loading, emptyList())
         viewModelScope.launch(Dispatchers.IO) {
             getUsersForUnreviewedFilterUseCase.invoke(roleId = 7)
                 .onSuccess {
                     Log.d("MainClass","getFilterUsers onSuccess ${it.size}")
-                    updateUnreviewedFilterUsersState(DataState.STATE_COMPLETED, it)
+                    updateUnreviewedFilterUsersState(DataState.Success, it)
                 }
                 .onFailure {
                     Log.d("MainClass","getFilterUsers onFailure $it, ${it.message}")
-                    updateUnreviewedFilterUsersState(DataState.STATE_ERROR, emptyList())
+                    updateUnreviewedFilterUsersState(DataState.Error(it.message ?: ""), emptyList())
+                }
+        }
+    }
+
+    private fun getIncidentComments() {
+        updateCommentsState(DataState.Loading)
+        viewModelScope.launch(Dispatchers.IO) {
+            getIncidentCommentsUseCase.invoke(page = 1, perPage = 10)
+                .onSuccess {
+                    updateCommentsState(DataState.Success)
+                    updateCommentsList(it.data ?: emptyList())
+                    Log.d("MainClass","getComments onSuccess ${it.data?.size}")
+                }
+                .onFailure {
+                    updateCommentsState(DataState.Error(it.message ?: ""))
+                    Log.d("MainClass","getComments onFailure $it, ${it.message}")
                 }
         }
     }
@@ -104,9 +114,12 @@ class DashboardViewModel @Inject constructor(
 }
 
 data class DashboardState(
-    val statusWiseIncidentState: String = DataState.STATE_LOADING,
+    val statusWiseIncidentState: DataState = DataState.Loading,
     val statusWiseIncidents: StatusWiseIncident? = null,
 
-    val unreviewedFilterUsersState: String = DataState.STATE_LOADING,
+    val unreviewedFilterUsersState: DataState = DataState.Loading,
     val unreviewedFilterUsersList: List<User> = emptyList(),
+
+    val commentsState: DataState = DataState.Loading,
+    val commentsList: List<CommentData> = emptyList(),
 )

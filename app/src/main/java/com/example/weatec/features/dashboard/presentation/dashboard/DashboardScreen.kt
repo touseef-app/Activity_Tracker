@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.api.CurrentUser
+import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.presentation.AppDropdown
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppTextButton
@@ -58,10 +60,12 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun DashboardScreen(
@@ -72,6 +76,8 @@ fun DashboardScreen(
 
     val statusBarHeight = getStatusBarHeight()
     val dashboardState by viewModel.dashboardState.collectAsState()
+    val user by AppState.currentUser.collectAsState()
+
 
     val context = LocalContext.current as ComponentActivity
 
@@ -112,7 +118,7 @@ fun DashboardScreen(
 
                     SearchUserView(viewModel)
 
-                    WelcomeBanner()
+                    WelcomeBanner(user = user)
 
                 }
             }
@@ -143,9 +149,21 @@ fun DashboardScreen(
                     CommentsHeaderView(onViewCommentsClick)
                 }
 
-                val commentsList = viewModel.userComments.value
-                items(commentsList) { item ->
-                    CommentCard(item)
+                if (dashboardState.commentsState == DataState.Loading){
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Loader()
+                        }
+                    }
+                }else{
+                    items(dashboardState.commentsList) { item ->
+                        CommentCard(item)
+                    }
                 }
 
                 item {
@@ -187,7 +205,7 @@ private fun CommentsHeaderView(onViewCommentsClick: () -> Unit) {
 }
 
 @Composable
-private fun CommentCard(text: String) {
+private fun CommentCard(item: CommentData) {
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -196,7 +214,7 @@ private fun CommentCard(text: String) {
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
         ) {
             Text(
-                text,
+                item.comment ?: "",
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontSize = 12.sp,
@@ -208,12 +226,12 @@ private fun CommentCard(text: String) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = "Jack",
+                    text = item.name?: "",
                     icon = painterResource(id = R.drawable.ic_name)
                 )
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = "123213",
+                    text = item.commentId.toString(),
                     icon = painterResource(id = R.drawable.comment_id)
                 )
             }
@@ -222,7 +240,7 @@ private fun CommentCard(text: String) {
 }
 
 @Composable
-private fun WelcomeBanner() {
+private fun WelcomeBanner(user: CurrentUser?) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -231,7 +249,7 @@ private fun WelcomeBanner() {
             .background(MaterialTheme.colorScheme.surface)
     ) {
         Text(
-            "Hello User!", modifier = Modifier.padding(16.dp), style = TextStyle(
+            "Hello ${user?.name ?: ""}!", modifier = Modifier.padding(16.dp), style = TextStyle(
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
@@ -380,7 +398,7 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel,state: Dashbo
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 12.sp
                     ),
-                    isLoading = state.unreviewedFilterUsersState == DataState.STATE_LOADING,
+                    isLoading = state.unreviewedFilterUsersState == DataState.Loading,
                     onClearDropDown = {},
                 )
 

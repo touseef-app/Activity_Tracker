@@ -24,6 +24,9 @@ class AuthRepositoryImpl(
         result.getOrNull()?.accessToken?.let { token ->
             preferencesRepository.saveUserToken(token)
         }
+        result.getOrNull()?.currentUser?.let { currentUser ->
+            preferencesRepository.saveUser(currentUser)
+        }
 
         return result
 

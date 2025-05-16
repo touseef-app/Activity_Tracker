@@ -4,4 +4,4 @@ import kotlinx.serialization.Serializable
 
 @Serializable object DashboardGraph
 
-@Serializable object DashboardScreen
+@Serializable object Dashboard

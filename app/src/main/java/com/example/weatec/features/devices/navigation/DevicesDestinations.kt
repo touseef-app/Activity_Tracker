@@ -4,10 +4,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable object DevicesGraph
 
-@Serializable object DevicesListScreen
+@Serializable object DevicesList
 
-@Serializable object DevicesFilterScreen
+@Serializable object DevicesFilter
 
-@Serializable object AddDeviceToUserScreen
+@Serializable object AddDeviceToUser
 
-@Serializable object DeviceDetailsScreen
+@Serializable object DeviceDetails

@@ -79,11 +79,12 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
                 isPassword = true
             )
 
-            val userTypes = UserType.entries.map { DropdownItem(label = it.name) }
+            val userTypes = UserType.entries.map { it.name }
             FormDropdown(
                 userTypes,
                 selectedOption = viewModel.userType.value,
                 onOptionSelected = { viewModel.userType.value = it },
+                getLabel = { it },
                 label = stringResource(R.string.user_type),
             )
 

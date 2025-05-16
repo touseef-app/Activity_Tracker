@@ -42,7 +42,7 @@ fun UsageRecordFilterScreen(
     var endDate by remember { mutableStateOf(filters.endDate) }
 
 //    var selectedUserType = remember { mutableStateOf(filters.selectedUserType) }
-    val userTypes = UserType.entries.map { DropdownItem(label = it.name, value = it.name) }
+    val userTypes = UserType.entries.map { it.name }
 
 
     CustomDialog(
@@ -107,6 +107,7 @@ fun UsageRecordFilterScreen(
                     options = userTypes,
                     selectedOption = selectedUserName.value,
                     onOptionSelected = { selectedUserName.value = it },
+                    getLabel = { it },
                     label = stringResource(R.string.user_name_field_title) + ":",
                 )
                 FormDropdown(
@@ -114,6 +115,7 @@ fun UsageRecordFilterScreen(
                     options = userTypes,
                     selectedOption = selectedDeviceName.value,
                     onOptionSelected = { selectedDeviceName.value = it },
+                    getLabel = { it },
                     label = stringResource(R.string.device_name) + ":",
                 )
             }
@@ -128,6 +130,7 @@ fun UsageRecordFilterScreen(
                     options = userTypes,
                     selectedOption = selectedSource.value,
                     onOptionSelected = { selectedSource.value = it },
+                    getLabel = { it },
                     label = stringResource(R.string.source) + ":",
                 )
                 FormDropdown(
@@ -135,6 +138,7 @@ fun UsageRecordFilterScreen(
                     options = userTypes,
                     selectedOption = selectedType.value,
                     onOptionSelected = { selectedType.value = it },
+                    getLabel = { it },
                     label = stringResource(R.string.type) + ":",
                 )
             }

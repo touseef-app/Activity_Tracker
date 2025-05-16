@@ -87,9 +87,10 @@ fun PersonalInformation(viewModel: PersonalInformationViewModel) {
             )
 
             FormDropdown(
-                listOf(DropdownItem(label = "asd", value = "asdd")),
+                listOf("asd"),
                 selectedOption = viewModel.state.value,
                 onOptionSelected = { viewModel.state.value = it },
+                getLabel = { it },
                 label = stringResource(R.string.state),
             )
 

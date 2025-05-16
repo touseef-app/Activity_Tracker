@@ -1,18 +1,18 @@
-package com.example.weatec.features.dashboard.navigation
+package com.example.weatec.features.users.navigation
 
 import kotlinx.serialization.Serializable
 
 
 @Serializable object UsersGraph
 
-@Serializable object UsersListScreen
+@Serializable object UsersList
 
-@Serializable object UsersFilterScreen
+@Serializable object UsersFilter
 
-@Serializable object AddUserScreen
+@Serializable object AddUser
 
-@Serializable data class AssignContactScreen(val contactLabel: String)
+@Serializable data class AssignContact(val contactLabel: String)
 
-@Serializable object NewContactScreen
+@Serializable object NewContact
 
-@Serializable object EditUserScreen
+@Serializable object EditUser

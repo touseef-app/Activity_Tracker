@@ -4,13 +4,11 @@ import androidx.annotation.DrawableRes
 import com.example.weatec.R
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
 import com.example.weatec.features.devices.navigation.DevicesGraph
-import com.example.weatec.features.dashboard.navigation.UsersGraph
+import com.example.weatec.features.users.navigation.UsersGraph
 import com.example.weatec.features.incidents.navigation.IncidentsGraph
 import com.example.weatec.features.usage_record.navigation.UsageRecordGraph
 import kotlinx.serialization.Serializable
 
-@Serializable
-object DummyScreen1
 
 @Serializable
 sealed class BottomScreens<T>(

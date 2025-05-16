@@ -40,7 +40,7 @@ fun IncidentListFiltersScreen(
     var startDate by remember { mutableStateOf(filters.startDate) }
     var endDate by remember { mutableStateOf(filters.endDate) }
 
-    val userTypes = UserType.entries.map { DropdownItem(label = it.name, value = it.name) }
+    val userTypes = UserType.entries.map { it.name }
 
     CustomDialog(
         primaryButtonTitle = stringResource(R.string.search), onPrimaryClick = {
@@ -66,6 +66,7 @@ fun IncidentListFiltersScreen(
                     options = userTypes,
                     selectedOption = status,
                     onOptionSelected = { status = it },
+                    getLabel = { it },
                     label = stringResource(R.string.status) + ":",
                 )
             }

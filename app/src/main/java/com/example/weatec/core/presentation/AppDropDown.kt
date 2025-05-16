@@ -95,7 +95,7 @@ fun <T> AppDropdown(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Clear selection",
-                                tint = Color.Gray,
+                                tint = borderColor,
                                 modifier = Modifier
                                     .padding(end = 4.dp)
                                     .clickable {

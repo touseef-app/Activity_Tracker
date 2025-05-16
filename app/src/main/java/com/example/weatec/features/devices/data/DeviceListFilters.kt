@@ -1,13 +1,13 @@
 package com.example.weatec.features.devices.data
 
 data class DeviceListFilters(
-    val deviceName: String = "",
-    val deviceSource: String = "",
-    val devicePlatform: String = "",
-    val deviceAssignment: String = ""
+    var deviceName: String? = null,
+    var deviceSource: DropdownItem? = null,
+    var devicePlatform: DropdownItem? = null,
+    var deviceAssignment: DropdownItem? = null
 ) {
     fun appliedFiltersCount():Int  {
         val list = listOf(deviceName,deviceSource,devicePlatform,deviceAssignment)
-        return list.filter { !it.isEmpty() }.size
+        return list.filter { it != null }.size
     }
 }

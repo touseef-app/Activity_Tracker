@@ -1,5 +1,6 @@
 package com.example.weatec.features.devices.presentation.devices_filter_screen
 
+import android.R.attr.label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,14 +36,21 @@ fun DevicesFilterScreen(
 
     val list = listOf(DropdownItem(label = "asd", value = "asdd"))
 
-    var name by remember { mutableStateOf(filters.deviceName) }
+    var name = remember { mutableStateOf(filters.deviceName) }
     var source = remember { mutableStateOf(filters.deviceSource) }
     var platform = remember { mutableStateOf(filters.devicePlatform) }
     var assignment = remember { mutableStateOf(filters.deviceAssignment) }
 
     CustomDialog(
         primaryButtonTitle = "Search", onPrimaryClick = {
-            onActionClick(DeviceListFilters(name, source.value, platform.value, assignment.value))
+            onActionClick(
+                DeviceListFilters(
+                    name.value,
+                    source.value,
+                    platform.value,
+                    assignment.value
+                )
+            )
         }, onCloseClick = onCloseClick
     ) {
         Column(
@@ -50,35 +58,44 @@ fun DevicesFilterScreen(
         ) {
 
             FormTextField(
-                name,
-                { name = it },
+                name.value ?: "",
+                { name.value = if (it.isEmpty()) null else it },
                 label = stringResource(R.string.device_name) + ":",
             )
-            FormDropdown(
+            FormDropdown<DropdownItem>(
                 options = deviceSources,
                 selectedOption = source.value,
                 onOptionSelected = { source.value = it },
+                getLabel = { it.label },
                 label = stringResource(R.string.device_source) + ":",
+                showClearButton = source.value != null ,
+                onClearDropDown = { source.value = null},
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-            ) {
-                FormDropdown(
-                    modifier = Modifier.weight(1f),
+//            Row(
+//                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+//            ) {
+                FormDropdown<DropdownItem>(
+                    modifier = Modifier,//.weight(1f),
                     options = devicePlatforms,
                     selectedOption = platform.value,
-                    onOptionSelected = { platform.value = it },
+                    onOptionSelected = { platform.value = it as DropdownItem? },
+                    getLabel = { it.label },
                     label = stringResource(R.string.device_platform) + ":",
+                    showClearButton = platform.value != null ,
+                    onClearDropDown = { platform.value = null},
                 )
 
-                FormDropdown(
-                    modifier = Modifier.weight(1f),
+                FormDropdown<DropdownItem>(
+                    modifier = Modifier,//.weight(1f),
                     options = deviceAssignments,
                     selectedOption = assignment.value,
-                    onOptionSelected = { assignment.value = it },
+                    onOptionSelected = { assignment.value = it as DropdownItem? },
+                    getLabel = { it.label },
                     label = stringResource(R.string.device_assignment) + ":",
+                    showClearButton = assignment.value != null ,
+                    onClearDropDown = { assignment.value = null},
                 )
-            }
+//            }
         }
     }
 
@@ -88,6 +105,12 @@ fun DevicesFilterScreen(
 @Composable
 private fun NavBarPreview() {
     WeatecTheme {
-        DevicesFilterScreen(filters = DeviceListFilters(), deviceSources = emptyList(), devicePlatforms = emptyList(), deviceAssignments = emptyList(), onActionClick = {}, onCloseClick = {})
+        DevicesFilterScreen(
+            filters = DeviceListFilters(),
+            deviceSources = emptyList(),
+            devicePlatforms = emptyList(),
+            deviceAssignments = emptyList(),
+            onActionClick = {},
+            onCloseClick = {})
     }
 }

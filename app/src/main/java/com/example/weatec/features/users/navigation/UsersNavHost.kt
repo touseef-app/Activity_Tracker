@@ -9,14 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
-import com.example.weatec.features.devices.navigation.AddDeviceToUserScreen
-import com.example.weatec.features.dashboard.navigation.AddUserScreen
-import com.example.weatec.features.dashboard.navigation.AssignContactScreen
-import com.example.weatec.features.dashboard.navigation.EditUserScreen
-import com.example.weatec.features.dashboard.navigation.NewContactScreen
-import com.example.weatec.features.dashboard.navigation.UsersFilterScreen
-import com.example.weatec.features.dashboard.navigation.UsersGraph
-import com.example.weatec.features.dashboard.navigation.UsersListScreen
+import com.example.weatec.features.devices.navigation.AddDeviceToUser
 import com.example.weatec.features.devices.presentation.add_device_to_user.AddDeviceToUserScreen
 import com.example.weatec.features.users.presentation.add_user_screen.AddUserScreen
 import com.example.weatec.features.users.presentation.assign_contact_screen.AssignContactScreen
@@ -31,32 +24,32 @@ fun NavGraphBuilder.usersTabNavGraph(
     navController: NavHostController
 ) {
 
-    navigation<UsersGraph>(startDestination = UsersListScreen) {
+    navigation<UsersGraph>(startDestination = UsersList) {
 
-        composable<UsersListScreen> { backStackEntry ->
+        composable<UsersList> { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(UsersListScreen)
+                navController.getBackStackEntry(UsersList)
             }
             val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
 
             UsersListScreen(viewModel, onFilterClick = {
-                navController.navigate(UsersFilterScreen)
+                navController.navigate(UsersFilter)
             }, onAddClick = {
-                rootController.navigate(AddUserScreen)
+                rootController.navigate(AddUser)
             }, onUserClick = { user ->
-                rootController.navigate(EditUserScreen)
+                rootController.navigate(EditUser)
             })
         }
 
-        dialog<UsersFilterScreen>(
+        dialog<UsersFilter>(
             dialogProperties = DialogProperties(
                 usePlatformDefaultWidth = false, dismissOnClickOutside = false
             )
         ) { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(UsersListScreen)
+                navController.getBackStackEntry(UsersList)
             }
             val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
 
@@ -75,16 +68,16 @@ fun NavGraphBuilder.usersNavGraph(
     navController: NavHostController
 ) {
 
-    navigation<UsersGraph>(startDestination = AddUserScreen) {
+    navigation<UsersGraph>(startDestination = AddUser) {
 
-        composable<AddUserScreen> { backStackEntry ->
+        composable<AddUser> { backStackEntry ->
             AddUserScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onAssignContactClick = { label ->
                     navController.navigate(
-                        AssignContactScreen(
+                        AssignContact(
                             contactLabel = label
                         )
                     )
@@ -92,20 +85,20 @@ fun NavGraphBuilder.usersNavGraph(
             )
         }
 
-        composable<AssignContactScreen> { backStackEntry ->
-            val obj: AssignContactScreen = backStackEntry.toRoute()
+        composable<AssignContact> { backStackEntry ->
+            val obj: AssignContact = backStackEntry.toRoute()
             AssignContactScreen(
                 contactLabel = obj.contactLabel,
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onAddNewClick = {
-                    navController.navigate(NewContactScreen)
+                    navController.navigate(NewContact)
                 }
             )
         }
 
-        composable<NewContactScreen> { backStackEntry ->
+        composable<NewContact> { backStackEntry ->
             NewContactScreen(
                 onBackClick = {
                     navController.popBackStack()
@@ -113,18 +106,18 @@ fun NavGraphBuilder.usersNavGraph(
             )
         }
 
-        composable<EditUserScreen> { backStackEntry ->
+        composable<EditUser> { backStackEntry ->
             EditUserScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onAddDeviceToUserClick = {
-                    navController.navigate(AddDeviceToUserScreen)
+                    navController.navigate(AddDeviceToUser)
                 }
             )
         }
 
-        dialog<AddDeviceToUserScreen>(
+        dialog<AddDeviceToUser>(
             dialogProperties = DialogProperties(
                 usePlatformDefaultWidth = false, dismissOnClickOutside = false
             )

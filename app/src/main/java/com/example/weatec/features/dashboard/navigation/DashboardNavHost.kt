@@ -9,21 +9,21 @@ import com.example.weatec.LocalActivity
 import com.example.weatec.features.dashboard.presentation.dashboard.DashboardScreen
 import com.example.weatec.features.dashboard.presentation.dashboard.DashboardViewModel
 import com.example.weatec.features.dashboard.presentation.openIncidents.OpenIncidentsScreen
-import com.example.weatec.features.incidents.navigation.IncidentCommentsScreen
+import com.example.weatec.features.incidents.navigation.IncidentComments
 import com.example.weatec.navigation.OpenIncidents
 
 fun NavGraphBuilder.dashboardTabNavGraph(
     rootController: NavHostController
 ) {
-    navigation<DashboardGraph>(startDestination = DashboardScreen) {
-        composable<DashboardScreen> {
+    navigation<DashboardGraph>(startDestination = Dashboard) {
+        composable<Dashboard> {
             val viewModel: DashboardViewModel = hiltViewModel(LocalActivity.current)
             DashboardScreen(
                 viewModel,
                 onOpenIncidentsClick = {
                 rootController.navigate(OpenIncidents)
             }, onViewCommentsClick = {
-                rootController.navigate(IncidentCommentsScreen)
+                rootController.navigate(IncidentComments)
             })
         }
     }

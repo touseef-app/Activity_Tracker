@@ -23,31 +23,31 @@ fun NavGraphBuilder.incidentsTabNavGraph(
     rootController: NavHostController, navController: NavHostController
 ) {
 
-    navigation<IncidentsGraph>(startDestination = IncidentsListScreen) {
+    navigation<IncidentsGraph>(startDestination = IncidentsList) {
 
-        composable<IncidentsListScreen> { backStackEntry ->
+        composable<IncidentsList> { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(IncidentsListScreen)
+                navController.getBackStackEntry(IncidentsList)
             }
             val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
 
             IncidentsListScreen(viewModel, onFilterClick = {
-                navController.navigate(IncidentsFilterScreen)
+                navController.navigate(IncidentsFilter)
             }, onIncidentClick = { obj ->
 //                rootController.navigate(IncidentDetailsScreen(incident = Json.encodeToString(obj)))
-                rootController.navigate(IncidentDetailsScreen)
+                rootController.navigate(IncidentDetails)
             })
         }
 
-        dialog<IncidentsFilterScreen>(
+        dialog<IncidentsFilter>(
             dialogProperties = DialogProperties(
                 usePlatformDefaultWidth = false, dismissOnClickOutside = false
             )
         ) { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(IncidentsListScreen)
+                navController.getBackStackEntry(IncidentsList)
             }
             val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
 
@@ -66,37 +66,37 @@ fun NavGraphBuilder.incidentsNavGraph(
     navController: NavHostController
 ) {
 
-    navigation<IncidentsGraph>(startDestination = IncidentDetailsScreen) {
+    navigation<IncidentsGraph>(startDestination = IncidentDetails) {
 
-        composable<IncidentDetailsScreen> { backStackEntry ->
-            val obj: IncidentDetailsScreen = backStackEntry.toRoute()
+        composable<IncidentDetails> { backStackEntry ->
+            val obj: IncidentDetails = backStackEntry.toRoute()
             val incident = Incident()//Json.decodeFromString<Incident>(obj.incident)
             IncidentDetailsScreen(viewModel = IncidentDetailsViewModel(incident), onBackClick = {
                 navController.popBackStack()
             }, onIncidentLogsClick = {
-                navController.navigate(IncidentLogsScreen)
+                navController.navigate(IncidentLogs)
             }, onIncidentCommentsClick = {
-                navController.navigate(IncidentCommentsScreen)
+                navController.navigate(IncidentComments)
             }, onEventLogsClick = {
-                navController.navigate(EventLogsScreen)
+                navController.navigate(EventLogs)
             })
         }
 
-        composable<IncidentLogsScreen> { backStackEntry ->
+        composable<IncidentLogs> { backStackEntry ->
             IncidentLogsScreen(
                 onBackClick = {
                     navController.popBackStack()
                 })
         }
 
-        composable<IncidentCommentsScreen> { backStackEntry ->
+        composable<IncidentComments> { backStackEntry ->
             IncidentCommentsScreen(
                 onBackClick = {
                     navController.popBackStack()
                 })
         }
 
-        composable<EventLogsScreen> { backStackEntry ->
+        composable<EventLogs> { backStackEntry ->
             EventLogsScreen(
                 onBackClick = {
                     navController.popBackStack()

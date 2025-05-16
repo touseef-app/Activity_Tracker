@@ -201,7 +201,7 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 ),
         ) {
             IconAndTextRow(
-                text = device.name ?: "", icon = null, rightView = {
+                text = device.name ?: "N/A", icon = null, rightView = {
                     ColoredLabel(
                         device.status,
                         if (device.status == "Online") ColorType.Green else ColorType.Orange
@@ -212,36 +212,36 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.subscription ?: "",
+                    text = device.subscription ?: "N/A",
                     icon = painterResource(R.drawable.ic_device_subscription),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.eaVersion ?: "",
+                    text = device.eaVersion ?: "N/A",
                     icon = painterResource(R.drawable.ic_device_version),
                 )
             }
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.platform ?: "",
+                    text = device.platform ?: "N/A",
                     icon = painterResource(R.drawable.ic_device_platform),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.type ?: "",
+                    text = device.type ?: "N/A",
                     icon = painterResource(R.drawable.ic_device_type),
                 )
             }
             Row {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.source ?: "",
+                    text = device.source ?: "N/A",
                     icon = painterResource(R.drawable.ic_device_organization),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.email ?: "",
+                    text = device.email ?: "N/A",
                     icon = painterResource(R.drawable.ic_email),
                 )
             }

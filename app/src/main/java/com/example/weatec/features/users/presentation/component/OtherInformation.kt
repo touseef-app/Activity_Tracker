@@ -46,25 +46,28 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FormDropdown(
-                    listOf(DropdownItem(label = "asd", value = "asdd")),
+                    listOf("asd"),
                     selectedOption = viewModel.congregation.value,
                     onOptionSelected = { viewModel.congregation.value = it },
+                    getLabel = { it },
                     label = stringResource(R.string.congregation),
                     modifier = Modifier.weight(1f)
                 )
                 FormDropdown(
-                    listOf(DropdownItem(label = "asd", value = "asdd")),
+                    listOf("Asd"),
                     selectedOption = viewModel.wmrcGroup.value,
                     onOptionSelected = { viewModel.wmrcGroup.value = it },
+                    getLabel = { it },
                     label = stringResource(R.string.wmrc_group),
                     modifier = Modifier.weight(1f)
                 )
             }
 
             FormDropdown(
-                listOf(DropdownItem(label = "asd", value = "asdd")),
+                listOf("asd"),
                 selectedOption = viewModel.tempDivisionAccess.value,
                 onOptionSelected = { viewModel.tempDivisionAccess.value = it },
+                getLabel = { it },
                 label = stringResource(R.string.temp_division_access),
             )
 

@@ -1,5 +1,7 @@
 package com.example.weatec.features.devices.presentation.devices_list
 
+import android.R.attr.name
+import android.text.TextUtils.isEmpty
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -53,10 +55,10 @@ class DevicesListViewModel @Inject constructor(
             _uiEvent.emit(DeviceListUiEvent.Loading)
             getDevicesUseCase.invoke(
                 GetDevicesRequest(
-                    platform = if (_selectedFilters.value.devicePlatform.isEmpty()) null else _selectedFilters.value.devicePlatform,
-                    source = if (_selectedFilters.value.deviceSource.isEmpty()) null else _selectedFilters.value.deviceSource,
-                    assignment = if (_selectedFilters.value.deviceAssignment.isEmpty()) null else _selectedFilters.value.deviceAssignment,
-                    name = if (_selectedFilters.value.deviceName.isEmpty()) null else "like:" + _selectedFilters.value.deviceName,
+                    platform = if (_selectedFilters.value.devicePlatform != null) _selectedFilters.value.devicePlatform?.value else null,
+                    source = if (_selectedFilters.value.deviceSource != null) _selectedFilters.value.deviceSource?.value else null,
+                    assignment = if (_selectedFilters.value.deviceAssignment != null)  _selectedFilters.value.deviceAssignment?.value else null,
+                    name = if (_selectedFilters.value.deviceName != null) "like:" + _selectedFilters.value.deviceName else null,
                     currentPage = currentPage
                 )
             ).onSuccess { result ->
@@ -91,12 +93,12 @@ class DevicesListViewModel @Inject constructor(
             getDeviceSourcesUseCase.invoke().onSuccess {
                 println(it)
                 _deviceSources.value = it
-                _selectedFilters.value = DeviceListFilters(
-                    deviceSource = it.first().value, deviceAssignment = "NOT_NULL"
-                )
+                _selectedFilters.value.deviceSource = it.first()
+                _selectedFilters.value.deviceAssignment = if (deviceAssignments.size > 1) deviceAssignments[1] else null
                 getDevices()
             }.onFailure {
                 println(it.message)
+                _uiEvent.emit(DeviceListUiEvent.Error(it.message.toString()))
             }
         }
     }
@@ -110,6 +112,7 @@ class DevicesListViewModel @Inject constructor(
                 _devicePlatforms.value = it
             }.onFailure {
                 println(it.message)
+                _uiEvent.emit(DeviceListUiEvent.Error(it.message.toString()))
             }
         }
     }

@@ -47,11 +47,11 @@ open class BaseRepository(
     fun handleError(errorBody: ResponseBody?, code: Int): Triple<Int, String, String> {
         val error = context.getString(R.string.bad_request_error)
         return when (code) {
-            401 -> {
-                Triple(400, error, "")
-            }
+//            401 -> {
+//                Triple(400, error, "")
+//            }
 
-            404 -> {
+            404, 401 -> {
                 val errorBodyString = errorBody?.string()
                 val err = if (!errorBodyString.isNullOrEmpty()) {
                     val errorResponse = JSONObject(errorBodyString)

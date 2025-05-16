@@ -17,8 +17,8 @@ fun NavGraphBuilder.authNavGraph(
     navController: NavHostController
 ) {
 
-    navigation<AuthNav>(startDestination = LoginScreenContent) {
-        composable<LoginScreenContent> {
+    navigation<AuthNav>(startDestination = LoginScreen) {
+        composable<LoginScreen> {
             LoginScreen(
                 navigateToDashboard = {
                     navController.navigate(TabsNav) {
@@ -26,23 +26,23 @@ fun NavGraphBuilder.authNavGraph(
                     }
                 },
                 navigateToForgotPasswordScreen = {
-                    navController.navigate(ForgotPasswordScreenContent)
+                    navController.navigate(ForgotPassword)
                 }
             )
         }
-        composable<ForgotPasswordScreenContent> {
+        composable<ForgotPassword> {
             ForgotPassword(
-                navigateToOtpScreen = { navController.navigate(OtpVerificationScreenContent) },
+                navigateToOtpScreen = { navController.navigate(OtpVerification) },
                 onBackPress = { navController.popBackStack() }
             )
         }
-        composable<OtpVerificationScreenContent> {
+        composable<OtpVerification> {
             OtpScreen(
-                navigateToPasswordResetScreen = { navController.navigate(ResetPasswordScreenContent) },
+                navigateToPasswordResetScreen = { navController.navigate(ResetPassword) },
                 onBackPress = { navController.popBackStack() }
             )
         }
-        composable<ResetPasswordScreenContent> {
+        composable<ResetPassword> {
             ResetPassword(
                 onBackPress = { navController.popBackStack() }
             )

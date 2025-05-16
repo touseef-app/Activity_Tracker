@@ -25,7 +25,7 @@ fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilter
     var userName by remember { mutableStateOf(filters.userName) }
     var companyName by remember { mutableStateOf(filters.companyName) }
     var selectedUserType = remember { mutableStateOf(filters.selectedUserType) }
-    val userTypes = UserType.entries.map { DropdownItem(label = it.name, value = it.name) }
+    val userTypes = UserType.entries.map { it.name }
 
 
     CustomDialog(
@@ -54,6 +54,7 @@ fun UsersFilterScreen(filters: UsersListFilters, onActionClick: (UsersListFilter
                 options = userTypes,
                 selectedOption = selectedUserType.value,
                 onOptionSelected = { selectedUserType.value = it },
+                getLabel = { it },
                 label = stringResource(R.string.user_type) + ":",
             )
         }

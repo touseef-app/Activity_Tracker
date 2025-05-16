@@ -4,13 +4,13 @@ import kotlinx.serialization.Serializable
 
 
 @Serializable
-object LoginScreenContent
+object LoginScreen
 
 @Serializable
-object ForgotPasswordScreenContent
+object ForgotPassword
 
 @Serializable
-object OtpVerificationScreenContent
+object OtpVerification
 
 @Serializable
-object ResetPasswordScreenContent
+object ResetPassword

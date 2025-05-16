@@ -1,18 +1,17 @@
 package com.example.weatec.features.incidents.navigation
 
-import com.example.weatec.features.incidents.data.Incident
 import kotlinx.serialization.Serializable
 
 @Serializable object IncidentsGraph
 
-@Serializable object IncidentsListScreen
+@Serializable object IncidentsList
 
-@Serializable object IncidentsFilterScreen
+@Serializable object IncidentsFilter
 
-@Serializable object IncidentDetailsScreen//(val incident: String)
+@Serializable object IncidentDetails//(val incident: String)
 
-@Serializable object IncidentLogsScreen
+@Serializable object IncidentLogs
 
-@Serializable object IncidentCommentsScreen
+@Serializable object IncidentComments
 
-@Serializable object EventLogsScreen
+@Serializable object EventLogs

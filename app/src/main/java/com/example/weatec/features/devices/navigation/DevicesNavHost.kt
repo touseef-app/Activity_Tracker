@@ -1,6 +1,5 @@
 package com.example.weatec.features.devices.navigation
 
-import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -18,9 +17,9 @@ fun NavGraphBuilder.devicesTabNavGraph(
     rootController: NavHostController,
     navController: NavHostController
 ) {
-    navigation<DevicesGraph>(startDestination = DevicesListScreen) {
+    navigation<DevicesGraph>(startDestination = DevicesList) {
 
-        composable<DevicesListScreen> { backStackEntry ->
+        composable<DevicesList> { backStackEntry ->
 
 //            val parentEntry = remember(backStackEntry) {
 //                navController.getBackStackEntry(DevicesListScreen)
@@ -28,13 +27,13 @@ fun NavGraphBuilder.devicesTabNavGraph(
             val viewModel: DevicesListViewModel = hiltViewModel(LocalActivity.current)
 
             DevicesListScreen(viewModel, onFilterClick = {
-                navController.navigate(DevicesFilterScreen)
+                navController.navigate(DevicesFilter)
             }, onDeviceClick = { device ->
-                rootController.navigate(DeviceDetailsScreen)
+                rootController.navigate(DeviceDetails)
             })
         }
 
-        dialog<DevicesFilterScreen>(
+        dialog<DevicesFilter>(
             dialogProperties = DialogProperties(
                 usePlatformDefaultWidth = false, dismissOnClickOutside = false
             )
@@ -61,8 +60,8 @@ fun NavGraphBuilder.devicesTabNavGraph(
 fun NavGraphBuilder.devicesNavGraph(
     navController: NavHostController
 ) {
-    navigation<DevicesGraph>(startDestination = DeviceDetailsScreen) {
-        composable<DeviceDetailsScreen> { backStackEntry ->
+    navigation<DevicesGraph>(startDestination = DeviceDetails) {
+        composable<DeviceDetails> { backStackEntry ->
             DeviceDetailsScreen(
                 onBackClick = {
                     navController.popBackStack()

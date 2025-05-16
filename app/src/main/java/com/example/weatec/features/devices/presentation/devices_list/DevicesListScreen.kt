@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.ColorType
 import com.example.weatec.core.presentation.ColoredLabel
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -72,13 +73,13 @@ fun DevicesListScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
-                is DeviceListUiEvent.Loading -> showLoader = true
+                is DefaultUiEvent.Loading -> showLoader = true
 
-                is DeviceListUiEvent.Success -> {
+                is DefaultUiEvent.Success -> {
                     showLoader = false
                 }
 
-                is DeviceListUiEvent.Error -> {
+                is DefaultUiEvent.Error -> {
                     showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }

@@ -1,5 +1,6 @@
 package com.example.weatec.features.devices.navigation
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -12,6 +13,7 @@ import com.example.weatec.features.devices.presentation.device_details_screen.De
 import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterScreen
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListScreen
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
+import com.example.weatec.navigation.TabsNav
 
 fun NavGraphBuilder.devicesTabNavGraph(
     rootController: NavHostController,
@@ -21,15 +23,15 @@ fun NavGraphBuilder.devicesTabNavGraph(
 
         composable<DevicesList> { backStackEntry ->
 
-//            val parentEntry = remember(backStackEntry) {
-//                navController.getBackStackEntry(DevicesListScreen)
-//            }
-            val viewModel: DevicesListViewModel = hiltViewModel(LocalActivity.current)
+            val parentEntry = remember(backStackEntry) {
+                rootController.getBackStackEntry(TabsNav)
+            }
+            val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
 
             DevicesListScreen(viewModel, onFilterClick = {
                 navController.navigate(DevicesFilter)
             }, onDeviceClick = { device ->
-                rootController.navigate(DeviceDetails)
+                rootController.navigate(DeviceDetails(device.deviceId ?:""))
             })
         }
 
@@ -39,7 +41,10 @@ fun NavGraphBuilder.devicesTabNavGraph(
             )
         ) { backStackEntry ->
 
-            val viewModel: DevicesListViewModel = hiltViewModel(LocalActivity.current)
+            val parentEntry = remember(backStackEntry) {
+                rootController.getBackStackEntry(TabsNav)
+            }
+            val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
 
             DevicesFilterScreen(
                 filters = viewModel.selectedFilters.value,
@@ -60,7 +65,7 @@ fun NavGraphBuilder.devicesTabNavGraph(
 fun NavGraphBuilder.devicesNavGraph(
     navController: NavHostController
 ) {
-    navigation<DevicesGraph>(startDestination = DeviceDetails) {
+    navigation<DevicesGraph>(startDestination = DeviceDetails::class) {
         composable<DeviceDetails> { backStackEntry ->
             DeviceDetailsScreen(
                 onBackClick = {

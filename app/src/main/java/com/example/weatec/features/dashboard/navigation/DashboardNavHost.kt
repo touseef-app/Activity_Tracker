@@ -1,5 +1,6 @@
 package com.example.weatec.features.dashboard.navigation
 
+import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -11,13 +12,17 @@ import com.example.weatec.features.dashboard.presentation.dashboard.DashboardVie
 import com.example.weatec.features.dashboard.presentation.openIncidents.OpenIncidentsScreen
 import com.example.weatec.features.incidents.navigation.IncidentComments
 import com.example.weatec.navigation.OpenIncidents
+import com.example.weatec.navigation.TabsNav
 
 fun NavGraphBuilder.dashboardTabNavGraph(
     rootController: NavHostController
 ) {
     navigation<DashboardGraph>(startDestination = Dashboard) {
-        composable<Dashboard> {
-            val viewModel: DashboardViewModel = hiltViewModel(LocalActivity.current)
+        composable<Dashboard> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                rootController.getBackStackEntry(TabsNav)
+            }
+            val viewModel: DashboardViewModel = hiltViewModel(parentEntry)
             DashboardScreen(
                 viewModel,
                 onOpenIncidentsClick = {

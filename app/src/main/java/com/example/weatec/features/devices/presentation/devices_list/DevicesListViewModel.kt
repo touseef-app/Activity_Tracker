@@ -6,6 +6,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.features.devices.data.DropdownItem
@@ -31,7 +32,7 @@ class DevicesListViewModel @Inject constructor(
         getDevicePlatforms()
     }
 
-    private val _uiEvent = MutableSharedFlow<DeviceListUiEvent>()
+    private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
     private var _devices = mutableStateOf<List<Device>>(emptyList())
@@ -52,7 +53,7 @@ class DevicesListViewModel @Inject constructor(
 
     fun getDevices() {
         viewModelScope.launch {
-            _uiEvent.emit(DeviceListUiEvent.Loading)
+            _uiEvent.emit(DefaultUiEvent.Loading)
             getDevicesUseCase.invoke(
                 GetDevicesRequest(
                     platform = if (_selectedFilters.value.devicePlatform != null) _selectedFilters.value.devicePlatform?.value else null,
@@ -65,9 +66,9 @@ class DevicesListViewModel @Inject constructor(
                 _devices.value = _devices.value + (result.data ?: emptyList())
                 currentPage = result.currentPage
                 totalPages = result.totalPages
-                _uiEvent.emit(DeviceListUiEvent.Success)
+                _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure { error ->
-                _uiEvent.emit(DeviceListUiEvent.Error(error.message.toString()))
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }
     }
@@ -98,7 +99,7 @@ class DevicesListViewModel @Inject constructor(
                 getDevices()
             }.onFailure {
                 println(it.message)
-                _uiEvent.emit(DeviceListUiEvent.Error(it.message.toString()))
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
     }
@@ -112,7 +113,7 @@ class DevicesListViewModel @Inject constructor(
                 _devicePlatforms.value = it
             }.onFailure {
                 println(it.message)
-                _uiEvent.emit(DeviceListUiEvent.Error(it.message.toString()))
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
     }
@@ -125,8 +126,4 @@ class DevicesListViewModel @Inject constructor(
 
 }
 
-sealed class DeviceListUiEvent {
-    data object Loading : DeviceListUiEvent()
-    data object Success : DeviceListUiEvent()
-    data class Error(val message: String) : DeviceListUiEvent()
-}
+

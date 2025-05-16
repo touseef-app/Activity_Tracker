@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -90,10 +93,13 @@ fun <T> AppDropdown(
                 placeholder = placeholder,
                 modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable),
                 trailingIcon = {
-                    Row {
+                    Row(
+                        modifier = Modifier.height(height.div(2f))
+                    ) {
                         if (showClearButton) {
                             Icon(
-                                imageVector = Icons.Default.Close,
+//                                imageVector = Icons.Default.Close,
+                                painterResource(R.drawable.ic_cross),
                                 contentDescription = "Clear selection",
                                 tint = borderColor,
                                 modifier = Modifier
@@ -125,14 +131,20 @@ fun <T> AppDropdown(
 
             ExposedDropdownMenu(
                 expanded = expanded,
-                onDismissRequest = { expanded = false },
+                onDismissRequest = {
+                    expanded = false
+                    focusManager.clearFocus()
+                },
                 containerColor = MaterialTheme.colorScheme.background
             ) {
                 if (isLoading) {
                     DropdownMenuItem(
                         text = {
                             Row {
-                                Text(stringResource(R.string.loading), modifier = Modifier.padding(end = 8.dp))
+                                Text(
+                                    stringResource(R.string.loading),
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
                                 Box(contentAlignment = Alignment.Center) {
                                     Loader()
                                 }
@@ -141,14 +153,14 @@ fun <T> AppDropdown(
                         onClick = {},
                         enabled = false
                     )
-                } else{
-                options.forEach { option ->
-                    DropdownMenuItem(text = { Text(getLabel(option)) }, onClick = {
-                        onOptionSelected(option)
-                        expanded = false
-                        focusManager.clearFocus()
-                    })
-                }
+                } else {
+                    options.forEach { option ->
+                        DropdownMenuItem(text = { Text(getLabel(option)) }, onClick = {
+                            onOptionSelected(option)
+                            expanded = false
+                            focusManager.clearFocus()
+                        })
+                    }
                     if (options.isEmpty()) {
                         DropdownMenuItem(
                             text = { Text("No options available") },

@@ -12,4 +12,6 @@ interface DeviceRepository {
     suspend fun getDeviceSources():Result<List<DropdownItem>>
 
     suspend fun getDevicePlatforms():Result<List<DropdownItem>>
+
+    suspend fun getDeviceDetails(deviceId: String):Result<List<Device>>
 }

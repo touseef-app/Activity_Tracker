@@ -34,4 +34,11 @@ class DeviceRepositoryImpl(
             mapper = { it.data }
         )
     }
+
+    override suspend fun getDeviceDetails(deviceId: String): Result<List<Device>> {
+        return getResult(
+            apiCall = { deviceService.getDeviceDetails(deviceId) },
+            mapper = { it.data }
+        )
+    }
 }

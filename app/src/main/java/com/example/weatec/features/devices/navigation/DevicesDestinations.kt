@@ -10,4 +10,4 @@ import kotlinx.serialization.Serializable
 
 @Serializable object AddDeviceToUser
 
-@Serializable object DeviceDetails
+@Serializable data class DeviceDetails(val id: String)

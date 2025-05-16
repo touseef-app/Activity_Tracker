@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
 import com.example.weatec.features.devices.data.DeviceRepositoryImpl
 import com.example.weatec.features.devices.data.api.DeviceService
+import com.example.weatec.features.devices.domain.use_case.GetDeviceDetailsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicesUseCase
@@ -53,6 +54,12 @@ object DeviceModule {
     @Singleton
     fun provideGetDevicePlatformsUseCase(deviceRepository: DeviceRepository): GetDevicePlatformsUseCase {
         return GetDevicePlatformsUseCase(deviceRepository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetDeviceDetailsUseCase(deviceRepository: DeviceRepository): GetDeviceDetailsUseCase {
+        return GetDeviceDetailsUseCase(deviceRepository)
     }
 
 }

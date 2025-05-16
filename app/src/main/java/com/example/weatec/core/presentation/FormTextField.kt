@@ -17,6 +17,7 @@ fun FormTextField(
     isEnabled: (Boolean) = true,
     isPassword: Boolean = false,
     label: String? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
 ) {
     AppTextField(
         value = value,
@@ -34,7 +35,8 @@ fun FormTextField(
         ),
         modifier = modifier,
         isEnabled = isEnabled,
-        isPassword = isPassword
+        isPassword = isPassword,
+        trailingIcon = trailingIcon
     )
 
 }

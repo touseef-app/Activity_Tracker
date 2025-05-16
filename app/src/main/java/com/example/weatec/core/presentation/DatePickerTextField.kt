@@ -2,9 +2,12 @@ package com.example.weatec.core.presentation
 
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,7 +27,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
+import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.ui.theme.LocalColors
 import java.util.Date
 import java.util.Locale
@@ -35,24 +40,21 @@ fun DatePickerTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String = "",
-    format: String = "dd-MM-yyyy",
+    inputFormat: String = "dd-MM-yyyy",
+    displayFormat: String = "dd/MM/yyyy HH:mm",
     modifier: Modifier = Modifier,
     label: String? = null,
+    isEnabled: (Boolean) = true
 ) {
 
-    val format = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).apply {
+    val format = SimpleDateFormat(inputFormat, Locale.getDefault()).apply {
         timeZone = TimeZone.getDefault()
     }
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = format.parse(value).time
+        initialSelectedDateMillis = if (value.isEmpty()) null else format.parse(value).time
     )
     val openDialog = remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
-    // Displayed formatted date
-//    val context = LocalContext.current
-//    val selectedDate = datePickerState.selectedDateMillis?.let {
-//        SimpleDateFormat("dd MMM yyyy", Locale.current).format(Date(it))
-//    } ?: ""
 
     Box(
         modifier = modifier
@@ -61,12 +63,27 @@ fun DatePickerTextField(
                     indication = null,
                     interactionSource = interactionSource,
                     onClick = {
-                        openDialog.value = true
+                        openDialog.value = isEnabled
                     })
             )
     ) {
+
+        val iconModifier = if (isEnabled) Modifier
+            .size(30.dp)
+            .padding(end = 10.dp)
+            .clickable(onClick = {
+                openDialog.value = true
+            }) else
+            Modifier
+                .size(30.dp)
+                .padding(end = 10.dp)
+
         AppTextField(
-            value = value,
+            value = if (value.isEmpty()) "--/--/---- --:--" else formatDateString(
+                value,
+                inputFormat,
+                displayFormat
+            ),
             onValueChange = {},
             placeholder = placeholder,
             label = label,
@@ -82,15 +99,12 @@ fun DatePickerTextField(
             readOnly = true,
             isEnabled = false,
             trailingIcon = {
-                IconButton(onClick = {
-                    openDialog.value = true
-                }) {
-                    Icon(
-                        painterResource(R.drawable.ic_calender),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                }
+                Icon(
+                    painterResource(R.drawable.ic_calender),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = iconModifier,
+                )
             }
         )
     }

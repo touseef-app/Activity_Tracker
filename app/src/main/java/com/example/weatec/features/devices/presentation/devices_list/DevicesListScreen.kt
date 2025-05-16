@@ -1,6 +1,11 @@
 package com.example.weatec.features.devices.presentation.devices_list
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,8 +43,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
@@ -48,12 +55,16 @@ import com.example.weatec.core.presentation.ColoredLabel
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
+import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
+import com.example.weatec.ui.theme.primaryFontFamily
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
 
@@ -66,21 +77,22 @@ fun DevicesListScreen(
 
     val drawerController = LocalDrawerController.current
     val context = LocalContext.current
-    var showLoader by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
-                is DefaultUiEvent.Loading -> showLoader = true
+                is DefaultUiEvent.Loading -> {
+                    viewModel.showLoader.value = true
+                }
 
                 is DefaultUiEvent.Success -> {
-                    showLoader = false
+                    viewModel.showLoader.value = false
                 }
 
                 is DefaultUiEvent.Error -> {
-                    showLoader = false
+                    viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -97,7 +109,7 @@ fun DevicesListScreen(
         }
     }
 
-    if (showLoader && viewModel.currentPage == 1) {
+    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -105,6 +117,15 @@ fun DevicesListScreen(
             Loader()
         }
     }
+
+    AnimatedVisibility(
+        visible = (!viewModel.showLoader.value && viewModel.devices.value.isEmpty()),
+        enter = fadeIn(),
+        exit = fadeOut()
+    ) {
+        NoContentView("No Devices found", icon = painterResource(R.drawable.tab_devices))
+    }
+
 
     Column(
         modifier = Modifier
@@ -171,7 +192,7 @@ fun DevicesListScreen(
                 Spacer(modifier = Modifier.padding(5.dp))
             }
 
-            if (showLoader && viewModel.currentPage > 1) {
+            if (viewModel.showLoader.value && viewModel.currentPage > 1) {
                 item {
                     Box(
                         modifier = Modifier
@@ -183,8 +204,8 @@ fun DevicesListScreen(
                     }
                 }
             }
-        }
 
+        }
     }
 
 }

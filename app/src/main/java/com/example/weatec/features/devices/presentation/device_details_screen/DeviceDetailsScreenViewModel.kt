@@ -57,12 +57,14 @@ class DeviceDetailsScreenViewModel @Inject constructor(
 
     init {
         val details: DeviceDetails = savedStateHandle.toRoute<DeviceDetails>()
-        getDetails(details.id)
+        viewModelScope.launch {
+            delay(100)
+            getDetails(details.id)
+        }
     }
 
     private fun getDetails(id: String) {
         viewModelScope.launch {
-            delay(100)
             _uiEvent.emit(DefaultUiEvent.Loading)
             getDeviceDetailsUseCase.invoke(id)
                 .onSuccess {

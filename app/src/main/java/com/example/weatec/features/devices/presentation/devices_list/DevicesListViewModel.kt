@@ -3,7 +3,10 @@ package com.example.weatec.features.devices.presentation.devices_list
 import android.R.attr.name
 import android.text.TextUtils.isEmpty
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
@@ -15,6 +18,7 @@ import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUse
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
@@ -28,9 +32,14 @@ class DevicesListViewModel @Inject constructor(
 ) : ViewModel() {
 
     init {
-        getDeviceSources()
-        getDevicePlatforms()
+        viewModelScope.launch {
+            delay(100)
+            getDeviceSources()
+            getDevicePlatforms()
+        }
     }
+
+    var showLoader =  mutableStateOf(true)
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -91,6 +100,7 @@ class DevicesListViewModel @Inject constructor(
 
     fun getDeviceSources() {
         viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
             getDeviceSourcesUseCase.invoke().onSuccess {
                 println(it)
                 _deviceSources.value = it
@@ -98,7 +108,6 @@ class DevicesListViewModel @Inject constructor(
                 _selectedFilters.value.deviceAssignment = if (deviceAssignments.size > 1) deviceAssignments[1] else null
                 getDevices()
             }.onFailure {
-                println(it.message)
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
@@ -112,7 +121,6 @@ class DevicesListViewModel @Inject constructor(
             getDevicePlatformsUseCase.invoke().onSuccess {
                 _devicePlatforms.value = it
             }.onFailure {
-                println(it.message)
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }

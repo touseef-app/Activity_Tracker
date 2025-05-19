@@ -18,6 +18,8 @@
     <string name="comments_header">User Comments</string>
     <string name="comments">Comments</string>
     <string name="view_more">View More</string>
+    <string name="read_more">Read more</string>
+    <string name="show_less">Show less</string>
     <string name="open_incidents">Open Incidents</string>
     <string name="users_devices">Users Devices</string>
     <string name="devices">Devices</string>

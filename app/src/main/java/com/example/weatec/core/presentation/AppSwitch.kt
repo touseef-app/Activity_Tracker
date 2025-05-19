@@ -41,7 +41,8 @@ fun AppSwitch(
     colors: SwitchColors = SwitchDefaults.colors(
         uncheckedThumbColor = LocalColors.current.textFieldHint,
         uncheckedBorderColor = LocalColors.current.textFieldHint,
-        uncheckedTrackColor = Color.Transparent
+        uncheckedTrackColor = Color.Transparent,
+        checkedThumbColor = Color.White
     ),
     labelStyle: TextStyle? = null
 ) {

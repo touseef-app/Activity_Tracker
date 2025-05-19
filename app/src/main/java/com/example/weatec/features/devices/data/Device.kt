@@ -64,4 +64,20 @@ data class Device(
 
     val ignoreNotes: Boolean
         get() = _ignoreNotes == "Y"
+
+    companion object {
+        fun dummy(): Device {
+            return Device(
+                name = "Name",
+                _status = "Y",
+                subscription = "Subscription",
+                type = "Phone",
+                activeState = "Active",
+                platform = "Windows",
+                deviceId = "123",
+                notes = "Notes",
+                source = "Ever Acctounatble"
+            )
+        }
+    }
 }

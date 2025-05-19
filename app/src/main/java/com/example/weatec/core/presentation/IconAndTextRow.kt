@@ -86,7 +86,7 @@ fun IconAndTextRow(
 //                    style = MaterialTheme.typography.labelSmall
                     style = TextStyle(
                         fontFamily = primaryFontFamily,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onBackground
                     ).merge(textStyle),
                     modifier = Modifier.padding(top = 1.5.dp)

@@ -88,9 +88,9 @@ fun EditUserScreen(
                     TabInfo.Contacts -> UserContactsScreen()
                     TabInfo.Devices -> UserDevicesList(
                         listOf(
-                            Device("Ernest G. Martion", "Online"),
-                            Device("Ernest G. Martion", "Offline"),
-                            Device("Ernest G. Martion", "Online"),
+                            Device.dummy(),
+                            Device.dummy(),
+                            Device.dummy()
                         ),
                         onAddDeviceToUserClick
                     )

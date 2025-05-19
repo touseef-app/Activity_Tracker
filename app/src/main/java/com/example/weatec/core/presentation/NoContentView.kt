@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun NoContentView(
     text: String,
-    icon: Painter?
+    icon: Painter?,
+    onRetry: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -56,6 +58,11 @@ fun NoContentView(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 )
             )
+            if (onRetry != null) {
+                AppTextButton(text = "Retry") {
+                    onRetry()
+                }
+            }
         }
     }
 }
@@ -63,6 +70,6 @@ fun NoContentView(
 @Composable
 private fun GreetingPreview() {
     WeatecTheme {
-        NoContentView("No Devices found", icon = painterResource(R.drawable.tab_devices))
+        NoContentView("No Devices found", icon = painterResource(R.drawable.tab_devices), onRetry = {})
     }
 }

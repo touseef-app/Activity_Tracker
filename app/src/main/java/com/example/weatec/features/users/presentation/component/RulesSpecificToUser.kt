@@ -10,7 +10,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
@@ -56,7 +58,10 @@ private fun RulesCard(
         ) {
             IconAndTextRow(
                 text = info.keyword, icon = null,
-                hideDivider = false
+                hideDivider = false,
+                textStyle = TextStyle(
+                    fontSize = 14.sp
+                )
             )
 
             Row {

@@ -123,7 +123,13 @@ fun DevicesListScreen(
         enter = fadeIn(),
         exit = fadeOut()
     ) {
-        NoContentView("No Devices found", icon = painterResource(R.drawable.tab_devices))
+        NoContentView(
+            "No Devices found",
+            icon = painterResource(R.drawable.tab_devices),
+            onRetry =  {
+                viewModel.resetList()
+            }
+        )
     }
 
 

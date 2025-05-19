@@ -67,7 +67,18 @@ open class BaseRepository(
             }
 
             500, 502, 503 -> {
-                Triple(500, error, "")
+                val errorBodyString = errorBody?.string()
+                val err = if (!errorBodyString.isNullOrEmpty()) {
+                    val errorResponse = JSONObject(errorBodyString)
+                    if (errorResponse.has("message")) {
+                        errorResponse.getString("message")
+                    } else {
+                        error
+                    }
+                } else {
+                    error
+                }
+                Triple(500, err ?: error, "")
             }
 
             else -> {

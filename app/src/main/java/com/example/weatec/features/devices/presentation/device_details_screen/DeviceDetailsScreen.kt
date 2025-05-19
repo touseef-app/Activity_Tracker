@@ -84,7 +84,7 @@ fun DeviceDetailsScreen(
 
                 is DefaultUiEvent.Error -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -121,13 +121,14 @@ fun DeviceDetailsScreen(
             }
         })
 
-        if (showLoader || (viewModel.device.value.deviceId == null)) {
+        if (showLoader) {
             Box(
                 modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
             ) {
                 Loader()
             }
-        } else {
+        }
+        if (!showLoader && viewModel.device.value.deviceId != null) {
 
             LazyColumn(
                 modifier = Modifier
@@ -193,6 +194,7 @@ fun DeviceDetailsScreen(
                         label = "Subscription Reminder",
                         colors = CheckboxDefaults.colors(
                             uncheckedColor = LocalColors.current.textFieldHint,
+                            checkmarkColor = Color.White
                         ),
                         labelStyle = TextStyle(
                             color = LocalColors.current.textFieldHint
@@ -438,7 +440,7 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
                 getLabel = { it },
                 label = stringResource(R.string.device_platform) + ":",
                 placeholder = if (viewModel.deviceType.value.isEmpty()) "Select..." else "",
-                showClearButton = true,
+                showClearButton = !viewModel.deviceType.value.isEmpty(),
                 onClearDropDown = { viewModel.deviceType.value = "" },
             )
 

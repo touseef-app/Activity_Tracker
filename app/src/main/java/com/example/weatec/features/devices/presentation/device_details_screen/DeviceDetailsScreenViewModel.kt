@@ -1,5 +1,6 @@
 package com.example.weatec.features.devices.presentation.device_details_screen
 
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -9,9 +10,12 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceListFilters
+import com.example.weatec.features.devices.data.DeviceType
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.devices.domain.use_case.GetDeviceDetailsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicesUseCase
 import com.example.weatec.features.devices.navigation.DeviceDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +30,7 @@ import javax.inject.Inject
 class DeviceDetailsScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getDeviceDetailsUseCase: GetDeviceDetailsUseCase,
+    private val getDeviceTypesUSeCase: GetDeviceTypesUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
@@ -40,7 +45,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
     private var _ignoreNotes = mutableStateOf(false)
     val ignoreNotes = _ignoreNotes
 
-    private var _deviceType = mutableStateOf("")
+    private var _deviceType = mutableStateOf<DeviceType?>(null)
     val deviceType = _deviceType
 
     private var _mdmDeviceId = mutableStateOf("")
@@ -58,8 +63,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
     init {
         val details: DeviceDetails = savedStateHandle.toRoute<DeviceDetails>()
         viewModelScope.launch {
-            delay(100)
-            getDetails(details.id)
+            getDeviceTypes(details.id)
         }
     }
 
@@ -70,7 +74,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
                 .onSuccess {
                     if (it.isNotEmpty()) _device.value = it.first()
                     _subscriptionReminder.value = _device.value.subscriptionReminder
-                    _deviceType.value = _device.value.type ?: ""
+                    _deviceType.value = deviceTypes.value.first { it.name == _device.value.type }
                     _mdmDeviceId.value = _device.value.mdmDeviceId ?: ""
                     _prevAlarmThreshould.value = _device.value.prevAlarmThreshold ?: ""
                     _alarmThreshould.value = _device.value.alarmThreshold ?: ""
@@ -81,6 +85,21 @@ class DeviceDetailsScreenViewModel @Inject constructor(
                 .onFailure {
                     _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
                 }
+        }
+    }
+
+    private var _deviceTypes = mutableStateOf<List<DeviceType>>(emptyList())
+    val deviceTypes: State<List<DeviceType>> = _deviceTypes
+
+    fun getDeviceTypes(id: String) {
+        viewModelScope.launch {
+            getDeviceTypesUSeCase.invoke().onSuccess {
+                println(it)
+                _deviceTypes.value = it
+                getDetails(id)
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
         }
     }
 

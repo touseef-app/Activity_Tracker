@@ -1,6 +1,7 @@
 package com.example.weatec.features.devices.presentation.device_details_screen
 
 import android.R.attr.value
+import android.text.TextUtils.isEmpty
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,7 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.data.DeviceType
 import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
@@ -432,16 +434,16 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            FormDropdown<String>(
+            FormDropdown<DeviceType>(
                 modifier = Modifier.weight(1f),
-                options = listOf("Unknown", "Other Device", "Phone", "MDM", "MDM Other"),
+                options = viewModel.deviceTypes.value,
                 selectedOption = viewModel.deviceType.value,
                 onOptionSelected = { viewModel.deviceType.value = it },
-                getLabel = { it },
+                getLabel = { it.name ?: "" },
                 label = stringResource(R.string.device_platform) + ":",
-                placeholder = if (viewModel.deviceType.value.isEmpty()) "Select..." else "",
-                showClearButton = !viewModel.deviceType.value.isEmpty(),
-                onClearDropDown = { viewModel.deviceType.value = "" },
+                placeholder = if (viewModel.deviceType.value == null) "Select..." else "",
+                showClearButton = viewModel.deviceType.value != null,
+                onClearDropDown = { viewModel.deviceType.value = null },
             )
 
             FormTextField(

@@ -7,6 +7,7 @@ import com.example.weatec.features.devices.data.api.DeviceService
 import com.example.weatec.features.devices.domain.use_case.GetDeviceDetailsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicesUseCase
 import dagger.Module
 import dagger.Provides
@@ -60,6 +61,12 @@ object DeviceModule {
     @Singleton
     fun provideGetDeviceDetailsUseCase(deviceRepository: DeviceRepository): GetDeviceDetailsUseCase {
         return GetDeviceDetailsUseCase(deviceRepository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetDeviceTypesUseCase(deviceRepository: DeviceRepository): GetDeviceTypesUseCase {
+        return GetDeviceTypesUseCase(deviceRepository)
     }
 
 }

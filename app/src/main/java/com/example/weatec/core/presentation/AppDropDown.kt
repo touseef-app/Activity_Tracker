@@ -1,18 +1,15 @@
 package com.example.weatec.core.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.DropdownMenuItem
@@ -36,11 +33,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import nl.qrfit.qrfit.composeViews.Loader
 
@@ -63,11 +62,17 @@ fun <T> AppDropdown(
     placeholderTextStyle: TextStyle? = null,
     isLoading: Boolean = false,
     showClearButton: Boolean = false,
-    onClearDropDown: () -> Unit,
+    onClearDropDown: () -> Unit = {},
 ) {
+
+
+    val size = height.div(2f)
+    var expanded by remember { mutableStateOf(false) }
+    val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
+    val focusManager = LocalFocusManager.current
+
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (label != null) {
             Text(
@@ -79,97 +84,110 @@ fun <T> AppDropdown(
                 )
             )
         }
-        var expanded by remember { mutableStateOf(false) }
-        val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
-        val focusManager = LocalFocusManager.current
 
-        ExposedDropdownMenuBox(
-            expanded = expanded, onExpandedChange = { expanded = !expanded }
+        Box(
+            contentAlignment = Alignment.CenterEnd
         ) {
+            ExposedDropdownMenuBox(
+                expanded = expanded, onExpandedChange = { expanded = !expanded }) {
 
-            AppTextField(
-                value = selectedOption?.let(getLabel) ?: "",
-                onValueChange = {},
-                placeholder = placeholder,
-                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable),
-                trailingIcon = {
-                    Row(
-                        modifier = Modifier.height(height.div(2f))
-                    ) {
-                        if (showClearButton) {
+                AppTextField(
+                    value = selectedOption?.let(getLabel) ?: "",
+                    onValueChange = {},
+                    placeholder = placeholder,
+                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable),
+                    trailingIcon = {
+                        Row(
+                            modifier = Modifier.padding(4.dp)
+                        ) {
                             Icon(
-//                                imageVector = Icons.Default.Close,
-                                painterResource(R.drawable.ic_cross),
-                                contentDescription = "Clear selection",
+                                imageVector = icon,
+                                contentDescription = null,
                                 tint = borderColor,
-                                modifier = Modifier
-                                    .padding(end = 4.dp)
-                                    .clickable {
-                                        onClearDropDown()
-                                        expanded = false
-                                        focusManager.clearFocus()
-                                    }
+                                modifier = Modifier.size(size)
                             )
                         }
+                    },
+                    height = height,
+                    readOnly = true,
+                    borderColor = borderColor,
+                    backgroundColor = backgroundColor,
+                    textStyle = textStyle,
+                    placeholderTextStyle = placeholderTextStyle,
+                )
 
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = borderColor,
-                            modifier = Modifier
-                                .padding(end = 10.dp)
-                        )
-                    }
-                },
-                height = height,
-                readOnly = true,
-                borderColor = borderColor,
-                backgroundColor = backgroundColor,
-                textStyle = textStyle,
-                placeholderTextStyle = placeholderTextStyle,
-            )
-
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = {
-                    expanded = false
-                    focusManager.clearFocus()
-                },
-                containerColor = MaterialTheme.colorScheme.background
-            ) {
-                if (isLoading) {
-                    DropdownMenuItem(
-                        text = {
-                            Row {
-                                Text(
-                                    stringResource(R.string.loading),
-                                    modifier = Modifier.padding(end = 8.dp)
-                                )
-                                Box(contentAlignment = Alignment.Center) {
-                                    Loader()
-                                }
-                            }
-                        },
-                        onClick = {},
-                        enabled = false
-                    )
-                } else {
-                    options.forEach { option ->
-                        DropdownMenuItem(text = { Text(getLabel(option)) }, onClick = {
-                            onOptionSelected(option)
-                            expanded = false
-                            focusManager.clearFocus()
-                        })
-                    }
-                    if (options.isEmpty()) {
+                ExposedDropdownMenu(
+                    expanded = expanded, onDismissRequest = {
+                        expanded = false
+                        focusManager.clearFocus()
+                    }, containerColor = MaterialTheme.colorScheme.background
+                ) {
+                    if (isLoading) {
                         DropdownMenuItem(
-                            text = { Text("No options available") },
-                            onClick = {},
-                            enabled = false
+                            text = {
+                                Row {
+                                    Text(
+                                        stringResource(R.string.loading),
+                                        modifier = Modifier.padding(end = 8.dp)
+                                    )
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Loader()
+                                    }
+                                }
+                            }, onClick = {}, enabled = false
                         )
+                    } else {
+                        options.forEach { option ->
+                            DropdownMenuItem(text = { Text(getLabel(option)) }, onClick = {
+                                onOptionSelected(option)
+                                expanded = false
+                                focusManager.clearFocus()
+                            })
+                        }
+                        if (options.isEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text("No options available") },
+                                onClick = {},
+                                enabled = false
+                            )
+                        }
                     }
+                }
+            }
+
+            if (showClearButton) {
+                Row {
+                    Icon(
+                        painterResource(R.drawable.ic_cross),
+                        contentDescription = "Clear selection",
+                        tint = borderColor,
+                        modifier = Modifier
+                            .size(size)
+                            .clickable {
+                                onClearDropDown()
+                                expanded = false
+                                focusManager.clearFocus()
+                            })
+                    Spacer(modifier = Modifier.width(size.plus(8.dp)))
                 }
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun Preview() {
+
+    WeatecTheme {
+
+        AppDropdown<String>(
+            options = listOf("asd", "sD"),
+            selectedOption = "asd",
+            onOptionSelected = { },
+            getLabel = { it },
+            showClearButton = true
+        )
+    }
+
 }

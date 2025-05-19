@@ -68,6 +68,7 @@ fun DevicesFilterScreen(
                 onOptionSelected = { source.value = it },
                 getLabel = { it.label },
                 label = stringResource(R.string.device_source) + ":",
+                placeholder = if (source.value == null) "Select..." else "",
                 showClearButton = source.value != null ,
                 onClearDropDown = { source.value = null},
             )
@@ -81,6 +82,7 @@ fun DevicesFilterScreen(
                     onOptionSelected = { platform.value = it },
                     getLabel = { it.label },
                     label = stringResource(R.string.device_platform) + ":",
+                    placeholder = if (platform.value == null) "Select..." else "",
                     showClearButton = platform.value != null ,
                     onClearDropDown = { platform.value = null},
                 )
@@ -92,6 +94,7 @@ fun DevicesFilterScreen(
                     onOptionSelected = { assignment.value = it },
                     getLabel = { it.label },
                     label = stringResource(R.string.device_assignment) + ":",
+                    placeholder = if (assignment.value == null) "Select..." else "",
                     showClearButton = assignment.value != null ,
                     onClearDropDown = { assignment.value = null},
                 )

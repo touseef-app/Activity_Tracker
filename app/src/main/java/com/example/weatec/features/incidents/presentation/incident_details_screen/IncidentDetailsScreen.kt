@@ -557,7 +557,7 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
             Text(
                 incident.description, style = TextStyle(
                     fontFamily = primaryFontFamily,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     color = tintColor
                 )
             )
@@ -620,7 +620,7 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit) {
                             Text(
                                 "https://google.com", style = TextStyle(
                                     fontFamily = primaryFontFamily,
-                                    fontSize = 13.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = tintColor
                                 )
@@ -629,7 +629,7 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit) {
                                 "This app was opened for 00:01:21 in the past 24 hours. This is a monitored app, per the Ever Accountable setting This app was opened for 00:01:21 in the past 24 hours. This is a monitored app, per the Ever Accountable setting",
                                 style = TextStyle(
                                     fontFamily = primaryFontFamily,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     color = tintColor
                                 ),
                                 maxLines = 2,

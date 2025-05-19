@@ -3,8 +3,10 @@ package com.example.weatec.navigation.tabs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,49 +54,20 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun BottomTabsNavigation(rootController: NavHostController) {
     val navController = rememberNavController()
-//    val currentBackStack by navController.currentBackStackEntryAsState()
-//    val currentRoute = currentBackStack?.destination?.route
 
-//    // routes where to show tab bar
-//    val items = listOf(
-//        DashboardScreen,
-//        UsersListScreen,
-//        UsersFilterScreen,
-//        DevicesListScreen,
-//        DevicesFilterScreen,
-//        UsageRecordListScreen,
-//        UsageRecordFilterScreen,
-//        IncidentsListScreen,
-//        IncidentsFilterScreen
-//    )
-//    val routes = items.map { it.toString().substringBefore("@") }
-//    val showBottomBar = currentRoute in routes
     val layoutDirection = LocalLayoutDirection.current
-
+    val insets = WindowInsets.navigationBars.asPaddingValues()
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
-//        topBar = { Spacer(Modifier.height(0.dp)) },
+        modifier = Modifier.consumeWindowInsets(insets),
         bottomBar = {
-//            AnimatedVisibility(
-//                visible = showBottomBar,
-//                enter = slideInVertically(
-//                    animationSpec = tween(durationMillis = 350),
-//                    initialOffsetY = { it }
-//                ),
-//                exit = slideOutVertically(
-//                    animationSpec = tween(durationMillis = 350),
-//                    targetOffsetY = { it }
-//                )
-//            ) {
-                BottomNavigationBar(navController)
-//            }
+            BottomNavigationBar(navController)
         },
         content = { padding ->
             Box(
                 modifier = Modifier
-                    .padding( start =  padding.calculateLeftPadding(layoutDirection))
-                    .padding( end =  padding.calculateRightPadding(layoutDirection))
-                    .padding( bottom =  padding.calculateBottomPadding())
+                    .padding(start = padding.calculateLeftPadding(layoutDirection))
+                    .padding(end = padding.calculateRightPadding(layoutDirection))
+                    .padding(bottom = padding.calculateBottomPadding())
 //                    .animateContentSize(animationSpec = tween(100))
             ) {
                 Navigation(rootController, navController)
@@ -134,10 +107,9 @@ private fun BottomNavigationBar(navController: NavController) {
         BottomScreens.Devices,
         BottomScreens.Users
     )
-    val insets = WindowInsets.navigationBars.asPaddingValues()
     Box(
         modifier = Modifier
-            .height(100.dp.plus(insets.calculateBottomPadding()))
+            .height(100.dp)
             .fillMaxWidth()
     ) {
         NavigationBar(

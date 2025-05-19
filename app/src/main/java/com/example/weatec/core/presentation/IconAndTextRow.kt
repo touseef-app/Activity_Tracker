@@ -21,9 +21,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
+import com.example.weatec.ui.theme.primaryFontFamily
 import kotlin.String
 
 @Composable
@@ -81,8 +83,12 @@ fun IconAndTextRow(
             if (!text.isEmpty()) {
                 Text(
                     text,
-                    style = MaterialTheme.typography.labelSmall
-                        .merge(textStyle),
+//                    style = MaterialTheme.typography.labelSmall
+                    style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onBackground
+                    ).merge(textStyle),
                     modifier = Modifier.padding(top = 1.5.dp)
                 )
             }

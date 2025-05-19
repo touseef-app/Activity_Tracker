@@ -52,7 +52,7 @@ val Typography = Typography(
     labelSmall = TextStyle(
         fontFamily = primaryFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 10.sp,
+        fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.4.sp
     )

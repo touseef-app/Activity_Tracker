@@ -186,7 +186,8 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                     text = usageRecord.title ?: "",
                     icon = null,
                     textStyle = TextStyle(
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp
                     ),
                     hideDivider = false
                 )

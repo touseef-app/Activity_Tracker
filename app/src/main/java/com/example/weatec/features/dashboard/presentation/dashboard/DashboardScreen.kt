@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
@@ -88,11 +89,13 @@ fun DashboardScreen(
 
     DisposableEffect(Unit) {
         context.enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.argb(255f, 1f, 75f,186f))
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.argb(255f, 1f, 75f,186f)),
+            navigationBarStyle = SystemBarStyle.light(Color.White.toArgb(),Color.White.toArgb())
         )
         onDispose {
             context.enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+                navigationBarStyle = SystemBarStyle.light(Color.White.toArgb(),Color.White.toArgb())
             )
         }
     }

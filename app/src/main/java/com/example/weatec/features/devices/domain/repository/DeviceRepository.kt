@@ -8,7 +8,7 @@ import com.example.weatec.features.devices.data.DropdownItem
 
 interface DeviceRepository {
 
-    suspend fun getAllDevices(params: GetDevicesRequest):Result<PaginationResponse<List<Device>>>
+    suspend fun getFilteredDevices(params: GetDevicesRequest):Result<PaginationResponse<List<Device>>>
 
     suspend fun getDeviceSources():Result<List<DropdownItem>>
 
@@ -16,5 +16,9 @@ interface DeviceRepository {
 
     suspend fun getDeviceTypes():Result<List<DeviceType>>
 
-    suspend fun getDeviceDetails(deviceId: String):Result<List<Device>>
+    suspend fun getDeviceDetails(deviceId: Int):Result<List<Device>>
+
+    suspend fun getUserDevices(userId: Int):Result<List<Device>>
+
+    suspend fun getAllDevices():Result<List<Device>>
 }

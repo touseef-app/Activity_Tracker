@@ -5,7 +5,7 @@ import com.example.weatec.features.devices.data.Device
 
 
 class GetDeviceDetailsUseCase(private val deviceRepository: DeviceRepository) {
-    suspend operator fun invoke(deviceId: String): Result<List<Device>> {
+    suspend operator fun invoke(deviceId: Int): Result<List<Device>> {
         return deviceRepository.getDeviceDetails(deviceId)
     }
 }

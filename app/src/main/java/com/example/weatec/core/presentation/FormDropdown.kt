@@ -27,6 +27,7 @@ fun <T> FormDropdown(
     placeholder: String = "",
     modifier: Modifier = Modifier,
     label: String? = null,
+    isLoading: Boolean = false,
     showClearButton: Boolean = false,
     onClearDropDown: () -> Unit = {},
 ) {
@@ -49,7 +50,8 @@ fun <T> FormDropdown(
         ),
         modifier = modifier,
         showClearButton = showClearButton,
-        onClearDropDown = onClearDropDown
+        onClearDropDown = onClearDropDown,
+        isLoading = isLoading
     )
 
 }

@@ -31,7 +31,7 @@ fun NavGraphBuilder.devicesTabNavGraph(
             DevicesListScreen(viewModel, onFilterClick = {
                 navController.navigate(DevicesFilter)
             }, onDeviceClick = { device ->
-                rootController.navigate(DeviceDetails(device.deviceId ?:""))
+                rootController.navigate(DeviceDetails(device.deviceId ?: -1))
             })
         }
 

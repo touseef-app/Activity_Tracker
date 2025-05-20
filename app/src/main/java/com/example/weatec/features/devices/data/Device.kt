@@ -30,7 +30,7 @@ data class Device(
     @SerializedName("note_tx")
     val notes: String? = null,
     @SerializedName("device_id")
-    val deviceId: String? = null,
+    val deviceId: Int? = null,
     @SerializedName("creat_dt")
     val createdDate: String? = null,
     @SerializedName("assigned_dt")
@@ -74,7 +74,7 @@ data class Device(
                 type = "Phone",
                 activeState = "Active",
                 platform = "Windows",
-                deviceId = "123",
+                deviceId = 1,
                 notes = "Notes",
                 source = "Ever Acctounatble"
             )

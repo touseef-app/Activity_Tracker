@@ -1,12 +1,7 @@
 package com.example.weatec.features.devices.presentation.devices_list
 
-import android.R.attr.name
-import android.text.TextUtils.isEmpty
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
@@ -16,9 +11,8 @@ import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDevicesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetFilteredDevicesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
@@ -26,27 +20,23 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DevicesListViewModel @Inject constructor(
-    private val getDevicesUseCase: GetDevicesUseCase,
+    private val getFilteredDevicesUseCase: GetFilteredDevicesUseCase,
     private val getDeviceSourcesUseCase: GetDeviceSourcesUseCase,
     private val getDevicePlatformsUseCase: GetDevicePlatformsUseCase,
 ) : ViewModel() {
 
-    init {
-        viewModelScope.launch {
-            delay(100)
-            getDeviceSources()
-            getDevicePlatforms()
-        }
-    }
-
-    var showLoader =  mutableStateOf(true)
+    var showLoader = mutableStateOf(true)
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
+    init {
+        getDeviceSources()
+        getDevicePlatforms()
+    }
+
     private var _devices = mutableStateOf<List<Device>>(emptyList())
     val devices: State<List<Device>> = _devices
-
 
     private var _selectedFilters = mutableStateOf(DeviceListFilters())
     val selectedFilters = _selectedFilters
@@ -63,11 +53,11 @@ class DevicesListViewModel @Inject constructor(
     fun getDevices() {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-            getDevicesUseCase.invoke(
+            getFilteredDevicesUseCase.invoke(
                 GetDevicesRequest(
                     platform = if (_selectedFilters.value.devicePlatform != null) _selectedFilters.value.devicePlatform?.value else null,
                     source = if (_selectedFilters.value.deviceSource != null) _selectedFilters.value.deviceSource?.value else null,
-                    assignment = if (_selectedFilters.value.deviceAssignment != null)  _selectedFilters.value.deviceAssignment?.value else null,
+                    assignment = if (_selectedFilters.value.deviceAssignment != null) _selectedFilters.value.deviceAssignment?.value else null,
                     name = if (_selectedFilters.value.deviceName != null) "like:" + _selectedFilters.value.deviceName else null,
                     currentPage = currentPage
                 )
@@ -105,7 +95,8 @@ class DevicesListViewModel @Inject constructor(
                 println(it)
                 _deviceSources.value = it
                 _selectedFilters.value.deviceSource = it.first()
-                _selectedFilters.value.deviceAssignment = if (deviceAssignments.size > 1) deviceAssignments[1] else null
+                _selectedFilters.value.deviceAssignment =
+                    if (deviceAssignments.size > 1) deviceAssignments[1] else null
                 getDevices()
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))

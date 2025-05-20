@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -136,20 +137,26 @@ fun <T> AppDropdown(
                                 }
                             }, onClick = {}, enabled = false
                         )
+                    } else if (options.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("No options available") },
+                            onClick = {},
+                            enabled = false
+                        )
                     } else {
-                        options.forEach { option ->
-                            DropdownMenuItem(text = { Text(getLabel(option)) }, onClick = {
-                                onOptionSelected(option)
-                                expanded = false
-                                focusManager.clearFocus()
-                            })
-                        }
-                        if (options.isEmpty()) {
-                            DropdownMenuItem(
-                                text = { Text("No options available") },
-                                onClick = {},
-                                enabled = false
-                            )
+                        Box(modifier = Modifier.size(width = 250.dp, height = 200.dp)) {
+                            LazyColumn {
+//                            options.forEach { option ->
+                                items(options.size) { index ->
+                                    DropdownMenuItem(
+                                        text = { Text(getLabel(options[index])) },
+                                        onClick = {
+                                            onOptionSelected(options[index])
+                                            expanded = false
+                                            focusManager.clearFocus()
+                                        })
+                                }
+                            }
                         }
                     }
                 }

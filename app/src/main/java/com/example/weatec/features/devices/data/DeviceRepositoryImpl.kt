@@ -13,9 +13,9 @@ class DeviceRepositoryImpl(
     private val deviceService: DeviceService
 ) : DeviceRepository, BaseRepository(context = context) {
 
-    override suspend fun getAllDevices(params: GetDevicesRequest): Result<PaginationResponse<List<Device>>> {
+    override suspend fun getFilteredDevices(params: GetDevicesRequest): Result<PaginationResponse<List<Device>>> {
         return getResult(
-            apiCall = { deviceService.getAllDevices(params) },
+            apiCall = { deviceService.getFilteredDevices(params) },
             mapper = { it.data }
         )
 
@@ -42,9 +42,23 @@ class DeviceRepositoryImpl(
         )
     }
 
-    override suspend fun getDeviceDetails(deviceId: String): Result<List<Device>> {
+    override suspend fun getDeviceDetails(deviceId: Int): Result<List<Device>> {
         return getResult(
             apiCall = { deviceService.getDeviceDetails(deviceId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getUserDevices(userId: Int):Result<List<Device>> {
+        return getResult(
+            apiCall = { deviceService.getUserDevices(userId) },
+            mapper = { it.data.first().devices }
+        )
+    }
+
+    override suspend fun getAllDevices():Result<List<Device>> {
+        return getResult(
+            apiCall = { deviceService.getAllDevices() },
             mapper = { it.data }
         )
     }

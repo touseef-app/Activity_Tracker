@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.ui.theme.LocalColors
@@ -16,6 +17,7 @@ fun FormTextField(
     modifier: Modifier = Modifier,
     isEnabled: (Boolean) = true,
     isPassword: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Text,
     label: String? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
 ) {
@@ -36,7 +38,8 @@ fun FormTextField(
         modifier = modifier,
         isEnabled = isEnabled,
         isPassword = isPassword,
-        trailingIcon = trailingIcon
+        trailingIcon = trailingIcon,
+        keyboardType = keyboardType
     )
 
 }

@@ -19,11 +19,25 @@ import java.text.ParseException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 @Composable
 fun getStatusBarHeight(): Dp {
     return WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+}
+
+fun getDateDaysAgo(days: Int = 7, format: String = "yyyy-MM-dd HH:mm"): String {
+    val calendar = Calendar.getInstance()
+    calendar.add(Calendar.DAY_OF_YEAR, -days)
+    val formatter = SimpleDateFormat(format, Locale.getDefault())
+    return formatter.format(calendar.time)
+}
+
+fun getCurrentDate(format: String = "yyyy-MM-dd HH:mm"): String {
+    val formatter = SimpleDateFormat(format, Locale.getDefault())
+    return formatter.format(Date())
 }
 
 fun formatDateString(

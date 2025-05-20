@@ -32,6 +32,7 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerLow = Neutral0, // Elevated Card bg
     error = Color.Red, // for red buttons
     surfaceVariant = Neutral40, // grey text
+    surfaceContainerHigh = Neutral0,
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -52,6 +53,7 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerLow = Neutral0, // Elevated Card bg
     error = Color.Red, // for red buttons
     surfaceVariant = Neutral40, // grey text
+    surfaceContainerHigh = Neutral0,
 
 //    onSurface = Primary40,// tab bar label selected
 //    onSecondaryContainer = Primary40,// tab bar icon selected

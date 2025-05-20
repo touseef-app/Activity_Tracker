@@ -6,20 +6,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.features.devices.data.DeviceType
-import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.devices.domain.use_case.GetDeviceDetailsUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDevicesUseCase
 import com.example.weatec.features.devices.navigation.DeviceDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
@@ -67,7 +60,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
         }
     }
 
-    private fun getDetails(id: String) {
+    private fun getDetails(id: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getDeviceDetailsUseCase.invoke(id)
@@ -91,7 +84,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
     private var _deviceTypes = mutableStateOf<List<DeviceType>>(emptyList())
     val deviceTypes: State<List<DeviceType>> = _deviceTypes
 
-    fun getDeviceTypes(id: String) {
+    fun getDeviceTypes(id: Int) {
         viewModelScope.launch {
             getDeviceTypesUSeCase.invoke().onSuccess {
                 println(it)

@@ -10,7 +10,9 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import com.example.weatec.features.users.navigation.EditUser
 import com.example.weatec.features.devices.navigation.DeviceDetails
-import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen
+import com.example.weatec.features.usage_record.data.UsageRecordListFilters
+import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterScreen
+import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterViewModel
 import com.example.weatec.features.usage_record.presentation.usage_record_details_screen.UsageRecordDetailsScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListViewModel
@@ -23,11 +25,20 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
 
         composable<UsageRecordList> { backStackEntry ->
 
-            UsageRecordListScreen(onFilterClick = {
-                navController.navigate(UsageRecordFilter)
-            }, onRecordClick = {
-                rootController.navigate(UsageRecordDetails)
-            })
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(UsageRecordList)
+            }
+            val viewModel: UsageRecordListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: UsageRecordFilterViewModel = hiltViewModel(parentEntry)
+
+            UsageRecordListScreen(
+                viewModel = viewModel,
+                filtersViewModel = filterViewModel,
+                onFilterClick = {
+                    navController.navigate(UsageRecordFilter)
+                }, onRecordClick = {
+                    rootController.navigate(UsageRecordDetails)
+                })
         }
 
         dialog<UsageRecordFilter>(
@@ -40,13 +51,18 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
                 navController.getBackStackEntry(UsageRecordList)
             }
             val viewModel: UsageRecordListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: UsageRecordFilterViewModel = hiltViewModel(parentEntry)
 
-            UsageRecordFilterScreen(viewModel.selectedFilters.value, onActionClick = { filters ->
-                viewModel.updateFilters(filters)
-                navController.popBackStack()
-            }, onCloseClick = {
-                navController.popBackStack()
-            })
+            UsageRecordFilterScreen(
+                viewModel = filterViewModel,
+                filters = viewModel.selectedFilters.value ?: UsageRecordListFilters(),
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onCloseClick = {
+                    navController.popBackStack()
+                })
         }
     }
 
@@ -60,7 +76,7 @@ fun NavGraphBuilder.usageRecordNavGraph(
             UsageRecordDetailsScreen(onBackClick = {
                 navController.popBackStack()
             }, onGoToDeviceClick = {
-                navController.navigate(DeviceDetails(id = "3"))
+                navController.navigate(DeviceDetails(id = 3))
             }, onGoToUserClick = {
                 navController.navigate(EditUser)
             })

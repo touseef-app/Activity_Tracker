@@ -30,6 +30,7 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.incidents.data.User
 import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -73,7 +74,7 @@ private fun ContactInfoCard(user: User, onClick: () -> Unit) {
         ) {
             IconAndTextRow(
                 text = user.name, icon = null,
-                hideDivider = false
+                border = SideBorder.BOTTOM
             )
 
             IconAndTextRow(
@@ -93,7 +94,7 @@ private fun ContactInfoCard(user: User, onClick: () -> Unit) {
             IconAndTextRow(
                 text = user.secondaryPhone,
                 icon = painterResource(R.drawable.ic_call),
-                hideDivider = false
+                border = SideBorder.BOTTOM
             )
 
             Row(

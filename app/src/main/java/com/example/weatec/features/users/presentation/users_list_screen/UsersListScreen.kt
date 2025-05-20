@@ -38,6 +38,7 @@ import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.features.incidents.data.User
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -142,7 +143,7 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
                 text = user.name,
                 icon = painterResource(R.drawable.ic_name),
                 rightView = { ColoredLabel(user.type.name, user.type.color()) },
-                hideDivider = false
+                border = SideBorder.BOTTOM
             )
 
             IconAndTextRow(
@@ -153,7 +154,7 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
             IconAndTextRow(
                 text = user.email,
                 icon = painterResource(R.drawable.ic_email),
-                hideDivider = false
+                border = SideBorder.BOTTOM
             )
 
             Row(

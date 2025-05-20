@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +30,7 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -109,7 +109,7 @@ private fun ChurchDirectoryLoginCard(
         ) {
             IconAndTextRow(
                 text = info.deviceName, icon = null, rightView = rightView,
-                hideDivider = false,
+                border = SideBorder.BOTTOM,
                 textStyle = TextStyle(
                     fontSize = 14.sp
                 )

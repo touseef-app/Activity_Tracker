@@ -16,6 +16,7 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -34,7 +35,7 @@ fun DeviceInfoCard(
         ) {
             IconAndTextRow(
                 text = device.name ?:"", icon = null, rightView = rightView,
-                hideDivider = false
+                border = SideBorder.BOTTOM
             )
 
             Row {

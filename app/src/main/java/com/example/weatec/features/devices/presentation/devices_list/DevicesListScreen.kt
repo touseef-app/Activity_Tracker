@@ -2,10 +2,8 @@ package com.example.weatec.features.devices.presentation.devices_list
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,11 +28,8 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,10 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
@@ -56,15 +49,12 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
-import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
-import com.example.weatec.ui.theme.primaryFontFamily
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
 
@@ -234,7 +224,7 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                         device.status,
                         if (device.status == "Online") ColorType.Green else ColorType.Orange
                     )
-                }, hideDivider = false
+                }, border = SideBorder.BOTTOM
             )
 
             Row {

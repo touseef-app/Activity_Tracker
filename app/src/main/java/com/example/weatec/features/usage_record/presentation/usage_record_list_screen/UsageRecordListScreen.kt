@@ -1,6 +1,5 @@
 package com.example.weatec.features.usage_record.presentation.usage_record_list_screen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +38,7 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
@@ -189,7 +187,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     ),
-                    hideDivider = false
+                    border = SideBorder.BOTTOM
                 )
                 IconAndTextRow(
                     modifier = Modifier,
@@ -199,7 +197,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                     textStyle = TextStyle(
                         color = LocalColors.current.textFieldHint
                     ),
-                    hideDivider = false
+                    border = SideBorder.BOTTOM
                 )
             }
 

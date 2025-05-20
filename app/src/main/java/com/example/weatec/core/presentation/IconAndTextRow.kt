@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.end
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -36,22 +39,14 @@ fun IconAndTextRow(
     rightView: (@Composable () -> Unit)? = null,
     textStyle: TextStyle? = null,
     tint: Color = MaterialTheme.colorScheme.primary,
-    hideDivider: Boolean = true
+    border: SideBorder = SideBorder.NONE
 
 ) {
     val lineColor = LocalColors.current.horizontalDivider
-    val finalModifier = if (!hideDivider) {
+    val finalModifier = if (border != SideBorder.NONE) {
         modifier
-            .drawBehind {
-                val strokeWidth = 1.dp.toPx()
-                drawLine(
-                    color = lineColor,
-                    start = Offset(0f, size.height),
-                    end = Offset(size.width, size.height),
-                    strokeWidth = strokeWidth
-                )
-            }
-            //.padding(vertical = 10.dp)
+            .drawBorder(border, lineColor)
+        //.padding(vertical = 10.dp)
     } else {
         modifier//.padding(vertical = 10.dp)
     }
@@ -111,6 +106,7 @@ private fun GreetingPreview() {
             IconAndTextRow(
                 text = "40 Sportsman Lane Velit qui veli",
                 icon = painterResource(R.drawable.ic_email),
+                border = SideBorder.BOTTOM,
             )
 
             IconAndTextRow(
@@ -123,6 +119,7 @@ private fun GreetingPreview() {
             IconAndTextRow(
                 text = "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535",
                 icon = painterResource(R.drawable.ic_email),
+                border = SideBorder.TOP,
             )
         }
     }

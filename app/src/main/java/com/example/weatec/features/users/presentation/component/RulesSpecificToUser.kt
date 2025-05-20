@@ -17,6 +17,7 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.users.data.UserRules
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -58,7 +59,7 @@ private fun RulesCard(
         ) {
             IconAndTextRow(
                 text = info.keyword, icon = null,
-                hideDivider = false,
+                border = SideBorder.BOTTOM,
                 textStyle = TextStyle(
                     fontSize = 14.sp
                 )

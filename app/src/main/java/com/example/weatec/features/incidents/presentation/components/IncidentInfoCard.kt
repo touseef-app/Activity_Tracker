@@ -24,7 +24,7 @@ import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
-import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -50,7 +50,7 @@ import com.example.weatec.ui.theme.WeatecTheme
                     modifier = Modifier.weight(1f),
                    text = incident.id,
                    icon = painterResource(R.drawable.comment_id),
-                    hideDivider = false
+                    border = SideBorder.BOTTOM
                 )
                 IconAndTextRow(
                     modifier = Modifier,
@@ -60,7 +60,7 @@ import com.example.weatec.ui.theme.WeatecTheme
                     textStyle = TextStyle(
                         color = LocalColors.current.textFieldHint
                     ),
-                    hideDivider = false
+                    border = SideBorder.BOTTOM
                 )
             }
 
@@ -107,14 +107,14 @@ import com.example.weatec.ui.theme.WeatecTheme
                     modifier = Modifier.weight(1f),
                     incident.status,
                     painterResource(R.drawable.ic_info),
-                    hideDivider = false
+                    border = SideBorder.BOTTOM
                 )
 
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
                     text = "   ",
                     icon = painterResource(R.drawable.tab_dummy),
-                    hideDivider = false
+                    border = SideBorder.BOTTOM
                 )
             }
 

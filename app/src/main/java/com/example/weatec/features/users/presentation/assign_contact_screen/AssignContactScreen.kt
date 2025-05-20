@@ -37,6 +37,7 @@ import com.example.weatec.features.incidents.data.User
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -143,7 +144,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
                 rightView = {
                     AppCheckbox(selected, { onClick() })
                 },
-                hideDivider = false
+                border = SideBorder.BOTTOM
             )
 
             IconAndTextRow(
@@ -159,7 +160,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
             IconAndTextRow(
                 text = user.location,
                 icon = painterResource(R.drawable.ic_location),
-                hideDivider = false
+                border = SideBorder.BOTTOM
             )
 
             Row(

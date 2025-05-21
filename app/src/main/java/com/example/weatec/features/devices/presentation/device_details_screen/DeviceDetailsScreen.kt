@@ -148,39 +148,35 @@ fun DeviceDetailsScreen(
                         )
                     ) {
 
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .padding(dimensionResource(R.dimen.padding_cards_content))
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                                .fillMaxWidth()
                         ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                            ) {
+
+                                IconAndTextRow(
+                                    modifier = Modifier.weight(1f),
+                                    text = viewModel.device.value.name ?: "",
+                                    icon = painterResource(R.drawable.tab_devices)
+                                )
+
+                                IconAndTextRow(
+                                    modifier = Modifier.weight(1f),
+                                    text = viewModel.device.value.userName ?: "",
+                                    icon = painterResource(R.drawable.ic_name)
+                                )
+                            }
 
                             IconAndTextRow(
-                                modifier = Modifier.weight(1f),
-                                text = viewModel.device.value.name ?: "",
-                                icon = painterResource(R.drawable.tab_devices)
+                                modifier = Modifier,
+                                text = viewModel.device.value.deviceTx ?: "",
+                                icon = painterResource(R.drawable.comment_id)
                             )
-
-                            IconAndTextRow(
-                                modifier = Modifier.weight(1f),
-                                text = viewModel.device.value.userName ?: "",
-                                icon = painterResource(R.drawable.ic_name)
-                            )
-
-
                         }
-                    }
-                }
-
-                item {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center
-                    ) {
-                        IconAndTextRow(
-                            modifier = Modifier,
-                            text = viewModel.device.value.deviceTx ?: "",
-                            icon = painterResource(R.drawable.comment_id)
-                        )
                     }
                 }
 

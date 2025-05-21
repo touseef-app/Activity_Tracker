@@ -21,8 +21,6 @@ import javax.inject.Inject
 @HiltViewModel
 class DevicesListViewModel @Inject constructor(
     private val getFilteredDevicesUseCase: GetFilteredDevicesUseCase,
-    private val getDeviceSourcesUseCase: GetDeviceSourcesUseCase,
-    private val getDevicePlatformsUseCase: GetDevicePlatformsUseCase,
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -30,15 +28,10 @@ class DevicesListViewModel @Inject constructor(
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
-    init {
-        getDeviceSources()
-        getDevicePlatforms()
-    }
-
     private var _devices = mutableStateOf<List<Device>>(emptyList())
     val devices: State<List<Device>> = _devices
 
-    private var _selectedFilters = mutableStateOf(DeviceListFilters())
+    private var _selectedFilters = mutableStateOf<DeviceListFilters?>(null)
     val selectedFilters = _selectedFilters
 
     fun updateFilters(newFilters: DeviceListFilters) {
@@ -55,10 +48,10 @@ class DevicesListViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             getFilteredDevicesUseCase.invoke(
                 GetDevicesRequest(
-                    platform = if (_selectedFilters.value.devicePlatform != null) _selectedFilters.value.devicePlatform?.value else null,
-                    source = if (_selectedFilters.value.deviceSource != null) _selectedFilters.value.deviceSource?.value else null,
-                    assignment = if (_selectedFilters.value.deviceAssignment != null) _selectedFilters.value.deviceAssignment?.value else null,
-                    name = if (_selectedFilters.value.deviceName != null) "like:" + _selectedFilters.value.deviceName else null,
+                    platform = if (_selectedFilters.value?.devicePlatform != null) _selectedFilters.value?.devicePlatform?.value else null,
+                    source = if (_selectedFilters.value?.deviceSource != null) _selectedFilters.value?.deviceSource?.value else null,
+                    assignment = if (_selectedFilters.value?.deviceAssignment != null) _selectedFilters.value?.deviceAssignment?.value else null,
+                    name = if (_selectedFilters.value?.deviceName != null) "like:" + _selectedFilters.value?.deviceName else null,
                     currentPage = currentPage
                 )
             ).onSuccess { result ->
@@ -79,49 +72,19 @@ class DevicesListViewModel @Inject constructor(
         }
     }
 
-    fun resetList() {
+    fun presetFilters(deviceSources: List<DropdownItem>, deviceAssignments: List<DropdownItem>) {
+        var filters = DeviceListFilters(
+            deviceSource = deviceSources.first(),
+            deviceAssignment = if (deviceAssignments.size > 1) deviceAssignments[1] else null
+        )
+        updateFilters(filters)
+    }
+
+    private fun resetList() {
         currentPage = 1
         totalPages = 1
         getDevices()
     }
-
-    private var _deviceSources = mutableStateOf<List<DropdownItem>>(emptyList())
-    val deviceSources: State<List<DropdownItem>> = _deviceSources
-
-    fun getDeviceSources() {
-        viewModelScope.launch {
-            _uiEvent.emit(DefaultUiEvent.Loading)
-            getDeviceSourcesUseCase.invoke().onSuccess {
-                println(it)
-                _deviceSources.value = it
-                _selectedFilters.value.deviceSource = it.first()
-                _selectedFilters.value.deviceAssignment =
-                    if (deviceAssignments.size > 1) deviceAssignments[1] else null
-                getDevices()
-            }.onFailure {
-                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
-            }
-        }
-    }
-
-    private var _devicePlatforms = mutableStateOf<List<DropdownItem>>(emptyList())
-    val devicePlatforms: State<List<DropdownItem>> = _devicePlatforms
-
-    fun getDevicePlatforms() {
-        viewModelScope.launch {
-            getDevicePlatformsUseCase.invoke().onSuccess {
-                _devicePlatforms.value = it
-            }.onFailure {
-                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
-            }
-        }
-    }
-
-    val deviceAssignments: List<DropdownItem> = listOf(
-        DropdownItem(label = "ALL", value = ""),
-        DropdownItem(label = "Assigned Devices", value = "NOT_NULL"),
-        DropdownItem(label = "UnAssigned Devices", value = "IS_NULL")
-    )
 
 }
 

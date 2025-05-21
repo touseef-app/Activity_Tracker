@@ -1,7 +1,9 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
+import android.R.attr.shadowColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,7 +80,9 @@ import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -91,6 +95,7 @@ fun IncidentDetailsScreen(
     onIncidentLogsClick: () -> Unit = {},
     onIncidentCommentsClick: () -> Unit = {},
     onEventLogsClick: () -> Unit = {},
+    onEventClick: () -> Unit = {},
 ) {
 
     val tintColor = LocalColors.current.textFieldHint
@@ -144,20 +149,15 @@ fun IncidentDetailsScreen(
             }
 
             item {
-                EventLogCard(tintColor, onEventLogsClick)
+                EventLogCard(tintColor, onEventLogsClick, onEventClick)
             }
 
             item {
-                EventLogCard(tintColor, onEventLogsClick)
+                EventLogCard(tintColor, onEventLogsClick, onEventClick)
             }
 
             item {
-                AppOutlinedFilledButton(
-                    text = stringResource(R.string.incident_logs),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    onIncidentLogsClick()
-                }
+                CommentsView()
             }
 
             item {
@@ -165,10 +165,21 @@ fun IncidentDetailsScreen(
             }
 
             item {
-                AppOutlinedFilledButton(
-                    text = stringResource(R.string.next_incident),
-                    modifier = Modifier.fillMaxWidth()
-                ) { }
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                ) {
+                    AppOutlinedFilledButton(
+                        text = stringResource(R.string.incident_logs),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        onIncidentLogsClick()
+                    }
+                    AppOutlinedFilledButton(
+                        text = stringResource(R.string.next_incident),
+                        modifier = Modifier.weight(1f)
+                    ) { }
+                }
             }
 
             item {}
@@ -179,7 +190,7 @@ fun IncidentDetailsScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = {},) {
+private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = {}) {
     val titleStyle = TextStyle(
         fontFamily = primaryFontFamily,
         fontWeight = FontWeight.Medium,
@@ -203,22 +214,22 @@ private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = 
                     "Add Comment", style = titleStyle
                 )
 
-                AppOutlinedFilledButton(
-                    text = "View Comments",
-                    modifier = Modifier.height(30.dp),
-                    contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
-                    textStyle = MaterialTheme.typography.bodySmall,
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = tintColor,
-                        containerColor = Color.Transparent,
-                    ),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = tintColor,
-                    )
-                ) {
-                    onIncidentCommentsClick()
-                }
+//                AppOutlinedFilledButton(
+//                    text = "View Comments",
+//                    modifier = Modifier.height(30.dp),
+//                    contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
+//                    textStyle = MaterialTheme.typography.bodySmall,
+//                    colors = ButtonDefaults.outlinedButtonColors(
+//                        contentColor = tintColor,
+//                        containerColor = Color.Transparent,
+//                    ),
+//                    border = BorderStroke(
+//                        width = 1.dp,
+//                        color = tintColor,
+//                    )
+//                ) {
+//                    onIncidentCommentsClick()
+//                }
             }
 
             val notes = remember { mutableStateOf("") }
@@ -349,7 +360,7 @@ private fun SaveButton() {
         "Awaiting Deacon",
         "Adjust Score",
         "Close",
-        )
+    )
 
     ExposedDropdownMenuBox(
         expanded = expanded, onExpandedChange = { expanded = !expanded }
@@ -538,7 +549,57 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
 }
 
 @Composable
-private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit) {
+private fun CommentsView() {
+    var expanded by remember { mutableStateOf(false) }
+    val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+    ) {
+        Box(
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            AppOutlinedFilledButton(
+                text = stringResource(R.string.view_comments),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                expanded = !expanded
+            }
+
+            IconButton(
+                onClick = {
+                    expanded = !expanded
+                }, modifier = Modifier
+                    .padding(end = 8.dp)
+                    .width(30.dp)
+            ) {
+                Icon(
+                    icon, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier,
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                CommentCard(
+                    CommentData(
+                        comment = "Suggestions are based on your Web & App activity You can turn off Web & App Activity at any time. Suggestions are based on your Web & App activity You can turn off Web & App Activity at any time. Suggestions are based on your Web & App activity You can turn off Web & App Activity at any time.",
+                        createdAt = "2024-08-30 18:09:06",
+                        commentId = 123
+                    )
+                )
+                CommentCard(CommentData(comment = "Comment", createdAt = "2024-08-30 18:09:06"))
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEventClick: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
 
@@ -646,7 +707,9 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             IconButton(
-                                onClick = {},
+                                onClick = {
+                                    onEventClick()
+                                },
                                 modifier = Modifier.height(30.dp),
                                 colors = IconButtonDefaults.iconButtonColors(
                                     contentColor = tintColor

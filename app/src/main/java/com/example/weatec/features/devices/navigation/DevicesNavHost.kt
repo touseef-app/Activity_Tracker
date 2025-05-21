@@ -9,8 +9,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import com.example.weatec.LocalActivity
+import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.features.devices.presentation.device_details_screen.DeviceDetailsScreen
 import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterScreen
+import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListScreen
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
 import com.example.weatec.navigation.TabsNav
@@ -27,8 +29,9 @@ fun NavGraphBuilder.devicesTabNavGraph(
                 rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: DevicesFilterViewModel = hiltViewModel(parentEntry)
 
-            DevicesListScreen(viewModel, onFilterClick = {
+            DevicesListScreen(viewModel = viewModel, filtersViewModel = filterViewModel, onFilterClick = {
                 navController.navigate(DevicesFilter)
             }, onDeviceClick = { device ->
                 rootController.navigate(DeviceDetails(device.deviceId ?: -1))
@@ -45,12 +48,11 @@ fun NavGraphBuilder.devicesTabNavGraph(
                 rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: DevicesFilterViewModel = hiltViewModel(parentEntry)
 
             DevicesFilterScreen(
-                filters = viewModel.selectedFilters.value,
-                deviceSources = viewModel.deviceSources.value,
-                devicePlatforms = viewModel.devicePlatforms.value,
-                deviceAssignments = viewModel.deviceAssignments,
+                viewModel = filterViewModel,
+                filters = viewModel.selectedFilters.value ?: DeviceListFilters(),
                 onActionClick = { filters ->
                     viewModel.updateFilters(filters)
                     navController.popBackStack()

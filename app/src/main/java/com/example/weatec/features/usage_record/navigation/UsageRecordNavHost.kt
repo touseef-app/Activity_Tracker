@@ -10,12 +10,17 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import com.example.weatec.features.users.navigation.EditUser
 import com.example.weatec.features.devices.navigation.DeviceDetails
+import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
+import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterScreen
 import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterViewModel
 import com.example.weatec.features.usage_record.presentation.usage_record_details_screen.UsageRecordDetailsScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListViewModel
+import com.example.weatec.navigation.TabsNav
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 fun NavGraphBuilder.usageRecordTabNavGraph(
     rootController: NavHostController, navController: NavHostController
@@ -26,7 +31,7 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
         composable<UsageRecordList> { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(UsageRecordList)
+                rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: UsageRecordListViewModel = hiltViewModel(parentEntry)
             val filterViewModel: UsageRecordFilterViewModel = hiltViewModel(parentEntry)
@@ -36,8 +41,8 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
                 filtersViewModel = filterViewModel,
                 onFilterClick = {
                     navController.navigate(UsageRecordFilter)
-                }, onRecordClick = {
-                    rootController.navigate(UsageRecordDetails)
+                }, onRecordClick = { obj ->
+                    rootController.navigate(UsageRecordDetails(record = Json.encodeToString(obj)))
                 })
         }
 
@@ -48,7 +53,7 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
         ) { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(UsageRecordList)
+                rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: UsageRecordListViewModel = hiltViewModel(parentEntry)
             val filterViewModel: UsageRecordFilterViewModel = hiltViewModel(parentEntry)
@@ -71,7 +76,7 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
 fun NavGraphBuilder.usageRecordNavGraph(
     navController: NavHostController
 ) {
-    navigation<UsageRecordGraph>(startDestination = UsageRecordDetails) {
+    navigation<UsageRecordGraph>(startDestination = UsageRecordDetails::class) {
         composable<UsageRecordDetails> { backStackEntry ->
             UsageRecordDetailsScreen(onBackClick = {
                 navController.popBackStack()

@@ -138,7 +138,11 @@ fun UsageRecordFilterScreen(
                     label = stringResource(R.string.user_name_field_title) + ":",
                     isLoading = filtersState.usersState == DataState.Loading,
                     showClearButton = selectedUser.value != null,
-                    onClearDropDown = { selectedUser.value = null },
+                    onClearDropDown = {
+                        selectedUser.value = null
+                        selectedDevice.value = null
+                        viewModel.getAllDevices()
+                    },
                     placeholder = "Select..."
                 )
                 FormDropdown(

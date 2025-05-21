@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,19 +23,18 @@ import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterViewModel
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun DevicesFilterScreen(
+    viewModel: DevicesFilterViewModel = hiltViewModel(),
     filters: DeviceListFilters,
-    deviceSources: List<DropdownItem>,
-    devicePlatforms: List<DropdownItem>,
-    deviceAssignments: List<DropdownItem>,
     onActionClick: (DeviceListFilters) -> Unit,
     onCloseClick: () -> Unit
 ) {
 
-    val list = listOf(DropdownItem(label = "asd", value = "asdd"))
+    val filtersState by viewModel.filtersState.collectAsState()
 
     var name = remember { mutableStateOf(filters.deviceName) }
     var source = remember { mutableStateOf(filters.deviceSource) }
@@ -63,7 +63,7 @@ fun DevicesFilterScreen(
                 label = stringResource(R.string.device_name) + ":",
             )
             FormDropdown<DropdownItem>(
-                options = deviceSources,
+                options = filtersState.sourcesList,
                 selectedOption = source.value,
                 onOptionSelected = { source.value = it },
                 getLabel = { it.label },
@@ -77,7 +77,7 @@ fun DevicesFilterScreen(
 //            ) {
                 FormDropdown<DropdownItem>(
                     modifier = Modifier,//.weight(1f),
-                    options = devicePlatforms,
+                    options = filtersState.platformsList,
                     selectedOption = platform.value,
                     onOptionSelected = { platform.value = it },
                     getLabel = { it.label },
@@ -89,7 +89,7 @@ fun DevicesFilterScreen(
 
                 FormDropdown<DropdownItem>(
                     modifier = Modifier,//.weight(1f),
-                    options = deviceAssignments,
+                    options = filtersState.deviceAssignments,
                     selectedOption = assignment.value,
                     onOptionSelected = { assignment.value = it },
                     getLabel = { it.label },
@@ -110,9 +110,6 @@ private fun NavBarPreview() {
     WeatecTheme {
         DevicesFilterScreen(
             filters = DeviceListFilters(),
-            deviceSources = emptyList(),
-            devicePlatforms = emptyList(),
-            deviceAssignments = emptyList(),
             onActionClick = {},
             onCloseClick = {})
     }

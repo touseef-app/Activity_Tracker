@@ -35,6 +35,7 @@ open class BaseRepository(
             )
             return Result.failure(ex)
         } catch (exception: Exception) {
+            println(exception.toString())
             val exp = handleException(exception = exception).let {
                 NetworkException(
                     it.first, it.second, ""

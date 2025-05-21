@@ -4,7 +4,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.features.usage_record.data.api.GetRecordsRequest
@@ -48,7 +50,12 @@ class UsageRecordListViewModel @Inject constructor(
         }
     }
 
-    fun resetList() {
+    fun presetFilters(sources: List<DropdownItem>) {
+        updateFilters(UsageRecordListFilters(source = sources.first()))
+        resetList()
+    }
+
+    private fun resetList() {
         currentPage = 1
         totalPages = 1
         getRecords()

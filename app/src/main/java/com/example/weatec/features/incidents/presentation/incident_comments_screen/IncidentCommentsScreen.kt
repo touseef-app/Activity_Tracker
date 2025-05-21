@@ -109,7 +109,7 @@ fun IncidentCommentsScreen(
             item {}
 
             items(state.commentsList) { item ->
-                LogCard(item)
+                CommentCard(item)
             }
 
             item {
@@ -183,7 +183,7 @@ fun IncidentCommentsScreen(
 }
 
 @Composable
-private fun LogCard(commentData: CommentData) {
+fun CommentCard(commentData: CommentData) {
     var isExpanded by remember { mutableStateOf(false) }
 
     CustomElevatedCard {

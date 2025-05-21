@@ -87,7 +87,7 @@ fun UsageRecordListScreen(
 
     LaunchedEffect(filtersState) {
         if (!filtersState.sourcesList.isEmpty() && viewModel.selectedFilters.value == null) {
-            viewModel.updateFilters(UsageRecordListFilters(source = filtersState.sourcesList.first()))
+            viewModel.presetFilters(filtersState.sourcesList)
         }
     }
 
@@ -137,8 +137,9 @@ fun UsageRecordListScreen(
         NoContentView(
             "No Records found",
             icon = painterResource(R.drawable.tab_usage),
+            actionTitle = "Reset Filters",
             onRetry =  {
-                viewModel.resetList()
+                viewModel.presetFilters(filtersState.sourcesList)
             }
         )
     }
@@ -242,7 +243,10 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                     horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components)),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
                     text = usageRecord.title ?: "",
@@ -251,7 +255,8 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     ),
-                    border = SideBorder.BOTTOM
+                    border = SideBorder.BOTTOM,
+                    maxLines = 2
                 )
                 IconAndTextRow(
                     modifier = Modifier,
@@ -271,12 +276,12 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "App Name",
-                    text = usageRecord.appName ?: "",
+                    text = usageRecord.extra?.appName ?: "",
                     )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "App Package Name",
-                    text = usageRecord.appPackageName ?: "",
+                    text = usageRecord.extra?.appPackageName ?: "",
                     )
             }
 

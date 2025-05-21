@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +39,7 @@ fun IconAndTextRow(
     icon: Painter?,
     rightView: (@Composable () -> Unit)? = null,
     textStyle: TextStyle? = null,
+    maxLines: Int = Int.MAX_VALUE,
     tint: Color = MaterialTheme.colorScheme.primary,
     border: SideBorder = SideBorder.NONE
 
@@ -84,7 +86,9 @@ fun IconAndTextRow(
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onBackground
                     ).merge(textStyle),
-                    modifier = Modifier.padding(top = 1.5.dp)
+                    modifier = Modifier.padding(top = 1.5.dp),
+                    maxLines = maxLines,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

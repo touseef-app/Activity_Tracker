@@ -1,22 +1,53 @@
 package com.example.weatec.features.usage_record.data
 
+import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
+
 
 enum class UserName {
     ADMIN, USER, WMRC, APP_REVIEW, INITIAL_REVIEW;
 }
 
+@Serializable
 data class UsageRecord(
-    val title: String = "",
-    val score: String = "",
-    val appName: String = "",
-    val appPackageName: String = "",
-    val type: String = "",
-    val unScoreAble: String = "",
-    val url: String = "",
-    val userName: String = "",
-    val createdAt: String = "",
-    val device: String = "",
-    val source: String = "EverAccountable",
-    val installerSourceName: String = "com.google.android.apps.maps",
+    @SerializedName("event_id")
+    val eventId: Int? = null,
+    @SerializedName("title_tx")
+    val title: String? = null,
+    @SerializedName("score_nr")
+    val score: String? = null,
+    @SerializedName("type_cd")
+    val type: String? = null,
+    val unScoreAble: String? = null,
+    @SerializedName("url_tx")
+    val url: String? = null,
+    @SerializedName("user_name_tx")
+    val userName: String? = null,
+    @SerializedName("user_id")
+    val userId: Int? = null,
+    @SerializedName("creat_dt")
+    val createdAt: String? = null,
+    @SerializedName("device_name_tx")
+    val device: String? = null,
+    @SerializedName("device_id")
+    val deviceId: String? = null,
+    @SerializedName("source_cd")
+    val source: String? = null,
+    @SerializedName("extra")
+    val extra: AppInfo? = null,
+)
+
+@Serializable
+data class AppInfo (
+    @SerializedName("app_title_tx")
+    val appName: String? = null,
+    @SerializedName("app_package_name")
+    val appPackageName: String? = null,
+    @SerializedName("installer")
+    val installerSourceName: String? = null,
+    @SerializedName("app_platform_tx")
+    val appPlatform: String? = null,
+    @SerializedName("device_tx")
+    val deviceTx: String? = null,
 )
 

@@ -28,6 +28,8 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
@@ -52,8 +54,11 @@ import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
+import com.example.weatec.features.usage_record.data.UsageRecordListFilters
+import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterViewModel
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
@@ -61,6 +66,7 @@ import nl.qrfit.qrfit.composeViews.Loader
 @Composable
 fun DevicesListScreen(
     viewModel: DevicesListViewModel = hiltViewModel(),
+    filtersViewModel: DevicesFilterViewModel,
     onFilterClick: () -> Unit,
     onDeviceClick: (Device) -> Unit
 ) {
@@ -69,6 +75,13 @@ fun DevicesListScreen(
     val context = LocalContext.current
     val listState = rememberLazyListState()
 
+    val filtersState by filtersViewModel.filtersState.collectAsState()
+
+    LaunchedEffect(filtersState) {
+        if (!filtersState.sourcesList.isEmpty() && viewModel.selectedFilters.value == null) {
+            viewModel.presetFilters(filtersState.sourcesList, filtersState.deviceAssignments)
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -116,8 +129,9 @@ fun DevicesListScreen(
         NoContentView(
             "No Devices found",
             icon = painterResource(R.drawable.tab_devices),
+            actionTitle = "Reset Filters",
             onRetry =  {
-                viewModel.resetList()
+                viewModel.presetFilters(filtersState.sourcesList, filtersState.deviceAssignments)
             }
         )
     }
@@ -144,7 +158,7 @@ fun DevicesListScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    val badge = viewModel.selectedFilters.value.appliedFiltersCount()
+                    val badge = viewModel.selectedFilters.value?.appliedFiltersCount() ?: 0
                     BadgedBox(
                         badge = {
                             if (badge > 0) {
@@ -279,7 +293,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DevicesListScreen(onFilterClick = {}, onDeviceClick = {})
+            DevicesListScreen(filtersViewModel = hiltViewModel(), onFilterClick = {}, onDeviceClick = {})
         }
     }
 }

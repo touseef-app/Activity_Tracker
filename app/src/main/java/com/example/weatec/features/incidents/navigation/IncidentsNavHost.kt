@@ -18,6 +18,7 @@ import com.example.weatec.features.incidents.presentation.incident_list_filters.
 import com.example.weatec.features.incidents.presentation.incident_logs_screen.IncidentLogsScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListViewModel
+import com.example.weatec.features.usage_record.navigation.UsageRecordDetails
 
 fun NavGraphBuilder.incidentsTabNavGraph(
     rootController: NavHostController, navController: NavHostController
@@ -79,6 +80,8 @@ fun NavGraphBuilder.incidentsNavGraph(
                 navController.navigate(IncidentComments)
             }, onEventLogsClick = {
                 navController.navigate(EventLogs)
+            }, onEventClick = {
+                navController.navigate(UsageRecordDetails)
             })
         }
 

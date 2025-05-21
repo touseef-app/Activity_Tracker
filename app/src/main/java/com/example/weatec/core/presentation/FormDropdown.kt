@@ -1,19 +1,11 @@
 package com.example.weatec.core.presentation
 
-import android.R.attr.height
-import android.R.attr.textStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.LocalColors
-import okio.`-DeprecatedOkio`.source
-import kotlin.collections.find
-import kotlin.collections.map
 
 @Composable
 fun <T> FormDropdown(

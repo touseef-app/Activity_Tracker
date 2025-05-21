@@ -29,6 +29,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 fun NoContentView(
     text: String,
     icon: Painter?,
+    actionTitle: String? = null,
     onRetry: (() -> Unit)? = null
 ) {
     Box(
@@ -58,9 +59,9 @@ fun NoContentView(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 )
             )
-            if (onRetry != null) {
-                AppTextButton(text = "Retry") {
-                    onRetry()
+            if (actionTitle != null) {
+                AppTextButton(text = actionTitle) {
+                    onRetry?.invoke()
                 }
             }
         }

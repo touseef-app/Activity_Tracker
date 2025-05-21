@@ -1,5 +1,6 @@
 package com.example.weatec.features.usage_record.presentation.usage_record_details_screen
 
+import android.R.attr.textStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -78,23 +80,13 @@ import kotlin.math.roundToInt
 
 @Composable
 fun UsageRecordDetailsScreen(
+    viewModel: UsageRecordDetailsViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
     onGoToDeviceClick: (Device) -> Unit = {},
     onGoToUserClick: (User) -> Unit = {},
 ) {
 
-    val record = UsageRecord(
-        title = "General Concept of FnB Budgeting",
-        score = "750.00",
-        appName = "Facebook",
-        appPackageName = "com.google.android.apps.maps",
-        type = "visited Url",
-        unScoreAble = "false",
-        url = "https://www.figma.com/design/iSCA1fKSLRkH1n6o1YZRS5/BOSEDU---Business-Education-App--Community-?node-id=2085-2740&t=aObB6ngbY3aNoGQz-0",
-        userName = "Johanas",
-        createdAt = "22-03-2025 11:59 PM",
-        device = "Harlan's PC 2024 Act."
-    )
+
 
     val titles = listOf("Rules", "Category Info", "Event Log")
     var tabIndex by remember { mutableIntStateOf(1) }
@@ -151,7 +143,7 @@ fun UsageRecordDetailsScreen(
                     HeadingWithText(
                         modifier = Modifier.weight(1f),
                         headingText = stringResource(R.string.url) + ":",
-                        text = record.url,
+                        text = viewModel.record.value.url ?: "",
                         headingTextStyle = TextStyle(
                             color = MaterialTheme.colorScheme.surfaceVariant
                         ),
@@ -162,7 +154,7 @@ fun UsageRecordDetailsScreen(
                 }
             }
 
-            InfoCard(record)
+            InfoCard(viewModel.record.value)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -440,7 +432,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.title) + ":",
-                text = record.title,
+                text = record.title ?: "",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -452,7 +444,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.user_name) + ":",
-                text = record.userName,
+                text = record.userName ?:"",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -464,7 +456,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.app) + ":",
-                text = record.appName,
+                text = record.extra?.appName ?:"",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -476,7 +468,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.device) + ":",
-                text = record.device,
+                text = record.device ?:"",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -492,7 +484,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.source) + ":",
-                text = record.source,
+                text = record.source ?:"",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -504,7 +496,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.app_package_name) + ":",
-                text = record.appPackageName,
+                text = record.extra?.appPackageName ?:"",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -516,7 +508,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.installer_source_name) + ":",
-                text = record.appPackageName,
+                text = record.extra?.appPackageName ?:"",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),

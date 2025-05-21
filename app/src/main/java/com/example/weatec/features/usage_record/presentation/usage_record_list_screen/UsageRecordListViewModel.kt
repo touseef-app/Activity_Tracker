@@ -43,7 +43,7 @@ class UsageRecordListViewModel @Inject constructor(
     var totalPages: Int = 1
 
     fun loadNextPage() {
-        if (currentPage + 1 < totalPages) {
+        if (currentPage < totalPages) {
             currentPage += 1
             getRecords()
         }

@@ -66,7 +66,7 @@ class DevicesListViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        if (currentPage + 1 < totalPages) {
+        if (currentPage < totalPages) {
             currentPage += 1
             getDevices()
         }

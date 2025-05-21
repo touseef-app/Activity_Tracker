@@ -226,8 +226,6 @@ fun DevicesListScreen(
 
 @Composable
 private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
-    val textColor = if (device.status == "Online") GreenText else OrangeText
-    val bgColor = if (device.status == "Online") GreenBg else OrangeBg
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -242,8 +240,7 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 text = device.name ?: "N/A", icon = null, rightView = {
                     ColoredLabel(
                         device.status,
-                        textColor,
-                        bgColor
+                        if(device.status == "Online") ColorType.Green else ColorType.Orange
                     )
                 }, border = SideBorder.BOTTOM
             )

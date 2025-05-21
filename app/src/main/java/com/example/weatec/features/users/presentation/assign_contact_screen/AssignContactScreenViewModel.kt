@@ -17,7 +17,7 @@ class AssignContactScreenViewModel @Inject constructor(
             User("Jonathan 1", UserType.ADMIN),
             User("Jonathan 2", UserType.WMRC),
             User("Jonathan 3", UserType.USER),
-            User("Jonathan 4", UserType.APP_REVIEW),
+            User("Jonathan 4", UserType.APP_REVIEWER),
             User("Jonathan 5", UserType.INITIAL_REVIEW),
         )
     )

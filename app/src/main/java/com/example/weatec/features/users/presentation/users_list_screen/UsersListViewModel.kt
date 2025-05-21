@@ -83,7 +83,7 @@ class UsersListViewModel @Inject constructor(
     val users: State<List<User>> = _users*/
 
     fun loadNextPage() {
-        if (currentPage + 1 < totalPages) {
+        if (currentPage < totalPages) {
             currentPage += 1
             getUsersList()
         }

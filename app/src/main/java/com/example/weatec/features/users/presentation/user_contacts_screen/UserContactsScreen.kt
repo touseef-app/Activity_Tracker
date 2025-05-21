@@ -49,7 +49,7 @@ fun UserContactsScreen(
             User("Jonathan", UserType.ADMIN),
             User("Jonathan", UserType.WMRC),
             User("Jonathan", UserType.USER),
-            User("Jonathan", UserType.APP_REVIEW),
+            User("Jonathan", UserType.APP_REVIEWER),
             User("Jonathan", UserType.INITIAL_REVIEW),
         )
         items(users) { item ->

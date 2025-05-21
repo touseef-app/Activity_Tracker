@@ -6,16 +6,16 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.example.weatec.LocalActivity
 import com.example.weatec.features.dashboard.presentation.dashboard.DashboardScreen
 import com.example.weatec.features.dashboard.presentation.dashboard.DashboardViewModel
 import com.example.weatec.features.dashboard.presentation.openIncidents.OpenIncidentsScreen
 import com.example.weatec.features.incidents.navigation.IncidentComments
+import com.example.weatec.features.users.navigation.UsersList
 import com.example.weatec.navigation.OpenIncidents
 import com.example.weatec.navigation.TabsNav
 
 fun NavGraphBuilder.dashboardTabNavGraph(
-    rootController: NavHostController
+    rootController: NavHostController,tabNavController: NavHostController
 ) {
     navigation<DashboardGraph>(startDestination = Dashboard) {
         composable<Dashboard> { backStackEntry ->
@@ -25,6 +25,18 @@ fun NavGraphBuilder.dashboardTabNavGraph(
             val viewModel: DashboardViewModel = hiltViewModel(parentEntry)
             DashboardScreen(
                 viewModel,
+                onSearchUserClick = { userName ->
+                    tabNavController.navigate(UsersList(userName)) {
+                        launchSingleTop = true
+                        restoreState = true
+                        tabNavController.graph.startDestinationRoute?.let { route ->
+                            popUpTo(route) {
+                                saveState = true
+                            }
+                        }
+                    }
+
+                },
                 onOpenIncidentsClick = {
                 rootController.navigate(OpenIncidents)
             }, onViewCommentsClick = {

@@ -74,6 +74,7 @@ import nl.qrfit.qrfit.composeViews.Loader
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
+    onSearchUserClick: (String) -> Unit,
     onOpenIncidentsClick: () -> Unit,
     onViewCommentsClick: () -> Unit
 ) {
@@ -122,7 +123,7 @@ fun DashboardScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
 
-                    SearchUserView(viewModel)
+                    SearchUserView(viewModel, onSearchUserClick = { name -> onSearchUserClick(name)})
 
                     WelcomeBanner(user = user)
 
@@ -283,7 +284,7 @@ private fun WelcomeBanner(user: CurrentUser?) {
 }
 
 @Composable
-private fun SearchUserView(viewModel: DashboardViewModel) {
+private fun SearchUserView(viewModel: DashboardViewModel,onSearchUserClick: (String) -> Unit,) {
 
     val drawerController = LocalDrawerController.current
 
@@ -314,6 +315,7 @@ private fun SearchUserView(viewModel: DashboardViewModel) {
                     "Search",
                     enabled = !viewModel.userSearchQuery.value.isEmpty()
                 ) {
+                    onSearchUserClick(viewModel.userSearchQuery.value)
                     focusManager.clearFocus()
                     viewModel.onSearchClick()
                 }
@@ -480,7 +482,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DashboardScreen(onOpenIncidentsClick = {}, onViewCommentsClick = {})
+            DashboardScreen(onSearchUserClick = {}, onOpenIncidentsClick = {}, onViewCommentsClick = {})
         }
     }
 }

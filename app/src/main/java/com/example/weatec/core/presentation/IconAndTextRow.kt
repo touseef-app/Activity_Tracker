@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
+import com.example.weatec.ui.theme.GreenBg
+import com.example.weatec.ui.theme.GreenText
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -117,7 +119,7 @@ private fun GreetingPreview() {
                 text = "40 Sportsman Lane Velit qui veli",
                 icon = painterResource(R.drawable.ic_email),
                 rightView = {
-                    ColoredLabel("Admin", ColorType.Green)
+                    ColoredLabel("Admin", GreenText, GreenBg)
                 })
 
             IconAndTextRow(

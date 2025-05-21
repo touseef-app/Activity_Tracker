@@ -1,3 +1,14 @@
 package com.example.weatec.features.users.data
 
-data class UsersListFilters(val userName: String = "", val companyName: String = "" ,val selectedUserType: String = "")
+import com.example.weatec.core.data.api.Role
+
+data class UsersListFilters(
+    val userName: String? = null,
+    val companyName: String? = null ,
+    val selectedUserType: Role? = null
+){
+    fun appliedFiltersCount():Int  {
+        val list = listOf(userName,companyName,selectedUserType?.name)
+        return list.filter { it != null }.size
+    }
+}

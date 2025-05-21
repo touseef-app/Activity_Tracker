@@ -1,5 +1,7 @@
 package com.example.weatec.features.users.navigation
 
+import android.util.Log
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -18,24 +20,32 @@ import com.example.weatec.features.users.presentation.new_contact_screen.NewCont
 import com.example.weatec.features.users.presentation.users_filter_screen.UsersFilterScreen
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListScreen
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListViewModel
+import com.example.weatec.navigation.TabsNav
 
 fun NavGraphBuilder.usersTabNavGraph(
     rootController: NavHostController,
     navController: NavHostController
 ) {
 
-    navigation<UsersGraph>(startDestination = UsersList) {
+    navigation<UsersGraph>(startDestination = UsersList()) {
 
         composable<UsersList> { backStackEntry ->
+            val args = backStackEntry.toRoute<UsersList>()
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(UsersList)
+                rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
+            LaunchedEffect(args.fromDashboard) {
+                if(args.fromDashboard != ""){
+                    Log.d("MainClass", "I am the culprit .............. ${args.fromDashboard}")
+                    viewModel.updateFilters(userName = args.fromDashboard, null, null)
+                }
+            }
 
             UsersListScreen(viewModel, onFilterClick = {
                 navController.navigate(UsersFilter)
-            }, onAddClick = {
+            }, userNameToSearch = args.fromDashboard, onAddClick = {
                 rootController.navigate(AddUser)
             }, onUserClick = { user ->
                 rootController.navigate(EditUser)
@@ -49,14 +59,15 @@ fun NavGraphBuilder.usersTabNavGraph(
         ) { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(UsersList)
+                rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
 
             UsersFilterScreen(viewModel.selectedFilters.value, onActionClick = { filters ->
-                viewModel.updateFilters(filters)
+                viewModel.updateFilters(filters.userName, filters.companyName, filters.selectedUserType)
                 navController.popBackStack()
-            }, onCloseClick = {
+            }, userTypes = viewModel.userType.value,
+                onCloseClick = {
                 navController.popBackStack()
             })
         }

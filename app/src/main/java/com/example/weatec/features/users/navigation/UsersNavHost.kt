@@ -1,6 +1,5 @@
 package com.example.weatec.features.users.navigation
 
-import android.util.Log
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
@@ -18,6 +17,7 @@ import com.example.weatec.features.users.presentation.assign_contact_screen.Assi
 import com.example.weatec.features.users.presentation.edit_user_screen.EditUserScreen
 import com.example.weatec.features.users.presentation.new_contact_screen.NewContactScreen
 import com.example.weatec.features.users.presentation.users_filter_screen.UsersFilterScreen
+import com.example.weatec.features.users.presentation.users_filter_screen.UsersFilterViewModel
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListScreen
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListViewModel
 import com.example.weatec.navigation.TabsNav
@@ -38,7 +38,6 @@ fun NavGraphBuilder.usersTabNavGraph(
             val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
             LaunchedEffect(args.fromDashboard) {
                 if(args.fromDashboard != ""){
-                    Log.d("MainClass", "I am the culprit .............. ${args.fromDashboard}")
                     viewModel.updateFilters(userName = args.fromDashboard, null, null)
                 }
             }
@@ -62,14 +61,18 @@ fun NavGraphBuilder.usersTabNavGraph(
                 rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: UsersFilterViewModel = hiltViewModel(parentEntry)
 
-            UsersFilterScreen(viewModel.selectedFilters.value, onActionClick = { filters ->
+            UsersFilterScreen(
+                viewModel = filterViewModel,
+                viewModel.selectedFilters.value,
+                onActionClick = { filters ->
                 viewModel.updateFilters(filters.userName, filters.companyName, filters.selectedUserType)
-                navController.popBackStack()
-            }, userTypes = viewModel.userType.value,
+                navController.popBackStack() },
                 onCloseClick = {
                 navController.popBackStack()
-            })
+                }
+            )
         }
     }
 

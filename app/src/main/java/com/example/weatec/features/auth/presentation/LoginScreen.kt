@@ -55,7 +55,7 @@ fun LoginScreen(
     val showLoginValidationDialog = remember { mutableStateOf(false) }
     val loginValidationMessage = remember { mutableStateOf("") }
     val showLoader = remember { mutableStateOf(false) }
-    val userName = remember { mutableStateOf("") }
+//    val userName = remember { mutableStateOf("") }
     val password = remember { mutableStateOf("") }
 
 
@@ -126,9 +126,9 @@ fun LoginScreen(
 
                 AppTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    onValueChange = { userName.value = it },
+                    onValueChange = { viewModel.userName.value = it },
                     placeholder = stringResource(R.string.username),
-                    value = userName.value,
+                    value = viewModel.userName.value,
                     keyboardAction = ImeAction.Next
                 )
 
@@ -160,7 +160,7 @@ fun LoginScreen(
                     onClick = {
                         viewModel.signInUser(
                             context = context,
-                            userName = userName.value,
+                            userName = viewModel.userName.value,
                             pass = password.value
                         )
 //                        navigateToDashboard.invoke()

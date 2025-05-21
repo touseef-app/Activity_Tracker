@@ -2,6 +2,8 @@ package com.example.weatec.features.auth.presentation
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.R
@@ -28,6 +30,7 @@ class AuthViewModel @Inject constructor(
     private var _loginUiState: MutableSharedFlow<LoginUiEvent> = MutableSharedFlow()
     var loginUiState: SharedFlow<LoginUiEvent> = _loginUiState
 
+    var userName =  mutableStateOf("")
 
     init {
         Log.d("ViewModel", "AuthViewModel init")

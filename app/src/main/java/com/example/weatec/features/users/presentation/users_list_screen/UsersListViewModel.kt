@@ -23,7 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class UsersListViewModel @Inject constructor(
     private val getUsersUseCase: GetUsersUseCase,
-    private val getRolesUseCase: GetRolesUseCase,
+//    private val getRolesUseCase: GetRolesUseCase,
 ) : ViewModel() {
 
     var showLoader =  mutableStateOf(true)
@@ -32,8 +32,8 @@ class UsersListViewModel @Inject constructor(
     val uiEvent = _uiEvent.asSharedFlow()
 
 
-    private var _userType = mutableStateOf<List<Role>>(emptyList())
-    val userType: State<List<Role>> = _userType
+//    private var _userType = mutableStateOf<List<Role>>(emptyList())
+//    val userType: State<List<Role>> = _userType
 
     var currentPage: Int = 1
     var totalPages: Int = 1
@@ -48,7 +48,7 @@ class UsersListViewModel @Inject constructor(
         Log.d("ViewModel", "UsersListViewModel init")
         viewModelScope.launch {
             delay(100)
-            getRolesList()
+//            getRolesList()
             if(_selectedFilters.value.userName == null || _selectedFilters.value.userName == ""){
                 Log.d("MainClass","userName is empty, updateFilter not called so calling getUsersList")
                 getUsersList()
@@ -64,23 +64,6 @@ class UsersListViewModel @Inject constructor(
         _users.value = emptyList()
         resetList()
     }
-/*    private val _selectedFilters = mutableStateOf(UsersListFilters())
-    val selectedFilters = _selectedFilters
-
-    fun updateFilters(newFilters: UsersListFilters) {
-        _selectedFilters.value = newFilters
-    }
-
-    private val _users = mutableStateOf<List<User>>(
-        listOf(
-            User("Jonathan", UserType.ADMIN),
-            User("Jonathan", UserType.WMRC),
-            User("Jonathan", UserType.USER),
-            User("Jonathan", UserType.APP_REVIEW),
-            User("Jonathan", UserType.INITIAL_REVIEW),
-        )
-    )
-    val users: State<List<User>> = _users*/
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
@@ -114,13 +97,14 @@ class UsersListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->
+                currentPage -= 1
                 Log.e("MainClass", "onFailure = ${error.message}")
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }
     }
 
-    private fun getRolesList() {
+    /*private fun getRolesList() {
         viewModelScope.launch {
             getRolesUseCase.invoke(false).onSuccess {
                 _userType.value = it
@@ -128,5 +112,5 @@ class UsersListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
-    }
+    }*/
 }

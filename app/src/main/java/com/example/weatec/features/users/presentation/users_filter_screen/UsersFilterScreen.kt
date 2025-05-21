@@ -3,6 +3,7 @@ package com.example.weatec.features.users.presentation.users_filter_screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,10 +11,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.presentation.CustomDialog
-import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.users.data.UsersListFilters
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -21,10 +22,12 @@ import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun UsersFilterScreen(
+    viewModel: UsersFilterViewModel = hiltViewModel(),
     filters: UsersListFilters,
     onActionClick: (UsersListFilters) -> Unit,
-    userTypes: List<Role>,
     onCloseClick: () -> Unit) {
+
+    val filtersState by viewModel.filtersState.collectAsState()
 
     var userName by remember { mutableStateOf(filters.userName) }
     var companyName by remember { mutableStateOf(filters.companyName) }
@@ -55,7 +58,7 @@ fun UsersFilterScreen(
             )
 
             FormDropdown<Role>(
-                options = userTypes/*userTypes*/,
+                options = filtersState.rolesList/*userTypes*/,
                 selectedOption = selectedUserType.value,
                 onOptionSelected = { selectedUserType.value = it },
                 getLabel = { userType -> userType.name ?: "" },
@@ -73,6 +76,6 @@ fun UsersFilterScreen(
 @Composable
 private fun NavBarPreview() {
     WeatecTheme {
-        UsersFilterScreen(UsersListFilters(), {}, userTypes = emptyList(),{})
+        UsersFilterScreen( filters = UsersListFilters(), onActionClick = {}, onCloseClick = {})
     }
 }

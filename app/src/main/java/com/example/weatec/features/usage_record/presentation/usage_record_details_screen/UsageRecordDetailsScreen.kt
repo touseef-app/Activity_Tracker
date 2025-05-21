@@ -1,11 +1,8 @@
 package com.example.weatec.features.usage_record.presentation.usage_record_details_screen
 
-import android.R.attr.textStyle
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,27 +10,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,17 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.ExperimentalUnitApi
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
@@ -70,19 +50,16 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.incidents.data.User
 import com.example.weatec.features.incidents.data.UserType
-import com.example.weatec.features.usage_record.data.CategoryInfo
+import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import nl.qrfit.qrfit.composeViews.Loader
-import kotlin.math.roundToInt
 
 @Composable
 fun UsageRecordDetailsScreen(
@@ -234,10 +211,7 @@ fun UsageRecordDetailsScreen(
                         item { }
                         when (tabIndex) {
                             0 -> {
-                                val users = listOf(
-                                    EventRule(), EventRule(), EventRule(),
-                                )
-                                items(users) { item ->
+                                items(viewModel.eventRules.value) { item ->
                                     EventRulesCard(
                                         info = item,
                                     )
@@ -245,12 +219,7 @@ fun UsageRecordDetailsScreen(
                             }
 
                             1 -> {
-                                val users = listOf(
-                                    CategoryInfo(), CategoryInfo(), CategoryInfo(),
-                                    CategoryInfo(), CategoryInfo(), CategoryInfo(),
-                                    CategoryInfo(), CategoryInfo(), CategoryInfo()
-                                )
-                                items(users) { item ->
+                                items(viewModel.eventCategories.value) { item ->
                                     CategoryInfoCard(
                                         info = item,
                                     )
@@ -279,7 +248,7 @@ fun UsageRecordDetailsScreen(
 @Composable
 private fun CategoryInfoCard(
     modifier: Modifier = Modifier,
-    info: CategoryInfo,
+    info: EventCategory,
 ) {
     CustomElevatedCard(
         modifier = modifier
@@ -291,29 +260,33 @@ private fun CategoryInfoCard(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            Row {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            ) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.name),
-                    text = info.name,
+                    text = info.name ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.level),
-                    text = info.level,
+                    text = info.level ?: "N/A",
                 )
             }
 
-            Row {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            ) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.original_weight),
-                    text = info.originalWeight,
+                    text = info.originalWeight ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.created_date),
-                    text = info.createdAt,
+                    text = info.createdAt ?: "N/A",
                 )
             }
 
@@ -391,12 +364,12 @@ private fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.url_keyword),
-                    text = info.url,
+                    text = info.url ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.created_date),
-                    text = info.createdDate,
+                    text = info.createdDate ?: "N/A",
                 )
             }
 
@@ -404,12 +377,12 @@ private fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.rule_type),
-                    text = info.ruleType,
+                    text = info.ruleType ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.each_rule_points),
-                    text = info.eachRulePoints,
+                    text = info.eachRulePoints ?: "N/A",
                 )
             }
 
@@ -417,12 +390,12 @@ private fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.max_points),
-                    text = info.maxPoints,
+                    text = info.maxPoints ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.total_points),
-                    text = info.totalPoints,
+                    text = info.totalPoints ?: "N/A",
                 )
             }
 
@@ -430,12 +403,12 @@ private fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.times_seen),
-                    text = info.timesSeen,
+                    text = info.timesSeen ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.points_type),
-                    text = info.pointsType,
+                    text = info.pointsType ?: "N/A",
                 )
             }
 
@@ -443,12 +416,12 @@ private fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.start_time),
-                    text = info.startTime,
+                    text = info.startTime ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.end_time),
-                    text = info.endTime,
+                    text = info.endTime ?: "N/A",
                 )
             }
 

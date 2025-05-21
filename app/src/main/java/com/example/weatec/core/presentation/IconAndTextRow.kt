@@ -119,7 +119,7 @@ private fun GreetingPreview() {
                 text = "40 Sportsman Lane Velit qui veli",
                 icon = painterResource(R.drawable.ic_email),
                 rightView = {
-                    ColoredLabel("Admin", GreenText, GreenBg)
+                    ColoredLabel("Admin", ColorType.Green)
                 })
 
             IconAndTextRow(

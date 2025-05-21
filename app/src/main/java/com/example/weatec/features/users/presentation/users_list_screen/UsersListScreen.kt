@@ -54,8 +54,8 @@ import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NoContentView
-import com.example.weatec.core.presentation.UserTypeColor
 import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
@@ -225,7 +225,7 @@ fun UsersListScreen(
 
 @Composable
 fun UserInfoCard(user: User, onClick: () -> Unit) {
-    val userType = UserTypeColor(user.role.id ?: -1)
+    val userType = UserType(user.role.id ?: -1)
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -240,7 +240,7 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
             IconAndTextRow(
                 text = user.name ?: "",
                 icon = painterResource(R.drawable.ic_name),
-                rightView = { ColoredLabel(user.role.name ?: "", userType.textColor, userType.bgColor) },
+                rightView = { ColoredLabel(user.role.name ?: "", userType.colors) },
                 border = SideBorder.BOTTOM
             )
 

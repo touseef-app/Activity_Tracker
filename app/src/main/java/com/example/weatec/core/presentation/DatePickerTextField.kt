@@ -39,18 +39,19 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerTextField(
+    modifier: Modifier = Modifier,
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String = "",
     inputFormat: String = "dd-MM-yyyy",
     displayFormat: String = "dd/MM/yyyy HH:mm",
-    modifier: Modifier = Modifier,
+    timeZone: TimeZone = TimeZone.getDefault(),
     label: String? = null,
     isEnabled: (Boolean) = true
 ) {
 
     val format = SimpleDateFormat(inputFormat, Locale.getDefault()).apply {
-        timeZone = TimeZone.getDefault()
+        this.timeZone = timeZone
     }
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = if (value.isEmpty()) null else format.parse(value).time

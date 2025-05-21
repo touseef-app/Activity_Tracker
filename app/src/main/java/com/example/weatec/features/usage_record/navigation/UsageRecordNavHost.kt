@@ -42,7 +42,7 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
                 onFilterClick = {
                     navController.navigate(UsageRecordFilter)
                 }, onRecordClick = { obj ->
-                    rootController.navigate(UsageRecordDetails(record = Json.encodeToString(obj)))
+                    rootController.navigate(UsageRecordDetails(id = obj.eventId ?: 0))
                 })
         }
 
@@ -81,7 +81,7 @@ fun NavGraphBuilder.usageRecordNavGraph(
             UsageRecordDetailsScreen(onBackClick = {
                 navController.popBackStack()
             }, onGoToDeviceClick = {
-                navController.navigate(DeviceDetails(id = 3))
+                navController.navigate(DeviceDetails(id = it))
             }, onGoToUserClick = {
                 navController.navigate(EditUser)
             })

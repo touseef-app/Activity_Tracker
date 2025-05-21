@@ -4,10 +4,6 @@ import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable
 
 
-enum class UserName {
-    ADMIN, USER, WMRC, APP_REVIEW, INITIAL_REVIEW;
-}
-
 @Serializable
 data class UsageRecord(
     @SerializedName("event_id")
@@ -31,6 +27,8 @@ data class UsageRecord(
     val device: String? = null,
     @SerializedName("device_id")
     val deviceId: String? = null,
+    @SerializedName("device_internal_id")
+    val deviceIdInternal: Int? = null,
     @SerializedName("source_cd")
     val source: String? = null,
     @SerializedName("extra")

@@ -1,5 +1,6 @@
 package com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen
 
+import android.icu.util.TimeZone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -199,8 +200,9 @@ fun UsageRecordFilterScreen(
                     value = startDate,
                     onValueChange = { startDate = it },
                     label = stringResource(R.string.start_date) + ":",
-                    inputFormat = "yyyy-MM-dd HH:mm",
-                    displayFormat = "yyyy-MM-dd"
+                    inputFormat = UsageRecordListFilters.DATE_FORMAT,
+                    displayFormat = "yyyy-MM-dd",
+                    timeZone = TimeZone.getTimeZone("UTC")
                 )
 
                 DatePickerTextField(
@@ -208,8 +210,9 @@ fun UsageRecordFilterScreen(
                     value = endDate,
                     onValueChange = { endDate = it },
                     label = stringResource(R.string.end_date) + ":",
-                    inputFormat = "yyyy-MM-dd HH:mm",
-                    displayFormat = "yyyy-MM-dd"
+                    inputFormat = UsageRecordListFilters.DATE_FORMAT,
+                    displayFormat = "yyyy-MM-dd",
+                    timeZone = TimeZone.getTimeZone("UTC")
                 )
 
             }

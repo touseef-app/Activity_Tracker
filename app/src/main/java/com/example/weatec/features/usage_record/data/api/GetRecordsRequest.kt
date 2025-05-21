@@ -30,4 +30,5 @@ data class GetRecordsRequest(
     val perPage: Int = 100,
     @SerializedName("page")
     val currentPage: Int = 1,
+    val select: String = "device_internal_id,event_id,url_tx,title_tx,app_title_tx,extra,type_cd,score_nr,users.name_tx as user_name_tx,events.creat_dt"
 )

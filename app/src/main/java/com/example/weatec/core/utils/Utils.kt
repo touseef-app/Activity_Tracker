@@ -28,16 +28,42 @@ fun getStatusBarHeight(): Dp {
     return WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 }
 
-fun getDateDaysAgo(days: Int = 7, format: String = "yyyy-MM-dd HH:mm"): String {
+fun getDateDaysAgo(days: Int = 7): Date {
+    val calendar = Calendar.getInstance()
+    calendar.add(Calendar.DAY_OF_YEAR, -days)
+    return calendar.time
+}
+
+fun getDateDaysAgo(days: Int = 7, format: String): String {
     val calendar = Calendar.getInstance()
     calendar.add(Calendar.DAY_OF_YEAR, -days)
     val formatter = SimpleDateFormat(format, Locale.getDefault())
     return formatter.format(calendar.time)
 }
 
-fun getCurrentDate(format: String = "yyyy-MM-dd HH:mm"): String {
+fun getCurrentDate(): Date {
+    return Date()
+}
+
+fun getCurrentDate(format: String): String {
     val formatter = SimpleDateFormat(format, Locale.getDefault())
     return formatter.format(Date())
+}
+
+fun formatDate(
+    input: Date,
+    outputFormat: String = "dd/MM/yyyy hh:mm"
+): String {
+    return try {
+        val to = SimpleDateFormat(outputFormat, Locale.getDefault()).apply {
+            timeZone = TimeZone.getDefault()
+        }
+        to.format(input)
+    } catch (e: ParseException) {
+        "" // Return empty string or fallback value on error
+    } catch (e: Exception) {
+        "" // Handles unexpected errors like null input, etc.
+    }
 }
 
 fun formatDateString(

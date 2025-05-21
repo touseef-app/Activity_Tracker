@@ -4,13 +4,12 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.features.usage_record.data.api.GetRecordsRequest
-import com.example.weatec.features.usage_record.domain.use_case.GetRecordsUseCase
+import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -20,7 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UsageRecordListViewModel @Inject constructor(
-    private val getRecordsUseCase: GetRecordsUseCase,
+    private val getFilteredEventsUseCase: GetFilteredEventsUseCase,
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -64,7 +63,7 @@ class UsageRecordListViewModel @Inject constructor(
     fun getRecords() {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-            getRecordsUseCase.invoke(
+            getFilteredEventsUseCase.invoke(
                 GetRecordsRequest(
                     rules = "<>::0||<>::3",
                     type = _selectedFilters.value?.type?.value,

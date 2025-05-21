@@ -10,4 +10,4 @@ import kotlinx.serialization.Serializable
 
 @Serializable object UsageRecordFilter
 
-@Serializable data class UsageRecordDetails(/*val id: Int*/ val record: String)
+@Serializable data class UsageRecordDetails(val id: Int)

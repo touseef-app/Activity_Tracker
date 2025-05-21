@@ -1,0 +1,44 @@
+package com.example.weatec.features.usage_record.data
+
+import android.content.Context
+import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.core.data.api.User
+import com.example.weatec.core.domain.repository.BaseRepository
+import com.example.weatec.features.usage_record.data.api.GetRecordsRequest
+import com.example.weatec.features.usage_record.data.api.EventsService
+import com.example.weatec.features.usage_record.domain.repository.EventsRepository
+
+
+class EventsRepositoryImpl(
+    private val context: Context,
+    private val service: EventsService
+) : EventsRepository, BaseRepository(context = context) {
+
+    override suspend fun getFilteredEvents(params: GetRecordsRequest): Result<PaginationResponse<List<UsageRecord>>> {
+        return getResult(
+            apiCall = { service.getFilteredEvents(params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getFilterUsers(): Result<List<User>> {
+        return getResult(
+            apiCall = { service.getFilterUsers() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getEventDetails(eventId: Int): Result<UsageRecord> {
+        return getResult(
+            apiCall = { service.getEventDetails(eventId) },
+            mapper = { it.data.first() }
+        )
+    }
+
+    override suspend fun getEventCategories(eventId: Int): Result<CategoryInfo> {
+        return getResult(
+            apiCall = { service.getEventDetails(eventId) },
+            mapper = { CategoryInfo() }
+        )
+    }
+}

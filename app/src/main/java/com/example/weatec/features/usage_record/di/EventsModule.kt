@@ -1,0 +1,57 @@
+package com.example.weatec.features.usage_record.di
+
+import android.content.Context
+import com.example.weatec.features.usage_record.data.EventsRepositoryImpl
+import com.example.weatec.features.usage_record.data.api.EventsService
+import com.example.weatec.features.usage_record.domain.repository.EventsRepository
+import com.example.weatec.features.usage_record.domain.use_case.GetEventDetailsUseCase
+import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
+import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import retrofit2.Retrofit
+import javax.inject.Named
+import javax.inject.Singleton
+
+
+@Module
+@InstallIn(SingletonComponent::class)
+object EventsModule {
+
+    @Provides
+    fun provideUsageRecordService(
+        @Named("Retrofit") retrofit: Retrofit
+    ): EventsService {
+        return retrofit.create(EventsService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUsageRecordRepository(
+        @ApplicationContext context: Context,
+        service: EventsService
+    ): EventsRepository {
+        return EventsRepositoryImpl(context, service)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetFilteredEventsUseCase(repository: EventsRepository): GetFilteredEventsUseCase {
+        return GetFilteredEventsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetFilterUsersUseCase(repository: EventsRepository): GetFilterUsersUseCase {
+        return GetFilterUsersUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetEventDetailsUseCase(repository: EventsRepository): GetEventDetailsUseCase {
+        return GetEventDetailsUseCase(repository)
+    }
+}

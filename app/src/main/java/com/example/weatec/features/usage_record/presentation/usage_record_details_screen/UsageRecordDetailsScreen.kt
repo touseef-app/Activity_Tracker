@@ -1,6 +1,7 @@
 package com.example.weatec.features.usage_record.presentation.usage_record_details_screen
 
 import android.R.attr.textStyle
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +51,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -61,6 +64,7 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
@@ -75,19 +79,21 @@ import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import nl.qrfit.qrfit.composeViews.Loader
 import kotlin.math.roundToInt
 
 @Composable
 fun UsageRecordDetailsScreen(
     viewModel: UsageRecordDetailsViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onGoToDeviceClick: (Device) -> Unit = {},
+    onGoToDeviceClick: (Int) -> Unit = {},
     onGoToUserClick: (User) -> Unit = {},
 ) {
 
-
-
+    var showLoader by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val titles = listOf("Rules", "Category Info", "Event Log")
     var tabIndex by remember { mutableIntStateOf(1) }
 
@@ -110,6 +116,25 @@ fun UsageRecordDetailsScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collectLatest { event ->
+            when (event) {
+                is DefaultUiEvent.Loading -> {
+                    showLoader = true
+                }
+
+                is DefaultUiEvent.Success -> {
+                    showLoader = false
+                }
+
+                is DefaultUiEvent.Error -> {
+                    showLoader = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxHeight()
@@ -120,120 +145,131 @@ fun UsageRecordDetailsScreen(
         NavBar(stringResource(id = R.string.event_details), onLeftClick = {
             onBackClick()
         })
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = dimensionResource(R.dimen.padding_screens))
-                .verticalScroll(outerScrollState),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-        ) {
-            Spacer(modifier = Modifier)
-            CustomElevatedCard(
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                )
+        if (showLoader) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
             ) {
-                Row(
-                    modifier = Modifier
-                        .padding(dimensionResource(R.dimen.padding_cards_content))
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-                ) {
-                    HeadingWithText(
-                        modifier = Modifier.weight(1f),
-                        headingText = stringResource(R.string.url) + ":",
-                        text = viewModel.record.value.url ?: "",
-                        headingTextStyle = TextStyle(
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ),
-                        textStyle = TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    )
-                }
+                Loader()
             }
-
-            InfoCard(viewModel.record.value)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                AppOutlinedFilledButton(
-                    modifier = Modifier.weight(1f), text = stringResource(R.string.go_to_device)
-                ) {
-                    onGoToDeviceClick(Device())
-                }
-                AppOutlinedFilledButton(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(R.string.go_to_user),
-                ) {
-                    onGoToUserClick(User(name = "", type = UserType.USER))
-                }
-            }
-
+        }
+        if (!showLoader && viewModel.record.value.eventId != null) {
             Column(
                 modifier = Modifier
-                    .height(500.dp)
-                    .nestedScroll(nestedScrollConnection)
+                    .fillMaxWidth()
+                    .padding(horizontal = dimensionResource(R.dimen.padding_screens))
+                    .verticalScroll(outerScrollState),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
+                Spacer(modifier = Modifier)
 
-                TabRow(
-                    selectedTabIndex = tabIndex,
-                    containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.surfaceVariant
+                CustomElevatedCard(
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    )
                 ) {
-                    titles.forEachIndexed { index, title ->
-                        Tab(
-                            text = { Text(title) },
-                            selected = tabIndex == index,
-                            onClick = { tabIndex = index })
+                    Row(
+                        modifier = Modifier
+                            .padding(dimensionResource(R.dimen.padding_cards_content))
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    ) {
+                        HeadingWithText(
+                            modifier = Modifier.weight(1f),
+                            headingText = stringResource(R.string.url) + ":",
+                            text = viewModel.record.value.url ?: "N/A",
+                            headingTextStyle = TextStyle(
+                                color = MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                            textStyle = TextStyle(
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        )
                     }
                 }
 
-                LazyColumn(
-                    state = innerScrollState,
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+
+                InfoCard(viewModel.record.value)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                 ) {
-                    item { }
-                    when (tabIndex) {
-                        0 -> {
-                            val users = listOf(
-                                EventRule(), EventRule(), EventRule(),
-                            )
-                            items(users) { item ->
-                                EventRulesCard(
-                                    info = item,
-                                )
-                            }
-                        }
+                    AppOutlinedFilledButton(
+                        modifier = Modifier.weight(1f), text = stringResource(R.string.go_to_device)
+                    ) {
+                        onGoToDeviceClick(viewModel.record.value.deviceIdInternal ?: 0)
+                    }
+                    AppOutlinedFilledButton(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(R.string.go_to_user),
+                    ) {
+                        onGoToUserClick(User(name = "", type = UserType.USER))
+                    }
+                }
 
-                        1 -> {
-                            val users = listOf(
-                                CategoryInfo(), CategoryInfo(), CategoryInfo(),
-                                CategoryInfo(), CategoryInfo(), CategoryInfo(),
-                                CategoryInfo(), CategoryInfo(), CategoryInfo()
-                            )
-                            items(users) { item ->
-                                CategoryInfoCard(
-                                    info = item,
-                                )
-                            }
-                        }
+                Column(
+                    modifier = Modifier
+                        .height(500.dp)
+                        .nestedScroll(nestedScrollConnection)
+                ) {
 
-                        2 -> {
-                            val users = listOf(
-                                EventLog(), EventLog()
-                            )
-                            items(users) { item ->
-                                EventLogCard(
-                                    info = item,
-                                )
-                            }
+                    TabRow(
+                        selectedTabIndex = tabIndex,
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        titles.forEachIndexed { index, title ->
+                            Tab(
+                                text = { Text(title) },
+                                selected = tabIndex == index,
+                                onClick = { tabIndex = index })
                         }
                     }
-                    item { }
+
+                    LazyColumn(
+                        state = innerScrollState,
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                    ) {
+                        item { }
+                        when (tabIndex) {
+                            0 -> {
+                                val users = listOf(
+                                    EventRule(), EventRule(), EventRule(),
+                                )
+                                items(users) { item ->
+                                    EventRulesCard(
+                                        info = item,
+                                    )
+                                }
+                            }
+
+                            1 -> {
+                                val users = listOf(
+                                    CategoryInfo(), CategoryInfo(), CategoryInfo(),
+                                    CategoryInfo(), CategoryInfo(), CategoryInfo(),
+                                    CategoryInfo(), CategoryInfo(), CategoryInfo()
+                                )
+                                items(users) { item ->
+                                    CategoryInfoCard(
+                                        info = item,
+                                    )
+                                }
+                            }
+
+                            2 -> {
+                                val users = listOf(
+                                    EventLog(), EventLog()
+                                )
+                                items(users) { item ->
+                                    EventLogCard(
+                                        info = item,
+                                    )
+                                }
+                            }
+                        }
+                        item { }
+                    }
                 }
             }
         }
@@ -432,7 +468,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.title) + ":",
-                text = record.title ?: "",
+                text = record.title ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -444,7 +480,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.user_name) + ":",
-                text = record.userName ?:"",
+                text = record.userName ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -456,7 +492,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.app) + ":",
-                text = record.extra?.appName ?:"",
+                text = record.extra?.appName ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -468,7 +504,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.device) + ":",
-                text = record.device ?:"",
+                text = record.device ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -484,7 +520,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.source) + ":",
-                text = record.source ?:"",
+                text = record.source ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -496,7 +532,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.app_package_name) + ":",
-                text = record.extra?.appPackageName ?:"",
+                text = record.extra?.appPackageName ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -508,7 +544,7 @@ private fun InfoCard(record: UsageRecord) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.installer_source_name) + ":",
-                text = record.extra?.appPackageName ?:"",
+                text = record.extra?.appPackageName ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),

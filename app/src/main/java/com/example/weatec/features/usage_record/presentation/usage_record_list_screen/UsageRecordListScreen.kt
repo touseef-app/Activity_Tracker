@@ -276,12 +276,12 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "App Name",
-                    text = usageRecord.extra?.appName ?: "",
+                    text = usageRecord.extra?.appName ?: "N/A",
                     )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "App Package Name",
-                    text = usageRecord.extra?.appPackageName ?: "",
+                    text = usageRecord.extra?.appPackageName ?: "N/A",
                     )
             }
 
@@ -304,7 +304,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
             HeadingWithText(
                 modifier = Modifier.fillMaxWidth(),
                 headingText = "URL",
-                text = usageRecord.url ?: "",
+                text = usageRecord.url ?: "N/A",
             )
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 

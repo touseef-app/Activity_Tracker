@@ -16,11 +16,15 @@ data class UsageRecordListFilters(
     val device: Device? = null,
     val source: DropdownItem? = null,
     val type: DropdownItem? = null,
-    val startDate: String = getDateDaysAgo(7),
-    val endDate: String = getCurrentDate(),
+    val startDate: String = getDateDaysAgo(7, UsageRecordListFilters.DATE_FORMAT),
+    val endDate: String = getCurrentDate(UsageRecordListFilters.DATE_FORMAT),
 ) {
     fun appliedFiltersCount():Int  {
         val list = listOf(pageTitle,scoreFrom,scoreTo,appName,url,user,device,source,type,startDate,endDate)
         return list.filter { it != null }.size
+    }
+
+    companion object {
+        const val DATE_FORMAT = "yyyy-MM-dd"
     }
 }

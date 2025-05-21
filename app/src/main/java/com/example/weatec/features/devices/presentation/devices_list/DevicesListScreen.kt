@@ -54,6 +54,10 @@ import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
+import com.example.weatec.ui.theme.GreenBg
+import com.example.weatec.ui.theme.GreenText
+import com.example.weatec.ui.theme.OrangeBg
+import com.example.weatec.ui.theme.OrangeText
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
@@ -208,6 +212,8 @@ fun DevicesListScreen(
 
 @Composable
 private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
+    val textColor = if (device.status == "Online") GreenText else OrangeText
+    val bgColor = if (device.status == "Online") GreenBg else OrangeBg
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -222,7 +228,8 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 text = device.name ?: "N/A", icon = null, rightView = {
                     ColoredLabel(
                         device.status,
-                        if (device.status == "Online") ColorType.Green else ColorType.Orange
+                        textColor,
+                        bgColor
                     )
                 }, border = SideBorder.BOTTOM
             )

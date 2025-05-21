@@ -5,7 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable object UsersGraph
 
-@Serializable object UsersList
+@Serializable
+data class UsersList(val fromDashboard: String = "")
 
 @Serializable object UsersFilter
 

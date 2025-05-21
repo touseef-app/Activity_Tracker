@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.StateFlow
 object AppState {
 
     var userToken: String = ""
-//    var currentUser: CurrentUser = CurrentUser()
     private val _currentUser = MutableStateFlow<CurrentUser?>(null)
     val currentUser: StateFlow<CurrentUser?> = _currentUser
 

@@ -48,4 +48,11 @@ class EventsRepositoryImpl(
             mapper = { it.data }
         )
     }
+
+    override suspend fun getEventLogs(eventId: Int): Result<List<EventLog>> {
+        return getResult(
+            apiCall = { service.getEventLogs(eventId) },
+            mapper = { it.data }
+        )
+    }
 }

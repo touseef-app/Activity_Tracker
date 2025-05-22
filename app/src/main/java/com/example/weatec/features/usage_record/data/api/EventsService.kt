@@ -4,6 +4,7 @@ import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
 import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.UsageRecord
 import retrofit2.Response
@@ -32,11 +33,15 @@ interface EventsService {
     @GET(EndPoint.GET_EVENT_RULES)
     suspend fun getEventRules(@Path("event_id") eventId: Int): Response<ApiResponse<List<EventRule>>>
 
+    @GET(EndPoint.GET_EVENT_LOGS)
+    suspend fun getEventLogs(@Path("event_id") eventId: Int): Response<ApiResponse<List<EventLog>>>
+
     companion object EndPoint {
         const val GET_FILTERED_EVENTS = "events/filter"
         const val GET_EVENT = "events/{event_id}"
         const val GET_EVENT_CATEGORIES = "events/get_event_category/{event_id}"
         const val GET_EVENT_RULES = "events/get_event_rules/{event_id}"
+        const val GET_EVENT_LOGS = "events/get_event_log/{event_id}"
         const val GET_FILTER_USERS = "users?pagination=false&role=true"
     }
 }

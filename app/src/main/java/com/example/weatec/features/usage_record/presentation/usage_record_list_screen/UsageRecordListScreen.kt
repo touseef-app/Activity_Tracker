@@ -60,7 +60,9 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
 import com.example.weatec.features.drawer.DrawerController
@@ -334,7 +336,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = usageRecord.createdAt ?: "",
+                    text = if (usageRecord.createdAt != null) formatDateString(usageRecord.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT) else "N/A",
                     icon = painterResource(R.drawable.ic_clock),
                 )
             }

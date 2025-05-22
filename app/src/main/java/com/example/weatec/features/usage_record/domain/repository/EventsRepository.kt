@@ -3,6 +3,7 @@ package com.example.weatec.features.usage_record.domain.repository
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
 import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.features.usage_record.data.api.GetRecordsRequest
@@ -19,4 +20,6 @@ interface EventsRepository {
     suspend fun getEventCategories(eventId: Int):Result<List<EventCategory>>
 
     suspend fun getEventRules(eventId: Int):Result<List<EventRule>>
+
+    suspend fun getEventLogs(eventId: Int):Result<List<EventLog>>
 }

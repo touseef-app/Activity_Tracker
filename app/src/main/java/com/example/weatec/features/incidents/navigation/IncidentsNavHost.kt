@@ -81,7 +81,7 @@ fun NavGraphBuilder.incidentsNavGraph(
             }, onEventLogsClick = {
                 navController.navigate(EventLogs)
             }, onEventClick = {
-                navController.navigate(UsageRecordDetails)
+                navController.navigate(UsageRecordDetails(123))
             })
         }
 

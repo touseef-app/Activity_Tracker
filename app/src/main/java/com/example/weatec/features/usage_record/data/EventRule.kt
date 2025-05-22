@@ -15,7 +15,7 @@ data class EventRule(
     val timesSeen: String? = null,
     @SerializedName("adjust_type_cd")
     val pointsType: String? = null,
-    @SerializedName("ref_rule_type_cd")
+    @SerializedName("value_tx")
     val url: String? = null,
     @SerializedName("starttime_dt")
     val startTime: String? = null,

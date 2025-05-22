@@ -6,6 +6,7 @@ import com.example.weatec.features.usage_record.data.api.EventsService
 import com.example.weatec.features.usage_record.domain.repository.EventsRepository
 import com.example.weatec.features.usage_record.domain.use_case.GetEventCategoriesUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventDetailsUseCase
+import com.example.weatec.features.usage_record.domain.use_case.GetEventLogsUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventRulesUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
@@ -67,5 +68,11 @@ object EventsModule {
     @Singleton
     fun provideGetEventRulesUseCase(repository: EventsRepository): GetEventRulesUseCase {
         return GetEventRulesUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetEventLogsUseCase(repository: EventsRepository): GetEventLogsUseCase {
+        return GetEventLogsUseCase(repository)
     }
 }

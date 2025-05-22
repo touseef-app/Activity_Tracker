@@ -35,10 +35,24 @@ class EventsRepositoryImpl(
         )
     }
 
-    override suspend fun getEventCategories(eventId: Int): Result<CategoryInfo> {
+    override suspend fun getEventCategories(eventId: Int): Result<List<EventCategory>> {
         return getResult(
-            apiCall = { service.getEventDetails(eventId) },
-            mapper = { CategoryInfo() }
+            apiCall = { service.getEventCategories(eventId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getEventRules(eventId: Int): Result<List<EventRule>> {
+        return getResult(
+            apiCall = { service.getEventRules(eventId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getEventLogs(eventId: Int): Result<List<EventLog>> {
+        return getResult(
+            apiCall = { service.getEventLogs(eventId) },
+            mapper = { it.data }
         )
     }
 }

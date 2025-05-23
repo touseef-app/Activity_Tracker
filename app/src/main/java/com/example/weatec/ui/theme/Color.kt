@@ -46,3 +46,6 @@ val PurpleText = Color(0xFF7367F0)
 val PurpleBg = Color(0x337367F0)
 val GreyText = Color(0xFFa8aaae)
 val GreyBg = Color(0x61CCCCCC)
+
+
+val ErrorColor = Color(0xFFE12632)

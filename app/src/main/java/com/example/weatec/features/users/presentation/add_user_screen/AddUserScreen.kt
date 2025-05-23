@@ -56,18 +56,29 @@ fun AddUserScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            item { }
-
             item {
-                PersonalInformation(viewModel.personalInfoViewModel)
+//                PersonalInformation(viewModel.personalInfoViewModel)
             }
 
             item {
-                LoginInformation(viewModel.loginInfoViewModel)
+                PersonalInformation(
+                    viewModel.personalInfoViewModel,
+                    onSubmit = { /*viewModel.submit()*/ },
+                )
             }
 
             item {
-                OtherInformation(viewModel.otherInfoViewModel)
+                LoginInformation(
+                    viewModel.loginInfoViewModel,
+                    onSubmit = {},
+                    )
+            }
+
+            item {
+                OtherInformation(
+                    viewModel.otherInfoViewModel,
+                    onSubmit = {},
+                )
             }
 
             item {

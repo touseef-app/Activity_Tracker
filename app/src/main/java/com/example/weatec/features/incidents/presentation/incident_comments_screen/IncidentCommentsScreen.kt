@@ -57,6 +57,7 @@ import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun IncidentCommentsScreen(
+    openedFromDashboard: Boolean,
     viewModel: IncidentCommentsViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {}
 ) {
@@ -132,51 +133,53 @@ fun IncidentCommentsScreen(
             item {}
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(
-                    elevation = 12.dp,
-                    clip = false
-                )
-                .background(MaterialTheme.colorScheme.surface)
-        ) {
-            Row(
+        if (!openedFromDashboard){
+            Box(
                 modifier = Modifier
-                    .padding(
-                        dimensionResource(R.dimen.padding_screens)
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 12.dp,
+                        clip = false
+                    )
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
-                FormTextField(
-                    value = comment,
-                    onValueChange = { comment = it},
-                    placeholder = "Add Comment",
-                    modifier = Modifier.weight(1f),
-                )
-
-                Button(
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    contentPadding = PaddingValues(vertical = 0.dp),
-                    onClick = {
-
-                    }
+                Row(
+                    modifier = Modifier
+                        .padding(
+                            dimensionResource(R.dimen.padding_screens)
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Default.Send,
-                            contentDescription = null,
-                            modifier = Modifier.rotate(-40f)
-                        )
-                        Text("send")
-                    }
-                }
+                    FormTextField(
+                        value = comment,
+                        onValueChange = { comment = it },
+                        placeholder = "Add Comment",
+                        modifier = Modifier.weight(1f),
+                    )
 
+                    Button(
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        contentPadding = PaddingValues(vertical = 0.dp),
+                        onClick = {
+
+                        }
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Default.Send,
+                                contentDescription = null,
+                                modifier = Modifier.rotate(-40f)
+                            )
+                            Text("send")
+                        }
+                    }
+
+                }
             }
         }
     }
@@ -237,6 +240,7 @@ fun CommentCard(commentData: CommentData) {
 private fun GreetingPreview() {
     WeatecTheme {
         IncidentCommentsScreen(
+            false,
             onBackClick = {})
     }
 }

@@ -63,7 +63,6 @@ import nl.qrfit.qrfit.composeViews.Loader
 @Composable
 fun UsersListScreen(
     viewModel: UsersListViewModel = hiltViewModel(),
-    userNameToSearch: String,
     onFilterClick: () -> Unit,
     onAddClick: () -> Unit,
     onUserClick: (User) -> Unit
@@ -135,7 +134,7 @@ fun UsersListScreen(
         NavBar(
             stringResource(
                 id = R.string.users
-            ) + userNameToSearch,
+            ),
             leftIcon = painterResource(R.drawable.hamburger),
             onLeftClick = {
                 drawerController.open()
@@ -291,7 +290,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            UsersListScreen(userNameToSearch = "", onFilterClick =  {}, onAddClick =  {}, onUserClick = {})
+            UsersListScreen(onFilterClick =  {}, onAddClick =  {}, onUserClick = {})
         }
     }
 }

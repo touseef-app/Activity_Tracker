@@ -134,15 +134,15 @@ private fun UserProfile(viewModel: EditUserViewModel) {
         item {}
 
         item {
-            PersonalInformation(viewModel.personalInfoViewModel)
+//            PersonalInformation(viewModel.personalInfoViewModel)
         }
 
         item {
-            LoginInformation(viewModel.loginInfoViewModel)
+//            LoginInformation(viewModel.loginInfoViewModel)
         }
 
         item {
-            OtherInformation(viewModel.otherInfoViewModel)
+//            OtherInformation(viewModel.otherInfoViewModel)
         }
 
         item {

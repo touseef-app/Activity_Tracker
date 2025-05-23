@@ -20,11 +20,6 @@ fun NavGraphBuilder.authNavGraph(
     navigation<AuthNav>(startDestination = LoginScreen) {
         composable<LoginScreen> {
             LoginScreen(
-                navigateToDashboard = {
-                    navController.navigate(TabsNav) {
-                        popUpTo(Splash)
-                    }
-                },
                 navigateToForgotPasswordScreen = {
                     navController.navigate(ForgotPassword)
                 }

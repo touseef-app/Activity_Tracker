@@ -10,8 +10,11 @@ import com.example.weatec.features.dashboard.domain.use_case.GetOpenIncidentsUse
 import com.example.weatec.features.users.data.UsersRepositoryImpl
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.domain.repository.UsersRepository
+import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
+import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import com.example.weatec.features.users.domain.use_case.GetUsersUseCase
+import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -52,6 +55,21 @@ object UsersModule {
     @Provides
     fun provideGetRolesUseCase(usersRepository: UsersRepository): GetRolesUseCase {
         return GetRolesUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetAllStatesUseCase(usersRepository: UsersRepository): GetAllStatesUseCase {
+        return GetAllStatesUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetGroupFilterUseCase(usersRepository: UsersRepository): GetGroupFilterUseCase {
+        return GetGroupFilterUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetWmrcGroupUseCase(usersRepository: UsersRepository): GetWmrcGroupUseCase {
+        return GetWmrcGroupUseCase(usersRepository = usersRepository)
     }
 
 }

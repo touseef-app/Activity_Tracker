@@ -1,18 +1,16 @@
 package com.example.weatec.core.presentation
 
-import android.R.attr.enabled
-import android.R.attr.singleLine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.ui.theme.ErrorColor
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -73,6 +74,7 @@ fun AppTextField(
     backgroundColor: Color = MaterialTheme.colorScheme.background,
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
+    errorMessage: String? = null,
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -106,7 +108,11 @@ fun AppTextField(
                 .background(backgroundColor, shape = cornerShape)
                 .border(
                     1.dp,
-                    color = if (isFocused) MaterialTheme.colorScheme.primary else borderColor,
+                    color = when {
+                        errorMessage != null -> ErrorColor
+                        isFocused -> MaterialTheme.colorScheme.primary
+                        else -> borderColor
+                    },
                     cornerShape
                 ),
             verticalAlignment = Alignment.CenterVertically,
@@ -173,11 +179,31 @@ fun AppTextField(
                 singleLine = !multiLine,
                 visualTransformation = visualTransformation,
             )
-            if (trailingIcon != null) {
+            trailingIcon?.let { it() } ?: isPassword.takeIf { it }?.let {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(
+                        painter = if (passwordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility),
+                        contentDescription = null
+                    )
+                }
+            } ?: run {
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+
+            /*if (trailingIcon != null) {
                 trailingIcon()
             } else {
                 Spacer(modifier = Modifier.width(10.dp))
-            }
+            }*/
+        }
+        if (!errorMessage.isNullOrEmpty()) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 12.sp,
+                fontFamily = primaryFontFamily,
+//                modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_2))
+            )
         }
     }
 }

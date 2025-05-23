@@ -44,7 +44,7 @@ fun NavGraphBuilder.usersTabNavGraph(
 
             UsersListScreen(viewModel, onFilterClick = {
                 navController.navigate(UsersFilter)
-            }, userNameToSearch = args.fromDashboard, onAddClick = {
+            }, onAddClick = {
                 rootController.navigate(AddUser)
             }, onUserClick = { user ->
                 rootController.navigate(EditUser)

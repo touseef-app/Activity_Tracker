@@ -19,6 +19,7 @@ import com.example.weatec.features.incidents.presentation.incident_logs_screen.I
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.example.weatec.features.usage_record.navigation.UsageRecordDetails
+import com.example.weatec.features.users.navigation.UsersList
 
 fun NavGraphBuilder.incidentsTabNavGraph(
     rootController: NavHostController, navController: NavHostController
@@ -77,7 +78,7 @@ fun NavGraphBuilder.incidentsNavGraph(
             }, onIncidentLogsClick = {
                 navController.navigate(IncidentLogs)
             }, onIncidentCommentsClick = {
-                navController.navigate(IncidentComments)
+                navController.navigate(IncidentComments(false))
             }, onEventLogsClick = {
                 navController.navigate(EventLogs)
             }, onEventClick = {
@@ -93,7 +94,10 @@ fun NavGraphBuilder.incidentsNavGraph(
         }
 
         composable<IncidentComments> { backStackEntry ->
+            val args = backStackEntry.toRoute<IncidentComments>()
+
             IncidentCommentsScreen(
+                openedFromDashboard = args.openedFromDashboard,
                 onBackClick = {
                     navController.popBackStack()
                 })

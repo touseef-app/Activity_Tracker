@@ -40,7 +40,7 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                 onOpenIncidentsClick = {
                 rootController.navigate(OpenIncidents)
             }, onViewCommentsClick = {
-                rootController.navigate(IncidentComments)
+                rootController.navigate(IncidentComments(true))
             })
         }
     }

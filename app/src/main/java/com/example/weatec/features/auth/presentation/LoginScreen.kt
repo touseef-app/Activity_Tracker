@@ -41,7 +41,6 @@ import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
-import com.example.weatec.core.presentation.CustomAlertDialog
 
 @Composable
 fun LoginScreen(
@@ -65,11 +64,6 @@ fun LoginScreen(
                 is LoginUiEvent.LoadingState -> {
                     showLoader.value = true
                 }
-                is LoginUiEvent.ShowValidationDialog -> {
-                    showLoader.value = false
-                    loginValidationMessage.value = event.validationMessage
-                    showLoginValidationDialog.value = true
-                }
                 is LoginUiEvent.ShowError -> {
                     showLoader.value = false
                     loginValidationMessage.value = event.errorMessage
@@ -77,7 +71,6 @@ fun LoginScreen(
                 }
                 LoginUiEvent.LoggedInSuccessfully -> {
                     showLoader.value = false
-//                    navigateToDashboard.invoke()
                 }
                 LoginUiEvent.Idle -> Unit
             }
@@ -88,15 +81,16 @@ fun LoginScreen(
         ProgressDialog()
     }
 
-    if (showLoginValidationDialog.value) {
-        val title = stringResource(id = R.string.login_failed)
-        CustomAlertDialog(
-            title = title,
-            message = loginValidationMessage.value,
-        ) {
-            showLoginValidationDialog.value = false
-        }
-    }
+//    if (showLoginValidationDialog.value) {
+//        val title = stringResource(id = R.string.login_failed)
+//        ValidationDialog(
+//            showAlertDialog = showLoginValidationDialog,
+//            title = title,
+//            message = loginValidationMessage.value,
+//        ) {
+//            showLoginValidationDialog.value = false
+//        }
+//    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -157,11 +151,7 @@ fun LoginScreen(
 
                 TonalButton(
                     onClick = {
-                        viewModel.signInUser(
-                            context = context,
-                            userName = viewModel.userName.value,
-                            pass = password.value
-                        )
+                        viewModel.signInUser()
 //                        navigateToDashboard.invoke()
 //                        mainViewModel.logOutUser()
                               },

@@ -8,6 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -15,17 +21,43 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
 import androidx.compose.ui.text.TextStyle
+import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.presentation.TextFieldWithValidation
 
 @Composable
-fun LoginInformation(viewModel: LoginInformationViewModel) {
+fun LoginInformation(
+    viewModel: LoginInformationViewModel,
+    onSubmit: () -> Unit
+) {
+    val isSubmitted = remember { mutableStateOf(false) }
+    val showUserTypesListLoading = remember { mutableStateOf(false) }
+    val userTypesListState by viewModel.userTypesListState.collectAsState()
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { userTypesListState.dataState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        showUserTypesListLoading.value = true
+                    }
+                    is DataState.Success -> {
+                        showUserTypesListLoading.value = false
+                    }
+                    is DataState.Error -> {
+                        showUserTypesListLoading.value = false
+                    }
+                }
+            }
+    }
+
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -43,14 +75,18 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
                 )
             )
 
-            FormTextField(
-                value = viewModel.userName.value,
-                onValueChange = { viewModel.userName.value = it },
+            TextFieldWithValidation(
+                value = viewModel.loginInfo.userName,
+                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(userName = it) },
                 label = stringResource(R.string.user_name),
+                validationRule = { viewModel.requiredFieldValidation(it)},
+                isFormSubmit = isSubmitted.value,
             )
-            FormTextField(
-                value = viewModel.password.value,
-                onValueChange = { viewModel.password.value = it },
+            TextFieldWithValidation(
+                value = viewModel.loginInfo.password,
+                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(password = it) },
+                validationRule = { viewModel.requiredFieldValidation(it)},
+                isFormSubmit = isSubmitted.value,
                 label = stringResource(R.string.password),
                 isPassword = true
             )
@@ -72,25 +108,29 @@ fun LoginInformation(viewModel: LoginInformationViewModel) {
                 }
             }
 
-            FormTextField(
-                value = viewModel.confirmPassword.value,
-                onValueChange = { viewModel.confirmPassword.value = it },
+            TextFieldWithValidation(
+                value = viewModel.loginInfo.confirmPassword,
+                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(confirmPassword = it) },
+                validationRule = { viewModel.confirmPasswordValidation(it, viewModel.loginInfo.password)},
+                isFormSubmit = isSubmitted.value,
                 label = stringResource(R.string.confirm_password),
                 isPassword = true
             )
 
-            val userTypes = UserType.entries.map { it.name }
-            FormDropdown(
-                userTypes,
-                selectedOption = viewModel.userType.value,
-                onOptionSelected = { viewModel.userType.value = it },
-                getLabel = { it },
-                label = stringResource(R.string.user_type),
+            FormDropdown<Role>(
+                userTypesListState.userTypesList,
+                selectedOption = viewModel.loginInfo.userType,
+                onOptionSelected = { viewModel.loginInfo = viewModel.loginInfo.copy(userType = it) },
+                getLabel = { it.name ?: "" },
+                label = stringResource(R.string.state),
+                isLoading = showUserTypesListLoading.value
             )
 
-            FormTextField(
-                value = "",
-                onValueChange = { },
+            TextFieldWithValidation(
+                value = viewModel.loginInfo.loginMonthLoginHistory,
+                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(loginMonthLoginHistory = it) },
+                validationRule = { viewModel.requiredFieldValidation(it)},
+                isFormSubmit = isSubmitted.value,
                 label = stringResource(R.string.logins_last_30_days),
                 isEnabled = false
             )

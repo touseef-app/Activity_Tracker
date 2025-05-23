@@ -5,10 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -17,15 +22,59 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.presentation.TextFieldWithValidation
+import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun OtherInformation(viewModel: OtherInformationViewModel) {
+fun OtherInformation(
+    viewModel: OtherInformationViewModel,
+    onSubmit: () -> Unit
+) {
+    val isSubmitted = remember { mutableStateOf(false) }
+    val showCongregationGroupsLoading = remember { mutableStateOf(false) }
+    val showWmrcListLoading = remember { mutableStateOf(false) }
+    val userOtherInfoState by viewModel.otherInfoState.collectAsState()
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { userOtherInfoState.congregationGroupsState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        showCongregationGroupsLoading.value = true
+                    }
+                    is DataState.Success -> {
+                        showCongregationGroupsLoading.value = false
+                    }
+                    is DataState.Error -> {
+                        showCongregationGroupsLoading.value = false
+                    }
+                }
+            }
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { userOtherInfoState.wmrcGroupState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        showWmrcListLoading.value = true
+                    }
+                    is DataState.Success -> {
+                        showWmrcListLoading.value = false
+                    }
+                    is DataState.Error -> {
+                        showWmrcListLoading.value = false
+                    }
+                }
+            }
+    }
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -45,47 +94,64 @@ fun OtherInformation(viewModel: OtherInformationViewModel) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FormDropdown(
-                    listOf("asd"),
-                    selectedOption = viewModel.congregation.value,
-                    onOptionSelected = { viewModel.congregation.value = it },
-                    getLabel = { it },
+                FormDropdown<GroupFilterData>(
+                    userOtherInfoState.congregationGroupsList,
+                    selectedOption = viewModel.otherInfo.congregationGroup,
+                    onOptionSelected =
+                        {
+                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = it)
+                            viewModel.getWmrcGroupList(it.groupId ?: 0)
+                        },
+                    getLabel = { it.name ?: "" },
                     label = stringResource(R.string.congregation),
+                    isLoading = showCongregationGroupsLoading.value,
+                    showClearButton = true,
+                    onClearDropDown =
+                        {
+                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = GroupFilterData(), wmrcGroup = null)
+                            viewModel.getWmrcGroupList(-1)
+                        },
                     modifier = Modifier.weight(1f)
                 )
                 FormDropdown(
-                    listOf("Asd"),
-                    selectedOption = viewModel.wmrcGroup.value,
-                    onOptionSelected = { viewModel.wmrcGroup.value = it },
-                    getLabel = { it },
+                    userOtherInfoState.wmrcGroupsList,
+                    selectedOption = viewModel.otherInfo.wmrcGroup,
+                    onOptionSelected = { viewModel.otherInfo = viewModel.otherInfo.copy(wmrcGroup = it) },
+                    getLabel = { it.type ?: "" },
                     label = stringResource(R.string.wmrc_group),
+                    isLoading = showWmrcListLoading.value,
                     modifier = Modifier.weight(1f)
                 )
             }
 
             FormDropdown(
-                listOf("asd"),
-                selectedOption = viewModel.tempDivisionAccess.value,
-                onOptionSelected = { viewModel.tempDivisionAccess.value = it },
-                getLabel = { it },
+                userOtherInfoState.congregationGroupsList,
+                selectedOption = viewModel.otherInfo.temporaryDivisionAccess,
+                onOptionSelected = { viewModel.otherInfo = viewModel.otherInfo.copy(temporaryDivisionAccess = it) },
+                getLabel = { it.name ?: "" },
+                isLoading = showCongregationGroupsLoading.value,
                 label = stringResource(R.string.temp_division_access),
             )
 
-            FormTextField(
-                value = viewModel.billableDevicesCount.value,
-                onValueChange = { viewModel.billableDevicesCount.value = it },
+            TextFieldWithValidation(
+                value = viewModel.otherInfo.billableDevice,
+                onValueChange = { viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = it) },
+                validationRule = { viewModel.requiredFieldValidation(it)},
+                isFormSubmit = isSubmitted.value,
                 label = stringResource(R.string.billable_device),
             )
 
             AppCheckbox(
-                viewModel.autoDeviceBilling.value,
-                onCheckedChange = { viewModel.autoDeviceBilling.value = it },
+                viewModel.otherInfo.autoDeviceBilling,
+                onCheckedChange = { viewModel.otherInfo = viewModel.otherInfo.copy(autoDeviceBilling = it) },
                 "Auto Device Billing"
             )
 
-            FormTextField(
-                value = viewModel.note.value,
-                onValueChange = { viewModel.note.value = it },
+            TextFieldWithValidation(
+                value = viewModel.otherInfo.note,
+                onValueChange = { viewModel.otherInfo = viewModel.otherInfo.copy(note = it) },
+                validationRule = { null },
+                isFormSubmit = isSubmitted.value,
                 label = stringResource(R.string.note),
             )
 

@@ -12,6 +12,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object IncidentLogs
 
-@Serializable object IncidentComments
+@Serializable
+data class IncidentComments(val openedFromDashboard: Boolean = false)
 
 @Serializable object EventLogs

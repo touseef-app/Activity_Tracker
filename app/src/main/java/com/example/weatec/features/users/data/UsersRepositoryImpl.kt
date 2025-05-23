@@ -6,7 +6,11 @@ import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.users.data.api.GetUsersRequest
+import com.example.weatec.features.users.data.api.GroupFilterData
+import com.example.weatec.features.users.data.api.GroupFilterRequest
+import com.example.weatec.features.users.data.api.StateData
 import com.example.weatec.features.users.data.api.UsersService
+import com.example.weatec.features.users.data.api.WmrcGroupData
 import com.example.weatec.features.users.domain.repository.UsersRepository
 
 class UsersRepositoryImpl(
@@ -28,6 +32,27 @@ class UsersRepositoryImpl(
             mapper = {
                 it.data
             })
+    }
+
+    override suspend fun getAllStates(): Result<List<StateData>> {
+        return getResult(
+            apiCall = { usersService.getAllStates() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getGroupsFilter(body: GroupFilterRequest): Result<List<GroupFilterData>> {
+        return getResult(
+            apiCall = {usersService.getGroupsFilter(body)},
+            mapper = {it.data}
+        )
+    }
+
+    override suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>> {
+        return getResult(
+            apiCall = {usersService.getWmrcGroup(id)},
+            mapper = {it.data}
+        )
     }
 
 }

@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun LoginScreen(
-    navigateToDashboard: () -> Unit,
     navigateToForgotPasswordScreen: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel(),
 //    mainViewModel: MainViewModel = hiltViewModel(),
@@ -192,6 +191,6 @@ fun LoginScreen(
 @Composable
 private fun LoginScreenPreview() {
     WeatecTheme {
-        LoginScreen({}, {})
+        LoginScreen({})
     }
 }

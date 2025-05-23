@@ -31,6 +31,7 @@ fun DevicesFilterScreen(
     viewModel: DevicesFilterViewModel = hiltViewModel(),
     filters: DeviceListFilters,
     onActionClick: (DeviceListFilters) -> Unit,
+    onResetFiltersClick: () -> Unit,
     onCloseClick: () -> Unit
 ) {
 
@@ -51,6 +52,8 @@ fun DevicesFilterScreen(
                     assignment.value
                 )
             )
+        }, secondaryButtonTitle = "Reset", onSecondaryClick = {
+            onResetFiltersClick()
         }, onCloseClick = onCloseClick
     ) {
         Column(
@@ -69,35 +72,35 @@ fun DevicesFilterScreen(
                 getLabel = { it.label },
                 label = stringResource(R.string.device_source) + ":",
                 placeholder = if (source.value == null) "Select..." else "",
-                showClearButton = source.value != null ,
-                onClearDropDown = { source.value = null},
+                showClearButton = source.value != null,
+                onClearDropDown = { source.value = null },
             )
 //            Row(
 //                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
 //            ) {
-                FormDropdown<DropdownItem>(
-                    modifier = Modifier,//.weight(1f),
-                    options = filtersState.platformsList,
-                    selectedOption = platform.value,
-                    onOptionSelected = { platform.value = it },
-                    getLabel = { it.label },
-                    label = stringResource(R.string.device_platform) + ":",
-                    placeholder = if (platform.value == null) "Select..." else "",
-                    showClearButton = platform.value != null ,
-                    onClearDropDown = { platform.value = null},
-                )
+            FormDropdown<DropdownItem>(
+                modifier = Modifier,//.weight(1f),
+                options = filtersState.platformsList,
+                selectedOption = platform.value,
+                onOptionSelected = { platform.value = it },
+                getLabel = { it.label },
+                label = stringResource(R.string.device_platform) + ":",
+                placeholder = if (platform.value == null) "Select..." else "",
+                showClearButton = platform.value != null,
+                onClearDropDown = { platform.value = null },
+            )
 
-                FormDropdown<DropdownItem>(
-                    modifier = Modifier,//.weight(1f),
-                    options = filtersState.deviceAssignments,
-                    selectedOption = assignment.value,
-                    onOptionSelected = { assignment.value = it },
-                    getLabel = { it.label },
-                    label = stringResource(R.string.device_assignment) + ":",
-                    placeholder = if (assignment.value == null) "Select..." else "",
-                    showClearButton = assignment.value != null ,
-                    onClearDropDown = { assignment.value = null},
-                )
+            FormDropdown<DropdownItem>(
+                modifier = Modifier,//.weight(1f),
+                options = filtersState.deviceAssignments,
+                selectedOption = assignment.value,
+                onOptionSelected = { assignment.value = it },
+                getLabel = { it.label },
+                label = stringResource(R.string.device_assignment) + ":",
+                placeholder = if (assignment.value == null) "Select..." else "",
+                showClearButton = assignment.value != null,
+                onClearDropDown = { assignment.value = null },
+            )
 //            }
         }
     }
@@ -111,6 +114,7 @@ private fun NavBarPreview() {
         DevicesFilterScreen(
             filters = DeviceListFilters(),
             onActionClick = {},
+            onResetFiltersClick = {},
             onCloseClick = {})
     }
 }

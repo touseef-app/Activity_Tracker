@@ -1,14 +1,17 @@
 package com.example.weatec.features.devices.data.api
 
 import com.example.weatec.core.data.api.ApiResponse
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceType
 import com.example.weatec.features.devices.data.DropdownItem
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 
@@ -37,6 +40,18 @@ interface DeviceService {
     @GET(EndPoint.GET_USER_DEVICES)
     suspend fun getUserDevices(@Path("user_id") userId: Int): Response<ApiResponse<List<GetUserDevicesResponse>>>
 
+    @POST(EndPoint.UPDATE_DEVICE_DETAILS)
+    suspend fun updateDeviceDetails(
+        @Path("device_id") deviceId: Int,
+        @Body body: UpdateDeviceDetailsRequest
+    ): Response<ApiResponse<NoData>>
+
+    @PUT(EndPoint.UNASSIGN_DEVICE)
+    suspend fun unAssignDevice(@Path("device_id") deviceId: Int): Response<ApiResponse<NoData>>
+
+    @DELETE(EndPoint.DELETE_DEVICE)
+    suspend fun deleteDevice(@Path("device_id") deviceId: Int): Response<ApiResponse<NoData>>
+
     companion object EndPoint {
         const val GET_FILTERED_DEVICES = "devices/filter"
         const val GET_DEVICE_SOURCES = "devices/get_device_sources"
@@ -46,6 +61,9 @@ interface DeviceService {
         const val GET_ALL_DEVICES =
             "devices?user_id=IS_NULL&pagination=false&select=devices.device_id,devices.name_tx"
         const val GET_USER_DEVICES =
-            "users/get_user_devices/{user_id}?activ_yn=Y&pagination=false&select=devices.device_id,devices.name_tx"
+            "users/get_user_devices/{user_id}?activ_yn=Y&pagination=false"//&select=devices.device_id,devices.name_tx"
+        const val UPDATE_DEVICE_DETAILS = "devices/{device_id}"
+        const val UNASSIGN_DEVICE = "devices/unassign_device/{device_id}"
+        const val DELETE_DEVICE = "devices/unassign_device/{device_id}"
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
 import com.example.weatec.features.devices.data.DeviceRepositoryImpl
 import com.example.weatec.features.devices.data.api.DeviceService
+import com.example.weatec.features.devices.domain.use_case.DeleteDeviceUseCase
 import com.example.weatec.features.devices.domain.use_case.GetAllDevicesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceDetailsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
@@ -11,6 +12,8 @@ import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCa
 import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetFilteredDevicesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetUserDevicesUseCase
+import com.example.weatec.features.devices.domain.use_case.UnAssignDeviceUseCase
+import com.example.weatec.features.devices.domain.use_case.UpdateDeviceUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -81,6 +84,24 @@ object DeviceModule {
     @Singleton
     fun provideGetAllDevicesUseCase(deviceRepository: DeviceRepository): GetAllDevicesUseCase {
         return GetAllDevicesUseCase(deviceRepository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUpdateDeviceUseCase(deviceRepository: DeviceRepository): UpdateDeviceUseCase {
+        return UpdateDeviceUseCase(deviceRepository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUnAssignDeviceUseCase(deviceRepository: DeviceRepository): UnAssignDeviceUseCase {
+        return UnAssignDeviceUseCase(deviceRepository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDeleteDeviceUseCase(deviceRepository: DeviceRepository): DeleteDeviceUseCase {
+        return DeleteDeviceUseCase(deviceRepository)
     }
 
 }

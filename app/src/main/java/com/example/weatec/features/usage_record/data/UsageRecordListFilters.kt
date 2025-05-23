@@ -16,7 +16,7 @@ data class UsageRecordListFilters(
     val device: Device? = null,
     val source: DropdownItem? = null,
     val type: DropdownItem? = null,
-    val startDate: String = getDateDaysAgo(7, UsageRecordListFilters.DATE_FORMAT),
+    val startDate: String = getDateDaysAgo(14, UsageRecordListFilters.DATE_FORMAT),
     val endDate: String = getCurrentDate(UsageRecordListFilters.DATE_FORMAT),
 ) {
     fun appliedFiltersCount():Int  {

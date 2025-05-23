@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object UsageRecordGraph
 
-@Serializable object UsageRecordList
+@Serializable data class UsageRecordList(val filterDeviceName: String? = null, val filterDeviceId: Int? = null)
 
 @Serializable object UsageRecordFilter
 

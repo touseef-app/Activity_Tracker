@@ -1,6 +1,8 @@
 package com.example.weatec.core.data
 
-sealed class DefaultUiEvent {
+interface UiEvent
+
+sealed class DefaultUiEvent: UiEvent {
     data object Loading : DefaultUiEvent()
     data object Success : DefaultUiEvent()
     data class Error(val message: String) : DefaultUiEvent()

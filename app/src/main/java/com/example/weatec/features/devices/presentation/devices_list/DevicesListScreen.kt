@@ -57,12 +57,6 @@ import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
 import com.example.weatec.features.drawer.DrawerController
 import com.example.weatec.features.drawer.LocalDrawerController
-import com.example.weatec.features.usage_record.data.UsageRecordListFilters
-import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterViewModel
-import com.example.weatec.ui.theme.GreenBg
-import com.example.weatec.ui.theme.GreenText
-import com.example.weatec.ui.theme.OrangeBg
-import com.example.weatec.ui.theme.OrangeText
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
@@ -265,7 +259,7 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.type ?: "N/A",
+                    text = device.deviceTypeName ?: "N/A",
                     icon = painterResource(R.drawable.ic_device_type),
                 )
             }

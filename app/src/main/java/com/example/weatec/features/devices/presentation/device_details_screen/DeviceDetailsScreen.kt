@@ -4,6 +4,8 @@ import android.R.attr.value
 import android.text.TextUtils.isEmpty
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -23,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +41,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,12 +49,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.data.UiEvent
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.AppSwitch
+import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.ColorType
+import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
@@ -57,6 +65,7 @@ import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.IconAndTextRow
 //import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
@@ -67,13 +76,20 @@ import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
 
+data object DeviceDeleted : UiEvent
+data class SuccessWithMessage(val message: String) : UiEvent
+
 @Composable
 fun DeviceDetailsScreen(
     viewModel: DeviceDetailsScreenViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
+    onGoToUsageClick: (Device) -> Unit = {},
+    onDeleteDevice: (Device) -> Unit = {}
 ) {
     val context = LocalContext.current
     var showLoader by remember { mutableStateOf(false) }
+    var showUnAssignDialog = remember { mutableStateOf(false) }
+    var showDeleteDialog = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -87,6 +103,15 @@ fun DeviceDetailsScreen(
                 is DefaultUiEvent.Error -> {
                     showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                }
+
+                is SuccessWithMessage -> {
+                    showLoader = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                }
+
+                is DeviceDeleted -> {
+                    onDeleteDevice(viewModel.device.value)
                 }
             }
         }
@@ -102,7 +127,7 @@ fun DeviceDetailsScreen(
         NavBar(stringResource(id = R.string.device_details), onLeftClick = {
             onBackClick()
         }, rightView = {
-            if (!showLoader) {
+            if (viewModel.device.value.deviceId != null) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -122,15 +147,7 @@ fun DeviceDetailsScreen(
                 }
             }
         })
-
-        if (showLoader) {
-            Box(
-                modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
-            ) {
-                Loader()
-            }
-        }
-        if (!showLoader && viewModel.device.value.deviceId != null) {
+        if (viewModel.device.value.deviceId != null) {
 
             LazyColumn(
                 modifier = Modifier
@@ -237,7 +254,9 @@ fun DeviceDetailsScreen(
                 item {
                     AppOutlinedFilledButton(
                         modifier = Modifier.fillMaxWidth(), text = "Go to Usage"
-                    ) { }
+                    ) {
+                        onGoToUsageClick(viewModel.device.value)
+                    }
                 }
 
                 item {
@@ -259,7 +278,7 @@ fun DeviceDetailsScreen(
                                 contentColor = MaterialTheme.colorScheme.error,
                                 containerColor = Color.Transparent,
                             )
-                        ) { }
+                        ) { showUnAssignDialog.value = true }
                         AppOutlinedFilledButton(
                             modifier = Modifier.weight(1f),
                             text = stringResource(R.string.delete),
@@ -274,14 +293,16 @@ fun DeviceDetailsScreen(
                                 contentColor = MaterialTheme.colorScheme.error,
                                 containerColor = Color.Transparent,
                             )
-                        ) { }
+                        ) { showDeleteDialog.value = true }
                     }
                 }
 
                 item {
                     AppFilledButton(
                         modifier = Modifier.fillMaxWidth(), text = stringResource(R.string.save)
-                    ) { }
+                    ) {
+                        viewModel.updateDevice()
+                    }
                 }
 
                 item {}
@@ -289,6 +310,53 @@ fun DeviceDetailsScreen(
             }
 
         }
+    }
+
+    if (showLoader) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(
+                    onClick = {}, indication = null,
+                    interactionSource = remember { MutableInteractionSource() }),
+            contentAlignment = Alignment.Center
+        ) {
+            Loader()
+        }
+    }
+
+    if (showUnAssignDialog.value) {
+        CustomAlertDialog(
+            title = "Are you sure?",
+            message = "You won't be able to revert this!",
+            actionTitle = "Unassign",
+            cancelTitle = "Cancel",
+            actionColor = MaterialTheme.colorScheme.error,
+            onAction = {
+                showUnAssignDialog.value = false
+                viewModel.unAssignDevice()
+            },
+            onCancel = {
+                showUnAssignDialog.value = false
+            }
+        )
+    }
+
+    if (showDeleteDialog.value) {
+        CustomAlertDialog(
+            title = "Are you sure?",
+            message = "You won't be able to revert this!",
+            actionTitle = "Delete",
+            cancelTitle = "Cancel",
+            actionColor = MaterialTheme.colorScheme.error,
+            onAction = {
+                showDeleteDialog.value = false
+                viewModel.deleteDevice()
+            },
+            onCancel = {
+                showDeleteDialog.value = false
+            }
+        )
     }
 
 }
@@ -436,7 +504,7 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
                 selectedOption = viewModel.deviceType.value,
                 onOptionSelected = { viewModel.deviceType.value = it },
                 getLabel = { it.name ?: "" },
-                label = stringResource(R.string.device_platform) + ":",
+                label = stringResource(R.string.device_type) + ":",
                 placeholder = if (viewModel.deviceType.value == null) "Select..." else "",
                 showClearButton = viewModel.deviceType.value != null,
                 onClearDropDown = { viewModel.deviceType.value = null },
@@ -444,7 +512,7 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
 
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = viewModel.mdmDeviceId.value,
+                value = viewModel.mdmDeviceId.value ?: "",
                 onValueChange = { viewModel.mdmDeviceId.value = it },
                 label = stringResource(R.string.mdm_device_id) + ":",
             )
@@ -455,16 +523,22 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
         ) {
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = viewModel.alarmThreshould.value,
-                onValueChange = { viewModel.alarmThreshould.value = it },
+                value = viewModel.alarmThreshould.value ?: "",
+                onValueChange = {
+                    viewModel.alarmThreshould.value = if (it.isEmpty()) null else it
+                },
                 label = stringResource(R.string.alarm_threshould) + ":",
+                keyboardType = KeyboardType.Number
             )
 
             FormTextField(
                 modifier = Modifier.weight(1f),
-                value = viewModel.prevAlarmThreshould.value,
-                onValueChange = { viewModel.prevAlarmThreshould.value = it },
+                value = viewModel.prevAlarmThreshould.value ?: "",
+                onValueChange = {
+                    viewModel.prevAlarmThreshould.value = if (it.isEmpty()) null else it
+                },
                 label = stringResource(R.string.previous_alarm_threshould) + ":",
+                keyboardType = KeyboardType.Number
             )
         }
 

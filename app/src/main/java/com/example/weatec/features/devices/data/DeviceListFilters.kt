@@ -4,7 +4,8 @@ data class DeviceListFilters(
     var deviceName: String? = null,
     var deviceSource: DropdownItem? = null,
     var devicePlatform: DropdownItem? = null,
-    var deviceAssignment: DropdownItem? = null
+    var deviceAssignment: DropdownItem? = null,
+    var deviceStatus: String? = null,
 ) {
     fun appliedFiltersCount():Int  {
         val list = listOf(deviceName,deviceSource,devicePlatform,deviceAssignment)

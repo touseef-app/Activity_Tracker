@@ -50,15 +50,15 @@ import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
-fun BottomTabsNavigation(rootController: NavHostController) {
-    val navController = rememberNavController()
+fun BottomTabsNavigation(tabsNavController: NavHostController, rootController: NavHostController) {
+
 
     val layoutDirection = LocalLayoutDirection.current
     val insets = WindowInsets.navigationBars.asPaddingValues()
     Scaffold(
         modifier = Modifier.consumeWindowInsets(insets),
         bottomBar = {
-            BottomNavigationBar(navController)
+            BottomNavigationBar(tabsNavController)
         },
         content = { padding ->
             Box(
@@ -68,7 +68,7 @@ fun BottomTabsNavigation(rootController: NavHostController) {
                     .padding(bottom = padding.calculateBottomPadding())
 //                    .animateContentSize(animationSpec = tween(100))
             ) {
-                Navigation(rootController, navController)
+                Navigation(rootController, tabsNavController)
             }
         },
     )

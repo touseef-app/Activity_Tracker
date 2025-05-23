@@ -11,6 +11,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,7 +23,8 @@ fun SearchTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String = "",
-    color: Color = Color.White
+    color: Color = Color.White,
+    onActionClicked: () -> Unit = {},
 ) {
     AppTextField(
         value,
@@ -48,6 +50,8 @@ fun SearchTextField(
                 modifier = Modifier
                     .padding(start = 10.dp)
             )
-        }
+        },
+        keyboardAction = ImeAction.Search,
+        onActionClicked = onActionClicked
     )
 }

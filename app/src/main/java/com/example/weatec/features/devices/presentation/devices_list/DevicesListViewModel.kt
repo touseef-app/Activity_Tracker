@@ -52,7 +52,8 @@ class DevicesListViewModel @Inject constructor(
                     source = if (_selectedFilters.value?.deviceSource != null) _selectedFilters.value?.deviceSource?.value else null,
                     assignment = if (_selectedFilters.value?.deviceAssignment != null) _selectedFilters.value?.deviceAssignment?.value else null,
                     name = if (_selectedFilters.value?.deviceName != null) "like:" + _selectedFilters.value?.deviceName else null,
-                    currentPage = currentPage
+                    currentPage = currentPage,
+                    status = _selectedFilters.value?.deviceStatus
                 )
             ).onSuccess { result ->
                 _devices.value = _devices.value + (result.data ?: emptyList())
@@ -78,6 +79,10 @@ class DevicesListViewModel @Inject constructor(
             deviceAssignment = if (deviceAssignments.size > 1) deviceAssignments[1] else null
         )
         updateFilters(filters)
+    }
+
+    fun deviceDeleted(deviceId: Int) {
+        _devices.value = _devices.value.filterNot { it.deviceId == deviceId }
     }
 
     private fun resetList() {

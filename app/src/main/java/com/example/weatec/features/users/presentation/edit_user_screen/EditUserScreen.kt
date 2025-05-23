@@ -87,12 +87,8 @@ fun EditUserScreen(
                     TabInfo.UserProfile -> UserProfile(viewModel)
                     TabInfo.Contacts -> UserContactsScreen()
                     TabInfo.Devices -> UserDevicesList(
-                        listOf(
-                            Device.dummy(),
-                            Device.dummy(),
-                            Device.dummy()
-                        ),
-                        onAddDeviceToUserClick
+                        userId = 5,
+                        onAddClick =  onAddDeviceToUserClick
                     )
 
                     TabInfo.DirectoryLogins -> ChurchDirectoryLogins(

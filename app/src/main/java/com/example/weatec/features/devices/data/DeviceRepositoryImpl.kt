@@ -1,11 +1,13 @@
 package com.example.weatec.features.devices.data
 
 import android.content.Context
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
 import com.example.weatec.features.devices.data.api.DeviceService
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.features.devices.data.api.UpdateDeviceDetailsRequest
 
 
 class DeviceRepositoryImpl(
@@ -59,6 +61,27 @@ class DeviceRepositoryImpl(
     override suspend fun getAllDevices():Result<List<Device>> {
         return getResult(
             apiCall = { deviceService.getAllDevices() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateDeviceDetails(deviceId: Int, params: UpdateDeviceDetailsRequest):Result<NoData> {
+        return getResult(
+            apiCall = { deviceService.updateDeviceDetails(deviceId, params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun unAssignDevice(deviceId: Int): Result<NoData> {
+        return getResult(
+            apiCall = { deviceService.unAssignDevice(deviceId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun deleteDevice(deviceId: Int): Result<NoData> {
+        return getResult(
+            apiCall = { deviceService.deleteDevice(deviceId) },
             mapper = { it.data }
         )
     }

@@ -34,6 +34,7 @@ fun UsageRecordFilterScreen(
     viewModel: UsageRecordFilterViewModel = hiltViewModel(),
     filters: UsageRecordListFilters,
     onActionClick: (UsageRecordListFilters) -> Unit,
+    onResetFiltersClick: () -> Unit,
     onCloseClick: () -> Unit
 ) {
 
@@ -70,6 +71,8 @@ fun UsageRecordFilterScreen(
                     endDate = endDate
                 )
             )
+        }, secondaryButtonTitle = "Reset", onSecondaryClick = {
+            onResetFiltersClick()
         }, onCloseClick = onCloseClick
     ) {
         Column(
@@ -229,6 +232,8 @@ private fun UsageRecordFilterScreenPreview() {
         UsageRecordFilterScreen(
             filters = UsageRecordListFilters(),
             onActionClick = {},
-            onCloseClick = {})
+            onCloseClick = {},
+            onResetFiltersClick = {}
+        )
     }
 }

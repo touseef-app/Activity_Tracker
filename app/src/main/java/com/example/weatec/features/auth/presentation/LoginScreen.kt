@@ -41,7 +41,7 @@ import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.view.registration.presentation.components.ValidationDialog
+import com.example.weatec.core.presentation.CustomAlertDialog
 
 @Composable
 fun LoginScreen(
@@ -90,8 +90,7 @@ fun LoginScreen(
 
     if (showLoginValidationDialog.value) {
         val title = stringResource(id = R.string.login_failed)
-        ValidationDialog(
-            showAlertDialog = showLoginValidationDialog,
+        CustomAlertDialog(
             title = title,
             message = loginValidationMessage.value,
         ) {

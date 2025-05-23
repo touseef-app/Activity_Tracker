@@ -1,7 +1,8 @@
 package com.example.weatec.features.devices.data
 
+import android.util.Log.e
+import com.example.weatec.features.devices.data.api.UpdateDeviceDetailsRequest
 import com.google.gson.annotations.SerializedName
-import kotlinx.serialization.SerialName
 
 
 data class Device(
@@ -12,13 +13,16 @@ data class Device(
     @SerializedName("subscription_name_tx")
     val subscription: String? = null,
     @SerializedName("device_type_name_tx")
-    val type: String? = null,
-    @SerializedName("activ_yn")
-    val activeState: String? = null,
+    internal val _deviceTypeName: String? = null,
+    @SerializedName("device_type")
+    val deviceType: DeviceType? = null,
+    @SerializedName("activ_yn") internal val _activeState: String? = null,
     @SerializedName("type_tx")
     val source: String? = null,
     @SerializedName("platform_tx")
     val platform: String? = null,
+    @SerializedName("copy_platform_tx")
+    val copyPlatform: Int? = 0,
     @SerializedName("ever_accountable_version_tx")
     val eaVersion: String? = null,
     @SerializedName("os_version_tx")
@@ -45,19 +49,56 @@ data class Device(
     val totalEvents: String? = null,
     @SerializedName("total_incidents_nr")
     val totalIncidents: String? = null,
+    @SerializedName("total_events_delete_nr")
+    val totalEventsDelete: Int? = 0,
+    @SerializedName("total_incidents_delete_nr")
+    val totalIncidentsDelete: Int? = 0,
     @SerializedName("subscription_reminder")
-    private val _subscriptionReminder: Int? = null,
+    internal val _subscriptionReminder: Int? = null,
     @SerializedName("mdm_device_id")
     val mdmDeviceId: String? = null,
     @SerializedName("alarm_threshold_nr")
     val alarmThreshold: String? = null,
     @SerializedName("previous_alarm_threshold_nr")
-    val prevAlarmThreshold: String? = null,
+    val prevAlarmThreshold: Int? = null,
     @SerializedName("ignore_yn")
-    val _ignoreNotes: String? = null,
-) {
+    internal val _ignoreNotes: String? = null,
+    @SerializedName("inactive_by_ea_nr")
+    val inactiveByEaNr: Int? = 0,
+    @SerializedName("is_last_offline_usage_dt_updated")
+    val isLastOfflineUsageDateUpdated: Int? = 0,
+    @SerializedName("user_id")
+    val userId: Int? = null,
+    @SerializedName("mod_dt")
+    val modifiedDate: String? = null,
+    @SerializedName("creat_by")
+    val createdBy: Int? = null,
+    @SerializedName("mod_by")
+    val modifiedBy: Int? = null,
+    @SerializedName("external_user_id")
+    val externalUserId: String? = null,
+    @SerializedName("subscription")
+    val subscriptionField: Subscription? = null,
+    @SerializedName("category_type_nr")
+    val categoryType: Int? = null,
+    @SerializedName("last_offline_usage_dt")
+    val lastOfflineUsageDate: String? = null,
+    @SerializedName("device_serial_number")
+    val serialNumber: String? = null,
+    @SerializedName("subscription_tx")
+    val subscriptionTx: String? = null,
+    @SerializedName("device_reputation_nr")
+    val deviceReputation: Double? = null,
+
+    ) {
+    val deviceTypeName: String?
+        get() = deviceType?.name ?: _deviceTypeName
+
     val status: String
         get() = if (_status == "Y") "Online" else "Offline"
+
+    val activeState: String
+        get() = if (_activeState == "Y") "Active" else "InActive"
 
     val subscriptionReminder: Boolean
         get() = _subscriptionReminder == 1
@@ -71,8 +112,8 @@ data class Device(
                 name = "Name",
                 _status = "Y",
                 subscription = "Subscription",
-                type = "Phone",
-                activeState = "Active",
+                _deviceTypeName = "Phone",
+                _activeState = "Y",
                 platform = "Windows",
                 deviceId = 1,
                 notes = "Notes",
@@ -80,4 +121,23 @@ data class Device(
             )
         }
     }
+}
+
+fun Device.toUpdateRequest(): UpdateDeviceDetailsRequest {
+    return UpdateDeviceDetailsRequest(
+        deviceTx,
+        _activeState,
+        alarmThreshold,
+        _ignoreNotes,
+        totalEventsDelete,
+        totalIncidentsDelete,
+        _subscriptionReminder,
+        copyPlatform,
+        categoryType,
+        inactiveByEaNr,
+        isLastOfflineUsageDateUpdated,
+        prevAlarmThreshold,
+        mdmDeviceId,
+        notes
+    )
 }

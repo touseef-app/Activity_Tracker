@@ -2,20 +2,28 @@ package com.example.weatec.features.users.presentation.assign_contact_screen
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,17 +37,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.incidents.data.User
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.features.users.data.api.Contact
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun AssignContactScreen(
@@ -50,6 +60,47 @@ fun AssignContactScreen(
 ) {
     val context = LocalContext.current
     val selectedUser = remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
+//    val showContactsListLoading = remember { mutableStateOf(false) }
+
+    val assignContactState by viewModel.assignContactState.collectAsState()
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { assignContactState.contactsListState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                    }
+                }
+            }
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            if (index == assignContactState.contactsList.lastIndex) {
+                viewModel.loadNextPage()
+            }
+        }
+    }
+
+    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Loader()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -81,23 +132,38 @@ fun AssignContactScreen(
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
+                state = listState,
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
 
                 item {}
 
-                val users = viewModel.users.value
-                items(users) { item ->
+//                val users = viewModel.users.value
+                items(assignContactState.contactsList) { item ->
                     ContactInfoCard(item, selectedUser.value == item.name) {
                         if (selectedUser.value != item.name) {
-                            selectedUser.value = item.name
+                            selectedUser.value = item.name ?: ""
                         } else {
                             selectedUser.value = ""
                         }
                     }
                 }
 
-                item {}
+                item {
+                    Spacer(modifier = Modifier.padding(5.dp))
+                }
+                if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Loader()
+                        }
+                    }
+                }
             }
 
             Row(
@@ -125,7 +191,7 @@ fun AssignContactScreen(
 }
 
 @Composable
-fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
+fun ContactInfoCard(contact: Contact, selected: Boolean, onClick: () -> Unit) {
 
     CustomElevatedCard(
         onClick = onClick
@@ -139,7 +205,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
                 ),
         ) {
             IconAndTextRow(
-                text = user.name,
+                text = contact.name ?: "",
                 icon = painterResource(R.drawable.ic_name),
                 rightView = {
                     AppCheckbox(selected, { onClick() })
@@ -148,17 +214,17 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
             )
 
             IconAndTextRow(
-                text = user.companyName,
+                text = contact.company ?: "",
                 icon = painterResource(R.drawable.ic_company),
             )
 
             IconAndTextRow(
-                text = user.email,
+                text = contact.email ?: "",
                 icon = painterResource(R.drawable.ic_email),
             )
 
             IconAndTextRow(
-                text = user.location,
+                text = contact.address ?: "",
                 icon = painterResource(R.drawable.ic_location),
                 border = SideBorder.BOTTOM
             )
@@ -171,7 +237,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = user.primaryPhone,
+                    text = contact.phone ?: "",
                     icon = painterResource(R.drawable.ic_call)
                 )
                 VerticalDivider(
@@ -180,7 +246,7 @@ fun ContactInfoCard(user: User, selected: Boolean, onClick: () -> Unit) {
                 )
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = user.secondaryPhone,
+                    text = contact.cell ?: "",
                     icon = painterResource(R.drawable.ic_call)
                 )
             }

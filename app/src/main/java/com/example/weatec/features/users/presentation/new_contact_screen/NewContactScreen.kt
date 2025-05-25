@@ -8,6 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -16,12 +22,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.core.presentation.FormDropdown
-import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.AppFilledButton
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.presentation.TextFieldWithValidation
+import com.example.weatec.features.users.data.api.StateData
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -29,6 +36,46 @@ fun NewContactScreen(
     viewModel: NewContactScreenViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
 ) {
+    val isSubmitted = remember { mutableStateOf(false) }
+    val isLoadingStates = remember { mutableStateOf(false) }
+    val isAddingContact = remember { mutableStateOf(false) }
+    val addNewContactState by viewModel.addNewContactState.collectAsState()
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { addNewContactState.statesListState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        isLoadingStates.value = true
+                    }
+                    is DataState.Success -> {
+                        isLoadingStates.value = false
+                    }
+                    is DataState.Error -> {
+                        isLoadingStates.value = false
+                    }
+                }
+            }
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { addNewContactState.addContactsState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        isAddingContact.value = true
+                    }
+                    is DataState.Success -> {
+                        isAddingContact.value = false
+                    }
+                    is DataState.Error -> {
+                        isAddingContact.value = false
+                    }
+                }
+            }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxHeight()
@@ -55,46 +102,69 @@ fun NewContactScreen(
                 item {}
 
                 item {
-                    FormTextField(
-                        value = viewModel.fullName.value,
-                        onValueChange = { viewModel.fullName.value = it },
+                    TextFieldWithValidation(
+                        value = viewModel.contactInfo.fullName ?: "",
+                        onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(fullName = it) },
+                        validationRule = { viewModel.requiredFieldValidation(it)},
+                        isFormSubmit = isSubmitted.value,
                         label = stringResource(R.string.full_name),
+                        isPassword = true
                     )
                 }
 
                 item {
-                    FormTextField(
-                        value = viewModel.companyName.value,
-                        onValueChange = { viewModel.companyName.value = it },
-                        label = stringResource(R.string.company_name),
+                    TextFieldWithValidation(
+                        value = viewModel.contactInfo.companyName ?: "",
+                        onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(companyName = it) },
+                        validationRule = { viewModel.requiredFieldValidation(it)},
+                        isFormSubmit = isSubmitted.value,
+                        isPassword = true,
+                        label = stringResource(R.string.company_name)
                     )
                 }
 
                 item {
-                    FormTextField(
-                        value = viewModel.email.value,
-                        onValueChange = { viewModel.email.value = it },
-                        label = stringResource(R.string.email),
+                    TextFieldWithValidation(
+                        value = viewModel.contactInfo.email ?: "",
+                        onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(email = it) },
+                        validationRule = { viewModel.requiredFieldValidation(it)},
+                        isFormSubmit = isSubmitted.value,
+                        isPassword = true,
+                        label = stringResource(R.string.email)
                     )
                 }
 
                 item {
-                    FormTextField(
-                        value = viewModel.alternateEmail.value,
-                        onValueChange = { viewModel.alternateEmail.value = it },
-                        label = stringResource(R.string.alternate_email),
+                    TextFieldWithValidation(
+                        value = viewModel.contactInfo.alternateEmail ?: "",
+                        onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(alternateEmail = it) },
+                        validationRule = { viewModel.requiredFieldValidation(it)},
+                        isFormSubmit = isSubmitted.value,
+                        isPassword = true,
+                        label = stringResource(R.string.alternate_email)
                     )
                 }
 
                 item {
-                    FormTextField(
-                        value = viewModel.address.value,
-                        onValueChange = { viewModel.address.value = it },
-                        label = stringResource(R.string.address),
+                    TextFieldWithValidation(
+                        value = viewModel.contactInfo.address ?: "",
+                        onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(address = it) },
+                        validationRule = { viewModel.requiredFieldValidation(it)},
+                        isFormSubmit = isSubmitted.value,
+                        isPassword = true,
+                        label = stringResource(R.string.address)
                     )
                 }
 
                 item {
+                    FormDropdown<StateData>(
+                        addNewContactState.statesList,
+                        selectedOption = viewModel.contactInfo.state,
+                        onOptionSelected = { viewModel.contactInfo = viewModel.contactInfo.copy(state = it) },
+                        getLabel = { it.name ?: "" },
+                        label = stringResource(R.string.state),
+                        isLoading = isLoadingStates.value
+                    )
                     FormDropdown(
                         listOf("asd"),
                         selectedOption = viewModel.state.value,
@@ -108,17 +178,21 @@ fun NewContactScreen(
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FormTextField(
-                            value = viewModel.city.value,
-                            onValueChange = { viewModel.city.value = it },
-                            label = stringResource(R.string.city),
-                            modifier = Modifier.weight(1f)
+                        TextFieldWithValidation(
+                            value = viewModel.contactInfo.city,
+                            onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(city = it) },
+                            validationRule = { viewModel.requiredFieldValidation(it)},
+                            isFormSubmit = isSubmitted.value,
+                            isPassword = true,
+                            label = stringResource(R.string.city)
                         )
-                        FormTextField(
-                            value = viewModel.zipCode.value,
-                            onValueChange = { viewModel.zipCode.value = it },
-                            label = stringResource(R.string.zip_code),
-                            modifier = Modifier.weight(1f)
+                        TextFieldWithValidation(
+                            value = viewModel.contactInfo.zipCode,
+                            onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(zipCode = it) },
+                            validationRule = { viewModel.requiredFieldValidation(it)},
+                            isFormSubmit = isSubmitted.value,
+                            isPassword = true,
+                            label = stringResource(R.string.zip_code)
                         )
                     }
                 }
@@ -127,17 +201,21 @@ fun NewContactScreen(
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FormTextField(
-                            value = viewModel.primaryPhone.value,
-                            onValueChange = { viewModel.primaryPhone.value = it },
-                            label = stringResource(R.string.primary_phone),
-                            modifier = Modifier.weight(1f)
+                        TextFieldWithValidation(
+                            value = viewModel.contactInfo.primaryPhone ?: "",
+                            onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(primaryPhone = it) },
+                            validationRule = { viewModel.requiredFieldValidation(it)},
+                            isFormSubmit = isSubmitted.value,
+                            isPassword = true,
+                            label = stringResource(R.string.primary_phone)
                         )
-                        FormTextField(
-                            value = viewModel.secondaryPhone.value,
-                            onValueChange = { viewModel.secondaryPhone.value = it },
-                            label = stringResource(R.string.secondary_phone),
-                            modifier = Modifier.weight(1f)
+                        TextFieldWithValidation(
+                            value = viewModel.contactInfo.secondaryPhone ?: "",
+                            onValueChange = { viewModel.contactInfo = viewModel.contactInfo.copy(secondaryPhone = it) },
+                            validationRule = { viewModel.requiredFieldValidation(it)},
+                            isFormSubmit = isSubmitted.value,
+                            isPassword = true,
+                            label = stringResource(R.string.secondary_phone)
                         )
                     }
                 }
@@ -151,7 +229,7 @@ fun NewContactScreen(
                     .fillMaxWidth()
                     .padding(bottom = dimensionResource(R.dimen.padding_between_content))
             ) {
-
+                viewModel.addNewContact()
             }
         }
     }

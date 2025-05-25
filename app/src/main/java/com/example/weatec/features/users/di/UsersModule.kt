@@ -1,16 +1,12 @@
 package com.example.weatec.features.users.di
 
 import android.content.Context
-import com.example.weatec.features.dashboard.data.DashboardRepositoryImpl
-import com.example.weatec.features.dashboard.data.api.DashboardService
-import com.example.weatec.features.dashboard.domain.repository.DashboardRepository
-import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
-import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
-import com.example.weatec.features.dashboard.domain.use_case.GetOpenIncidentsUseCase
 import com.example.weatec.features.users.data.UsersRepositoryImpl
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.domain.repository.UsersRepository
+import com.example.weatec.features.users.domain.use_case.AddNewContactUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
+import com.example.weatec.features.users.domain.use_case.GetContactsUseCase
 import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import com.example.weatec.features.users.domain.use_case.GetUsersUseCase
@@ -70,6 +66,16 @@ object UsersModule {
     @Provides
     fun provideGetWmrcGroupUseCase(usersRepository: UsersRepository): GetWmrcGroupUseCase {
         return GetWmrcGroupUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetContactsUseCase(usersRepository: UsersRepository): GetContactsUseCase {
+        return GetContactsUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideAddNewUserUseCase(usersRepository: UsersRepository): AddNewContactUseCase {
+        return AddNewContactUseCase(usersRepository = usersRepository)
     }
 
 }

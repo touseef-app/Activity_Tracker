@@ -5,6 +5,7 @@ import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
+import com.example.weatec.features.users.data.api.Contact
 import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.features.users.data.api.GroupFilterRequest
@@ -52,6 +53,25 @@ class UsersRepositoryImpl(
         return getResult(
             apiCall = {usersService.getWmrcGroup(id)},
             mapper = {it.data}
+        )
+    }
+
+    override suspend fun getContacts(
+        page: Int,
+        perPage: Int,
+        order: String,
+        select: String
+    ): Result<PaginationResponse<List<Contact>>> {
+        return getResult(
+            apiCall = { usersService.getContacts(page = page, perPage = perPage, order = order, select = select) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun addNewContact(contact: Contact): Result<Contact> {
+        return getResult(
+            apiCall = { usersService.addNewContact(contact) },
+            mapper = { it.data }
         )
     }
 

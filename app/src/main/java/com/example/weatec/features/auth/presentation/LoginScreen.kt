@@ -54,7 +54,7 @@ fun LoginScreen(
     val loginValidationMessage = remember { mutableStateOf("") }
     val showLoader = remember { mutableStateOf(false) }
 //    val userName = remember { mutableStateOf("") }
-    val password = remember { mutableStateOf("") }
+//    val password = remember { mutableStateOf("") }
 
 
     LaunchedEffect(Unit) {
@@ -128,9 +128,9 @@ fun LoginScreen(
 
                 AppTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    onValueChange = { password.value = it },
+                    onValueChange = { viewModel.password.value = it },
                     placeholder = stringResource(R.string.password),
-                    value = password.value,
+                    value = viewModel.password.value,
                     keyboardType = KeyboardType.Password,
                     isPassword = true
                 )

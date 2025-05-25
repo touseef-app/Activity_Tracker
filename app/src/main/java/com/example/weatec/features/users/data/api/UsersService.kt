@@ -36,11 +36,25 @@ interface UsersService {
         @Path("id") id: Int
     ): Response<ApiResponse<List<WmrcGroupData>>>
 
+    @GET(EndPoint.CONTACTS)
+    suspend fun getContacts(
+        @Query("per_page") perPage : Int = 10,
+        @Query("page") page : Int,
+        @Query("order") order : String = "desc",
+        @Query("select") select : String = "contact_id,name_tx,company_tx,email_tx,phone_tx,cell_tx,address_tx,city_tx,state_tx,zip_tx",
+    ): Response<ApiResponse<PaginationResponse<List<Contact>>>>
+
+    @POST(EndPoint.CONTACTS)
+    suspend fun addNewContact(
+        @Body body: Contact
+    ): Response<ApiResponse<Contact>>
+
     private object EndPoint {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"
         const val GET_ALL_STATES = "get_all_states"
         const val GROUPS_FILTER = "groups/filter"
         const val WMRC_GROUP = "groups/get_congregation_type"
+        const val CONTACTS = "contacts"
     }
 }

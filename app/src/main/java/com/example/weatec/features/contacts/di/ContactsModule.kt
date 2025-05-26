@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.weatec.features.contacts.data.ContactsRepositoryImpl
 import com.example.weatec.features.contacts.data.api.ContactsService
 import com.example.weatec.features.contacts.domain.repository.ContactsRepository
+import com.example.weatec.features.contacts.domain.usecase.AddNewContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactsUseCase
 import com.example.weatec.features.users.data.UsersRepositoryImpl
 import com.example.weatec.features.users.data.api.UsersService
@@ -49,6 +50,11 @@ object ContactsModule {
     @Provides
     fun provideGetContactsUseCase(repository: ContactsRepository): GetContactsUseCase {
         return GetContactsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideAddNewUserUseCase(repository: ContactsRepository): AddNewContactUseCase {
+        return AddNewContactUseCase(repository = repository)
     }
 
 }

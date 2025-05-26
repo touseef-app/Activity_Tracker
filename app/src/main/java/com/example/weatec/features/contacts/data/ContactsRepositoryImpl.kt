@@ -22,4 +22,12 @@ class ContactsRepositoryImpl(
                 it.data
             })
     }
+
+    override suspend fun addNewContact(contact: Contact): Result<Contact> {
+        return getResult(
+            apiCall = { service.addNewContact(contact) },
+            mapper = { it.data }
+        )
+    }
+
 }

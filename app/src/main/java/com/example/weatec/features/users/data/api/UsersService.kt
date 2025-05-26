@@ -4,6 +4,7 @@ import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.contacts.data.Contact
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET

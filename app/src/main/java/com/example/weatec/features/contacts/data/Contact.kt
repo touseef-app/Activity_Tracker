@@ -13,6 +13,8 @@ class Contact(
     val companyName: String? = null,
     @SerializedName("email_tx")
     val email: String? = null,
+    @SerializedName("email2_tx")
+    val alternateEmail: String? = null,
     @SerializedName("address_tx")
     val address: String? = null,
     @SerializedName("cell_tx")
@@ -25,7 +27,9 @@ class Contact(
     val state: String? = null,
     @SerializedName("zip_tx")
     val zipCode: String? = null,
-) {
+    @SerializedName("activ_yn")
+    val activeYN: String? = null,
+    ) {
 
     val fullAddress: String
         get() = listOf<String?>(

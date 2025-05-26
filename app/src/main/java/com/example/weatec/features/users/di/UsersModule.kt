@@ -1,12 +1,6 @@
 package com.example.weatec.features.users.di
 
 import android.content.Context
-import com.example.weatec.features.dashboard.data.DashboardRepositoryImpl
-import com.example.weatec.features.dashboard.data.api.DashboardService
-import com.example.weatec.features.dashboard.domain.repository.DashboardRepository
-import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
-import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
-import com.example.weatec.features.dashboard.domain.use_case.GetOpenIncidentsUseCase
 import com.example.weatec.features.users.data.UsersRepositoryImpl
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.domain.repository.UsersRepository

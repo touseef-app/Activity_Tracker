@@ -8,4 +8,6 @@ interface ContactsRepository {
 
     suspend fun getContactsList(params: GetContactsRequest): Result<PaginationResponse<List<Contact>>>
 
+    suspend fun addNewContact(contact : Contact): Result<Contact>
+
 }

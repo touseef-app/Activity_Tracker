@@ -52,6 +52,7 @@ import com.example.weatec.MainViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.drawer.DrawerItem
+import com.example.weatec.navigation.Contacts
 import com.example.weatec.navigation.OpenIncidents
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
@@ -61,12 +62,17 @@ import kotlinx.coroutines.launch
 sealed class DrawerItem(val title: String, @DrawableRes val icon: Int) {
     object Dashboard : DrawerItem("Home", R.drawable.drawer_dshboard)
     object MyIncidents : DrawerItem("My Incidents", R.drawable.drawer_incidents)
+    object Contacts : DrawerItem("Contacts", R.drawable.drawer_contacts)
     object Apps : DrawerItem("Apps", R.drawable.drawer_apps)
     object Logout : DrawerItem("Logout", R.drawable.drawer_logout)
 }
 
 @Composable
-fun Drawer(navController: NavHostController, mainViewModel: MainViewModel, content: @Composable () -> Unit) {
+fun Drawer(
+    navController: NavHostController,
+    mainViewModel: MainViewModel,
+    content: @Composable () -> Unit
+) {
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -76,6 +82,13 @@ fun Drawer(navController: NavHostController, mainViewModel: MainViewModel, conte
     }
 
     var selectedItemIndex by remember { mutableIntStateOf(0) }
+
+    val drawerItems = listOf(
+        DrawerItem.Dashboard,
+        DrawerItem.MyIncidents,
+        DrawerItem.Contacts,
+        DrawerItem.Logout
+    )
 
     CompositionLocalProvider(LocalDrawerController provides drawerController) {
         ModalNavigationDrawer(
@@ -111,18 +124,11 @@ fun Drawer(navController: NavHostController, mainViewModel: MainViewModel, conte
                                     contentScale = ContentScale.FillHeight
                                 )
 
-                                val drawerItems = listOf(
-                                    DrawerItem.Dashboard,
-                                    DrawerItem.MyIncidents,
-//                                DrawerItem.Apps,
-                                    DrawerItem.Logout
-                                )
-
                                 drawerItems.forEachIndexed { index, item ->
                                     NavigationDrawerItem(item, index == selectedItemIndex) {
                                         selectedItemIndex = index
-                                        when (index) {
-                                            0 -> {
+                                        when (drawerItems[index]) {
+                                            DrawerItem.Dashboard -> {
                                                 navController.navigate(TabsNav) {
                                                     popUpTo(navController.graph.startDestinationId) {
                                                         saveState = true
@@ -132,7 +138,16 @@ fun Drawer(navController: NavHostController, mainViewModel: MainViewModel, conte
                                                 }
                                             }
 
-                                            2 -> {
+                                            DrawerItem.Contacts -> {
+                                                navController.navigate(Contacts) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+                                            DrawerItem.Logout -> {
                                                 mainViewModel.logOutUser()
                                             }
 

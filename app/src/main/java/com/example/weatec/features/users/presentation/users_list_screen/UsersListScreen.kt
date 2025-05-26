@@ -260,20 +260,30 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconAndTextRow(
-                    modifier = Modifier,
-                    text = user.cell ?: "",
-                    icon = painterResource(R.drawable.ic_call)
-                )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconAndTextRow(
+                        modifier = Modifier,
+                        text = user.cell ?: "",
+                        icon = painterResource(R.drawable.ic_call)
+                    )
+                }
                 VerticalDivider(
                     modifier = Modifier.height(20.dp),
                     color = MaterialTheme.colorScheme.primary,
                 )
-                IconAndTextRow(
-                    modifier = Modifier,
-                    text = user.phone ?: "",
-                    icon = painterResource(R.drawable.ic_call)
-                )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconAndTextRow(
+                        modifier = Modifier,
+                        text = user.phone ?: "",
+                        icon = painterResource(R.drawable.ic_call)
+                    )
+                }
             }
         }
     }

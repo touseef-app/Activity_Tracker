@@ -13,19 +13,13 @@ import androidx.navigation.toRoute
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.users.navigation.EditUser
 import com.example.weatec.features.devices.navigation.DeviceDetails
-import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
-import com.example.weatec.features.usage_record.data.UsageRecord
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
-import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterScreen
-import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterViewModel
+import com.example.weatec.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterScreen
+import com.example.weatec.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterViewModel
 import com.example.weatec.features.usage_record.presentation.usage_record_details_screen.UsageRecordDetailsScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_list_screen.UsageRecordListViewModel
-import com.example.weatec.features.users.navigation.UsersList
-import com.example.weatec.features.users.presentation.users_list_screen.UsersListViewModel
 import com.example.weatec.navigation.TabsNav
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 fun NavGraphBuilder.usageRecordTabNavGraph(
     rootController: NavHostController, navController: NavHostController

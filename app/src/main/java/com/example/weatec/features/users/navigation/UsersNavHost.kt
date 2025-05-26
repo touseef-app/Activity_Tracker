@@ -10,12 +10,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.features.contacts.navigation.NewContact
+import com.example.weatec.features.contacts.presentation.assign_contact_screen.AssignContactScreen
 import com.example.weatec.features.devices.navigation.AddDeviceToUser
 import com.example.weatec.features.devices.presentation.add_device_to_user.AddDeviceToUserScreen
 import com.example.weatec.features.users.presentation.add_user_screen.AddUserScreen
-import com.example.weatec.features.users.presentation.assign_contact_screen.AssignContactScreen
 import com.example.weatec.features.users.presentation.edit_user_screen.EditUserScreen
-import com.example.weatec.features.users.presentation.new_contact_screen.NewContactScreen
 import com.example.weatec.features.users.presentation.users_filter_screen.UsersFilterScreen
 import com.example.weatec.features.users.presentation.users_filter_screen.UsersFilterViewModel
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListScreen
@@ -37,7 +37,7 @@ fun NavGraphBuilder.usersTabNavGraph(
             }
             val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
             LaunchedEffect(args.fromDashboard) {
-                if(args.fromDashboard != ""){
+                if (args.fromDashboard != "") {
                     viewModel.updateFilters(userName = args.fromDashboard, null, null)
                 }
             }
@@ -67,10 +67,15 @@ fun NavGraphBuilder.usersTabNavGraph(
                 viewModel = filterViewModel,
                 viewModel.selectedFilters.value,
                 onActionClick = { filters ->
-                viewModel.updateFilters(filters.userName, filters.companyName, filters.selectedUserType)
-                navController.popBackStack() },
+                    viewModel.updateFilters(
+                        filters.userName,
+                        filters.companyName,
+                        filters.selectedUserType
+                    )
+                    navController.popBackStack()
+                },
                 onCloseClick = {
-                navController.popBackStack()
+                    navController.popBackStack()
                 }
             )
         }
@@ -108,14 +113,6 @@ fun NavGraphBuilder.usersNavGraph(
                 },
                 onAddNewClick = {
                     navController.navigate(NewContact)
-                }
-            )
-        }
-
-        composable<NewContact> { backStackEntry ->
-            NewContactScreen(
-                onBackClick = {
-                    navController.popBackStack()
                 }
             )
         }

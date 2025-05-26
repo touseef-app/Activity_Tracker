@@ -1,4 +1,4 @@
-package com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen
+package com.example.weatec.features.usage_record.presentation.usage_record_filter_screen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

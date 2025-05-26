@@ -1,4 +1,4 @@
-package com.example.weatec.features.users.presentation.new_contact_screen
+package com.example.weatec.features.contacts.presentation.new_contact_screen
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel

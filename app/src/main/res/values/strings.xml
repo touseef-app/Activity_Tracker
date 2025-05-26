@@ -39,8 +39,8 @@
     <string name="state">"State"</string>
     <string name="city">"City"</string>
     <string name="zip_code">"Zip Code"</string>
-    <string name="primary_phone">"Primary Phone"</string>
-    <string name="secondary_phone">"Secondary Phone"</string>
+    <string name="phone">"Phone"</string>
+    <string name="cell">"Cell"</string>
     <string name="confirm_password">"Confirm Password"</string>
     <string name="logins_last_30_days">"Logins in last 30 days"</string>
     <string name="congregation">"Congregation"</string>

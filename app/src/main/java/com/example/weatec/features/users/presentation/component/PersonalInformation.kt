@@ -172,7 +172,7 @@ fun PersonalInformation(
                     onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(primaryPhone = it) },
                     validationRule = { viewModel.requiredFieldValidation(it)},
                     isFormSubmit = isSubmitted.value,
-                    label = stringResource(R.string.primary_phone),
+                    label = stringResource(R.string.phone),
                     modifier = Modifier.weight(1f)
                 )
                 TextFieldWithValidation(
@@ -180,7 +180,7 @@ fun PersonalInformation(
                     onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(secondaryPhone = it) },
                     validationRule = { viewModel.requiredFieldValidation(it)},
                     isFormSubmit = isSubmitted.value,
-                    label = stringResource(R.string.secondary_phone),
+                    label = stringResource(R.string.cell),
                     modifier = Modifier.weight(1f)
                 )
             }

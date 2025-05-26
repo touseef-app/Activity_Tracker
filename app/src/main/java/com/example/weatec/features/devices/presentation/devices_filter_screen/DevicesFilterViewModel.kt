@@ -1,27 +1,17 @@
 package com.example.weatec.features.devices.presentation.devices_filter_screen
 
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.core.data.api.User
-import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.features.devices.domain.use_case.GetAllDevicesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
-import com.example.weatec.features.devices.domain.use_case.GetUserDevicesUseCase
-import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
-import com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen.UsageRecordFilterState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.invoke
 
 @HiltViewModel
 class DevicesFilterViewModel @Inject constructor(

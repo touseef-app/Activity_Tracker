@@ -14,6 +14,4 @@ data class UsersList(val fromDashboard: String = "")
 
 @Serializable data class AssignContact(val contactLabel: String)
 
-@Serializable object NewContact
-
 @Serializable object EditUser

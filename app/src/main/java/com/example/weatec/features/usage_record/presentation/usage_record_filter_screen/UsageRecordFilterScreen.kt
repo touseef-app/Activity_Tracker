@@ -1,4 +1,4 @@
-package com.example.weatec.features.usage_record.presentation.UsageRecordFilterScreen
+package com.example.weatec.features.usage_record.presentation.usage_record_filter_screen
 
 import android.icu.util.TimeZone
 import androidx.compose.foundation.layout.Arrangement
@@ -18,14 +18,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.api.User
 import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.ui.theme.WeatecTheme
 

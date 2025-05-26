@@ -1,4 +1,4 @@
-package com.example.weatec.features.users.presentation.new_contact_screen
+package com.example.weatec.features.contacts.presentation.new_contact_screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,7 +21,6 @@ import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.AppFilledButton
-import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -49,7 +48,7 @@ fun NewContactScreen(
             LazyColumn(
                 modifier = Modifier
                     .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_cards_content))
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
 
                 item {}
@@ -58,7 +57,7 @@ fun NewContactScreen(
                     FormTextField(
                         value = viewModel.fullName.value,
                         onValueChange = { viewModel.fullName.value = it },
-                        label = stringResource(R.string.full_name),
+                        label = stringResource(R.string.full_name) + " *",
                     )
                 }
 
@@ -74,7 +73,7 @@ fun NewContactScreen(
                     FormTextField(
                         value = viewModel.email.value,
                         onValueChange = { viewModel.email.value = it },
-                        label = stringResource(R.string.email),
+                        label = stringResource(R.string.email) + " *",
                     )
                 }
 
@@ -130,13 +129,13 @@ fun NewContactScreen(
                         FormTextField(
                             value = viewModel.primaryPhone.value,
                             onValueChange = { viewModel.primaryPhone.value = it },
-                            label = stringResource(R.string.primary_phone),
+                            label = stringResource(R.string.phone),
                             modifier = Modifier.weight(1f)
                         )
                         FormTextField(
                             value = viewModel.secondaryPhone.value,
                             onValueChange = { viewModel.secondaryPhone.value = it },
-                            label = stringResource(R.string.secondary_phone),
+                            label = stringResource(R.string.cell),
                             modifier = Modifier.weight(1f)
                         )
                     }

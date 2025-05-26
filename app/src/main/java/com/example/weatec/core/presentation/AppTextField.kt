@@ -1,5 +1,8 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.label
+import android.R.attr.textStyle
+import android.R.attr.value
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -75,6 +78,7 @@ fun AppTextField(
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
     errorMessage: String? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -82,7 +86,7 @@ fun AppTextField(
 
     val visualTransformation = when {
         isPassword && !passwordVisible -> PasswordVisualTransformation()
-        else -> VisualTransformation.None
+        else -> visualTransformation
     }
 
     val interactionSource = remember { MutableInteractionSource() }
@@ -182,7 +186,9 @@ fun AppTextField(
             trailingIcon?.let { it() } ?: isPassword.takeIf { it }?.let {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
-                        painter = if (passwordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility),
+                        painter = if (passwordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(
+                            R.drawable.ic_visibility
+                        ),
                         contentDescription = null
                     )
                 }

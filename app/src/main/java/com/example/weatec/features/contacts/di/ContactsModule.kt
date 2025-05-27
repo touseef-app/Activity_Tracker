@@ -5,6 +5,7 @@ import com.example.weatec.features.contacts.data.ContactsRepositoryImpl
 import com.example.weatec.features.contacts.data.api.ContactsService
 import com.example.weatec.features.contacts.domain.repository.ContactsRepository
 import com.example.weatec.features.contacts.domain.usecase.AddNewContactUseCase
+import com.example.weatec.features.contacts.domain.usecase.DeleteContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactsUseCase
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
@@ -67,6 +68,11 @@ object ContactsModule {
     @Provides
     fun provideUpdateContactDetailsUseCase(repository: ContactsRepository): UpdateContactDetailsUseCase {
         return UpdateContactDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideDeleteContactUseCase(repository: ContactsRepository): DeleteContactUseCase {
+        return DeleteContactUseCase(repository = repository)
     }
 
 }

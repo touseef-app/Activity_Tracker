@@ -1,5 +1,6 @@
 package com.example.weatec.features.contacts.data
 
+import com.example.weatec.core.utils.unformatPhoneNumber
 import com.example.weatec.features.users.data.api.StateData
 import com.google.gson.annotations.SerializedName
 
@@ -30,7 +31,7 @@ data class Contact(
     val activeYN: String? = null,
 
     @SerializedName("_method")
-    private val _method: String = "PUT",
+    private val _method: String? = null,
 
     ) {
 
@@ -54,7 +55,7 @@ fun Contact.toContactInfo(): ContactInfo {
         city = city ?: "",
         zipCode = zipCode ?: "",
         state = StateData(abbreviation = state),
-        phone = phone ?: "",
-        cell = cell ?: ""
+        phone = unformatPhoneNumber(phone?: "") ,
+        cell = unformatPhoneNumber(cell ?: "")
     )
 }

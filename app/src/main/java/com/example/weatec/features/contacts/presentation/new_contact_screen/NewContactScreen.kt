@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -77,18 +78,29 @@ fun NewContactScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-
-            ContactForm(
-                contactFormViewModel, Modifier.weight(1f)
-            )
-
-            AppFilledButton(
-                text = stringResource(id = R.string.save), modifier = Modifier.fillMaxWidth()
-//                    .padding(bottom = dimensionResource(R.dimen.padding_between_content))
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                contactFormViewModel.validateForm()?.let {
-                    viewModel.onSave(it)
+
+                item {
+                    ContactForm(
+                        contactFormViewModel
+                    )
                 }
+
+                item {
+                    AppFilledButton(
+                        text = stringResource(id = R.string.save),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        contactFormViewModel.validateForm()?.let {
+                            viewModel.onSave(it)
+                        }
+                    }
+                }
+
+                item {}
             }
         }
     }

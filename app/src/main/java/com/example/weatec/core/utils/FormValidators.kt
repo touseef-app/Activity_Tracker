@@ -84,6 +84,10 @@ fun formatPhoneNumber(digits: String): String {
     }
 }
 
+fun unformatPhoneNumber(formatted: String): String {
+    return formatted.filter { it.isDigit() }
+}
+
 class PhoneNumberVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val trimmed = text.text.take(10).filter { it.isDigit() }

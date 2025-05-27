@@ -81,9 +81,13 @@ fun NavGraphBuilder.contactsNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onContactSave = {
+                onContactDelete = { contact ->
                     navController.popBackStack()
+                    viewModel.contactDeleted(contact.contactId)
+                },
+                onContactUpdate = {
                     viewModel.presetFilters()
+                    navController.popBackStack()
                 }
             )
         }

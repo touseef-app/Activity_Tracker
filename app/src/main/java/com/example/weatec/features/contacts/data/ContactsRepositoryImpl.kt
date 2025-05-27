@@ -45,4 +45,11 @@ class ContactsRepositoryImpl(
         )
     }
 
+    override suspend fun deleteContact(contactId : Int): Result<NoData> {
+        return getResult(
+            apiCall = { service.deleteContact(contactId) },
+            mapper = { it.data }
+        )
+    }
+
 }

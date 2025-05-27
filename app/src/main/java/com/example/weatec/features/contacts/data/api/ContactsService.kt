@@ -10,6 +10,7 @@ import com.example.weatec.features.devices.data.api.DeviceService
 import com.example.weatec.features.users.data.api.UsersService
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -35,10 +36,14 @@ interface ContactsService {
         @Body body: Contact
     ): Response<ApiResponse<NoData>>
 
+    @DELETE(EndPoint.DELETE_DEVICE)
+    suspend fun deleteContact(@Path("contact_id") contactId: Int): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val GET_CONTACTS = "contacts/filter"
         const val CONTACTS = "contacts"
         const val GET_CONTACT_DETAILS = "contacts/{contact_id}"
         const val UPDATE_CONTACT_DETAILS = "contacts/{contact_id}"
+        const val DELETE_DEVICE = "contacts/{contact_id}"
     }
 }

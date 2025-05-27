@@ -1,32 +1,21 @@
 package com.example.weatec.features.devices.presentation.device_details_screen
 
-import android.R.attr.value
-import android.text.TextUtils.isEmpty
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,7 +35,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
@@ -54,7 +42,6 @@ import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.AppSwitch
-import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.ColorType
 import com.example.weatec.core.presentation.CustomAlertDialog
@@ -66,17 +53,14 @@ import com.example.weatec.core.presentation.IconAndTextRow
 //import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ProgressDialog
-import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceType
-import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
 
-data object DeviceDeleted : UiEvent
+data class RecordDeleted(val message: String) : UiEvent
 data class SuccessWithMessage(val message: String) : UiEvent
 
 @Composable
@@ -84,7 +68,8 @@ fun DeviceDetailsScreen(
     viewModel: DeviceDetailsScreenViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
     onGoToUsageClick: (Device) -> Unit = {},
-    onDeleteDevice: (Device) -> Unit = {}
+    onDeviceDelete: (Device) -> Unit = {},
+    onDeviceUpdate: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showLoader by remember { mutableStateOf(false) }
@@ -108,10 +93,11 @@ fun DeviceDetailsScreen(
                 is SuccessWithMessage -> {
                     showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    onDeviceUpdate()
                 }
 
-                is DeviceDeleted -> {
-                    onDeleteDevice(viewModel.device.value)
+                is RecordDeleted -> {
+                    onDeviceDelete(viewModel.device.value)
                 }
             }
         }

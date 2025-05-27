@@ -96,4 +96,8 @@ class ContactsListViewModel @Inject constructor(
             }
         }
     }
+
+    fun contactDeleted(contactId: Int) {
+        _contacts.value = _contacts.value.filterNot { it.contactId == contactId }
+    }
 }

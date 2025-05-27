@@ -14,4 +14,6 @@ interface ContactsRepository {
     suspend fun getContactDetails(contactId : Int): Result<Contact>
 
     suspend fun updateContactDetails(contact : Contact): Result<NoData>
+
+    suspend fun deleteContact(contactId : Int): Result<NoData>
 }

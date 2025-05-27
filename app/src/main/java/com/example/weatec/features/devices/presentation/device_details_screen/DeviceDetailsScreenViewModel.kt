@@ -139,14 +139,12 @@ class DeviceDetailsScreenViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             delay(1000)
-            _uiEvent.emit(SuccessWithMessage("Device deleted successfully"))
-            _uiEvent.emit(DeviceDeleted)
+            _uiEvent.emit(RecordDeleted("Device deleted successfully"))
             //TODO: remove this
 //            _uiEvent.emit(DefaultUiEvent.Loading)
 //            deleteDeviceUseCase.invoke(device.value.deviceId ?: -1)
 //                .onSuccess {
-//                    _uiEvent.emit(SuccessWithMessage("Device deleted successfully"))
-//                    _uiEvent.emit(DeviceDeleted)
+//                    _uiEvent.emit(DeviceDeleted("Device deleted successfully"))
 //                }.onFailure {
 //                    _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
 //                }

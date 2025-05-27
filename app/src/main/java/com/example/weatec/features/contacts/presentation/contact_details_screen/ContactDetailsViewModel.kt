@@ -1,6 +1,5 @@
 package com.example.weatec.features.contacts.presentation.contact_details_screen
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,12 +10,13 @@ import com.example.weatec.core.data.UiEvent
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactInfo
 import com.example.weatec.features.contacts.data.toContact
+import com.example.weatec.features.contacts.domain.usecase.DeleteContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.contacts.navigation.ContactDetails
+import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
 import com.example.weatec.features.devices.presentation.device_details_screen.SuccessWithMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -29,7 +29,8 @@ import javax.inject.Inject
 class ContactDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getContactDetailsUseCase: GetContactDetailsUseCase,
-    private val updateContactDetailsUseCase: UpdateContactDetailsUseCase
+    private val updateContactDetailsUseCase: UpdateContactDetailsUseCase,
+    private val deleteContactUseCase: DeleteContactUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
@@ -62,10 +63,23 @@ class ContactDetailsViewModel @Inject constructor(
         }
     }
 
+    fun deleteContact() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            deleteContactUseCase.invoke(contactId).onSuccess {
+                _uiEvent.emit(RecordDeleted("Contact deleted successfully"))
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+            }
+        }
+    }
+
     fun onSave(contactInfo: ContactInfo) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-            updateContactDetailsUseCase.invoke(contactInfo.toContact())
+            updateContactDetailsUseCase.invoke(contactInfo.toContact().copy(
+                _method = "PUT"
+            ))
                 .onSuccess {
                     _uiEvent.emit(SuccessWithMessage("Contact updated successfully"))
                 }.onFailure {

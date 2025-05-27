@@ -5,6 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable object ContactsGraph
 
+@Serializable object ContactsList
+
 @Serializable object ContactsFilter
 
 @Serializable object NewContact

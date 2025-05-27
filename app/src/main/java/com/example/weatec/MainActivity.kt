@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
-import com.example.weatec.features.drawer.Drawer
+import com.example.weatec.features.drawer.presentation.Drawer
 import com.example.weatec.navigation.AuthNav
 import com.example.weatec.navigation.RootNavHost
 import com.example.weatec.navigation.TabsNav

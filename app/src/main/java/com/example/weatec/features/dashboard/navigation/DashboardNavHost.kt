@@ -11,7 +11,6 @@ import com.example.weatec.features.dashboard.presentation.dashboard.DashboardVie
 import com.example.weatec.features.dashboard.presentation.openIncidents.OpenIncidentsScreen
 import com.example.weatec.features.incidents.navigation.IncidentComments
 import com.example.weatec.features.users.navigation.UsersList
-import com.example.weatec.navigation.OpenIncidents
 import com.example.weatec.navigation.TabsNav
 
 fun NavGraphBuilder.dashboardTabNavGraph(

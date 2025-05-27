@@ -55,8 +55,8 @@ import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
-import com.example.weatec.features.drawer.DrawerController
-import com.example.weatec.features.drawer.LocalDrawerController
+import com.example.weatec.features.drawer.presentation.DrawerController
+import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader

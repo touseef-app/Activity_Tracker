@@ -9,8 +9,6 @@ import com.example.weatec.features.auth.presentation.LoginScreen
 import com.example.weatec.features.auth.presentation.ResetPassword
 import com.example.weatec.features.auth.presentation.otp.OtpScreen
 import com.example.weatec.navigation.AuthNav
-import com.example.weatec.navigation.Splash
-import com.example.weatec.navigation.TabsNav
 
 
 fun NavGraphBuilder.authNavGraph(

@@ -50,8 +50,8 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ColoredLabel
 import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.drawer.DrawerController
-import com.example.weatec.features.drawer.LocalDrawerController
+import com.example.weatec.features.drawer.presentation.DrawerController
+import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.SideBorder

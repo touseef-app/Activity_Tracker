@@ -65,8 +65,8 @@ import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.dashboard.data.api.CommentData
-import com.example.weatec.features.drawer.DrawerController
-import com.example.weatec.features.drawer.LocalDrawerController
+import com.example.weatec.features.drawer.presentation.DrawerController
+import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import nl.qrfit.qrfit.composeViews.Loader

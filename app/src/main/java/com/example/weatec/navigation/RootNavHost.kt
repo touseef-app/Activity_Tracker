@@ -25,13 +25,6 @@ fun RootNavHost(
     NavHost(
         navController = navController, startDestination = startDestination, modifier = modifier
     ) {
-//        composable<Splash>(enterTransition = { EnterTransition.None }) {
-//            Box(
-//                Modifier
-//                    .fillMaxSize()
-//                    .background(Color.Red)
-//            )
-//        }
 
         authNavGraph(navController)
 

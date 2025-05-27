@@ -1,11 +1,7 @@
-package com.example.weatec.features.drawer
+package com.example.weatec.features.drawer.presentation
 
-import android.R.attr.x
-import android.net.http.SslCertificate.restoreState
-import android.net.http.SslCertificate.saveState
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material3.DrawerDefaults.scrimColor
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -33,11 +26,8 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,15 +36,12 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.weatec.MainViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.features.drawer.DrawerItem
-import com.example.weatec.navigation.Contacts
-import com.example.weatec.navigation.OpenIncidents
+import com.example.weatec.features.contacts.navigation.ContactsList
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -63,7 +50,12 @@ import kotlinx.coroutines.launch
 sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route: String) {
     object Dashboard : DrawerItem("Home", R.drawable.drawer_dshboard, TabsNav.toString())
     object MyIncidents : DrawerItem("My Incidents", R.drawable.drawer_incidents, "Incidents")
-    object Contacts : DrawerItem("Contacts", R.drawable.drawer_contacts, com.example.weatec.navigation.Contacts.toString())
+    object Contacts : DrawerItem(
+        "Contacts",
+        R.drawable.drawer_contacts,
+        ContactsList.toString()
+    )
+
     object Apps : DrawerItem("Apps", R.drawable.drawer_apps, "Apps")
     object Logout : DrawerItem("Logout", R.drawable.drawer_logout, "Logout")
 }
@@ -91,7 +83,11 @@ fun Drawer(
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: ""
-    val selectedItemIndex = drawerItems.indexOfFirst { currentRoute.contains(it.route.substringAfterLast('$').substringBefore('@')) }
+    val selectedItemIndex = drawerItems.indexOfFirst {
+        currentRoute.contains(
+            it.route.substringAfterLast('$').substringBefore('@')
+        )
+    }
 
     CompositionLocalProvider(LocalDrawerController provides drawerController) {
         ModalNavigationDrawer(
@@ -141,7 +137,7 @@ fun Drawer(
                                             }
 
                                             DrawerItem.Contacts -> {
-                                                navController.navigate(Contacts) {
+                                                navController.navigate(ContactsList) {
                                                     popUpTo(navController.graph.startDestinationId) {
                                                         saveState = true
                                                     }
@@ -149,6 +145,7 @@ fun Drawer(
                                                     restoreState = true
                                                 }
                                             }
+
                                             DrawerItem.Logout -> {
                                                 mainViewModel.logOutUser()
                                             }

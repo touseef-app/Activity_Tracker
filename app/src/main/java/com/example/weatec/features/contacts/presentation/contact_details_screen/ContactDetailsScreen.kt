@@ -3,18 +3,26 @@ package com.example.weatec.features.contacts.presentation.contact_details_screen
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -32,16 +41,21 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomAlertDialog
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.contacts.data.Contact
+import com.example.weatec.features.contacts.data.ContactLinkUser
 import com.example.weatec.features.contacts.presentation.components.ContactForm
 import com.example.weatec.features.contacts.presentation.components.ContactFormViewModel
-import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
 import com.example.weatec.features.devices.presentation.device_details_screen.SuccessWithMessage
 import kotlinx.coroutines.flow.collectLatest
+import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun ContactDetailsScreen(
@@ -57,6 +71,9 @@ fun ContactDetailsScreen(
     var showDeleteDialog = remember { mutableStateOf(false) }
     val detailsState by viewModel.detailsState.collectAsState()
     val formState by contactFormViewModel.formState.collectAsState()
+
+    val titles = listOf("Details", "Linked Users")
+    var tabIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(formState) {
         if (formState.statesListState == DataState.Success) {
@@ -111,51 +128,95 @@ fun ContactDetailsScreen(
         })
 
         Column(
-            modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
+            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+
+            TabRow(
+                selectedTabIndex = tabIndex,
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.surfaceVariant
             ) {
-
-                item {}
-                item {
-                    ContactForm(contactFormViewModel)
+                titles.forEachIndexed { index, title ->
+                    Tab(
+                        text = { Text(title) },
+                        selected = tabIndex == index,
+                        onClick = { tabIndex = index })
                 }
-                item {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-                    ) {
+            }
 
-                        AppOutlinedFilledButton(
-                            modifier = Modifier.weight(1f),
-                            text = stringResource(R.string.delete),
-                            textStyle = MaterialTheme.typography.headlineLarge.merge(
-                                color = MaterialTheme.colorScheme.error
-                            ),
-                            border = BorderStroke(
-                                width = 2.dp,
-                                color = MaterialTheme.colorScheme.error,
-                            ),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error,
-                                containerColor = Color.Transparent,
-                            )
-                        ) { showDeleteDialog.value = true }
+            Box(
+                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+            ) {
+                when (tabIndex) {
 
-                        AppFilledButton(
-                            text = stringResource(id = R.string.save),
-                            modifier = Modifier.weight(1f)
+                    0 ->
+
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
                         ) {
-                            contactFormViewModel.validateForm()?.let {
-                                viewModel.onSave(it)
+
+                            item {}
+
+                            item {
+                                ContactForm(contactFormViewModel)
+                            }
+
+                            item {}
+
+                            item {
+                                AppOutlinedFilledButton(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    text = stringResource(R.string.delete),
+                                    textStyle = MaterialTheme.typography.headlineLarge.merge(
+                                        color = MaterialTheme.colorScheme.error
+                                    ),
+                                    border = BorderStroke(
+                                        width = 2.dp,
+                                        color = MaterialTheme.colorScheme.error,
+                                    ),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        contentColor = MaterialTheme.colorScheme.error,
+                                        containerColor = Color.Transparent,
+                                    )
+                                ) { showDeleteDialog.value = true }
+                            }
+
+                            item {
+                                AppFilledButton(
+                                    text = stringResource(id = R.string.save),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    contactFormViewModel.validateForm()?.let {
+                                        viewModel.onSave(it)
+                                    }
+                                }
+
+                            }
+
+                            item {}
+                        }
+
+                    1 -> {
+                        if (detailsState.linkedUsersState == DataState.Loading) {
+                            Loader()
+                        } else if (detailsState.linkedUsers.isEmpty()) {
+                            NoContentView("No Users Found", null)
+                        } else {
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                            ) {
+                                item {}
+
+                                items(detailsState.linkedUsers) { item ->
+                                    UserInfoCard(user = item)
+                                }
+
+                                item {}
                             }
                         }
                     }
                 }
-
-                item {}
             }
         }
 
@@ -177,6 +238,66 @@ fun ContactDetailsScreen(
                 onCancel = {
                     showDeleteDialog.value = false
                 })
+        }
+    }
+}
+
+@Composable
+private fun UserInfoCard(user: ContactLinkUser /*onClick: () -> Unit*/) {
+    CustomElevatedCard(
+//        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    vertical = 2.dp, horizontal = dimensionResource(R.dimen.padding_cards_content)
+                ),
+        ) {
+            IconAndTextRow(
+                text = user.name ?: "", icon = null, border = SideBorder.BOTTOM
+            )
+
+            IconAndTextRow(
+                text = user.email ?: "",
+                icon = painterResource(R.drawable.ic_email),
+            )
+
+            IconAndTextRow(
+                text = "Secondary",
+                icon = painterResource(R.drawable.ic_contact_type),
+                border = SideBorder.BOTTOM
+            )
+
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+                ) {
+                    IconAndTextRow(
+                        modifier = Modifier,
+                        text = user.phone ?: "N/A",
+                        icon = painterResource(R.drawable.ic_call),
+                    )
+                }
+                VerticalDivider(
+                    modifier = Modifier.height(20.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Box(
+                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+                ) {
+                    IconAndTextRow(
+                        modifier = Modifier,
+                        text = user.cell ?: "N/A",
+                        icon = painterResource(R.drawable.ic_call),
+                    )
+                }
+            }
         }
     }
 }

@@ -4,10 +4,7 @@ import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.contacts.data.Contact
-import com.example.weatec.features.contacts.data.api.GetContactsRequest
-import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.api.DeviceService
-import com.example.weatec.features.users.data.api.UsersService
+import com.example.weatec.features.contacts.data.ContactLinkUser
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -39,11 +36,16 @@ interface ContactsService {
     @DELETE(EndPoint.DELETE_DEVICE)
     suspend fun deleteContact(@Path("contact_id") contactId: Int): Response<ApiResponse<NoData>>
 
+    @GET(EndPoint.GET_CONTACT_LINKED_USERS)
+    suspend fun getContactLinkedContacts(@Path("contact_id") contactId: Int): Response<ApiResponse<List<ContactLinkUser>>>
+
     private object EndPoint {
         const val GET_CONTACTS = "contacts/filter"
         const val CONTACTS = "contacts"
         const val GET_CONTACT_DETAILS = "contacts/{contact_id}"
         const val UPDATE_CONTACT_DETAILS = "contacts/{contact_id}"
         const val DELETE_DEVICE = "contacts/{contact_id}"
+        const val GET_CONTACT_LINKED_USERS =
+            "contacts/contact_users/{contact_id}?&activ_yn=Y&select=user_name_tx as name_tx"
     }
 }

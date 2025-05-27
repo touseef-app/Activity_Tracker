@@ -7,8 +7,6 @@ import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.contacts.data.api.ContactsService
 import com.example.weatec.features.contacts.data.api.GetContactsRequest
 import com.example.weatec.features.contacts.domain.repository.ContactsRepository
-import com.example.weatec.features.users.data.api.UsersService
-import com.example.weatec.features.users.domain.repository.UsersRepository
 
 
 class ContactsRepositoryImpl(
@@ -48,6 +46,13 @@ class ContactsRepositoryImpl(
     override suspend fun deleteContact(contactId : Int): Result<NoData> {
         return getResult(
             apiCall = { service.deleteContact(contactId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getContactLinkedUsers(contactId: Int): Result<List<ContactLinkUser>> {
+        return getResult(
+            apiCall = { service.getContactLinkedContacts(contactId) },
             mapper = { it.data }
         )
     }

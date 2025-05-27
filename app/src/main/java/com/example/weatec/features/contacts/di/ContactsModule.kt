@@ -7,16 +7,9 @@ import com.example.weatec.features.contacts.domain.repository.ContactsRepository
 import com.example.weatec.features.contacts.domain.usecase.AddNewContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.DeleteContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
+import com.example.weatec.features.contacts.domain.usecase.GetContactLinkedUsersUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactsUseCase
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
-import com.example.weatec.features.users.data.UsersRepositoryImpl
-import com.example.weatec.features.users.data.api.UsersService
-import com.example.weatec.features.users.domain.repository.UsersRepository
-import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
-import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
-import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
-import com.example.weatec.features.users.domain.use_case.GetUsersUseCase
-import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -73,6 +66,11 @@ object ContactsModule {
     @Provides
     fun provideDeleteContactUseCase(repository: ContactsRepository): DeleteContactUseCase {
         return DeleteContactUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetContactLinkedUsersUseCase(repository: ContactsRepository): GetContactLinkedUsersUseCase {
+        return GetContactLinkedUsersUseCase(repository = repository)
     }
 
 }

@@ -9,9 +9,11 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactInfo
+import com.example.weatec.features.contacts.data.ContactLinkUser
 import com.example.weatec.features.contacts.data.toContact
 import com.example.weatec.features.contacts.domain.usecase.DeleteContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
+import com.example.weatec.features.contacts.domain.usecase.GetContactLinkedUsersUseCase
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.contacts.navigation.ContactDetails
 import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
@@ -30,7 +32,8 @@ class ContactDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getContactDetailsUseCase: GetContactDetailsUseCase,
     private val updateContactDetailsUseCase: UpdateContactDetailsUseCase,
-    private val deleteContactUseCase: DeleteContactUseCase
+    private val deleteContactUseCase: DeleteContactUseCase,
+    private val getContactLinkedUsersUseCase: GetContactLinkedUsersUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
@@ -48,18 +51,38 @@ class ContactDetailsViewModel @Inject constructor(
     fun getDetails() {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
+            getLinkedUsers()
             getContactDetailsUseCase.invoke(contactId).onSuccess {
-                    setContactDetailsState(DataState.Success, it)
-                    _uiEvent.emit(DefaultUiEvent.Success)
-                }.onFailure {
-                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
-                }
+                setContactDetailsState(it)
+                _uiEvent.emit(DefaultUiEvent.Success)
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+            }
         }
     }
 
-    private fun setContactDetailsState(state: DataState, data: Contact) {
+    private fun getLinkedUsers() {
+        viewModelScope.launch {
+            setContactLinkedUsersState(DataState.Loading, emptyList())
+            getContactLinkedUsersUseCase.invoke(contactId).onSuccess {
+                setContactLinkedUsersState(DataState.Success, it)
+            }.onFailure {
+                setContactLinkedUsersState(
+                    DataState.Error(it.message ?: "Error Occurred"), emptyList()
+                )
+            }
+        }
+    }
+
+    private fun setContactDetailsState(data: Contact) {
         _detailsState.update {
             it.copy(contact = data)
+        }
+    }
+
+    private fun setContactLinkedUsersState(state: DataState, data: List<ContactLinkUser>) {
+        _detailsState.update {
+            it.copy(linkedUsers = data, linkedUsersState = state)
         }
     }
 
@@ -77,20 +100,24 @@ class ContactDetailsViewModel @Inject constructor(
     fun onSave(contactInfo: ContactInfo) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-            updateContactDetailsUseCase.invoke(contactInfo.toContact().copy(
-                _method = "PUT"
-            ))
-                .onSuccess {
-                    _uiEvent.emit(SuccessWithMessage("Contact updated successfully"))
-                }.onFailure {
-                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
-                }
+            updateContactDetailsUseCase.invoke(
+                contactInfo.toContact().copy(
+                    _method = "PUT"
+                )
+            ).onSuccess {
+                _uiEvent.emit(SuccessWithMessage("Contact updated successfully"))
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+            }
         }
     }
 }
 
 data class ContactDetailsState(
 
-    val contact: Contact? = null
+    val contact: Contact? = null,
+
+    val linkedUsersState: DataState = DataState.Loading,
+    val linkedUsers: List<ContactLinkUser> = emptyList()
 
 )

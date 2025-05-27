@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.weatec.MainViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -59,12 +60,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 
-sealed class DrawerItem(val title: String, @DrawableRes val icon: Int) {
-    object Dashboard : DrawerItem("Home", R.drawable.drawer_dshboard)
-    object MyIncidents : DrawerItem("My Incidents", R.drawable.drawer_incidents)
-    object Contacts : DrawerItem("Contacts", R.drawable.drawer_contacts)
-    object Apps : DrawerItem("Apps", R.drawable.drawer_apps)
-    object Logout : DrawerItem("Logout", R.drawable.drawer_logout)
+sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route: String) {
+    object Dashboard : DrawerItem("Home", R.drawable.drawer_dshboard, TabsNav.toString())
+    object MyIncidents : DrawerItem("My Incidents", R.drawable.drawer_incidents, "Incidents")
+    object Contacts : DrawerItem("Contacts", R.drawable.drawer_contacts, com.example.weatec.navigation.Contacts.toString())
+    object Apps : DrawerItem("Apps", R.drawable.drawer_apps, "Apps")
+    object Logout : DrawerItem("Logout", R.drawable.drawer_logout, "Logout")
 }
 
 @Composable
@@ -81,14 +82,16 @@ fun Drawer(
         DrawerController(drawerState, scope)
     }
 
-    var selectedItemIndex by remember { mutableIntStateOf(0) }
-
     val drawerItems = listOf(
         DrawerItem.Dashboard,
         DrawerItem.MyIncidents,
         DrawerItem.Contacts,
         DrawerItem.Logout
     )
+
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route ?: ""
+    val selectedItemIndex = drawerItems.indexOfFirst { currentRoute.contains(it.route.substringAfterLast('$').substringBefore('@')) }
 
     CompositionLocalProvider(LocalDrawerController provides drawerController) {
         ModalNavigationDrawer(
@@ -126,7 +129,6 @@ fun Drawer(
 
                                 drawerItems.forEachIndexed { index, item ->
                                     NavigationDrawerItem(item, index == selectedItemIndex) {
-                                        selectedItemIndex = index
                                         when (drawerItems[index]) {
                                             DrawerItem.Dashboard -> {
                                                 navController.navigate(TabsNav) {

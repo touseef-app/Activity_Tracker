@@ -26,7 +26,7 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
-import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.presentation.TextFieldWithValidation
 import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -124,13 +124,22 @@ fun OtherInformation(
                 )
             }
 
-            FormDropdown(
-                userOtherInfoState.congregationGroupsList,
-                selectedOption = viewModel.otherInfo.temporaryDivisionAccess,
-                onOptionSelected = { viewModel.otherInfo = viewModel.otherInfo.copy(temporaryDivisionAccess = it) },
+            MultiSelectDropDown(
+                minHeight = 40.dp,
+                options = viewModel.tempDivisionList,
+                selectedOptions = viewModel.otherInfo.temporaryDivisionAccess,
+                onOptionSelected = { selectedItem ->
+                    viewModel.otherInfo = viewModel.otherInfo.copy(temporaryDivisionAccess = viewModel.otherInfo.temporaryDivisionAccess + selectedItem)
+                    viewModel.updateTempDivisionList()
+                },
+                onOptionRemoved = { removedItem ->
+                    viewModel.otherInfo = viewModel.otherInfo.copy(temporaryDivisionAccess = viewModel.otherInfo.temporaryDivisionAccess - removedItem)
+                    viewModel.updateTempDivisionList()
+                },
+                modifier = Modifier.fillMaxWidth(),
                 getLabel = { it.name ?: "" },
-                isLoading = showCongregationGroupsLoading.value,
                 label = stringResource(R.string.temp_division_access),
+                isLoading = showCongregationGroupsLoading.value,
             )
 
             TextFieldWithValidation(

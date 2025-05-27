@@ -1,0 +1,198 @@
+package com.example.weatec.core.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.weatec.R
+import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.primaryFontFamily
+import nl.qrfit.qrfit.composeViews.Loader
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun <T> MultiSelectDropDown(
+    options: List<T>,
+    selectedOptions: List<T>,
+    onOptionSelected: (T) -> Unit,
+    onOptionRemoved: (T) -> Unit,
+    getLabel: (T) -> String,
+    label: String? = null,
+    placeholder: String = "",
+    isLoading: Boolean = false,
+    minHeight: Dp = dimensionResource(R.dimen.button_large_height),
+    cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
+    borderColor: Color = LocalColors.current.textFieldHint,
+    backgroundColor: Color = MaterialTheme.colorScheme.background,
+    modifier: Modifier = Modifier
+){
+
+    val size = minHeight.div(2f)
+    var expanded by remember { mutableStateOf(false) }
+    val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
+    val focusManager = LocalFocusManager.current
+
+
+    Column(
+        modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (label != null) {
+            Text(
+                label, style = TextStyle(
+                    color = LocalColors.current.dialogColor,
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.sp
+                )
+            )
+        }
+
+        Box(
+            contentAlignment = Alignment.CenterEnd,
+            modifier = Modifier.heightIn(min = minHeight)
+                .fillMaxWidth()
+                .background(backgroundColor, shape = cornerShape)
+                .border(1.dp, borderColor, cornerShape)
+        ) {
+            ExposedDropdownMenuBox(
+                expanded = expanded, onExpandedChange = { expanded = !expanded }) {
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(MenuAnchorType.PrimaryEditable, true)
+                ) {
+                FlowRow(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    selectedOptions.forEach { item ->
+                        Box(
+                            modifier = Modifier
+                                .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                                .padding(horizontal = 8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = getLabel(item),
+                                    style = TextStyle(fontSize = 12.sp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_cross),
+                                    contentDescription = "Remove",
+                                    tint = LocalColors.current.textFieldHint,
+                                    modifier = Modifier
+                                        .size(size)
+                                        .clickable {
+                                            expanded = false
+                                            onOptionRemoved(item)
+                                        }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                    Icon(
+                        icon,
+                        contentDescription = "selection",
+                        tint = borderColor,
+                        modifier = Modifier
+                            .size(size)
+                            /*.clickable {
+                                expanded = !expanded
+                            }*/)
+            }
+
+                ExposedDropdownMenu(
+                    expanded = expanded, onDismissRequest = {
+                        expanded = false
+                        focusManager.clearFocus()
+                    }, containerColor = MaterialTheme.colorScheme.background
+                ) {
+                    if (isLoading) {
+                        DropdownMenuItem(
+                            text = {
+                                Row {
+                                    Text(
+                                        stringResource(R.string.loading),
+                                        modifier = Modifier.padding(end = 8.dp)
+                                    )
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Loader()
+                                    }
+                                }
+                            }, onClick = {}, enabled = false
+                        )
+                    } else if (options.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("No options available") },
+                            onClick = {},
+                            enabled = false
+                        )
+                    } else {
+                        Box(modifier = Modifier.size(width = 250.dp, height = 200.dp)) {
+                            LazyColumn {
+//                            options.forEach { option ->
+                                items(options.size) { index ->
+                                    DropdownMenuItem(
+                                        text = { Text(getLabel(options[index])) },
+                                        onClick = {
+                                            expanded = false
+                                            focusManager.clearFocus()
+                                            onOptionSelected(options[index])
+                                        })
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

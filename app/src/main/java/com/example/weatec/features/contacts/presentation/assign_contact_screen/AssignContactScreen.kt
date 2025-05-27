@@ -36,9 +36,14 @@ import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.contacts.data.ContactsListFilters
 import com.example.weatec.features.contacts.presentation.components.ContactInfoCard
 import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
+import com.example.weatec.features.devices.data.DeviceListFilters
+import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
@@ -54,6 +59,24 @@ fun AssignContactScreen(
     val context = LocalContext.current
     val selectedUser = remember { mutableStateOf(0) }
     val listState = rememberLazyListState()
+
+    val searchQuery = remember { mutableStateOf("") }
+    val performSearch = remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        performSearch.value = true
+    }
+
+    LaunchedEffect(performSearch.value) {
+        if (performSearch.value) {
+            viewModel.updateFilters(
+                ContactsListFilters(
+                    userName = searchQuery.value
+                )
+            )
+        }
+        performSearch.value = false
+    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -121,6 +144,16 @@ fun AssignContactScreen(
                 ),
             )
 
+            SearchTextField(
+                value = searchQuery.value,
+                onValueChange = { searchQuery.value = it },
+                placeholder = stringResource(id = R.string.search_device),
+                color = LocalColors.current.textFieldHint,
+                onActionClicked = {
+                    performSearch.value = true
+                }
+            )
+
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 state = listState,
@@ -166,7 +199,7 @@ fun AssignContactScreen(
             }
 
             Row(
-                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                modifier = Modifier,//.padding(bottom = dimensionResource(R.dimen.padding_between_content)),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
                 AppOutlinedFilledButton(

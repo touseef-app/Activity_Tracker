@@ -43,7 +43,7 @@ interface DeviceService {
     @POST(EndPoint.UPDATE_DEVICE_DETAILS)
     suspend fun updateDeviceDetails(
         @Path("device_id") deviceId: Int,
-        @Body body: UpdateDeviceDetailsRequest
+        @Body body: Device
     ): Response<ApiResponse<NoData>>
 
     @PUT(EndPoint.UNASSIGN_DEVICE)

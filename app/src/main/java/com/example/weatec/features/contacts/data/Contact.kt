@@ -1,14 +1,13 @@
 package com.example.weatec.features.contacts.data
 
+import com.example.weatec.features.users.data.api.StateData
 import com.google.gson.annotations.SerializedName
 
-class Contact(
+data class Contact(
     @SerializedName("contact_id")
     val contactId: Int = 0,
     @SerializedName("name_tx")
     val name: String? = null,
-    @SerializedName("username_tx")
-    val userName: String? = null,
     @SerializedName("company_tx")
     val companyName: String? = null,
     @SerializedName("email_tx")
@@ -29,6 +28,10 @@ class Contact(
     val zipCode: String? = null,
     @SerializedName("activ_yn")
     val activeYN: String? = null,
+
+    @SerializedName("_method")
+    private val _method: String = "PUT",
+
     ) {
 
     val fullAddress: String
@@ -38,4 +41,20 @@ class Contact(
             listOf<String?>(state, zipCode).filter { it != null }.joinToString(", ")
         ).filter { it != null }.joinToString("\n")
 
+}
+
+fun Contact.toContactInfo(): ContactInfo {
+    return ContactInfo(
+        contactId = contactId,
+        fullName = name ?: "",
+        companyName = companyName ?: "",
+        email = email ?: "",
+        alternateEmail = alternateEmail ?: "",
+        address = address ?: "",
+        city = city ?: "",
+        zipCode = zipCode ?: "",
+        state = StateData(abbreviation = state),
+        phone = phone ?: "",
+        cell = cell ?: ""
+    )
 }

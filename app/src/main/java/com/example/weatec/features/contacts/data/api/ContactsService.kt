@@ -1,13 +1,18 @@
 package com.example.weatec.features.contacts.data.api
 
 import com.example.weatec.core.data.api.ApiResponse
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.api.GetContactsRequest
+import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.data.api.DeviceService
 import com.example.weatec.features.users.data.api.UsersService
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 
 interface ContactsService {
@@ -21,8 +26,19 @@ interface ContactsService {
         @Body body: Contact
     ): Response<ApiResponse<Contact>>
 
+    @GET(EndPoint.GET_CONTACT_DETAILS)
+    suspend fun getContactDetails(@Path("contact_id") contactId: Int): Response<ApiResponse<Contact>>
+
+    @POST(EndPoint.UPDATE_CONTACT_DETAILS)
+    suspend fun updateContactDetails(
+        @Path("contact_id") contactId: Int,
+        @Body body: Contact
+    ): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val GET_CONTACTS = "contacts/filter"
         const val CONTACTS = "contacts"
+        const val GET_CONTACT_DETAILS = "contacts/{contact_id}"
+        const val UPDATE_CONTACT_DETAILS = "contacts/{contact_id}"
     }
 }

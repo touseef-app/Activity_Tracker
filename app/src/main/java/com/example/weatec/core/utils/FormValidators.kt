@@ -1,0 +1,109 @@
+package com.example.weatec.core.utils
+
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+
+
+interface Validator<T> {
+    fun validate(value: T): ValidationResult
+    val maxLength: Int? get() = null
+}
+
+data class ValidationResult(
+    val isValid: Boolean,
+    val errorMessage: String? = null
+)
+
+class EmailValidator(val isNullable: Boolean = false) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        if (value.isEmpty() && isNullable) {
+           return ValidationResult(true)
+        }
+        val regex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$")
+        return if (regex.matches(value)) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Invalid email")
+        }
+    }
+}
+
+object PhoneValidator : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        if (value.isEmpty()) {
+            return ValidationResult(true)
+        }
+        val digits = value.filter { it.isDigit() }
+        return if (digits.length == maxLength) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Invalid Number")
+        }
+    }
+
+    override val maxLength: Int
+        get() = 10
+}
+
+object ZipCodeValidator : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        if (value.isEmpty()) {
+            return ValidationResult(true)
+        }
+        val digits = value.filter { it.isDigit() }
+        return if (digits.length == maxLength) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Invalid ZipCode")
+        }
+    }
+
+    override val maxLength: Int
+        get() = 5
+}
+
+class NotEmptyValidator(private val fieldName: String) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.isNotBlank()) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "$fieldName is required")
+        }
+    }
+}
+
+
+fun formatPhoneNumber(digits: String): String {
+    return when (digits.length) {
+        in 1..3 -> "(${digits}"
+        in 4..6 -> "(${digits.substring(0, 3)})${digits.substring(3)}"
+        in 7..10 -> "(${digits.substring(0, 3)})${digits.substring(3, 6)}-${digits.substring(6)}"
+        else -> digits
+    }
+}
+
+class PhoneNumberVisualTransformation : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val trimmed = text.text.take(10).filter { it.isDigit() }
+        val formatted = formatPhoneNumber(trimmed)
+
+        // Define offset map for cursor position
+        val offsetMapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int {
+                val digits = trimmed.take(offset)
+                return formatPhoneNumber(digits).length
+            }
+
+            override fun transformedToOriginal(offset: Int): Int {
+                val clean = trimmed
+                val result =
+                    clean.indices.firstOrNull { formatPhoneNumber(clean.take(it)).length >= offset }
+                return result ?: clean.length
+            }
+        }
+
+        return TransformedText(AnnotatedString(formatted), offsetMapping)
+    }
+}

@@ -1,6 +1,7 @@
 package com.example.weatec.features.contacts.data
 
 import android.content.Context
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.contacts.data.api.ContactsService
@@ -26,6 +27,20 @@ class ContactsRepositoryImpl(
     override suspend fun addNewContact(contact: Contact): Result<Contact> {
         return getResult(
             apiCall = { service.addNewContact(contact) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getContactDetails(contactId : Int): Result<Contact> {
+        return getResult(
+            apiCall = { service.getContactDetails(contactId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateContactDetails(contact : Contact): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateContactDetails(contact.contactId, contact) },
             mapper = { it.data }
         )
     }

@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import com.example.weatec.features.contacts.data.ContactsListFilters
+import com.example.weatec.features.contacts.presentation.contact_details_screen.ContactDetailsScreen
 import com.example.weatec.features.contacts.presentation.contacts_filter_screen.ContactsFilterScreen
 import com.example.weatec.features.contacts.presentation.contacts_filter_screen.ContactsFilterViewModel
 import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListScreen
@@ -43,16 +44,46 @@ fun NavGraphBuilder.contactsNavGraph(
                 onAddClick = {
                     navController.navigate(NewContact)
                 },
-                onContactClick = {}
+                onContactClick = {
+                    navController.navigate(ContactDetails(it.contactId))
+                }
             )
         }
 
 
 
         composable<NewContact> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(Contacts)
+            }
+            val viewModel: ContactsListViewModel = hiltViewModel(parentEntry)
+
             NewContactScreen(
                 onBackClick = {
                     navController.popBackStack()
+                },
+                onContactAdd = {
+                    navController.popBackStack()
+                    viewModel.presetFilters()
+                }
+            )
+        }
+
+        composable<ContactDetails> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(Contacts)
+            }
+            val viewModel: ContactsListViewModel = hiltViewModel(parentEntry)
+
+            ContactDetailsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onContactSave = {
+                    navController.popBackStack()
+                    viewModel.presetFilters()
                 }
             )
         }

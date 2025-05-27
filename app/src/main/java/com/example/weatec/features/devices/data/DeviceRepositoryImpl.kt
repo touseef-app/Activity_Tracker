@@ -7,7 +7,6 @@ import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
 import com.example.weatec.features.devices.data.api.DeviceService
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
 import com.example.weatec.core.data.api.PaginationResponse
-import com.example.weatec.features.devices.data.api.UpdateDeviceDetailsRequest
 
 
 class DeviceRepositoryImpl(
@@ -65,9 +64,9 @@ class DeviceRepositoryImpl(
         )
     }
 
-    override suspend fun updateDeviceDetails(deviceId: Int, params: UpdateDeviceDetailsRequest):Result<NoData> {
+    override suspend fun updateDeviceDetails(device: Device):Result<NoData> {
         return getResult(
-            apiCall = { deviceService.updateDeviceDetails(deviceId, params) },
+            apiCall = { deviceService.updateDeviceDetails(device.deviceId ?: -1, device) },
             mapper = { it.data }
         )
     }

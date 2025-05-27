@@ -1,0 +1,82 @@
+package com.example.weatec.features.contacts.presentation.contact_details_screen
+
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.data.UiEvent
+import com.example.weatec.features.contacts.data.Contact
+import com.example.weatec.features.contacts.data.ContactInfo
+import com.example.weatec.features.contacts.data.toContact
+import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
+import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
+import com.example.weatec.features.contacts.navigation.ContactDetails
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ContactDetailsViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val getContactDetailsUseCase: GetContactDetailsUseCase,
+    private val updateContactDetailsUseCase: UpdateContactDetailsUseCase
+) : ViewModel() {
+
+    private val _uiEvent = MutableSharedFlow<UiEvent>()
+    val uiEvent = _uiEvent.asSharedFlow()
+    val showLoader = mutableStateOf(false)
+
+    private var _detailsState = MutableStateFlow(ContactDetailsState())
+    val detailsState = _detailsState.asStateFlow()
+
+    init {
+        val details: ContactDetails = savedStateHandle.toRoute<ContactDetails>()
+        getDetails(details.id)
+    }
+
+    private fun getDetails(id: Int) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+//            getContactDetailsUseCase.invoke(id)
+//                .onSuccess {
+//                    setContactDetailsState(DataState.Success, it)
+//                    _uiEvent.emit(DefaultUiEvent.Success)
+//                }.onFailure {
+//                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+//                }
+        }
+    }
+
+    private fun setContactDetailsState(state: DataState, data: Contact) {
+        _detailsState.update {
+            it.copy(contact = data)
+        }
+    }
+
+    fun onSave(contactInfo: ContactInfo) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            updateContactDetailsUseCase.invoke(contactInfo.toContact())
+                .onSuccess {
+                    _uiEvent.emit(DefaultUiEvent.Success)
+                }.onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+                }
+        }
+    }
+}
+
+data class ContactDetailsState(
+
+    val contact: Contact? = null
+
+)

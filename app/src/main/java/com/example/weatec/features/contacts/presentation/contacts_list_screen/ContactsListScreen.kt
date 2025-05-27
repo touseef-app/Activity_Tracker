@@ -1,6 +1,9 @@
 package com.example.weatec.features.contacts.presentation.contacts_list_screen
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +40,9 @@ import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.drawer.LocalDrawerController
 import com.example.weatec.features.contacts.presentation.components.ContactInfoCard
 import kotlinx.coroutines.flow.collectLatest
@@ -49,7 +54,7 @@ fun ContactsListScreen(
     viewModel: ContactsListViewModel = hiltViewModel(),
     onFilterClick: () -> Unit,
     onAddClick: () -> Unit,
-    onContactClick: (User) -> Unit
+    onContactClick: (Contact) -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -92,6 +97,21 @@ fun ContactsListScreen(
         ) {
             Loader()
         }
+    }
+
+    AnimatedVisibility(
+        visible = (!viewModel.showLoader.value && viewModel.contacts.value.isEmpty()),
+        enter = fadeIn(),
+        exit = fadeOut()
+    ) {
+        NoContentView(
+            "No Contacts found",
+            icon = painterResource(R.drawable.drawer_contacts),
+            actionTitle = "Reset Filters",
+            onRetry =  {
+                viewModel.presetFilters()
+            }
+        )
     }
 
     Column(
@@ -168,7 +188,7 @@ fun ContactsListScreen(
             val contacts = viewModel.contacts.value
             items(contacts) { item ->
                 ContactInfoCard(item) {
-
+                    onContactClick(item)
                 }
             }
 

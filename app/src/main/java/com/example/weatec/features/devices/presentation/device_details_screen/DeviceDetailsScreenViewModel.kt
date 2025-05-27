@@ -108,14 +108,14 @@ class DeviceDetailsScreenViewModel @Inject constructor(
                 categoryType = _deviceType.value?.typeId?.toIntOrNull(),
                 mdmDeviceId = _mdmDeviceId.value,
                 alarmThreshold = _alarmThreshould.value ?: "0",
-                ignoreNotes = if (_ignoreNotes.value) "Y" else "N",
+                _ignoreNotes = if (_ignoreNotes.value) "Y" else "N",
                 notes = _notes.value,
                 prevAlarmThreshold = _prevAlarmThreshould.value?.toIntOrNull() ?: 0,
-                subscriptionReminder = if (_subscriptionReminder.value) 1 else 0
+                _subscriptionReminder = if (_subscriptionReminder.value) 1 else 0
             )
             _uiEvent.emit(DefaultUiEvent.Loading)
-            updateDeviceUseCase.invoke(device.value.deviceId ?: -1, updatedModel).onSuccess {
-                _uiEvent.emit(DefaultUiEvent.Error("Device updated successfully"))
+            updateDeviceUseCase.invoke(updatedModel).onSuccess {
+                _uiEvent.emit(SuccessWithMessage("Device updated successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }

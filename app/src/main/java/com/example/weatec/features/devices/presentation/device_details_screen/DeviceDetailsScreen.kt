@@ -313,16 +313,17 @@ fun DeviceDetailsScreen(
     }
 
     if (showLoader) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(
-                    onClick = {}, indication = null,
-                    interactionSource = remember { MutableInteractionSource() }),
-            contentAlignment = Alignment.Center
-        ) {
-            Loader()
-        }
+//        Box(
+//            modifier = Modifier
+//                .fillMaxSize()
+//                .clickable(
+//                    onClick = {}, indication = null,
+//                    interactionSource = remember { MutableInteractionSource() }),
+//            contentAlignment = Alignment.Center
+//        ) {
+//            Loader()
+//        }
+        ProgressDialog()
     }
 
     if (showUnAssignDialog.value) {

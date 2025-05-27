@@ -1,21 +1,15 @@
 package com.example.weatec.features.contacts.presentation.contacts_list_screen
 
-import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.core.data.api.Role
-import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.formatPhoneNumber
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactsListFilters
-import com.example.weatec.features.users.data.UsersListFilters
 import com.example.weatec.features.contacts.data.api.GetContactsRequest
-import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.contacts.domain.usecase.GetContactsUseCase
-import com.example.weatec.features.devices.data.DeviceListFilters
-import com.example.weatec.features.devices.data.DropdownItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -78,8 +72,12 @@ class ContactsListViewModel @Inject constructor(
                     name = _selectedFilters.value.userName?.let { "like:$it" },
                     companyName = _selectedFilters.value.companyName?.let { "like:$it" },
                     email = _selectedFilters.value.email,
-                    phone = _selectedFilters.value.phone,
-                    cell = _selectedFilters.value.cell,
+                    phone = if (_selectedFilters.value.phone != null) formatPhoneNumber(
+                        _selectedFilters.value.phone!!
+                    ) else null,
+                    cell = if (_selectedFilters.value.cell != null) formatPhoneNumber(
+                        _selectedFilters.value.cell!!
+                    ) else null,
                     address = _selectedFilters.value.address?.let { "like:$it" },
                     city = _selectedFilters.value.city?.let { "like:$it" },
                     state = _selectedFilters.value.state?.abbreviation,

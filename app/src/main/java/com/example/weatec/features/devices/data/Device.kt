@@ -1,7 +1,5 @@
 package com.example.weatec.features.devices.data
 
-import android.util.Log.e
-import com.example.weatec.features.devices.data.api.UpdateDeviceDetailsRequest
 import com.google.gson.annotations.SerializedName
 
 
@@ -90,6 +88,9 @@ data class Device(
     @SerializedName("device_reputation_nr")
     val deviceReputation: Double? = null,
 
+    @SerializedName("_method")
+    private val _method: String = "PUT",
+
     ) {
     val deviceTypeName: String?
         get() = deviceType?.name ?: _deviceTypeName
@@ -123,21 +124,22 @@ data class Device(
     }
 }
 
-fun Device.toUpdateRequest(): UpdateDeviceDetailsRequest {
-    return UpdateDeviceDetailsRequest(
-        deviceTx,
-        _activeState,
-        alarmThreshold,
-        _ignoreNotes,
-        totalEventsDelete,
-        totalIncidentsDelete,
-        _subscriptionReminder,
-        copyPlatform,
-        categoryType,
-        inactiveByEaNr,
-        isLastOfflineUsageDateUpdated,
-        prevAlarmThreshold,
-        mdmDeviceId,
-        notes
+fun Device.toUpdateRequest(): Device {
+    return Device(
+        deviceId = deviceId,
+        deviceTx = deviceTx,
+        _activeState = _activeState,
+        alarmThreshold = alarmThreshold,
+        _ignoreNotes = _ignoreNotes,
+        totalEventsDelete = totalEventsDelete,
+        totalIncidentsDelete = totalIncidentsDelete,
+        _subscriptionReminder = _subscriptionReminder,
+        copyPlatform = copyPlatform,
+        categoryType = categoryType,
+        inactiveByEaNr = inactiveByEaNr,
+        isLastOfflineUsageDateUpdated = isLastOfflineUsageDateUpdated,
+        prevAlarmThreshold = prevAlarmThreshold,
+        mdmDeviceId = mdmDeviceId,
+        notes = notes
     )
 }

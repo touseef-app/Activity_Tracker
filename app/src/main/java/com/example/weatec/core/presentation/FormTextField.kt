@@ -1,5 +1,7 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.label
+import android.R.attr.value
 import android.util.Log
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.OutlinedTextField
@@ -18,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.weatec.core.utils.Validator
 import com.example.weatec.ui.theme.LocalColors
 
 @Composable
@@ -31,12 +34,32 @@ fun FormTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     label: String? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
-    errorMessage: String? = null,
-    visualTransformation: VisualTransformation = VisualTransformation.None
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    validator: Validator<String>? = null,
+    isFormSubmit: Boolean = false,
 ) {
+
+    var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(isFormSubmit) {
+        if (isFormSubmit) {
+            val result = validator?.validate(value)
+            errorMessage = result?.errorMessage
+        }
+    }
+
     AppTextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = {
+            val limited = if (validator?.maxLength != null) {
+                it.take(validator.maxLength!!)
+            } else {
+                it
+            }
+            onValueChange(limited)
+            val result = validator?.validate(limited)
+            errorMessage = result?.errorMessage
+        },
         placeholder = placeholder,
         label = label,
         height = 40.dp,

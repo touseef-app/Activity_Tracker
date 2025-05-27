@@ -1,8 +1,10 @@
 package com.example.weatec.features.users.presentation.component
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
@@ -35,6 +37,13 @@ class OtherInformationViewModel @Inject constructor(
     private var _otherInfoState = MutableStateFlow(OtherInfoState())
     val otherInfoState = _otherInfoState.asStateFlow()
 
+    val tempDivisionList: SnapshotStateList<GroupFilterData> = mutableStateListOf()
+
+    fun updateTempDivisionList() {
+        tempDivisionList.clear()
+        tempDivisionList.addAll(otherInfoState.value.congregationGroupsList.filterNot { otherInfo.temporaryDivisionAccess.contains(it) })
+    }
+
     fun requiredFieldValidation(value : String): String?{
         return if (value.isEmpty()) {
             "Field is required"
@@ -49,6 +58,7 @@ class OtherInformationViewModel @Inject constructor(
             getGroupFilterUseCase.invoke(
                 GroupFilterRequest(activeYN = "Y","false","CONGREGATION")
             ).onSuccess {
+                tempDivisionList.addAll(it)
                 setCongregationGroupsState(DataState.Success, it)
             }.onFailure {
                 setCongregationGroupsState(DataState.Error(it.message ?: ""), emptyList())
@@ -86,7 +96,7 @@ class OtherInformationViewModel @Inject constructor(
 
 data class OtherInfo(
     val congregationGroup: GroupFilterData = GroupFilterData(),
-    val temporaryDivisionAccess: GroupFilterData = GroupFilterData(),
+    val temporaryDivisionAccess: List<GroupFilterData> = emptyList(),
     val wmrcGroup: WmrcGroupData? = null,
     val billableDevice: String = "",
     val autoDeviceBilling: Boolean = false,

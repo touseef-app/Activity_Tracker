@@ -39,7 +39,7 @@ import javax.inject.Inject
 @Composable
 fun ContactForm(viewModel: ContactFormViewModel, modifier: Modifier = Modifier) {
 
-    val addNewContactState by viewModel.addNewContactState.collectAsState()
+    val formState by viewModel.formState.collectAsState()
 
     LazyColumn(
         modifier = modifier,
@@ -125,14 +125,14 @@ fun ContactForm(viewModel: ContactFormViewModel, modifier: Modifier = Modifier) 
                 )
 
                 FormDropdown<StateData>(
-                    addNewContactState.statesList,
+                    formState.statesList,
                     selectedOption = viewModel.contactInfo.state,
                     onOptionSelected = {
                         viewModel.contactInfo = viewModel.contactInfo.copy(state = it)
                     },
                     getLabel = { it.name ?: "" },
                     label = stringResource(R.string.state),
-                    isLoading = addNewContactState.statesListState == DataState.Loading,
+                    isLoading = formState.statesListState == DataState.Loading,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -177,8 +177,8 @@ class ContactFormViewModel @Inject constructor(
 ) : ViewModel() {
 
 
-    private var _addNewContactState = MutableStateFlow(AddNewContactState())
-    val addNewContactState = _addNewContactState.asStateFlow()
+    private var _formState = MutableStateFlow(ContactFormState())
+    val formState = _formState.asStateFlow()
 
     var contactInfo by mutableStateOf(ContactInfo())
 
@@ -190,7 +190,7 @@ class ContactFormViewModel @Inject constructor(
 
     fun populate(contact: Contact) {
         val stateData =
-            _addNewContactState.value.statesList.find { it.abbreviation == contact.state }
+            _formState.value.statesList.find { it.abbreviation == contact.state }
         contactInfo = contact.toContactInfo().copy(
             state = stateData ?: StateData(abbreviation = contact.state),
         )
@@ -208,7 +208,7 @@ class ContactFormViewModel @Inject constructor(
     }
 
     private fun setStatesListState(state: DataState, data: List<StateData>) {
-        _addNewContactState.update {
+        _formState.update {
             it.copy(statesListState = state, statesList = data)
         }
     }
@@ -230,7 +230,7 @@ class ContactFormViewModel @Inject constructor(
     }
 }
 
-data class AddNewContactState(
+data class ContactFormState(
 
     val statesListState: DataState = DataState.Loading,
     val statesList: List<StateData> = emptyList(),

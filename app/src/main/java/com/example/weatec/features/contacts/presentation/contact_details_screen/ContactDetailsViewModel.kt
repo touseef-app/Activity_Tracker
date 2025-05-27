@@ -14,6 +14,7 @@ import com.example.weatec.features.contacts.data.toContact
 import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.contacts.navigation.ContactDetails
+import com.example.weatec.features.devices.presentation.device_details_screen.SuccessWithMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -33,26 +34,25 @@ class ContactDetailsViewModel @Inject constructor(
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
-    val showLoader = mutableStateOf(false)
 
     private var _detailsState = MutableStateFlow(ContactDetailsState())
     val detailsState = _detailsState.asStateFlow()
+    private var contactId: Int = 0
 
     init {
         val details: ContactDetails = savedStateHandle.toRoute<ContactDetails>()
-        getDetails(details.id)
+        contactId = details.id
     }
 
-    private fun getDetails(id: Int) {
+    fun getDetails() {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-//            getContactDetailsUseCase.invoke(id)
-//                .onSuccess {
-//                    setContactDetailsState(DataState.Success, it)
-//                    _uiEvent.emit(DefaultUiEvent.Success)
-//                }.onFailure {
-//                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
-//                }
+            getContactDetailsUseCase.invoke(contactId).onSuccess {
+                    setContactDetailsState(DataState.Success, it)
+                    _uiEvent.emit(DefaultUiEvent.Success)
+                }.onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+                }
         }
     }
 
@@ -67,7 +67,7 @@ class ContactDetailsViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             updateContactDetailsUseCase.invoke(contactInfo.toContact())
                 .onSuccess {
-                    _uiEvent.emit(DefaultUiEvent.Success)
+                    _uiEvent.emit(SuccessWithMessage("Contact updated successfully"))
                 }.onFailure {
                     _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
                 }

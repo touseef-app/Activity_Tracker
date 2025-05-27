@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -17,6 +20,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.NavBar
@@ -36,23 +40,34 @@ fun ContactDetailsScreen(
 ) {
 
     val context = LocalContext.current
+    var showLoader by remember { mutableStateOf(true) }
+
+    val detailsState by viewModel.detailsState.collectAsState()
+
+    val formState by contactFormViewModel.formState.collectAsState()
+
+    LaunchedEffect(formState) {
+        if (formState.statesListState == DataState.Success) {
+            viewModel.getDetails()
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
-                is DefaultUiEvent.Loading -> viewModel.showLoader.value = true
+                is DefaultUiEvent.Loading -> showLoader = true
 
                 is DefaultUiEvent.Success -> {
-                    viewModel.showLoader.value = false
+                    showLoader = false
                 }
 
                 is DefaultUiEvent.Error -> {
-                    viewModel.showLoader.value = false
+                    showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is SuccessWithMessage -> {
-                    viewModel.showLoader.value = false
+                    showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onContactSave()
                 }
@@ -61,7 +76,6 @@ fun ContactDetailsScreen(
         }
     }
 
-    val detailsState by viewModel.detailsState.collectAsState()
 
     LaunchedEffect(detailsState) {
         detailsState.contact?.let {
@@ -98,7 +112,7 @@ fun ContactDetailsScreen(
             }
         }
     }
-    if (viewModel.showLoader.value) {
+    if (showLoader) {
         ProgressDialog()
     }
 }

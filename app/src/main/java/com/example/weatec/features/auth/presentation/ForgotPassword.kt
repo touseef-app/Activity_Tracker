@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,10 +41,7 @@ fun ForgotPassword(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            Column {
-                Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.systemBars))
-                NavBar(stringResource(R.string.forgot_password), onLeftClick = onBackPress)
-            }
+            NavBar(stringResource(R.string.forgot_password), onLeftClick = onBackPress)
         },
         content = { paddingValues ->
             Column(
@@ -53,20 +51,21 @@ fun ForgotPassword(
                     .padding(
                         start = dimensionResource(R.dimen.padding_20),
                         end = dimensionResource(R.dimen.padding_20)
-                    ),
+                    )
+                ,
             ) {
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_30)))
 
                 Text(
                     text = stringResource(R.string.forgot_your_password),
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.headlineLarge
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))
 
                 Text(
                     text = stringResource(R.string.enter_the_registered_email_to_receive),
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodySmall
                 )
 

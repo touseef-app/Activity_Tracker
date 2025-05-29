@@ -74,7 +74,9 @@ fun NavGraphBuilder.contactsNavGraph(
 
         dialog<ContactsFilter>(
             dialogProperties = DialogProperties(
-                usePlatformDefaultWidth = false, dismissOnClickOutside = false
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
             )
         ) { backStackEntry ->
 

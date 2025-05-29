@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -170,17 +171,16 @@ fun LoginScreen(
                                 painterResource(id = R.drawable.ic_login),
                                 modifier = Modifier.size(24.dp),
                                 contentDescription = "drawable_icons",
-                                tint = MaterialTheme.colorScheme.surface
                             )
                         }
                         Text(
                             text = stringResource(R.string.login),
-                            color = MaterialTheme.colorScheme.surface,
                             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700)
                         )
                     }
                 }
 
+                Spacer(modifier = Modifier.fillMaxHeight())
 
             }
         }

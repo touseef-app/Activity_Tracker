@@ -6,6 +6,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,27 +80,32 @@ fun DashboardScreen(
     onViewCommentsClick: () -> Unit
 ) {
 
-    val statusBarHeight = getStatusBarHeight()
     val dashboardState by viewModel.dashboardState.collectAsState()
     val user by AppState.currentUser.collectAsState()
 
-
     val context = LocalContext.current as ComponentActivity
+    val isDarkTheme = isSystemInDarkTheme()
+    val surfaceColor = MaterialTheme.colorScheme.surface.toArgb()
 
-    LaunchedEffect(Unit) {
-//        viewModel.getIncidentStatusWise()
-//        viewModel.getFilterUsers()
-    }
 
     DisposableEffect(Unit) {
         context.enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.argb(255f, 1f, 75f,186f)),
-            navigationBarStyle = SystemBarStyle.light(Color.White.toArgb(),Color.White.toArgb())
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = if (isDarkTheme) SystemBarStyle.dark(
+                surfaceColor
+            ) else SystemBarStyle.light(surfaceColor, surfaceColor)
         )
         onDispose {
             context.enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-                navigationBarStyle = SystemBarStyle.light(Color.White.toArgb(),Color.White.toArgb())
+                statusBarStyle = if (isDarkTheme) SystemBarStyle.dark(
+                    surfaceColor
+                ) else SystemBarStyle.light(
+                    android.graphics.Color.WHITE,
+                    android.graphics.Color.WHITE
+                ),
+                navigationBarStyle = if (isDarkTheme) SystemBarStyle.dark(
+                    surfaceColor
+                ) else SystemBarStyle.light(Color.White.toArgb(), Color.White.toArgb())
             )
         }
     }
@@ -108,77 +114,72 @@ fun DashboardScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(statusBarHeight)
                 .background(MaterialTheme.colorScheme.tertiaryContainer)
-        )
-        Column {
-            Box(
+        ) {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.tertiaryContainer)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .padding(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+
+                SearchUserView(
+                    viewModel,
+                    onSearchUserClick = { name -> onSearchUserClick(name) })
+
+                WelcomeBanner(user = user)
+
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+        ) {
+            item {}
+
+            item {
+                IncidentOptions(state = dashboardState)
+            }
+            item {
+                UnreviewedIncidentReport(viewModel, state = dashboardState)
+            }
+
+            item {
+                AppFilledButton(
+                    Modifier.fillMaxWidth(),
+                    stringResource(id = R.string.open_incidents),
                 ) {
-
-                    SearchUserView(viewModel, onSearchUserClick = { name -> onSearchUserClick(name)})
-
-                    WelcomeBanner(user = user)
-
+                    onOpenIncidentsClick()
                 }
             }
 
-            LazyColumn(
-                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_screens)),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-            ) {
-                item {}
+            item {
+                CommentsHeaderView(onViewCommentsClick)
+            }
 
+            if (dashboardState.commentsState == DataState.Loading) {
                 item {
-                    IncidentOptions(state = dashboardState)
-                }
-                item {
-                    UnreviewedIncidentReport(viewModel, state = dashboardState)
-                }
-
-                item {
-                    AppFilledButton(
-                        Modifier.fillMaxWidth(),
-                        stringResource(id = R.string.open_incidents),
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        onOpenIncidentsClick()
+                        Loader()
                     }
                 }
-
-                item {
-                    CommentsHeaderView(onViewCommentsClick)
+            } else {
+                items(dashboardState.commentsList) { item ->
+                    CommentCard(item)
                 }
+            }
 
-                if (dashboardState.commentsState == DataState.Loading){
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Loader()
-                        }
-                    }
-                }else{
-                    items(dashboardState.commentsList) { item ->
-                        CommentCard(item)
-                    }
-                }
-
-                item {
-                    Spacer(modifier = Modifier.padding(5.dp))
-                }
+            item {
+                Spacer(modifier = Modifier.padding(5.dp))
             }
         }
     }
+
 }
 
 @Composable
@@ -249,7 +250,7 @@ private fun CommentCard(item: CommentData) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = item.name?: "",
+                    text = item.name ?: "",
                     icon = painterResource(id = R.drawable.ic_name)
                 )
                 IconAndTextRow(
@@ -284,11 +285,12 @@ private fun WelcomeBanner(user: CurrentUser?) {
 }
 
 @Composable
-private fun SearchUserView(viewModel: DashboardViewModel,onSearchUserClick: (String) -> Unit,) {
+private fun SearchUserView(viewModel: DashboardViewModel, onSearchUserClick: (String) -> Unit) {
 
     val drawerController = LocalDrawerController.current
 
     NavBar(
+        background = MaterialTheme.colorScheme.tertiaryContainer,
         showDivider = false,
         leftIcon = painterResource(id = R.drawable.hamburger),
         leftIconTint = Color.White,
@@ -381,7 +383,10 @@ private fun IncidentOptions(state: DashboardState) {
 }
 
 @Composable
-private fun UnreviewedIncidentReport(viewModel: DashboardViewModel,state: DashboardState) {
+private fun UnreviewedIncidentReport(viewModel: DashboardViewModel, state: DashboardState) {
+    val isDarkTheme = isSystemInDarkTheme()
+    val color =
+        if (isDarkTheme) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
     CustomElevatedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -396,7 +401,7 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel,state: Dashbo
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = color
                 ), modifier = Modifier
             )
             Row(
@@ -412,14 +417,14 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel,state: Dashbo
                     placeholder = stringResource(id = R.string.select_placeholder),
                     modifier = Modifier.weight(1f),
                     height = 40.dp,
-                    borderColor = MaterialTheme.colorScheme.primary,
+                    borderColor = color,
                     backgroundColor = Color.Transparent,
                     textStyle = TextStyle(
-                        color = MaterialTheme.colorScheme.primary,
+                        color = color,
                         fontSize = 12.sp
                     ),
                     placeholderTextStyle = TextStyle(
-                        color = MaterialTheme.colorScheme.primary,
+                        color = color,
                         fontSize = 12.sp
                     ),
                     isLoading = state.unreviewedFilterUsersState == DataState.Loading,
@@ -445,6 +450,9 @@ private fun ActionButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val isDarkTheme = isSystemInDarkTheme()
+    val color =
+        if (isDarkTheme) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
     OutlinedButton(
         onClick,
         modifier = Modifier.height(30.dp),
@@ -455,7 +463,7 @@ private fun ActionButton(
         ),
         border = BorderStroke(
             0.5.dp,
-            if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(
+            if (enabled) color else MaterialTheme.colorScheme.onSurface.copy(
                 0.3f
             )
         ),
@@ -466,6 +474,9 @@ private fun ActionButton(
                 fontWeight = FontWeight.Bold,
                 fontSize = 8.sp,
                 textAlign = TextAlign.Center,
+                color = if (enabled) color else MaterialTheme.colorScheme.onSurface.copy(
+                    0.3f
+                )
             )
         )
     }
@@ -482,7 +493,10 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            DashboardScreen(onSearchUserClick = {}, onOpenIncidentsClick = {}, onViewCommentsClick = {})
+            DashboardScreen(
+                onSearchUserClick = {},
+                onOpenIncidentsClick = {},
+                onViewCommentsClick = {})
         }
     }
 }

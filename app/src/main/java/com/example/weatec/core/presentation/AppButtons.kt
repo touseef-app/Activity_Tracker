@@ -59,7 +59,7 @@ fun AppFilledButton(
 ) {
     Text(
         text = text,
-        color = MaterialTheme.colorScheme.surface,
+        color = Color.White/*MaterialTheme.colorScheme.onSurface*/,
         style = MaterialTheme.typography.headlineLarge
     )
 }
@@ -126,7 +126,7 @@ fun TonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(
         containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.surface
+        contentColor = Color.White//MaterialTheme.colorScheme.surface
     ),
     onClick: () -> Unit,
     content: @Composable () -> Unit,

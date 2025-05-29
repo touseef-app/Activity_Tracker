@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -118,8 +121,7 @@ fun ContactDetailsScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxHeight()
-            .padding(top = getStatusBarHeight()),
+            .fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -128,7 +130,7 @@ fun ContactDetailsScreen(
         })
 
         Column(
-            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_screens)),
+//            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
@@ -153,6 +155,7 @@ fun ContactDetailsScreen(
                     0 ->
 
                         LazyColumn(
+                            modifier = Modifier.padding(WindowInsets.ime.asPaddingValues()),
                             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
                         ) {
 

@@ -119,7 +119,7 @@ fun AssignContactScreen(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(top = getStatusBarHeight()),
+            ,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 

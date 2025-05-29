@@ -127,7 +127,7 @@ fun UsersListScreen(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(top = getStatusBarHeight()),
+            ,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 

@@ -51,6 +51,7 @@ import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
@@ -136,7 +137,7 @@ fun UsageRecordListScreen(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(top = getStatusBarHeight()),
+            ,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -233,6 +234,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 ),
         ) {
             Row(
+                modifier = Modifier.drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -244,7 +246,6 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     ),
-                    border = SideBorder.BOTTOM,
                     maxLines = 2
                 )
                 IconAndTextRow(
@@ -255,7 +256,6 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                     textStyle = TextStyle(
                         color = LocalColors.current.textFieldHint
                     ),
-                    border = SideBorder.BOTTOM
                 )
             }
 

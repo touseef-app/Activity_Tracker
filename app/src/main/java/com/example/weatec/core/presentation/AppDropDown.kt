@@ -57,7 +57,7 @@ fun <T> AppDropdown(
     placeholder: String = "",
     height: Dp = dimensionResource(R.dimen.button_large_height),
     modifier: Modifier = Modifier,
-    borderColor: Color = MaterialTheme.colorScheme.tertiary,
+    borderColor: Color = MaterialTheme.colorScheme.onSurface,
     backgroundColor: Color = MaterialTheme.colorScheme.background,
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
@@ -144,7 +144,7 @@ fun <T> AppDropdown(
                             enabled = false
                         )
                     } else {
-                        Box(modifier = Modifier.size(width = 250.dp, height = 200.dp)) {
+                        Box(modifier = Modifier.size(width = 250.dp, height = if (options.size > 4) 200.dp else 50.dp.times(options.size))) {
                             LazyColumn {
 //                            options.forEach { option ->
                                 items(options.size) { index ->

@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.navigation
 
+import android.annotation.SuppressLint
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
@@ -83,6 +84,7 @@ fun NavGraphBuilder.usersTabNavGraph(
 
 }
 
+@SuppressLint("UnusedBoxWithConstraintsScope")
 fun NavGraphBuilder.usersNavGraph(
     navController: NavHostController
 ) {
@@ -128,11 +130,7 @@ fun NavGraphBuilder.usersNavGraph(
             )
         }
 
-        dialog<AddDeviceToUser>(
-            dialogProperties = DialogProperties(
-                usePlatformDefaultWidth = false, dismissOnClickOutside = false
-            )
-        ) { backStackEntry ->
+        composable<AddDeviceToUser> { backStackEntry ->
             AddDeviceToUserScreen(onCloseClick = {
                 navController.popBackStack()
             })

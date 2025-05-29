@@ -71,7 +71,7 @@ fun PersonalInformation(
                     fontSize = 12.sp,
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             )
 
@@ -82,7 +82,7 @@ fun PersonalInformation(
                         fontSize = 10.sp,
                         fontFamily = primaryFontFamily,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 Spacer(modifier = Modifier.weight(1f))
@@ -92,7 +92,7 @@ fun PersonalInformation(
                         fontSize = 10.sp,
                         fontFamily = primaryFontFamily,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 )
             }

@@ -35,10 +35,10 @@ fun ResetPassword(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            Column {
-                Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.systemBars))
+//            Column {
+//                Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.systemBars))
                 NavBar(stringResource(R.string.reset_password), onLeftClick = onBackPress)
-            }
+//            }
         },
         content = { paddingValues ->
             Column(

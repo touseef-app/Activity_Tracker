@@ -71,7 +71,7 @@ fun LoginInformation(
                     fontSize = 12.sp,
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             )
 

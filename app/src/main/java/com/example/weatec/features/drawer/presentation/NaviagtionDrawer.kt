@@ -2,6 +2,7 @@ package com.example.weatec.features.drawer.presentation
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -191,7 +192,7 @@ private fun NavigationDrawerItem(
             shape = RectangleShape,
             colors = NavigationDrawerItemDefaults.colors(
                 selectedContainerColor = MaterialTheme.colorScheme.primary,
-                unselectedContainerColor = Color.White,
+                unselectedContainerColor = MaterialTheme.colorScheme.surface,
                 selectedIconColor = Color.White,
                 unselectedIconColor = MaterialTheme.colorScheme.primary,
                 selectedTextColor = Color.White

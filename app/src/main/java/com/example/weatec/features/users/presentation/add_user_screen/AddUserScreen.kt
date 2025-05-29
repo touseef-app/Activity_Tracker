@@ -41,7 +41,7 @@ fun AddUserScreen(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(top = getStatusBarHeight()),
+            ,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -112,7 +112,7 @@ private fun ContactsList(onAssignContactClick: (String) -> Unit) {
                 fontSize = 12.sp,
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.tertiary
+                color = MaterialTheme.colorScheme.onSurface
             )
         )
 

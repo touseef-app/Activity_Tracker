@@ -3,8 +3,11 @@ package com.example.weatec.features.contacts.presentation.new_contact_screen
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -65,7 +68,7 @@ fun NewContactScreen(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(top = getStatusBarHeight()),
+            ,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -79,7 +82,7 @@ fun NewContactScreen(
         ) {
 
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(WindowInsets.ime.asPaddingValues()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
 
@@ -100,7 +103,7 @@ fun NewContactScreen(
                     }
                 }
 
-                item {}
+//                item {}
             }
         }
     }

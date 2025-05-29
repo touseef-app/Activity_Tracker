@@ -19,20 +19,20 @@ private val DarkColorScheme = darkColorScheme(
     secondary = Primary20,
     tertiary = Neutral100, //
 
-    onSurface = Neutral100,
-    onBackground = Neutral100,
-    onSurfaceVariant = Neutral100,
+//    onSurface = Neutral100,
+//    onBackground = Neutral100,
+//    onSurfaceVariant = Neutral100,
 
-    primaryContainer = Primary20, // medium blue for container
-    secondaryContainer = Primary10,// light blue for container
+    primaryContainer = DarkModeSecondaryContainer, // medium blue for container
+    secondaryContainer = DarkModeSecondaryContainer,// light blue for container
     tertiaryContainer = Primary80,  // dashboard top header bg for now . deal conflict later
 
-    background = Neutral0, // background for screens
-    surface = Neutral0, // makes tab bar white
-    surfaceContainerLow = Neutral0, // Elevated Card bg
-    error = Color.Red, // for red buttons
-    surfaceVariant = Neutral40, // grey text
-    surfaceContainerHigh = Neutral0,
+//    background = Neutral100, // background for screens
+//    surface = Neutral0, // makes tab bar white
+//    surfaceContainerLow = Neutral0, // Elevated Card bg
+//    error = Color.Red, // for red buttons
+//    surfaceVariant = Neutral40, // grey text
+//    surfaceContainerHigh = Neutral0,
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -55,17 +55,6 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = Neutral40, // grey text
     surfaceContainerHigh = Neutral0,
 
-//    onSurface = Primary40,// tab bar label selected
-//    onSecondaryContainer = Primary40,// tab bar icon selected
-//    onSurfaceVariant = Grey20,// tab un selected
-
-    /* Other default colors to override
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
 )
 
 @Composable

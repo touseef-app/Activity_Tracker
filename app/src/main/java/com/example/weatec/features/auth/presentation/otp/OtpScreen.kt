@@ -43,10 +43,7 @@ fun OtpScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            Column {
-                Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.systemBars))
-                NavBar(stringResource(R.string.verify_otp), onLeftClick = onBackPress)
-            }
+            NavBar(stringResource(R.string.verify_otp), onLeftClick = onBackPress)
         },
         content = { paddingValues ->
             Column(
@@ -63,7 +60,7 @@ fun OtpScreen(
                 Text(
                     textAlign = TextAlign.Center,
                     text = stringResource(R.string.the_verification_code_has_been_sent),
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -83,7 +80,7 @@ fun OtpScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     textAlign = TextAlign.Center,
                     text = stringResource(R.string.did_not_receive_code),
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))

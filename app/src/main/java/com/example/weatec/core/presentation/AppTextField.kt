@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
-import com.example.weatec.ui.theme.ErrorColor
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -78,7 +77,7 @@ fun AppTextField(
     multiLine: (Boolean) = false,
     height: Dp = dimensionResource(R.dimen.button_large_height),
     cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
-    borderColor: Color = MaterialTheme.colorScheme.tertiary,
+    borderColor: Color = MaterialTheme.colorScheme.onSurface,
     backgroundColor: Color = MaterialTheme.colorScheme.background,
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
@@ -118,7 +117,7 @@ fun AppTextField(
                 .border(
                     1.dp,
                     color = when {
-                        errorMessage != null -> ErrorColor
+                        errorMessage != null -> MaterialTheme.colorScheme.error
                         isFocused -> MaterialTheme.colorScheme.primary
                         else -> borderColor
                     },
@@ -148,7 +147,7 @@ fun AppTextField(
                 enabled = isEnabled,
                 readOnly = readOnly,
                 textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 14.sp,
                     fontFamily = primaryFontFamily,
                 ).merge(textStyle),
@@ -201,7 +200,8 @@ fun AppTextField(
                         painter = if (passwordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(
                             R.drawable.ic_visibility
                         ),
-                        contentDescription = null
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
             } ?: run {
@@ -235,7 +235,7 @@ private fun Placeholder(
         style = TextStyle(
             fontFamily = primaryFontFamily,
             fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
         ).merge(placeholderTextStyle),
     )
 }

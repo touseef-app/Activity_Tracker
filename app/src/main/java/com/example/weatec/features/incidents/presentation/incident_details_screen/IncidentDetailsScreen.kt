@@ -103,7 +103,7 @@ fun IncidentDetailsScreen(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(top = getStatusBarHeight()),
+            ,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -386,12 +386,12 @@ private fun SaveButton() {
                         Icons.Default.ArrowDropDown,
                         modifier = Modifier.size(24.dp),
                         contentDescription = "drawable_icons",
-                        tint = MaterialTheme.colorScheme.surface
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Text(
                     text = stringResource(R.string.send_and_save),
-                    color = MaterialTheme.colorScheme.surface,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700)
                 )
             }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.weatec.features.users.data.UsersRepositoryImpl
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.domain.repository.UsersRepository
+import com.example.weatec.features.users.domain.use_case.AddUserUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
@@ -64,6 +65,12 @@ object UsersModule {
     @Provides
     fun provideGetWmrcGroupUseCase(usersRepository: UsersRepository): GetWmrcGroupUseCase {
         return GetWmrcGroupUseCase(usersRepository = usersRepository)
+    }
+
+
+    @Provides
+    fun provideAddUserUseCase(usersRepository: UsersRepository): AddUserUseCase {
+        return AddUserUseCase(usersRepository = usersRepository)
     }
 
 }

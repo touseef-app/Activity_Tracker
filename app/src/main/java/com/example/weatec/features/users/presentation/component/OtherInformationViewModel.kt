@@ -11,6 +11,7 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.features.users.data.api.GroupFilterRequest
 import com.example.weatec.features.users.data.api.WmrcGroupData
+import com.example.weatec.features.users.domain.OtherInfo
 import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
 import kotlinx.coroutines.delay
@@ -32,6 +33,7 @@ class OtherInformationViewModel @Inject constructor(
         }
     }
 
+    val validateForm = mutableStateOf(false)
     var otherInfo by mutableStateOf(OtherInfo())
 
     private var _otherInfoState = MutableStateFlow(OtherInfoState())
@@ -44,13 +46,6 @@ class OtherInformationViewModel @Inject constructor(
         tempDivisionList.addAll(otherInfoState.value.congregationGroupsList.filterNot { otherInfo.temporaryDivisionAccess.contains(it) })
     }
 
-    fun requiredFieldValidation(value : String): String?{
-        return if (value.isEmpty()) {
-            "Field is required"
-        } else {
-            null
-        }
-    }
 
     private fun getCongregationGroupsList() {
         setCongregationGroupsState(DataState.Loading, emptyList())
@@ -94,14 +89,6 @@ class OtherInformationViewModel @Inject constructor(
 
 }
 
-data class OtherInfo(
-    val congregationGroup: GroupFilterData = GroupFilterData(),
-    val temporaryDivisionAccess: List<GroupFilterData> = emptyList(),
-    val wmrcGroup: WmrcGroupData? = null,
-    val billableDevice: String = "",
-    val autoDeviceBilling: Boolean = false,
-    val note: String = "",
-)
 
 data class OtherInfoState(
     val congregationGroupsState: DataState = DataState.Loading,

@@ -1,6 +1,7 @@
 package com.example.weatec.features.users.data.api
 
 import com.example.weatec.core.data.api.ApiResponse
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
@@ -37,11 +38,17 @@ interface UsersService {
         @Path("id") id: Int
     ): Response<ApiResponse<List<WmrcGroupData>>>
 
+    @POST(EndPoint.USERS)
+    suspend fun addUser(
+        @Body body: AddUserRequest
+    ): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"
         const val GET_ALL_STATES = "get_all_states"
         const val GROUPS_FILTER = "groups/filter"
         const val WMRC_GROUP = "groups/get_congregation_type"
+        const val USERS = "users"
     }
 }

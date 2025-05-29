@@ -20,6 +20,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
@@ -27,18 +28,24 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.core.presentation.TextFieldWithValidation
+import com.example.weatec.core.utils.DropDownValidator
+import com.example.weatec.core.utils.EmailValidator
+import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.core.utils.PhoneNumberVisualTransformation
+import com.example.weatec.core.utils.PhoneValidator
+import com.example.weatec.core.utils.ZipCodeValidator
 import com.example.weatec.features.users.data.api.StateData
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun PersonalInformation(
     viewModel: PersonalInformationViewModel,
+    isAddingUser: Boolean,
     onSubmit: () -> Unit
 ) {
     val statesListState by viewModel.statesListState.collectAsState()
     val showStatesListLoading = remember { mutableStateOf(false) }
-    val isSubmitted = remember { mutableStateOf(false) }
+//    val isSubmitted = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
 
@@ -75,113 +82,131 @@ fun PersonalInformation(
                 )
             )
 
-            Row {
-                Text(
-                    "ID: 4354",
-                    style = TextStyle(
-                        fontSize = 10.sp,
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.tertiary
+            if(!isAddingUser) {
+                Row {
+                    Text(
+                        "ID: 4354",
+                        style = TextStyle(
+                            fontSize = 10.sp,
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
                     )
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    "Creation Date: 22-03-2025",
-                    style = TextStyle(
-                        fontSize = 10.sp,
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.tertiary
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        "Creation Date: 22-03-2025",
+                        style = TextStyle(
+                            fontSize = 10.sp,
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
                     )
-                )
+                }
             }
 
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.userInfo.fullName,
-                onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(fullName = it) },
-                label = stringResource(R.string.full_name),
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value
+                onValueChange = {
+                    viewModel.userInfo = viewModel.userInfo.copy(fullName = it)
+                },
+                label = stringResource(R.string.full_name) + " *",
+                validator = NotEmptyValidator(stringResource(R.string.full_name)),
+                isFormSubmit = viewModel.validateForm.value,
             )
 
-//            FormTextField(
-//                value = viewModel.userInfo.fullName,
-//                onValueChange = /*viewModel::onNSmr*/ { viewModel.userInfo = viewModel.userInfo.copy(fullName = it) },
-//                label = stringResource(R.string.full_name),
-//                errorMessage = if(viewModel.userInfo.fullName.isEmpty()) "Please enter Full Name" else null
-//            )
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.userInfo.companyName,
-                onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(companyName = it) },
-                label = stringResource(R.string.company_name),
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value
+                onValueChange = {
+                    viewModel.userInfo = viewModel.userInfo.copy(companyName = it)
+                },
+                label = stringResource(R.string.company_name) + " *",
+                validator = null,
+                isFormSubmit = viewModel.validateForm.value,
             )
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.userInfo.email,
-                onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(email = it) },
-                label = stringResource(R.string.email),
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value
+                onValueChange = {
+                    viewModel.userInfo = viewModel.userInfo.copy(email = it)
+                },
+                label = stringResource(R.string.email) + " *",
+                validator = EmailValidator(),
+                isFormSubmit = viewModel.validateForm.value,
             )
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.userInfo.address,
-                onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(address = it) },
-                label = stringResource(R.string.address),
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value
+                onValueChange = {
+                    viewModel.userInfo = viewModel.userInfo.copy(address = it)
+                },
+                label = stringResource(R.string.address) + " *",
+                validator = NotEmptyValidator(stringResource(R.string.address)),
+                isFormSubmit = viewModel.validateForm.value,
             )
 
-            FormDropdown<StateData>(
+            FormDropdown(
                 statesListState.statesList,
                 selectedOption = viewModel.userInfo.state,
                 onOptionSelected = { viewModel.userInfo = viewModel.userInfo.copy(state = it) },
                 getLabel = { it.name ?: "" },
                 label = stringResource(R.string.state),
-                isLoading = showStatesListLoading.value
+                isLoading = showStatesListLoading.value,
+                validator = DropDownValidator(stringResource(R.string.state)),
+                isFormSubmit = viewModel.validateForm.value
             )
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                TextFieldWithValidation(
+                FormTextField(
                     value = viewModel.userInfo.city,
-                    onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(city = it) },
-                    label = stringResource(R.string.city),
+                    onValueChange = {
+                        viewModel.userInfo = viewModel.userInfo.copy(city = it)
+                    },
+                    label = stringResource(R.string.city) + " *",
                     modifier = Modifier.weight(1f),
-                    validationRule = { viewModel.requiredFieldValidation(it)},
-                    isFormSubmit = isSubmitted.value
-
+                    validator = NotEmptyValidator(stringResource(R.string.city)),
+                    isFormSubmit = viewModel.validateForm.value,
                 )
-                TextFieldWithValidation(
+                FormTextField(
                     value = viewModel.userInfo.zipCode,
-                    onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(zipCode = it) },
-                    validationRule = { viewModel.requiredFieldValidation(it)},
-                    isFormSubmit = isSubmitted.value,
+                    onValueChange = {
+                        viewModel.userInfo = viewModel.userInfo.copy(zipCode = it)
+                    },
                     label = stringResource(R.string.zip_code),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    validator = ZipCodeValidator(false),
+                    isFormSubmit = viewModel.validateForm.value,
+                    keyboardType = KeyboardType.Number
                 )
             }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                TextFieldWithValidation(
+                FormTextField(
                     value = viewModel.userInfo.primaryPhone,
-                    onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(primaryPhone = it) },
-                    validationRule = { viewModel.requiredFieldValidation(it)},
-                    isFormSubmit = isSubmitted.value,
+                    onValueChange = {
+                        viewModel.userInfo = viewModel.userInfo.copy(primaryPhone = it)
+                    },
                     label = stringResource(R.string.phone),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    validator = PhoneValidator(),
+                    isFormSubmit = viewModel.validateForm.value,
+                    visualTransformation = PhoneNumberVisualTransformation(),
+                    keyboardType = KeyboardType.Phone,
                 )
-                TextFieldWithValidation(
+                FormTextField(
                     value = viewModel.userInfo.secondaryPhone,
-                    onValueChange = { viewModel.userInfo = viewModel.userInfo.copy(secondaryPhone = it) },
-                    validationRule = { viewModel.requiredFieldValidation(it)},
-                    isFormSubmit = isSubmitted.value,
+                    onValueChange = {
+                        viewModel.userInfo = viewModel.userInfo.copy(secondaryPhone = it)
+                    },
                     label = stringResource(R.string.cell),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    validator = PhoneValidator(true),
+                    isFormSubmit = viewModel.validateForm.value,
+                    visualTransformation = PhoneNumberVisualTransformation(),
+                    keyboardType = KeyboardType.Phone,
                 )
             }
         }

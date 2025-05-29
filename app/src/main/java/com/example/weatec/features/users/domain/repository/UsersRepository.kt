@@ -1,8 +1,10 @@
 package com.example.weatec.features.users.domain.repository
 
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.users.data.api.AddUserRequest
 import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.features.users.data.api.GroupFilterRequest
@@ -20,5 +22,7 @@ interface UsersRepository {
     suspend fun getGroupsFilter(body: GroupFilterRequest): Result<List<GroupFilterData>>
 
     suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>>
+
+    suspend fun addUser(request: AddUserRequest): Result<NoData>
 
 }

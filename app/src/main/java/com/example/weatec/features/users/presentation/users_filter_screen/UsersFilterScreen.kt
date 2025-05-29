@@ -66,6 +66,7 @@ fun UsersFilterScreen(
                 placeholder = "Select...",
                 showClearButton = selectedUserType.value != null,
                 onClearDropDown = { selectedUserType.value = null},
+                validator = null,
             )
         }
     }

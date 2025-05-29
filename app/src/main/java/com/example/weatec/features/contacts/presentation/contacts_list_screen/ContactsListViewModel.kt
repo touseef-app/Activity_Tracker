@@ -36,7 +36,7 @@ class ContactsListViewModel @Inject constructor(
     val selectedFilters = _selectedFilters
 
     init {
-        getContactsList()
+//        getContactsList()
     }
 
     fun updateFilters(newFilters: ContactsListFilters) {

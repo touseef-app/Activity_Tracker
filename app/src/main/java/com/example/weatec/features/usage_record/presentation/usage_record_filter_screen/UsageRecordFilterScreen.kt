@@ -143,7 +143,8 @@ fun UsageRecordFilterScreen(
                         selectedDevice.value = null
                         viewModel.getAllDevices()
                     },
-                    placeholder = "Select..."
+                    placeholder = "Select...",
+                    validator = null,
                 )
                 FormDropdown(
                     modifier = Modifier.weight(1f),
@@ -155,7 +156,8 @@ fun UsageRecordFilterScreen(
                     isLoading = filtersState.devicesState == DataState.Loading,
                     showClearButton = selectedDevice.value != null,
                     onClearDropDown = { selectedDevice.value = null },
-                    placeholder = "Select..."
+                    placeholder = "Select...",
+                    validator = null,
                 )
             }
 
@@ -174,7 +176,8 @@ fun UsageRecordFilterScreen(
                     isLoading = filtersState.sourcesState == DataState.Loading,
                     showClearButton = selectedSource.value != null,
                     onClearDropDown = { selectedSource.value = null },
-                    placeholder = "Select..."
+                    placeholder = "Select...",
+                    validator = null,
                 )
                 FormDropdown(
                     modifier = Modifier.weight(1f),
@@ -185,7 +188,8 @@ fun UsageRecordFilterScreen(
                     label = stringResource(R.string.type) + ":",
                     showClearButton = selectedType.value != null,
                     onClearDropDown = { selectedType.value = null },
-                    placeholder = "Select..."
+                    placeholder = "Select...",
+                    validator = null,
                 )
             }
 

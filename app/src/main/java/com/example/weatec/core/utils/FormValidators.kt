@@ -30,9 +30,9 @@ class EmailValidator(val isNullable: Boolean = false) : Validator<String> {
     }
 }
 
-object PhoneValidator : Validator<String> {
+class PhoneValidator(val isNullable: Boolean = false) : Validator<String> {
     override fun validate(value: String): ValidationResult {
-        if (value.isEmpty()) {
+        if (value.isEmpty() && isNullable) {
             return ValidationResult(true)
         }
         val digits = value.filter { it.isDigit() }
@@ -47,9 +47,9 @@ object PhoneValidator : Validator<String> {
         get() = 10
 }
 
-object ZipCodeValidator : Validator<String> {
+class ZipCodeValidator(val isNullable: Boolean = true) : Validator<String> {
     override fun validate(value: String): ValidationResult {
-        if (value.isEmpty()) {
+        if (value.isEmpty() && isNullable) {
             return ValidationResult(true)
         }
         val digits = value.filter { it.isDigit() }
@@ -74,6 +74,34 @@ class NotEmptyValidator(private val fieldName: String) : Validator<String> {
     }
 }
 
+class ConfirmPasswordValidator(private val passWord: String, ) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.isNotBlank() && value == passWord) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Password and Confirm Password should match")
+        }
+    }
+}
+
+/*class MultiValueDropDownValidator<T>(private val fieldName: String) : Validator<List<T>> {
+    override fun validate(value: List<T>): ValidationResult {
+        return if (value.isNotEmpty()) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "$fieldName is required")
+        }
+    }
+}*/
+class DropDownValidator<T>(private val fieldName: String) : Validator<T> {
+    override fun validate(value: T): ValidationResult {
+        return if (value != null) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "$fieldName is required")
+        }
+    }
+}
 
 fun formatPhoneNumber(digits: String): String {
     return when (digits.length) {

@@ -68,6 +68,7 @@ fun DevicesFilterScreen(
                 placeholder = if (source.value == null) "Select..." else "",
                 showClearButton = source.value != null,
                 onClearDropDown = { source.value = null },
+                validator = null,
             )
 //            Row(
 //                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
@@ -82,6 +83,7 @@ fun DevicesFilterScreen(
                 placeholder = if (platform.value == null) "Select..." else "",
                 showClearButton = platform.value != null,
                 onClearDropDown = { platform.value = null },
+                validator = null,
             )
 
             FormDropdown<DropdownItem>(
@@ -94,6 +96,7 @@ fun DevicesFilterScreen(
                 placeholder = if (assignment.value == null) "Select..." else "",
                 showClearButton = assignment.value != null,
                 onClearDropDown = { assignment.value = null },
+                validator = null,
             )
 //            }
         }

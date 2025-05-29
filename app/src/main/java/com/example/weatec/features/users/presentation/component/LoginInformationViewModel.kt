@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.Role
-import com.example.weatec.features.users.data.api.StateData
+import com.example.weatec.features.users.domain.UserLoginInfo
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +26,7 @@ class LoginInformationViewModel @Inject constructor(
             getRolesList()
         }
     }
+    val validateForm = mutableStateOf(false)
 
     var loginInfo by mutableStateOf(UserLoginInfo())
 
@@ -33,21 +34,6 @@ class LoginInformationViewModel @Inject constructor(
     val userTypesListState = _userTypesListState.asStateFlow()
 
 
-    fun requiredFieldValidation(value : String): String?{
-        return if (value.isEmpty()) {
-            "Field is required"
-        } else {
-            null
-        }
-    }
-
-    fun confirmPasswordValidation(value : String, password: String): String?{
-        return if (value != password) {
-            "Password and ConfirmPassword not matching"
-        } else {
-            null
-        }
-    }
 
     private fun getRolesList() {
         viewModelScope.launch {
@@ -71,11 +57,3 @@ data class UserTypesListState(
     val userTypesList: List<Role> = emptyList(),
 
     )
-
-data class UserLoginInfo(
-    val userName: String = "",
-    val password: String = "",
-    val confirmPassword: String = "",
-    val userType: Role = Role(),
-    val loginMonthLoginHistory: String = "",
-)

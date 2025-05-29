@@ -29,6 +29,8 @@ data class Contact(
     val zipCode: String? = null,
     @SerializedName("activ_yn")
     val activeYN: String? = null,
+    @SerializedName("ref_contact_type_cd")
+    val refContactTypeCd: String? = null,
 
     @SerializedName("_method")
     private val _method: String? = null,

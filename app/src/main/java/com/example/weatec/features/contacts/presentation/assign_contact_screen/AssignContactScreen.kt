@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppCheckbox
@@ -38,11 +39,11 @@ import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.core.utils.getStatusBarHeight
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactsListFilters
 import com.example.weatec.features.contacts.presentation.components.ContactInfoCard
 import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
-import com.example.weatec.features.devices.data.DeviceListFilters
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.features.users.domain.ContactCategory
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -51,13 +52,14 @@ import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun AssignContactScreen(
+    navController: NavHostController,
     viewModel: ContactsListViewModel = hiltViewModel(),
-    contactLabel: String,
+    contactLabel: ContactCategory,
     onBackClick: () -> Unit = {},
     onAddNewClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val selectedUser = remember { mutableStateOf(0) }
+    val selectedUser = remember { mutableStateOf<Contact?>(null) }
     val listState = rememberLazyListState()
 
     val searchQuery = remember { mutableStateOf("") }
@@ -136,7 +138,7 @@ fun AssignContactScreen(
         ) {
 
             Text(
-                "Select a $contactLabel contact or Click New",
+                "Select a ${contactLabel.displayName} contact or Click New",
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Medium,
@@ -162,21 +164,21 @@ fun AssignContactScreen(
 
                 item {}
 
-                val users = viewModel.contacts.value
-                items(users) { item ->
+//                val users = viewModel.contacts.value
+                items(viewModel.contacts.value) { item ->
                     ContactInfoCard(item, rightView = {
-                        AppCheckbox(selectedUser.value == item.contactId, {
-                            if (selectedUser.value != item.contactId) {
-                                selectedUser.value = item.contactId
+                        AppCheckbox(selectedUser.value == item, {
+                            if (selectedUser.value != item) {
+                                selectedUser.value = item
                             } else {
-                                selectedUser.value = 0
+                                selectedUser.value = null
                             }
                         })
                     }) {
-                        if (selectedUser.value != item.contactId) {
-                            selectedUser.value = item.contactId
+                        if (selectedUser.value != item) {
+                            selectedUser.value = item
                         } else {
-                            selectedUser.value = 0
+                            selectedUser.value = null
                         }
                     }
                 }
@@ -211,12 +213,18 @@ fun AssignContactScreen(
                 AppFilledButton(
                     text = "OK", modifier = Modifier.weight(1f)
                 ) {
-                    if (selectedUser.value != 0) {
+                    if (selectedUser.value ==  null) {
                         Toast.makeText(context, "Please select a contact first", Toast.LENGTH_SHORT)
                             .show()
                         return@AppFilledButton
                     }
-                    onBackClick()
+//                    onBackClick()
+
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("selected_contact_result", Pair(contactLabel, selectedUser.value))
+                    navController.popBackStack()
+
                 }
             }
         }
@@ -229,6 +237,6 @@ fun AssignContactScreen(
 private fun GreetingPreview() {
 
     WeatecTheme {
-        AssignContactScreen(contactLabel = "Primary")
+        AssignContactScreen(navController = NavHostController(context = LocalContext.current), contactLabel = ContactCategory.PRIMARY)
     }
 }

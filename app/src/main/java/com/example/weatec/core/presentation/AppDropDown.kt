@@ -51,8 +51,7 @@ fun <T> AppDropdown(
     selectedOption: T?,
     onOptionSelected: (T) -> Unit,
     getLabel: (T) -> String,
-//    selectedOption: String,
-//    onOptionSelected: (String) -> Unit,
+    errorMessage: String? = null,
     label: String? = null,
     placeholder: String = "",
     height: Dp = dimensionResource(R.dimen.button_large_height),
@@ -179,6 +178,14 @@ fun <T> AppDropdown(
                 }
             }
         }
+        if (!errorMessage.isNullOrEmpty()) {
+            Text(
+                text = errorMessage ?: "",
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 12.sp,
+                fontFamily = primaryFontFamily,
+            )
+        }
     }
 }
 
@@ -193,7 +200,8 @@ private fun Preview() {
             selectedOption = "asd",
             onOptionSelected = { },
             getLabel = { it },
-            showClearButton = true
+            showClearButton = true,
+            errorMessage = null
         )
     }
 

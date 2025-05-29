@@ -110,7 +110,7 @@ fun ContactForm(viewModel: ContactFormViewModel) {
                     viewModel.contactInfo = viewModel.contactInfo.copy(zipCode = it)
                 },
                 label = stringResource(R.string.zip_code),
-                validator = ZipCodeValidator,
+                validator = ZipCodeValidator(),
                 keyboardType = KeyboardType.Number
             )
 
@@ -125,6 +125,7 @@ fun ContactForm(viewModel: ContactFormViewModel) {
                 placeholder = "Select...",
                 isLoading = formState.statesListState == DataState.Loading,
                 modifier = Modifier.weight(1f),
+                validator = null,
             )
         }
 
@@ -139,7 +140,7 @@ fun ContactForm(viewModel: ContactFormViewModel) {
                     viewModel.contactInfo = viewModel.contactInfo.copy(phone = it)
                 },
                 label = stringResource(R.string.phone),
-                validator = PhoneValidator,
+                validator = PhoneValidator(),
                 visualTransformation = PhoneNumberVisualTransformation(),
                 keyboardType = KeyboardType.Phone,
             )
@@ -150,7 +151,7 @@ fun ContactForm(viewModel: ContactFormViewModel) {
                     viewModel.contactInfo = viewModel.contactInfo.copy(cell = it)
                 },
                 label = stringResource(R.string.cell),
-                validator = PhoneValidator,
+                validator = PhoneValidator(),
                 visualTransformation = PhoneNumberVisualTransformation(),
                 keyboardType = KeyboardType.Phone,
             )
@@ -204,13 +205,13 @@ class ContactFormViewModel @Inject constructor(
 
     fun validateForm(): ContactInfo? {
         validateForm.value = true
-        if (contactInfo.fullName.isEmpty() || (!contactInfo.phone.isEmpty() && !PhoneValidator.validate(
+        if (contactInfo.fullName.isEmpty() || (!contactInfo.phone.isEmpty() && !PhoneValidator().validate(
                 contactInfo.phone
-            ).isValid) || (!contactInfo.cell.isEmpty() && !PhoneValidator.validate(contactInfo.cell).isValid || !EmailValidator().validate(
+            ).isValid) || (!contactInfo.cell.isEmpty() && !PhoneValidator().validate(contactInfo.cell).isValid || !EmailValidator().validate(
                 contactInfo.email
             ).isValid) || (!contactInfo.alternateEmail.isEmpty() && !EmailValidator().validate(
                 contactInfo.alternateEmail
-            ).isValid) || (!contactInfo.zipCode.isEmpty() && !ZipCodeValidator.validate(
+            ).isValid) || (!contactInfo.zipCode.isEmpty() && !ZipCodeValidator().validate(
                 contactInfo.zipCode
             ).isValid)
         ) {

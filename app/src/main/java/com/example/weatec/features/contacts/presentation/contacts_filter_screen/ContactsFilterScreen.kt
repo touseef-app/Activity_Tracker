@@ -98,7 +98,7 @@ fun ContactsFilterScreen(
                     { viewModel.zip.value = it.ifEmpty { null } },
                     label = stringResource(R.string.zip_code) + ":",
                     modifier = Modifier.weight(1f),
-                    validator = ZipCodeValidator,
+                    validator = ZipCodeValidator(),
                     keyboardType = KeyboardType.Number
                 )
 
@@ -112,6 +112,7 @@ fun ContactsFilterScreen(
                     placeholder = "Select...",
                     showClearButton = viewModel.state.value != null,
                     onClearDropDown = { viewModel.state.value = null },
+                    validator = null,
                 )
             }
 
@@ -127,7 +128,7 @@ fun ContactsFilterScreen(
                     modifier = Modifier.weight(1f),
                     keyboardType = KeyboardType.Phone,
                     visualTransformation = PhoneNumberVisualTransformation(),
-                    validator = PhoneValidator
+                    validator = PhoneValidator()
                 )
                 FormTextField(
                     value = viewModel.cell.value ?: "",
@@ -138,7 +139,7 @@ fun ContactsFilterScreen(
                     modifier = Modifier.weight(1f),
                     keyboardType = KeyboardType.Phone,
                     visualTransformation = PhoneNumberVisualTransformation(),
-                    validator = PhoneValidator
+                    validator = PhoneValidator()
                 )
             }
         }

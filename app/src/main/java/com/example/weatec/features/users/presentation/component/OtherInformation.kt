@@ -26,8 +26,9 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.MultiSelectDropDown
-import com.example.weatec.core.presentation.TextFieldWithValidation
+import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -36,7 +37,6 @@ fun OtherInformation(
     viewModel: OtherInformationViewModel,
     onSubmit: () -> Unit
 ) {
-    val isSubmitted = remember { mutableStateOf(false) }
     val showCongregationGroupsLoading = remember { mutableStateOf(false) }
     val showWmrcListLoading = remember { mutableStateOf(false) }
     val userOtherInfoState by viewModel.otherInfoState.collectAsState()
@@ -111,7 +111,9 @@ fun OtherInformation(
                             viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = GroupFilterData(), wmrcGroup = null)
                             viewModel.getWmrcGroupList(-1)
                         },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    validator = DropDownValidator(stringResource(R.string.congregation)),
+                    isFormSubmit = viewModel.validateForm.value
                 )
                 FormDropdown(
                     userOtherInfoState.wmrcGroupsList,
@@ -120,7 +122,9 @@ fun OtherInformation(
                     getLabel = { it.type ?: "" },
                     label = stringResource(R.string.wmrc_group),
                     isLoading = showWmrcListLoading.value,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    validator = DropDownValidator(stringResource(R.string.wmrc_group)),
+                    isFormSubmit = viewModel.validateForm.value
                 )
             }
 
@@ -140,14 +144,18 @@ fun OtherInformation(
                 getLabel = { it.name ?: "" },
                 label = stringResource(R.string.temp_division_access),
                 isLoading = showCongregationGroupsLoading.value,
+                validator = null,
             )
 
-            TextFieldWithValidation(
+            FormTextField(
+                isEnabled = !viewModel.otherInfo.autoDeviceBilling,
                 value = viewModel.otherInfo.billableDevice,
-                onValueChange = { viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = it) },
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value,
+                onValueChange = {
+                    viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = it)
+                },
                 label = stringResource(R.string.billable_device),
+                validator = null,
+                isFormSubmit = viewModel.validateForm.value,
             )
 
             AppCheckbox(
@@ -156,12 +164,14 @@ fun OtherInformation(
                 "Auto Device Billing"
             )
 
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.otherInfo.note,
-                onValueChange = { viewModel.otherInfo = viewModel.otherInfo.copy(note = it) },
-                validationRule = { null },
-                isFormSubmit = isSubmitted.value,
+                onValueChange = {
+                    viewModel.otherInfo = viewModel.otherInfo.copy(note = it)
+                },
                 label = stringResource(R.string.note),
+                validator = null,
+                isFormSubmit = viewModel.validateForm.value,
             )
 
         }

@@ -93,6 +93,7 @@ fun NavGraphBuilder.usersNavGraph(
 
         composable<AddUser> { backStackEntry ->
             AddUserScreen(
+                navController = navController,
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -109,6 +110,7 @@ fun NavGraphBuilder.usersNavGraph(
         composable<AssignContact> { backStackEntry ->
             val obj: AssignContact = backStackEntry.toRoute()
             AssignContactScreen(
+                navController = navController,
                 contactLabel = obj.contactLabel,
                 onBackClick = {
                     navController.popBackStack()

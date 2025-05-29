@@ -68,6 +68,7 @@ fun IncidentListFiltersScreen(
                     onOptionSelected = { status = it },
                     getLabel = { it },
                     label = stringResource(R.string.status) + ":",
+                    validator = null,
                 )
             }
 

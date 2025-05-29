@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.features.users.data.api.StateData
+import com.example.weatec.features.users.domain.UserPersonalInfo
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,20 +25,13 @@ class PersonalInformationViewModel @Inject constructor(
             getAllStatesList()
             }
         }
+    val validateForm = mutableStateOf(false)
 
     var userInfo by mutableStateOf(UserPersonalInfo())
 
     private var _statesListState = MutableStateFlow(StatesListState())
     val statesListState = _statesListState.asStateFlow()
 
-
-    fun requiredFieldValidation(value : String): String?{
-        return if (value.isEmpty()) {
-            "Field is required"
-        } else {
-            null
-        }
-    }
 
     private fun getAllStatesList() {
         setStatesListState(DataState.Loading, emptyList())
@@ -59,29 +52,10 @@ class PersonalInformationViewModel @Inject constructor(
 }
 
 
-data class UserPersonalInfo(
-    val fullName: String = "",
-    val companyName: String = "",
-    val email: String = "",
-    val address: String = "",
-    val city: String = "",
-    val zipCode: String = "",
-    val primaryPhone: String = "",
-    val secondaryPhone: String = "",
-    val state: StateData = StateData()
-){
-    fun validateMe(){
-
-    }
-}
 
 data class StatesListState(
 
     val dataState: DataState = DataState.Loading,
     val statesList: List<StateData> = emptyList(),
 
-)
-    data class FormFieldUiState<T>(
-    val value: T,
-    val error: String? = null
 )

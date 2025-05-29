@@ -52,8 +52,8 @@ class ContactsFilterViewModel @Inject constructor(
 
     fun onSave(): ContactsListFilters? {
         if (
-            phone.value != null && !PhoneValidator.validate(phone.value!!).isValid ||
-            cell.value != null && !PhoneValidator.validate(cell.value!!).isValid ||
+            phone.value != null && !PhoneValidator().validate(phone.value!!).isValid ||
+            cell.value != null && !PhoneValidator().validate(cell.value!!).isValid ||
             email.value != null && !EmailValidator().validate(email.value!!).isValid
         ) {
             return null

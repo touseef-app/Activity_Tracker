@@ -485,6 +485,7 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
                 placeholder = if (viewModel.deviceType.value == null) "Select..." else "",
                 showClearButton = viewModel.deviceType.value != null,
                 onClearDropDown = { viewModel.deviceType.value = null },
+                validator = null,
             )
 
             FormTextField(

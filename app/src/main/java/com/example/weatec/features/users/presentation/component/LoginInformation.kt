@@ -29,14 +29,16 @@ import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.core.presentation.TextFieldWithValidation
+import com.example.weatec.core.utils.ConfirmPasswordValidator
+import com.example.weatec.core.utils.DropDownValidator
+import com.example.weatec.core.utils.NotEmptyValidator
 
 @Composable
 fun LoginInformation(
     viewModel: LoginInformationViewModel,
+    isAddingUser: Boolean,
     onSubmit: () -> Unit
 ) {
-    val isSubmitted = remember { mutableStateOf(false) }
     val showUserTypesListLoading = remember { mutableStateOf(false) }
     val userTypesListState by viewModel.userTypesListState.collectAsState()
 
@@ -75,20 +77,24 @@ fun LoginInformation(
                 )
             )
 
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.loginInfo.userName,
-                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(userName = it) },
-                label = stringResource(R.string.user_name),
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value,
+                onValueChange = {
+                    viewModel.loginInfo = viewModel.loginInfo.copy(userName = it)
+                },
+                label = stringResource(R.string.user_name) + " *",
+                validator = NotEmptyValidator(stringResource(R.string.user_name)),
+                isFormSubmit = viewModel.validateForm.value,
             )
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.loginInfo.password,
-                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(password = it) },
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value,
-                label = stringResource(R.string.password),
-                isPassword = true
+                onValueChange = {
+                    viewModel.loginInfo = viewModel.loginInfo.copy(password = it)
+                },
+                label = stringResource(R.string.password) + " *",
+                validator = NotEmptyValidator(stringResource(R.string.password)),
+                isFormSubmit = viewModel.validateForm.value,
+                isPassword = true,
             )
 
             Row(
@@ -108,32 +114,38 @@ fun LoginInformation(
                 }
             }
 
-            TextFieldWithValidation(
+            FormTextField(
                 value = viewModel.loginInfo.confirmPassword,
-                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(confirmPassword = it) },
-                validationRule = { viewModel.confirmPasswordValidation(it, viewModel.loginInfo.password)},
-                isFormSubmit = isSubmitted.value,
-                label = stringResource(R.string.confirm_password),
-                isPassword = true
+                onValueChange = {
+                    viewModel.loginInfo = viewModel.loginInfo.copy(confirmPassword = it)
+                },
+                label = stringResource(R.string.confirm_password) + " *",
+                validator = ConfirmPasswordValidator(viewModel.loginInfo.password)/* NotEmptyValidator(stringResource(R.string.confirm_password))*/,
+                isFormSubmit = viewModel.validateForm.value,
+                isPassword = true,
             )
 
-            FormDropdown<Role>(
+            FormDropdown(
                 userTypesListState.userTypesList,
                 selectedOption = viewModel.loginInfo.userType,
                 onOptionSelected = { viewModel.loginInfo = viewModel.loginInfo.copy(userType = it) },
                 getLabel = { it.name ?: "" },
-                label = stringResource(R.string.state),
-                isLoading = showUserTypesListLoading.value
+                label = stringResource(R.string.user_type)+ " *",
+                isLoading = showUserTypesListLoading.value,
+                validator = DropDownValidator(stringResource(R.string.user_type)),
+                isFormSubmit = viewModel.validateForm.value
             )
 
-            TextFieldWithValidation(
-                value = viewModel.loginInfo.loginMonthLoginHistory,
-                onValueChange = { viewModel.loginInfo = viewModel.loginInfo.copy(loginMonthLoginHistory = it) },
-                validationRule = { viewModel.requiredFieldValidation(it)},
-                isFormSubmit = isSubmitted.value,
+            if (!isAddingUser){
+            FormTextField(
+                value = viewModel.loginInfo.lastMonthLoginHistory,
+                onValueChange = {
+                    viewModel.loginInfo = viewModel.loginInfo.copy(lastMonthLoginHistory = it)
+                },
                 label = stringResource(R.string.logins_last_30_days),
-                isEnabled = false
-            )
+                validator = null,
+                isFormSubmit = viewModel.validateForm.value,
+            ) }
 
         }
     }

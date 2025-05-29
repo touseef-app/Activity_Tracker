@@ -1,10 +1,12 @@
 package com.example.weatec.features.users.data
 
 import android.content.Context
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
+import com.example.weatec.features.users.data.api.AddUserRequest
 import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.features.users.data.api.GroupFilterRequest
@@ -52,6 +54,13 @@ class UsersRepositoryImpl(
         return getResult(
             apiCall = {usersService.getWmrcGroup(id)},
             mapper = {it.data}
+        )
+    }
+
+    override suspend fun addUser(request: AddUserRequest): Result<NoData> {
+        return getResult(
+            apiCall = { usersService.addUser(request) },
+            mapper = { it.data }
         )
     }
 

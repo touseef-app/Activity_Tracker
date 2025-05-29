@@ -1,0 +1,23 @@
+package com.example.weatec.features.users.domain
+
+import com.example.weatec.core.data.api.Role
+import com.example.weatec.core.utils.ConfirmPasswordValidator
+
+data class UserLoginInfo(
+    val userName: String = "",
+    val password: String = "",
+    val confirmPassword: String = "",
+    val userType: Role? = null,
+    val lastMonthLoginHistory: String = "",
+){
+    fun validateMe(): UserLoginInfo?{
+        if (userName.isEmpty()
+            || password.isEmpty()
+            || (!ConfirmPasswordValidator(password).validate(confirmPassword).isValid)
+            || userType == null
+        ) {
+            return null
+        }
+        return  this
+    }
+}

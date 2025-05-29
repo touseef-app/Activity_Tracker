@@ -28,9 +28,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.core.utils.Validator
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import nl.qrfit.qrfit.composeViews.Loader
@@ -65,7 +68,9 @@ fun <T> MultiSelectDropDown(
     cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     borderColor: Color = LocalColors.current.textFieldHint,
     backgroundColor: Color = MaterialTheme.colorScheme.background,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    validator: Validator<List<T>>? = null,
+    isFormSubmit: Boolean = false,
 ){
 
     val size = minHeight.div(2f)
@@ -73,6 +78,15 @@ fun <T> MultiSelectDropDown(
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
     val focusManager = LocalFocusManager.current
 
+    var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+
+
+    LaunchedEffect(isFormSubmit) {
+        if (isFormSubmit) {
+            val result = validator?.validate(selectedOptions)
+            errorMessage = result?.errorMessage
+        }
+    }
 
     Column(
         modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -93,7 +107,10 @@ fun <T> MultiSelectDropDown(
             modifier = Modifier.heightIn(min = minHeight)
                 .fillMaxWidth()
                 .background(backgroundColor, shape = cornerShape)
-                .border(1.dp, borderColor, cornerShape)
+                .border(
+                    width = 1.dp,
+                    color = if (!errorMessage.isNullOrEmpty()) MaterialTheme.colorScheme.error else borderColor,
+                    shape = cornerShape)
         ) {
             ExposedDropdownMenuBox(
                 expanded = expanded, onExpandedChange = { expanded = !expanded }) {
@@ -178,7 +195,6 @@ fun <T> MultiSelectDropDown(
                     } else {
                         Box(modifier = Modifier.size(width = 250.dp, height = 200.dp)) {
                             LazyColumn {
-//                            options.forEach { option ->
                                 items(options.size) { index ->
                                     DropdownMenuItem(
                                         text = { Text(getLabel(options[index])) },
@@ -186,6 +202,7 @@ fun <T> MultiSelectDropDown(
                                             expanded = false
                                             focusManager.clearFocus()
                                             onOptionSelected(options[index])
+                                            errorMessage = null
                                         })
                                 }
                             }
@@ -193,6 +210,14 @@ fun <T> MultiSelectDropDown(
                     }
                 }
             }
+        }
+        if (!errorMessage.isNullOrEmpty()) {
+            Text(
+                text = errorMessage ?: "",
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 12.sp,
+                fontFamily = primaryFontFamily,
+            )
         }
     }
 }

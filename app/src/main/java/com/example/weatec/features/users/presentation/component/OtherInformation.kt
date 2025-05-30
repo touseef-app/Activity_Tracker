@@ -55,6 +55,7 @@ fun OtherInformation(
                     is DataState.Error -> {
                         showCongregationGroupsLoading.value = false
                     }
+                    else -> {}
                 }
             }
     }
@@ -72,6 +73,7 @@ fun OtherInformation(
                     is DataState.Error -> {
                         showWmrcListLoading.value = false
                     }
+                    else -> {}
                 }
             }
     }

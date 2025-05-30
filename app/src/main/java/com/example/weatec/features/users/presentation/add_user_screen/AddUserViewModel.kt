@@ -107,7 +107,7 @@ class AddUserViewModel @Inject constructor(
                     contacts = getContactsToSubmit(),
                 )
             ).onSuccess {
-                _uiEvent.emit(SuccessWithMessage("Contact added successfully"))
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("User added successfully"))
             }.onFailure {
 
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
@@ -132,6 +132,3 @@ class AddUserViewModel @Inject constructor(
 
 
 }
-
-
-data class SuccessWithMessage(val message: String) : UiEvent

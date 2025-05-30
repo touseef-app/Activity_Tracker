@@ -56,6 +56,7 @@ fun LoginInformation(
                     is DataState.Error -> {
                         showUserTypesListLoading.value = false
                     }
+                    else -> {}
                 }
             }
     }

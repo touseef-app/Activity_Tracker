@@ -17,7 +17,6 @@ import com.example.weatec.features.contacts.domain.usecase.GetContactLinkedUsers
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.contacts.navigation.ContactDetails
 import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
-import com.example.weatec.features.devices.presentation.device_details_screen.SuccessWithMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -105,7 +104,7 @@ class ContactDetailsViewModel @Inject constructor(
                     _method = "PUT"
                 )
             ).onSuccess {
-                _uiEvent.emit(SuccessWithMessage("Contact updated successfully"))
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Contact updated successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
             }
@@ -118,6 +117,7 @@ data class ContactDetailsState(
     val contact: Contact? = null,
 
     val linkedUsersState: DataState = DataState.Loading,
+    val linkedUsersState2: UiEvent = DefaultUiEvent.SuccessWithMessage(""),
     val linkedUsers: List<ContactLinkUser> = emptyList()
 
 )

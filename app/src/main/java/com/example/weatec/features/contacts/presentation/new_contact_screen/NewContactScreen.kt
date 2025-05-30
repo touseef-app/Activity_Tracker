@@ -27,7 +27,6 @@ import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.contacts.presentation.components.ContactForm
 import com.example.weatec.features.contacts.presentation.components.ContactFormViewModel
-import com.example.weatec.features.devices.presentation.device_details_screen.SuccessWithMessage
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -55,11 +54,13 @@ fun NewContactScreen(
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
-                is SuccessWithMessage -> {
+                is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onContactAdd()
                 }
+
+                else -> {}
 
             }
         }

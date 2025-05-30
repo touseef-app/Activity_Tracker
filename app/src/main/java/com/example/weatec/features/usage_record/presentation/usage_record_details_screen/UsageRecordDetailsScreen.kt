@@ -116,6 +116,8 @@ fun UsageRecordDetailsScreen(
                     showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
+
+                else -> {}
             }
         }
     }
@@ -238,6 +240,7 @@ fun UsageRecordDetailsScreen(
                                             )
                                         }
                                     }
+                                    else -> {}
 
                                 }
                             }
@@ -263,6 +266,7 @@ fun UsageRecordDetailsScreen(
                                             )
                                         }
                                     }
+                                    else -> {}
 
                                 }
                             }
@@ -288,6 +292,7 @@ fun UsageRecordDetailsScreen(
                                             )
                                         }
                                     }
+                                    else -> {}
 
                                 }
                             }

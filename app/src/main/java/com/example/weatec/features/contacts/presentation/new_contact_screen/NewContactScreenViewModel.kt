@@ -10,7 +10,6 @@ import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactInfo
 import com.example.weatec.features.contacts.data.toContact
 import com.example.weatec.features.contacts.domain.usecase.AddNewContactUseCase
-import com.example.weatec.features.devices.presentation.device_details_screen.SuccessWithMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -32,7 +31,7 @@ class NewContactScreenViewModel @Inject constructor(
             addNewContactUseCase.invoke(
                 contactInfo.toContact()
             ).onSuccess {
-                _uiEvent.emit(SuccessWithMessage("Contact added successfully"))
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Contact added successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
             }

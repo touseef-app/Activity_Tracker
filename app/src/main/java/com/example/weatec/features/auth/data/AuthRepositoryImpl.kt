@@ -1,9 +1,11 @@
 package com.example.weatec.features.auth.data
 
 import android.content.Context
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.auth.data.api.AuthService
+import com.example.weatec.features.auth.data.api.ForgotPasswordRequest
 import com.example.weatec.features.auth.data.api.SignInInfo
 import com.example.weatec.features.auth.data.api.SignInResponse
 import com.example.weatec.features.auth.domain.repository.AuthRepository
@@ -29,16 +31,12 @@ class AuthRepositoryImpl(
         }
 
         return result
+    }
 
-
-        /*return getResult(
-            apiCall = { authService.signInWithEmail(signInInfo) },
-            mapper = {
-                val obj = it.data
-                obj.accessToken
-                //TODO: save
-                obj
-            }
-        )*/
+    override suspend fun forgotPassword(username: String, phone: String, email: String?, resendToken: Boolean?): Result<NoData> {
+        return getResult(
+            apiCall = { authService.forgotPassword(ForgotPasswordRequest(email = email, phone = phone, resendToken = resendToken,userName = username)) },
+            mapper = { it.data }
+        )
     }
 }

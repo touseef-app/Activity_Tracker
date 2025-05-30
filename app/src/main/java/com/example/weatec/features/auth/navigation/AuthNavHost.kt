@@ -4,7 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.example.weatec.features.auth.presentation.ForgotPassword
+import com.example.weatec.features.auth.presentation.forgotpassword.ForgotPassword
 import com.example.weatec.features.auth.presentation.LoginScreen
 import com.example.weatec.features.auth.presentation.ResetPassword
 import com.example.weatec.features.auth.presentation.otp.OtpScreen

@@ -115,7 +115,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
             )
             _uiEvent.emit(DefaultUiEvent.Loading)
             updateDeviceUseCase.invoke(updatedModel).onSuccess {
-                _uiEvent.emit(SuccessWithMessage("Device updated successfully"))
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Device updated successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
@@ -127,7 +127,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             unAssignDeviceUseCase.invoke(device.value.deviceId ?: -1)
                 .onSuccess {
-                    _uiEvent.emit(SuccessWithMessage("Device unassigned successfully"))
+                    _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Device unassigned successfully"))
                     getDetails(device.value.deviceId ?: -1)
                 }.onFailure {
                     _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))

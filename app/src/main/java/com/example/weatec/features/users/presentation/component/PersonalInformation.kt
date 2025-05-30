@@ -61,6 +61,7 @@ fun PersonalInformation(
                     is DataState.Error -> {
                         showStatesListLoading.value = false
                     }
+                    else -> {}
                 }
             }
     }

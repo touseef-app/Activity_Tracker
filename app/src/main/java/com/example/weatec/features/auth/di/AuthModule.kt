@@ -5,6 +5,7 @@ import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.features.auth.data.AuthRepositoryImpl
 import com.example.weatec.features.auth.data.api.AuthService
 import com.example.weatec.features.auth.domain.repository.AuthRepository
+import com.example.weatec.features.auth.domain.use_case.ForgotPasswordUseCase
 import com.example.weatec.features.auth.domain.use_case.SignInUseCase
 import dagger.Module
 import dagger.Provides
@@ -13,7 +14,6 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import retrofit2.Retrofit
 import javax.inject.Named
-import javax.inject.Singleton
 
 @Module
 @InstallIn(ViewModelComponent::class)
@@ -38,6 +38,11 @@ object AuthModule {
     @Provides
     fun provideSignInUseCase(authRepository: AuthRepository): SignInUseCase {
         return SignInUseCase(authRepository)
+    }
+
+    @Provides
+    fun provideForgotPasswordUseCase(authRepository: AuthRepository): ForgotPasswordUseCase {
+        return ForgotPasswordUseCase(authRepository)
     }
 
 }

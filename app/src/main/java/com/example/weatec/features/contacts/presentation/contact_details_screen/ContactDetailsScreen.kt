@@ -56,7 +56,6 @@ import com.example.weatec.features.contacts.data.ContactLinkUser
 import com.example.weatec.features.contacts.presentation.components.ContactForm
 import com.example.weatec.features.contacts.presentation.components.ContactFormViewModel
 import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
-import com.example.weatec.features.devices.presentation.device_details_screen.SuccessWithMessage
 import kotlinx.coroutines.flow.collectLatest
 import nl.qrfit.qrfit.composeViews.Loader
 
@@ -98,7 +97,7 @@ fun ContactDetailsScreen(
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
-                is SuccessWithMessage -> {
+                is DefaultUiEvent.SuccessWithMessage -> {
                     showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onContactUpdate()
@@ -108,6 +107,8 @@ fun ContactDetailsScreen(
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onContactDelete(detailsState.contact ?: Contact())
                 }
+
+                else -> {}
             }
         }
     }

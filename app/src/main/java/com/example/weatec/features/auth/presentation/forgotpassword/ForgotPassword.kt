@@ -1,5 +1,6 @@
 package com.example.weatec.features.auth.presentation.forgotpassword
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,13 +35,16 @@ import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.features.auth.data.api.ForgotPasswordRequest
+import com.example.weatec.features.auth.data.api.Username
+import com.example.weatec.features.auth.domain.ForgotPasswordInfo
 import com.example.weatec.ui.theme.WeatecTheme
 import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun ForgotPassword(
     viewModel: ForgotPasswordViewModel = hiltViewModel(),
-    navigateToOtpScreen: () -> Unit,
+    navigateToOtpScreen: (ForgotPasswordInfo) -> Unit,
     onBackPress: () -> Unit
 ) {
 //    val selectedRecoveryOptionText = remember { mutableStateOf("") }
@@ -62,6 +66,30 @@ fun ForgotPassword(
                         viewModel.showLoader.value = false
                     }
                     is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        navigateToOtpScreen(viewModel.forgotPasswordInfo)
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { forgotPassState.usernameDataState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        Log.d("MainClass","DataState.Loading")
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> {
+                        Log.d("MainClass","DataState.Success")
+
+                        viewModel.showLoader.value = false
+                    }
+                    is DataState.Error -> {
+                        Log.d("MainClass","DataState.Error = ${dataState.message}")
                         viewModel.showLoader.value = false
                     }
                     else -> {}
@@ -140,16 +168,18 @@ fun ForgotPassword(
 //                    placeholder = stringResource(R.string.email),
 //                    value = email.value
 //                )
-                FormTextField(
-                    value = viewModel.forgotPasswordInfo.email,
-                    onValueChange = {
-                        viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(email = it)
-                    },
+                if(viewModel.forgotPasswordInfo.recoveryOption == "Email"){
+                    FormTextField(
+                        value = viewModel.forgotPasswordInfo.email,
+                        onValueChange = {
+                            viewModel.onEmailChanged(it)
+                        },
 //                    label = stringResource(R.string.city) + " *",
-                    placeholder = stringResource(R.string.email) + " *",
-                    validator = EmailValidator(),
-                    isFormSubmit = viewModel.validateForm.value,
-                )
+                        placeholder = stringResource(R.string.email) + " *",
+                        validator = EmailValidator(),
+                        isFormSubmit = viewModel.validateForm.value,
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.screen_margin_large)))
 
@@ -159,16 +189,32 @@ fun ForgotPassword(
 //                    placeholder = stringResource(R.string.username),
 //                    value = userName.value
 //                )
-                FormTextField(
-                    value = viewModel.forgotPasswordInfo.userName,
-                    onValueChange = {
-                        viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(userName = it)
-                    },
+                if (viewModel.forgotPasswordInfo.recoveryOption == "Username"){
+                    FormTextField(
+                        value = viewModel.forgotPasswordInfo.userName,
+                        onValueChange = {
+                            viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(userName = it)
+                        },
 //                    label = stringResource(R.string.city) + " *",
-                    placeholder = stringResource(R.string.username) + " *",
-                    validator = NotEmptyValidator(stringResource(R.string.username)),
-                    isFormSubmit = viewModel.validateForm.value,
-                )
+                        placeholder = stringResource(R.string.username) + " *",
+                        validator = NotEmptyValidator(stringResource(R.string.username)),
+                        isFormSubmit = viewModel.validateForm.value,
+                    )
+                }else{
+                    FormDropdown<Username>(
+                        forgotPassState.usernamesList,
+                        selectedOption = viewModel.username.value,
+                        onOptionSelected = {
+                            viewModel.username.value = it
+                            viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(userName = it.userName ?: "")
+                            viewModel.getPhones()
+                                           },
+                        getLabel = { it.userName ?: "" },
+                        placeholder = stringResource(R.string.username),
+                        validator = DropDownValidator(stringResource(R.string.select_a_phone)),
+                        isFormSubmit = viewModel.validateForm.value
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))
 
@@ -180,7 +226,7 @@ fun ForgotPassword(
 //                    placeholder = stringResource(R.string.select_a_phone),
 //                    onClearDropDown = {}
 //                )
-                FormDropdown(
+               /* FormDropdown(
                     viewModel.phonesList,
                     selectedOption = viewModel.forgotPasswordInfo.phone,
                     onOptionSelected = { viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(phone = it) },
@@ -188,6 +234,16 @@ fun ForgotPassword(
                     placeholder = stringResource(R.string.select_a_phone),
 //                    label = stringResource(R.string.select_a_phone),
 //                    isLoading = false,
+                    validator = DropDownValidator(stringResource(R.string.select_a_phone)),
+                    isFormSubmit = viewModel.validateForm.value
+                )*/
+
+                FormDropdown(
+                    forgotPassState.phonesList,
+                    selectedOption = viewModel.forgotPasswordInfo.phone,
+                    onOptionSelected = { viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(phone = it) },
+                    getLabel = { it },
+                    placeholder = stringResource(R.string.select_a_phone),
                     validator = DropDownValidator(stringResource(R.string.select_a_phone)),
                     isFormSubmit = viewModel.validateForm.value
                 )
@@ -199,8 +255,7 @@ fun ForgotPassword(
                         .fillMaxWidth(),
                     text = stringResource(id = R.string.forgot_password),
                     onClick = {
-                        viewModel.validateForm.value = true
-//                        navigateToOtpScreen.invoke()
+                        viewModel.validateForm()
                     }
                 )
 

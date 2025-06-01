@@ -6,7 +6,11 @@ import com.example.weatec.features.auth.data.AuthRepositoryImpl
 import com.example.weatec.features.auth.data.api.AuthService
 import com.example.weatec.features.auth.domain.repository.AuthRepository
 import com.example.weatec.features.auth.domain.use_case.ForgotPasswordUseCase
+import com.example.weatec.features.auth.domain.use_case.GetPhonesListUseCase
+import com.example.weatec.features.auth.domain.use_case.GetUsernamesUseCase
+import com.example.weatec.features.auth.domain.use_case.ResetPasswordUseCase
 import com.example.weatec.features.auth.domain.use_case.SignInUseCase
+import com.example.weatec.features.auth.domain.use_case.VerifyOtpUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,6 +47,26 @@ object AuthModule {
     @Provides
     fun provideForgotPasswordUseCase(authRepository: AuthRepository): ForgotPasswordUseCase {
         return ForgotPasswordUseCase(authRepository)
+    }
+
+    @Provides
+    fun provideGetUsernamesUseCase(authRepository: AuthRepository): GetUsernamesUseCase {
+        return GetUsernamesUseCase(authRepository)
+    }
+
+    @Provides
+    fun provideGetPhonesListUseCase(authRepository: AuthRepository): GetPhonesListUseCase {
+        return GetPhonesListUseCase(authRepository)
+    }
+
+    @Provides
+    fun provideVerifyOtpUseCase(authRepository: AuthRepository): VerifyOtpUseCase {
+        return VerifyOtpUseCase(authRepository)
+    }
+
+    @Provides
+    fun provideResetPasswordUseCase(authRepository: AuthRepository): ResetPasswordUseCase {
+        return ResetPasswordUseCase(authRepository)
     }
 
 }

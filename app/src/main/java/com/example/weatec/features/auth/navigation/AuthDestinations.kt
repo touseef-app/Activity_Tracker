@@ -1,5 +1,6 @@
 package com.example.weatec.features.auth.navigation
 
+import com.example.weatec.features.auth.domain.ForgotPasswordInfo
 import kotlinx.serialization.Serializable
 
 
@@ -10,7 +11,7 @@ object LoginScreen
 object ForgotPassword
 
 @Serializable
-object OtpVerification
+data class OtpVerification(val request: ForgotPasswordInfo)
 
 @Serializable
-object ResetPassword
+data class ResetPassword(val token: String)

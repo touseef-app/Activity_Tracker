@@ -15,10 +15,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -26,19 +29,68 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppTextButton
+import com.example.weatec.features.auth.domain.ForgotPasswordInfo
+import com.example.weatec.features.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun OtpScreen(
-    navigateToPasswordResetScreen: () -> Unit,
+    viewModel: VerifyOtpViewModel = hiltViewModel(),
+    sendOtpRequest: ForgotPasswordInfo,
+    navigateToPasswordResetScreen: (String) -> Unit,
     onBackPress: () -> Unit
 ) {
 
     var otpValue by remember { mutableStateOf("") }
+    val verifyOtpState by viewModel.verifyOtpState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.forgotPasswordInfo = sendOtpRequest
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { verifyOtpState.reSendOtpDataState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { verifyOtpState.dataState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        navigateToPasswordResetScreen("")
+                    }
+                    else -> {}
+                }
+            }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -91,7 +143,9 @@ fun OtpScreen(
                         .align(Alignment.CenterHorizontally),
                     contentPadding = PaddingValues(0.dp),
                     text = stringResource(id = R.string.resend),
-                    onClick = { }
+                    onClick = {
+                        viewModel.resendOtp()
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.screen_margin_large)))
@@ -100,7 +154,7 @@ fun OtpScreen(
                     modifier = Modifier
                         .fillMaxWidth(),
                     text = stringResource(id = R.string.verification),
-                    onClick = { navigateToPasswordResetScreen.invoke() }
+                    onClick = {  }
                 )
 
             }
@@ -112,6 +166,6 @@ fun OtpScreen(
 @Composable
 private fun OtpScreenPreview() {
     WeatecTheme {
-        OtpScreen({}, {})
+        OtpScreen(viewModel = hiltViewModel(), ForgotPasswordInfo(),{}, {})
     }
 }

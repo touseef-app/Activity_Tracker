@@ -4,9 +4,10 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
 import com.example.weatec.features.auth.presentation.forgotpassword.ForgotPassword
 import com.example.weatec.features.auth.presentation.LoginScreen
-import com.example.weatec.features.auth.presentation.ResetPassword
+import com.example.weatec.features.auth.presentation.reset_password.ResetPassword
 import com.example.weatec.features.auth.presentation.otp.OtpScreen
 import com.example.weatec.navigation.AuthNav
 
@@ -25,18 +26,23 @@ fun NavGraphBuilder.authNavGraph(
         }
         composable<ForgotPassword> {
             ForgotPassword(
-                navigateToOtpScreen = { navController.navigate(OtpVerification) },
+                navigateToOtpScreen = { requestData -> navController.navigate(OtpVerification(request = requestData)) },
                 onBackPress = { navController.popBackStack() }
             )
         }
-        composable<OtpVerification> {
+        composable<OtpVerification> { backStackEntry ->
+            val params: OtpVerification = backStackEntry.toRoute()
             OtpScreen(
-                navigateToPasswordResetScreen = { navController.navigate(ResetPassword) },
+                sendOtpRequest = params.request,
+                navigateToPasswordResetScreen = { token -> navController.navigate(ResetPassword(token)) },
                 onBackPress = { navController.popBackStack() }
             )
         }
-        composable<ResetPassword> {
+        composable<ResetPassword> { backStackEntry ->
+            val params: ResetPassword = backStackEntry.toRoute()
+
             ResetPassword(
+                token = params.token,
                 onBackPress = { navController.popBackStack() }
             )
         }

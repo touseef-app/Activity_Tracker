@@ -1,0 +1,11 @@
+package com.example.weatec.features.auth.data.api
+
+import com.google.gson.annotations.SerializedName
+
+/**
+ * Created by Touseef Zia on 30/05/2025
+ */
+data class Username(
+    @SerializedName("username_tx")
+    val userName: String? = null,
+)

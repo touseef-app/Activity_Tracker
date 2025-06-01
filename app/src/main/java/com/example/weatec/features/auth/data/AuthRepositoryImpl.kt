@@ -6,8 +6,11 @@ import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.auth.data.api.AuthService
 import com.example.weatec.features.auth.data.api.ForgotPasswordRequest
+import com.example.weatec.features.auth.data.api.ResetPasswordRequest
 import com.example.weatec.features.auth.data.api.SignInInfo
 import com.example.weatec.features.auth.data.api.SignInResponse
+import com.example.weatec.features.auth.data.api.Username
+import com.example.weatec.features.auth.data.api.VerifyOtpRequest
 import com.example.weatec.features.auth.domain.repository.AuthRepository
 
 class AuthRepositoryImpl(
@@ -39,4 +42,33 @@ class AuthRepositoryImpl(
             mapper = { it.data }
         )
     }
+
+    override suspend fun getUsernames(email: String): Result<List<Username>> {
+        return getResult(
+            apiCall = { authService.getUserNames(email) },
+            mapper = { it.data}
+        )
+    }
+
+    override suspend fun getPhonesList(username: String): Result<List<String>> {
+        return getResult(
+            apiCall = { authService.getPhonesList(username) },
+            mapper = { it.data}
+        )
+    }
+
+    override suspend fun verifyOtp(username: String, otp: String): Result<NoData> {
+        return  getResult(
+            apiCall = { authService.verifyOtp(VerifyOtpRequest(username,otp))},
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun resetPassword(token: String, password: String): Result<NoData> {
+        return  getResult(
+            apiCall = { authService.resetPassword(ResetPasswordRequest(token,password))},
+            mapper = { it.data }
+        )
+    }
+
 }

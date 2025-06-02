@@ -36,10 +36,10 @@ class AuthRepositoryImpl(
         return result
     }
 
-    override suspend fun forgotPassword(username: String, phone: String, email: String?, resendToken: Boolean?): Result<NoData> {
+    override suspend fun forgotPassword(username: String, phone: String, email: String?, resendToken: Boolean?): Result<String> {
         return getResult(
             apiCall = { authService.forgotPassword(ForgotPasswordRequest(email = email, phone = phone, resendToken = resendToken,userName = username)) },
-            mapper = { it.data }
+            mapper = { it.message }
         )
     }
 
@@ -57,10 +57,10 @@ class AuthRepositoryImpl(
         )
     }
 
-    override suspend fun verifyOtp(username: String, otp: String): Result<NoData> {
+    override suspend fun verifyOtp(username: String, otp: String): Result<String> {
         return  getResult(
             apiCall = { authService.verifyOtp(VerifyOtpRequest(username,otp))},
-            mapper = { it.data }
+            mapper = { it.message }
         )
     }
 

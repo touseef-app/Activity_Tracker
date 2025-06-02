@@ -1,5 +1,6 @@
 package com.example.weatec.features.auth.presentation.forgotpassword
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -7,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.utils.EmailValidator
+import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.features.auth.data.api.Username
 import com.example.weatec.features.auth.domain.ForgotPasswordInfo
 import com.example.weatec.features.auth.domain.use_case.ForgotPasswordUseCase
@@ -32,6 +34,7 @@ class ForgotPasswordViewModel @Inject constructor(
     var showLoader = mutableStateOf(false)
     val validateForm = mutableStateOf(false)
     val username = mutableStateOf<Username?>(null)
+    val isLoadingUsername = mutableStateOf(false)
 
     private var _forgotPassState = MutableStateFlow(ForgotPassState())
     val forgotPassState = _forgotPassState.asStateFlow()
@@ -41,13 +44,21 @@ class ForgotPasswordViewModel @Inject constructor(
 
     fun validateForm(){
         validateForm.value = true
-        if(forgotPasswordInfo.validateMe() != null){
+        val validationResult = when (forgotPasswordInfo.recoveryOption) {
+            "Email" -> forgotPasswordInfo.validateWithEmail()
+            else -> forgotPasswordInfo.validateMe()
+        }
+
+        validationResult?.let {
             forgotPassword()
         }
+//        if(forgotPasswordInfo.validateMe() != null){
+//            forgotPassword()
+//        }
 
     }
     private fun forgotPassword() {
-        updateForgotPassState(DataState.Loading)
+        updateSendOtpState(DataState.Loading)
         viewModelScope.launch {
             forgotPasswordUseCase.invoke(
                 username = forgotPasswordInfo.userName,
@@ -56,15 +67,15 @@ class ForgotPasswordViewModel @Inject constructor(
                 resendToken = false
                 )
                 .onSuccess {
-                    updateForgotPassState(DataState.Success)
+                    updateSendOtpState(DataState.SuccessWithMessage(it))
                 }
                 .onFailure {
-                    updateForgotPassState(DataState.Error(it.message ?: "Something went wrong"))
+                    updateSendOtpState(DataState.Error(it.message ?: "Something went wrong"))
                 }
         }
     }
 
-    private fun updateForgotPassState(state: DataState) {
+    private fun updateSendOtpState(state: DataState) {
         _forgotPassState.update { it.copy(sendOtpDataState = state) }
     }
 
@@ -79,23 +90,38 @@ class ForgotPasswordViewModel @Inject constructor(
         }
     }
 
+    fun onUsernameChanged(userName: String) {
+        forgotPasswordInfo = forgotPasswordInfo.copy(userName = userName)
+        getUsernameJob?.cancel()
+        getUsernameJob = viewModelScope.launch {
+            delay(1000L)
+            if (NotEmptyValidator("").validate(userName).isValid) {
+                getPhones()
+            }
+        }
+    }
+
     private fun getUsernames() {
         updateUsernamesState(DataState.Loading, emptyList())
+        isLoadingUsername.value = true
         viewModelScope.launch {
             getUsernamesUseCase.invoke(
                 email = forgotPasswordInfo.email,
                 )
                 .onSuccess {
-                    updateUsernamesState(DataState.Success, it)
+                    isLoadingUsername.value = false
+                    val state = if (it.isEmpty()) DataState.NoDataFound else DataState.Success
+                    updateUsernamesState(state, it)
                 }
                 .onFailure {
+                    isLoadingUsername.value = false
                     updateUsernamesState(DataState.Error(it.message ?: "Something went wrong"), emptyList())
                 }
         }
     }
 
     private fun updateUsernamesState(state: DataState, data: List<Username>) {
-        _forgotPassState.update { it.copy(sendOtpDataState = state, usernamesList = data) }
+        _forgotPassState.update { it.copy(usernameDataState = state, usernamesList = data) }
     }
 
     fun getPhones() {
@@ -108,6 +134,7 @@ class ForgotPasswordViewModel @Inject constructor(
                     updatePhonesState(DataState.Success, it)
                 }
                 .onFailure {
+                    Log.d("MainClass","message = ${it.message}")
                     updatePhonesState(DataState.Error(it.message ?: "Something went wrong"), emptyList())
                 }
         }

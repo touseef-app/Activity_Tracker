@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.OtpValidator
 import com.example.weatec.features.auth.domain.ForgotPasswordInfo
 import com.example.weatec.features.auth.domain.use_case.ForgotPasswordUseCase
 import com.example.weatec.features.auth.domain.use_case.VerifyOtpUseCase
@@ -19,29 +20,52 @@ class VerifyOtpViewModel @Inject constructor(
     private val verifyOtpUseCase: VerifyOtpUseCase,
     private val forgotPasswordUseCase: ForgotPasswordUseCase
     ) : ViewModel() {
-        init { }
     var showLoader = mutableStateOf(false)
     val validateForm = mutableStateOf(false)
-    val otp = mutableStateOf("")
+    val otpValue = mutableStateOf("")
 
     private var _verifyOtpState = MutableStateFlow(VerifyOtpState())
     val verifyOtpState = _verifyOtpState.asStateFlow()
     var forgotPasswordInfo : ForgotPasswordInfo = ForgotPasswordInfo()
+/*    private var timerJob: Job? = null
 
-    fun validateForm(){
-        validateForm.value = true
-        verifyOto()
+    // Countdown timer values
+    var timerSeconds = mutableIntStateOf(30)
+    var isTimerRunning = mutableStateOf(true)
+
+
+    init {
+        startTimer()
     }
-    private fun verifyOto() {
-    updateOtpState(DataState.Loading)
-        viewModelScope.launch {
-            verifyOtpUseCase.invoke( username = "", otp = otp.value )
-                .onSuccess {
-                    updateOtpState(DataState.Success)
-                }
-                .onFailure {
-                    updateOtpState(DataState.Error(it.message ?: "Something went wrong"))
-                }
+
+    fun startTimer() {
+        timerJob?.cancel()
+        isTimerRunning.value = true
+        timerSeconds.intValue = 30
+
+        timerJob = viewModelScope.launch {
+            while (timerSeconds.intValue > 0) {
+                delay(1000)
+                timerSeconds.intValue -= 1
+            }
+            isTimerRunning.value = false
+        }
+    }*/
+
+
+    fun verifyOtp() {
+        validateForm.value = true
+        if (OtpValidator().validate(otpValue.value).isValid){
+            updateOtpState(DataState.Loading)
+            viewModelScope.launch {
+                verifyOtpUseCase.invoke( username = forgotPasswordInfo.userName, otp = otpValue.value )
+                    .onSuccess {
+                        updateOtpState(DataState.SuccessWithMessage(it))
+                    }
+                    .onFailure {
+                        updateOtpState(DataState.Error(it.message ?: "Something went wrong"))
+                    }
+            }
         }
     }
 
@@ -59,7 +83,8 @@ class VerifyOtpViewModel @Inject constructor(
                 resendToken = true
             )
                 .onSuccess {
-                    updateReSendOtpState(DataState.Success)
+                    updateReSendOtpState(DataState.SuccessWithMessage(it))
+//                    startTimer()
                 }
                 .onFailure {
                     updateReSendOtpState(DataState.Error(it.message ?: "Something went wrong"))

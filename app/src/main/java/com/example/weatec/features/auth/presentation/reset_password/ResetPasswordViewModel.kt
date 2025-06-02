@@ -27,7 +27,7 @@ class ResetPasswordViewModel @Inject constructor(
     val confirmPassword = mutableStateOf("")
 
     private var _resetPassState = MutableStateFlow(ResetPassState())
-    val verifyOtpState = _resetPassState.asStateFlow()
+    val resetPassState = _resetPassState.asStateFlow()
 
     fun validateForm(){
         validateForm.value = true

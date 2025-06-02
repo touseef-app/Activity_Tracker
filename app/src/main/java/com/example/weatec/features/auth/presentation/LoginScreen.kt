@@ -1,5 +1,6 @@
 package com.example.weatec.features.auth.presentation
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,8 +39,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.AppTextButton
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
+import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -51,11 +54,9 @@ fun LoginScreen(
 ) {
 
     val context = LocalContext.current
-    val showLoginValidationDialog = remember { mutableStateOf(false) }
-    val loginValidationMessage = remember { mutableStateOf("") }
+//    val showLoginValidationDialog = remember { mutableStateOf(false) }
+//    val loginValidationMessage = remember { mutableStateOf("") }
     val showLoader = remember { mutableStateOf(false) }
-//    val userName = remember { mutableStateOf("") }
-//    val password = remember { mutableStateOf("") }
 
 
     LaunchedEffect(Unit) {
@@ -66,8 +67,9 @@ fun LoginScreen(
                 }
                 is LoginUiEvent.ShowError -> {
                     showLoader.value = false
-                    loginValidationMessage.value = event.errorMessage
-                    showLoginValidationDialog.value = true
+                    Toast.makeText(context, event.errorMessage, Toast.LENGTH_SHORT).show()
+//                    loginValidationMessage.value = event.errorMessage
+//                    showLoginValidationDialog.value = true
                 }
                 LoginUiEvent.LoggedInSuccessfully -> {
                     showLoader.value = false
@@ -117,23 +119,38 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.login_logo_margin_top)))
 
-                AppTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    onValueChange = { viewModel.userName.value = it },
-                    placeholder = stringResource(R.string.username),
+//                AppTextField(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    onValueChange = { viewModel.userName.value = it },
+//                    placeholder = stringResource(R.string.username),
+//                    value = viewModel.userName.value,
+//                    keyboardAction = ImeAction.Next
+//                )
+                FormTextField(
                     value = viewModel.userName.value,
-                    keyboardAction = ImeAction.Next
+                    onValueChange = { viewModel.userName.value = it },
+                    placeholder = stringResource(R.string.username) + " *",
+                    validator = NotEmptyValidator(stringResource(R.string.username)),
+                    isFormSubmit = viewModel.validateForm.value,
                 )
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_between_form_components)))
 
-                AppTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    onValueChange = { viewModel.password.value = it },
-                    placeholder = stringResource(R.string.password),
+//                AppTextField(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    onValueChange = { viewModel.password.value = it },
+//                    placeholder = stringResource(R.string.password),
+//                    value = viewModel.password.value,
+//                    keyboardType = KeyboardType.Password,
+//                    isPassword = true
+//                )
+                FormTextField(
                     value = viewModel.password.value,
-                    keyboardType = KeyboardType.Password,
-                    isPassword = true
+                    onValueChange = { viewModel.password.value = it },
+                    placeholder = stringResource(R.string.password) + " *",
+                    validator = NotEmptyValidator(stringResource(R.string.password)),
+                    isFormSubmit = viewModel.validateForm.value,
+                    isPassword = true,
                 )
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_20)))

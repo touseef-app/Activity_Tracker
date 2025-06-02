@@ -8,13 +8,13 @@ import com.example.weatec.features.auth.data.api.Username
 interface AuthRepository {
     suspend fun signIn(signInInfo: SignInInfo): Result<SignInResponse>
 
-    suspend fun forgotPassword(username: String, phone: String, email: String?, resendToken: Boolean?): Result<NoData>
+    suspend fun forgotPassword(username: String, phone: String, email: String?, resendToken: Boolean?): Result<String>
 
     suspend fun getUsernames(email: String): Result<List<Username>>
 
     suspend fun getPhonesList(username: String): Result<List<String>>
 
-    suspend fun verifyOtp(username: String, otp: String): Result<NoData>
+    suspend fun verifyOtp(username: String, otp: String): Result<String>
 
     suspend fun resetPassword(token: String, password: String): Result<NoData>
 

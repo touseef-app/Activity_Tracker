@@ -74,6 +74,16 @@ class NotEmptyValidator(private val fieldName: String) : Validator<String> {
     }
 }
 
+class OtpValidator : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.length == 5) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Please enter 5 digits OTP")
+        }
+    }
+}
+
 class ConfirmPasswordValidator(private val passWord: String, ) : Validator<String> {
     override fun validate(value: String): ValidationResult {
         return if (value.isNotBlank() && value == passWord) {

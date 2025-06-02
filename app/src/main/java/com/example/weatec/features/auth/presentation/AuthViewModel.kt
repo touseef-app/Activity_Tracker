@@ -24,6 +24,7 @@ class AuthViewModel @Inject constructor(
 
     var userName =  mutableStateOf("")
     var password =  mutableStateOf("")
+    var validateForm =  mutableStateOf(false)
 
     init {
         Log.d("ViewModel", "AuthViewModel init")
@@ -36,6 +37,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun signInUser() {
+        validateForm.value = true
         if(userName.value.isNotEmpty() && password.value.isNotEmpty()/*validateLoginForm(context = context, userName = userName, password = pass)*/){
             updateLoginUiState(LoginUiEvent.LoadingState)
             viewModelScope.launch(Dispatchers.IO) {

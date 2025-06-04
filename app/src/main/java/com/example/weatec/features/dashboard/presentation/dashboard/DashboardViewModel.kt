@@ -6,11 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
-import com.example.weatec.core.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
-import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
+import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,8 +23,8 @@ import javax.inject.Inject
 class DashboardViewModel @Inject constructor(
     private val getIncidentStatusWiseUseCase: GetIncidentStatusWiseUseCase,
     private val getUsersForUnreviewedFilterUseCase: GetUsersForUnreviewedFilterUseCase,
-    private val getIncidentCommentsUseCase: GetIncidentCommentsUseCase,
-): ViewModel() {
+    private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
+) : ViewModel() {
 
     private var _dashboardState = MutableStateFlow(DashboardState())
     val dashboardState = _dashboardState.asStateFlow()
@@ -54,16 +54,19 @@ class DashboardViewModel @Inject constructor(
             it.copy(statusWiseIncidentState = state, statusWiseIncidents = data)
         }
     }
+
     private fun updateUnreviewedFilterUsersState(state: DataState, data: List<User>) {
         _dashboardState.update {
             it.copy(unreviewedFilterUsersState = state, unreviewedFilterUsersList = data)
         }
     }
+
     private fun updateCommentsList(data: List<CommentData>) {
         _dashboardState.update { it.copy(commentsList = it.commentsList + data) }
     }
+
     private fun updateCommentsState(state: DataState) {
-        _dashboardState.update { it.copy(commentsState = state,) }
+        _dashboardState.update { it.copy(commentsState = state) }
     }
 
     private fun getIncidentStatusWise() {
@@ -85,11 +88,11 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             getUsersForUnreviewedFilterUseCase.invoke(roleId = 7)
                 .onSuccess {
-                    Log.d("MainClass","getFilterUsers onSuccess ${it.size}")
+                    Log.d("MainClass", "getFilterUsers onSuccess ${it.size}")
                     updateUnreviewedFilterUsersState(DataState.Success, it)
                 }
                 .onFailure {
-                    Log.d("MainClass","getFilterUsers onFailure $it, ${it.message}")
+                    Log.d("MainClass", "getFilterUsers onFailure $it, ${it.message}")
                     updateUnreviewedFilterUsersState(DataState.Error(it.message ?: ""), emptyList())
                 }
         }
@@ -102,11 +105,11 @@ class DashboardViewModel @Inject constructor(
                 .onSuccess {
                     updateCommentsState(DataState.Success)
                     updateCommentsList(it.data ?: emptyList())
-                    Log.d("MainClass","getComments onSuccess ${it.data?.size}")
+                    Log.d("MainClass", "getComments onSuccess ${it.data?.size}")
                 }
                 .onFailure {
                     updateCommentsState(DataState.Error(it.message ?: ""))
-                    Log.d("MainClass","getComments onFailure $it, ${it.message}")
+                    Log.d("MainClass", "getComments onFailure $it, ${it.message}")
                 }
         }
     }

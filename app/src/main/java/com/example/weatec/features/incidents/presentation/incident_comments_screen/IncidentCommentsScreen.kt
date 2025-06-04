@@ -49,11 +49,12 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.utils.AppConstants
+import com.example.weatec.core.utils.formatDateString
 
 @Composable
 fun IncidentCommentsScreen(
@@ -227,7 +228,10 @@ fun CommentCard(commentData: CommentData) {
                 )
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = commentData.createdAt ?: "",
+                    text = if (commentData.createdAt != null) formatDateString(
+                        commentData.createdAt,
+                        outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    ) else "N/A",
                     icon = painterResource(id = R.drawable.ic_clock)
                 )
             }

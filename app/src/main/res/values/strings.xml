@@ -30,6 +30,7 @@
     <string name="user_settings">User Settings</string>
     <string name="device_details">Device Details</string>
     <string name="event_details">Event Details</string>
+    <string name="usage_info">Usage Info</string>
     <string name="users">Users</string>
     <string name="full_name">"Full Name"</string>
     <string name="user_name">"User Name"</string>
@@ -116,6 +117,7 @@
     <string name="name">Name</string>
     <string name="level">Level</string>
     <string name="original_weight">Original Weight</string>
+    <string name="category_weight">Category Weight</string>
     <string name="app_package_name">App Package Name</string>
     <string name="installer_source_name">Installer Source Name</string>
     <string name="app_name_field_title">App Name</string>
@@ -137,6 +139,7 @@
     <string name="times_seen">Times Seen</string>
     <string name="points_type">Points Type</string>
     <string name="url_keyword">URL/Keyword</string>
+    <string name="category">Category</string>
 
     <string name="incidents">Local Incidents</string>
     <string name="incident_id">Incident Id</string>
@@ -146,6 +149,7 @@
     <string name="send_and_save">Send and Save</string>
     <string name="incident_logs">"Incident Logs"</string>
     <string name="event_logs">"Event Logs"</string>
+    <string name="my_comments_preset">"My Comments Preset"</string>
     <string name="incident_comments">"Incident Comments"</string>
     <string name="next_incident">"Next Incident"</string>
     <string name="view_comments">"View Comments"</string>

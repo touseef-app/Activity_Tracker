@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel
@@ -21,6 +23,7 @@ class DevicesFilterViewModel @Inject constructor(
 
     private var _filtersState = MutableStateFlow(DevicesFilterState())
     val filtersState = _filtersState.asStateFlow()
+    private val dataStateMutex = Mutex()
 
     init {
         getDeviceSources()
@@ -29,8 +32,8 @@ class DevicesFilterViewModel @Inject constructor(
 
 
     fun getDeviceSources() {
-        setSourcesState(DataState.Loading, emptyList())
         viewModelScope.launch {
+            setSourcesState(DataState.Loading, emptyList())
             getDeviceSourcesUseCase.invoke().onSuccess {
                 setSourcesState(DataState.Success, it)
             }.onFailure {
@@ -40,8 +43,8 @@ class DevicesFilterViewModel @Inject constructor(
     }
 
     fun getDevicePlatforms() {
-        setPlatformsState(DataState.Loading, emptyList())
         viewModelScope.launch {
+            setPlatformsState(DataState.Loading, emptyList())
             getDevicePlatformsUseCase.invoke().onSuccess {
                 setPlatformsState(DataState.Success, it)
             }.onFailure {
@@ -50,15 +53,19 @@ class DevicesFilterViewModel @Inject constructor(
         }
     }
 
-    private fun setPlatformsState(state: DataState, data: List<DropdownItem>) {
-        _filtersState.update {
-            it.copy(platformsState = state, platformsList = data)
+    private suspend fun setPlatformsState(state: DataState, data: List<DropdownItem>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(platformsState = state, platformsList = data)
+            }
         }
     }
 
-    private fun setSourcesState(state: DataState, data: List<DropdownItem>) {
-        _filtersState.update {
-            it.copy(sourcesState = state, sourcesList = data)
+    private suspend fun setSourcesState(state: DataState, data: List<DropdownItem>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(sourcesState = state, sourcesList = data)
+            }
         }
     }
 

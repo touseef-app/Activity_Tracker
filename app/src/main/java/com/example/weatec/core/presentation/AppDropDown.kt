@@ -42,7 +42,6 @@ import com.example.weatec.R
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
-import nl.qrfit.qrfit.composeViews.Loader
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

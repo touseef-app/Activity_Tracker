@@ -50,14 +50,13 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactLinkUser
 import com.example.weatec.features.contacts.presentation.components.ContactForm
 import com.example.weatec.features.contacts.presentation.components.ContactFormViewModel
 import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 @Composable
 fun ContactDetailsScreen(

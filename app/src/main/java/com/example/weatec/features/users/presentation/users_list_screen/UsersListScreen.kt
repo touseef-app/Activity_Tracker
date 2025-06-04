@@ -49,7 +49,6 @@ import com.example.weatec.core.data.api.User
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ColoredLabel
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.presentation.DrawerController
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.core.presentation.IconAndTextRow
@@ -58,7 +57,7 @@ import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 @Composable
 fun UsersListScreen(

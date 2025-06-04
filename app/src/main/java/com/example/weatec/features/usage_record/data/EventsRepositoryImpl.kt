@@ -4,7 +4,7 @@ import android.content.Context
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
-import com.example.weatec.features.usage_record.data.api.GetRecordsRequest
+import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.data.api.EventsService
 import com.example.weatec.features.usage_record.domain.repository.EventsRepository
 
@@ -14,7 +14,7 @@ class EventsRepositoryImpl(
     private val service: EventsService
 ) : EventsRepository, BaseRepository(context = context) {
 
-    override suspend fun getFilteredEvents(params: GetRecordsRequest): Result<PaginationResponse<List<UsageRecord>>> {
+    override suspend fun getFilteredEvents(params: GetEventsRequest): Result<PaginationResponse<List<Event>>> {
         return getResult(
             apiCall = { service.getFilteredEvents(params) },
             mapper = { it.data }
@@ -28,7 +28,7 @@ class EventsRepositoryImpl(
         )
     }
 
-    override suspend fun getEventDetails(eventId: Int): Result<UsageRecord> {
+    override suspend fun getEventDetails(eventId: Int): Result<Event> {
         return getResult(
             apiCall = { service.getEventDetails(eventId) },
             mapper = { it.data.first() }

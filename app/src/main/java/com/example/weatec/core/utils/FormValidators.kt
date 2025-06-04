@@ -16,6 +16,21 @@ data class ValidationResult(
     val errorMessage: String? = null
 )
 
+class UrlValidator() : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        // A simple regex for URL validation (http, https, ftp)
+        val regex = Regex(
+            "^(https?|ftp)://[\\w\\-]+(\\.[\\w\\-]+)+(:\\d+)?(/\\S*)?$",
+            RegexOption.IGNORE_CASE
+        )
+        return if (regex.matches(value)) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Invalid URL")
+        }
+    }
+}
+
 class EmailValidator(val isNullable: Boolean = false) : Validator<String> {
     override fun validate(value: String): ValidationResult {
         if (value.isEmpty() && isNullable) {

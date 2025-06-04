@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel
@@ -40,6 +42,7 @@ class ContactDetailsViewModel @Inject constructor(
 
     private var _detailsState = MutableStateFlow(ContactDetailsState())
     val detailsState = _detailsState.asStateFlow()
+    private val dataStateMutex = Mutex()
     private var contactId: Int = 0
 
     init {
@@ -73,15 +76,19 @@ class ContactDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun setContactDetailsState(data: Contact) {
-        _detailsState.update {
-            it.copy(contact = data)
+    private suspend fun setContactDetailsState(data: Contact) {
+        dataStateMutex.withLock {
+            _detailsState.update {
+                it.copy(contact = data)
+            }
         }
     }
 
-    private fun setContactLinkedUsersState(state: DataState, data: List<ContactLinkUser>) {
-        _detailsState.update {
-            it.copy(linkedUsers = data, linkedUsersState = state)
+    private suspend fun setContactLinkedUsersState(state: DataState, data: List<ContactLinkUser>) {
+        dataStateMutex.withLock {
+            _detailsState.update {
+                it.copy(linkedUsers = data, linkedUsersState = state)
+            }
         }
     }
 

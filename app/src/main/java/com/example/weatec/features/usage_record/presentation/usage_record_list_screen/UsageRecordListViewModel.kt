@@ -6,9 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.features.usage_record.data.UsageRecord
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
-import com.example.weatec.features.usage_record.data.api.GetRecordsRequest
+import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -36,8 +36,8 @@ class UsageRecordListViewModel @Inject constructor(
         resetList()
     }
 
-    private var _records = mutableStateOf<List<UsageRecord>>(emptyList())
-    val records: MutableState<List<UsageRecord>> = _records
+    private var _records = mutableStateOf<List<Event>>(emptyList())
+    val records: MutableState<List<Event>> = _records
 
     var currentPage: Int = 1
     var totalPages: Int = 1
@@ -51,7 +51,6 @@ class UsageRecordListViewModel @Inject constructor(
 
     fun presetFilters(sources: List<DropdownItem>) {
         updateFilters(UsageRecordListFilters(source = sources.first()))
-        resetList()
     }
 
     private fun resetList() {
@@ -64,7 +63,7 @@ class UsageRecordListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getFilteredEventsUseCase.invoke(
-                GetRecordsRequest(
+                GetEventsRequest(
                     rules = "<>::0||<>::3",
                     type = _selectedFilters.value?.type?.value,
                     source = _selectedFilters.value?.source?.value,
@@ -74,6 +73,7 @@ class UsageRecordListViewModel @Inject constructor(
                     deviceId = _selectedFilters.value?.device?.deviceId.toString(),
                     appName = if (_selectedFilters.value?.appName != null) "like:" + _selectedFilters.value?.appName else null,
                     date = "<=::${_selectedFilters.value?.endDate}||>=::${_selectedFilters.value?.startDate}",
+                    select = "device_internal_id,event_id,url_tx,title_tx,app_title_tx,extra,type_cd,score_nr,users.name_tx as user_name_tx,events.creat_dt",
                     currentPage = currentPage
                 )
             ).onSuccess { result ->

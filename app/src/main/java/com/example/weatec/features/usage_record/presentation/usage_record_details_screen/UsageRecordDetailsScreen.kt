@@ -1,7 +1,5 @@
 package com.example.weatec.features.usage_record.presentation.usage_record_details_screen
 
-import android.R.attr.fontFamily
-import android.R.attr.text
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,29 +43,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.EmptyRecordsView
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.incidents.data.User
 import com.example.weatec.features.incidents.data.UserType
+import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
-import com.example.weatec.features.usage_record.data.EventRule
-import com.example.weatec.features.usage_record.data.UsageRecord
+import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
-import com.example.weatec.ui.theme.primaryFontFamily
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun UsageRecordDetailsScreen(
@@ -123,9 +122,7 @@ fun UsageRecordDetailsScreen(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxHeight()
-            ,
+        modifier = Modifier.fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -140,6 +137,20 @@ fun UsageRecordDetailsScreen(
             }
         }
         if (!showLoader && dataState.record.eventId != null) {
+
+            val factory = remember {
+                EntryPointAccessors.fromApplication(
+                    context.applicationContext,
+                    IncidentUsageInfoViewModelFactoryEntryPoint::class.java
+                ).incidentUsageInfoViewModelFactory()
+            }
+
+            val infoViewModel = remember(dataState.record.eventId) {
+                factory.create(dataState.record)
+            }
+
+            val infoDataState by infoViewModel.dataState.collectAsState()
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -220,78 +231,87 @@ fun UsageRecordDetailsScreen(
                         item { }
                         when (tabIndex) {
                             0 -> {
-                                when (dataState.eventRulesState) {
+                                when (infoDataState.eventRulesState) {
                                     DataState.Loading -> item {
                                         LoadingRecordsView()
                                     }
 
-                                    is DataState.Error -> item {
-
+                                    is DataState.Idle -> item {
+                                        LaunchedEffect(Unit) {
+                                            infoViewModel.getRules()
+                                        }
                                     }
 
-                                    DataState.Success -> if (dataState.eventRules.isEmpty()) {
+                                    DataState.Success -> if (infoDataState.eventRules.isEmpty()) {
                                         item {
                                             EmptyRecordsView()
                                         }
                                     } else {
-                                        items(dataState.eventRules) { item ->
+                                        items(infoDataState.eventRules) { item ->
                                             EventRulesCard(
                                                 info = item,
                                             )
                                         }
                                     }
+
                                     else -> {}
 
                                 }
                             }
 
                             1 -> {
-                                when (dataState.eventCategoriesState) {
+                                when (infoDataState.eventCategoriesState) {
                                     DataState.Loading -> item {
                                         LoadingRecordsView()
                                     }
 
-                                    is DataState.Error -> item {
-
+                                    is DataState.Idle -> item {
+                                        LaunchedEffect(Unit) {
+                                            infoViewModel.getCategories()
+                                        }
                                     }
 
-                                    DataState.Success -> if (dataState.eventCategories.isEmpty()) {
+                                    DataState.Success -> if (infoDataState.eventCategories.isEmpty()) {
                                         item {
                                             EmptyRecordsView()
                                         }
                                     } else {
-                                        items(dataState.eventCategories) { item ->
+                                        items(infoDataState.eventCategories) { item ->
                                             CategoryInfoCard(
                                                 info = item,
                                             )
                                         }
                                     }
+
                                     else -> {}
 
                                 }
                             }
 
                             2 -> {
-                                when (dataState.eventLogsState) {
+                                when (infoDataState.eventLogsState) {
                                     DataState.Loading -> item {
                                         LoadingRecordsView()
                                     }
 
-                                    is DataState.Error -> item {
-
+                                    is DataState.Idle -> item {
+                                        LaunchedEffect(Unit) {
+                                            infoViewModel.getLogs()
+                                        }
                                     }
 
-                                    DataState.Success -> if (dataState.eventLogs.isEmpty()) {
+                                    DataState.Success -> if (infoDataState.eventLogs.isEmpty()) {
                                         item {
                                             EmptyRecordsView()
                                         }
                                     } else {
-                                        items(dataState.eventLogs) { item ->
+                                        items(infoDataState.eventLogs) { item ->
                                             EventLogCard(
                                                 info = item,
                                             )
                                         }
                                     }
+
                                     else -> {}
 
                                 }
@@ -302,31 +322,6 @@ fun UsageRecordDetailsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun LoadingRecordsView() {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Loader()
-    }
-}
-
-@Composable
-private fun EmptyRecordsView() {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            "There are no records to display",
-            style = MaterialTheme.typography.labelSmall.copy(
-                color = MaterialTheme.colorScheme.surfaceVariant
-            )
-        )
     }
 }
 
@@ -402,12 +397,12 @@ private fun EventLogCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.device_source),
-                    text = info.description,
+                    text = info.description ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.reference),
-                    text = info.reference,
+                    text = info.reference ?: "N/A",
                 )
             }
 
@@ -417,19 +412,19 @@ private fun EventLogCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.action),
-                    text = info.action,
+                    text = info.action ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.source),
-                    text = info.source,
+                    text = info.source ?: "N/A",
                 )
             }
 
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.created_date),
-                text = info.createdDate,
+                text = info.createdDate ?: "N/A",
             )
 
         }
@@ -437,107 +432,7 @@ private fun EventLogCard(
 }
 
 @Composable
-private fun EventRulesCard(
-    modifier: Modifier = Modifier,
-    info: EventRule,
-) {
-    CustomElevatedCard(
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-        ) {
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.url_keyword),
-                    text = info.url ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.created_date),
-                    text = if (info.createdDate != null) formatDateString(
-                        info.createdDate, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.rule_type),
-                    text = info.ruleType ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.each_rule_points),
-                    text = info.eachRulePoints ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.max_points),
-                    text = info.maxPoints ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.total_points),
-                    text = info.totalPoints ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.times_seen),
-                    text = info.timesSeen ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.points_type),
-                    text = info.pointsType ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.start_time),
-                    text = if (info.startTime != null) formatDateString(
-                        info.startTime, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.end_time),
-                    text = if (info.endTime != null) formatDateString(
-                        info.endTime, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
-            }
-
-        }
-    }
-}
-
-@Composable
-private fun InfoCard(record: UsageRecord) {
+private fun InfoCard(record: Event) {
     CustomElevatedCard {
         Column(
             modifier = Modifier

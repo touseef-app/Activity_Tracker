@@ -1,0 +1,11 @@
+package com.example.weatec.features.incidents.data
+
+import com.google.gson.annotations.SerializedName
+
+data class PresetComment(
+    @SerializedName("id") val id: Int? = null,
+    @SerializedName("creat_by") val createByUserId: Int? = null,
+    @SerializedName("comment_tx") val comment: String? = null,
+    @SerializedName("name_tx") val name: String? = null,
+    @SerializedName("creat_dt") val createdAt: String? = null,
+)

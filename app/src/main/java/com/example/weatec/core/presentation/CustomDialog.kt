@@ -37,7 +37,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun CustomDialog(
     dialogTitle: String = "",
-    primaryButtonTitle: String,
+    primaryButtonTitle: String = "",
     secondaryButtonTitle: String = "",
     onPrimaryClick: () -> Unit = {},
     onSecondaryClick: () -> Unit = {},
@@ -109,12 +109,14 @@ fun CustomDialog(
                         onSecondaryClick()
                     }
                 }
-                AppFilledButton(
-                    modifier = Modifier
-                        .weight(1f),
-                    primaryButtonTitle,
-                ) {
-                    onPrimaryClick()
+                if (!primaryButtonTitle.isEmpty()) {
+                    AppFilledButton(
+                        modifier = Modifier
+                            .weight(1f),
+                        primaryButtonTitle,
+                    ) {
+                        onPrimaryClick()
+                    }
                 }
             }
         }

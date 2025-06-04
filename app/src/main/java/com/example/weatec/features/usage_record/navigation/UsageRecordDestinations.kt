@@ -1,6 +1,5 @@
 package com.example.weatec.features.usage_record.navigation
 
-import com.example.weatec.features.usage_record.data.UsageRecord
 import kotlinx.serialization.Serializable
 
 

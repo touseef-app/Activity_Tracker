@@ -1,42 +1,87 @@
 package com.example.weatec.features.incidents.presentation.incidents_list
 
-import android.util.Log
-import androidx.compose.runtime.State
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentListFilters
-import com.example.weatec.features.incidents.data.User
-import com.example.weatec.features.incidents.data.UserType
-import com.example.weatec.features.users.data.UsersListFilters
+import com.example.weatec.features.incidents.data.IncidentStatus
+import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
+import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class IncidentsListViewModel @Inject constructor(
+    private val getFilteredIncidentsUseCase: GetFilteredIncidentsUseCase,
 ) : ViewModel() {
 
-    private val _selectedFilters = mutableStateOf(IncidentListFilters())
+    var showLoader = mutableStateOf(true)
+
+    private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
+    val uiEvent = _uiEvent.asSharedFlow()
+
+    private val _selectedFilters = mutableStateOf<IncidentListFilters?>(null)
     val selectedFilters = _selectedFilters
 
     fun updateFilters(newFilters: IncidentListFilters) {
         _selectedFilters.value = newFilters
+        _incidents.value = emptyList()
+        resetList()
     }
 
-    private val _incidents = mutableStateOf(
-        listOf(
-            Incident(),
-            Incident(image = "https://picsum.photos/seed/picsum/300/200"),
-//            Incident(),
-//            Incident(),
-//            Incident(),
-//            Incident(),
-//            Incident(),
-//            Incident(),
-//            Incident(),
-//            Incident(),
-        )
-    )
-    val incidents: State<List<Incident>> = _incidents
+    private var _incidents = mutableStateOf<List<Incident>>(emptyList())
+    val incidents: MutableState<List<Incident>> = _incidents
+
+    var offset: Int = 0
+    var total: Int = 1
+
+
+    fun loadNextPage() {
+        if (offset < total) {
+            offset += GetIncidentsRequest().perPage
+            getIncidents()
+        }
+    }
+
+    fun presetFilters(statuses: List<IncidentStatus>?) {
+        val st = statuses?.firstOrNull { it.refStatusCd?.contains("WMRC") == true }
+        updateFilters(IncidentListFilters(status = st))
+    }
+
+    private fun resetList() {
+        offset = 0
+        total = 0
+        getIncidents()
+    }
+
+    fun getIncidents() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            getFilteredIncidentsUseCase.invoke(
+                GetIncidentsRequest(
+                    status = _selectedFilters.value?.status?.refStatusCd,
+                    incidentName = if (_selectedFilters.value?.incidentName != null) "like:" + _selectedFilters.value?.incidentName else null,
+                    description = if (_selectedFilters.value?.description != null) "like:" + _selectedFilters.value?.description else null,
+                    endDate = _selectedFilters.value?.endDate,
+                    startDate = _selectedFilters.value?.startDate,
+                    incidentId = _selectedFilters.value?.incidentId?.toIntOrNull(),
+                    userName = if (_selectedFilters.value?.user?.userId == -1) "IS_NULL" else _selectedFilters.value?.user?.userName,
+                    offset = offset
+                )
+            ).onSuccess { result ->
+                _incidents.value = _incidents.value + (result.data ?: emptyList())
+                total = result.totalRecords ?: 0
+                _uiEvent.emit(DefaultUiEvent.Success)
+            }.onFailure { error ->
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
 
 }

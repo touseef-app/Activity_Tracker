@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 
@@ -29,6 +31,7 @@ class UsageRecordFilterViewModel @Inject constructor(
 
     private var _filtersState = MutableStateFlow(UsageRecordFilterState())
     val filtersState = _filtersState.asStateFlow()
+    private val dataStateMutex = Mutex()
 
     init {
         getUsersForFilters()
@@ -37,8 +40,8 @@ class UsageRecordFilterViewModel @Inject constructor(
     }
 
     fun getUsersForFilters() {
-        setFilterUsersState(DataState.Loading, emptyList())
         viewModelScope.launch(Dispatchers.IO) {
+            setFilterUsersState(DataState.Loading, emptyList())
             getUsersForFilterUseCase.invoke().onSuccess { result ->
                 var arr = listOf(User(name = "<No User Name>", userId = -1)) + result
                 setFilterUsersState(DataState.Success, arr)
@@ -48,15 +51,17 @@ class UsageRecordFilterViewModel @Inject constructor(
         }
     }
 
-    private fun setFilterUsersState(state: DataState, data: List<User>) {
-        _filtersState.update {
-            it.copy(usersState = state, usersList = data)
+    private suspend fun setFilterUsersState(state: DataState, data: List<User>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(usersState = state, usersList = data)
+            }
         }
     }
 
     fun getUserDevices(userId: Int) {
-        setDevicesState(DataState.Loading, emptyList())
         viewModelScope.launch(Dispatchers.IO) {
+            setDevicesState(DataState.Loading, emptyList())
             getUserDevicesUseCase.invoke(userId = userId).onSuccess { result ->
                 setDevicesState(DataState.Success, result)
             }.onFailure {
@@ -66,8 +71,8 @@ class UsageRecordFilterViewModel @Inject constructor(
     }
 
     fun getAllDevices() {
-        setDevicesState(DataState.Loading, emptyList())
         viewModelScope.launch(Dispatchers.IO) {
+            setDevicesState(DataState.Loading, emptyList())
             getAllDevicesUseCase.invoke().onSuccess { result ->
                 var arr = listOf(Device(name = "<No Device Name>", deviceId = -1)) + result
                 setDevicesState(DataState.Success, arr)
@@ -77,15 +82,17 @@ class UsageRecordFilterViewModel @Inject constructor(
         }
     }
 
-    private fun setDevicesState(state: DataState, data: List<Device>) {
-        _filtersState.update {
-            it.copy(devicesState = state, devicesList = data)
+    private suspend fun setDevicesState(state: DataState, data: List<Device>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(devicesState = state, devicesList = data)
+            }
         }
     }
 
     fun getDeviceSources() {
-        setSourcesState(DataState.Loading, emptyList())
         viewModelScope.launch {
+            setSourcesState(DataState.Loading, emptyList())
             getDeviceSourcesUseCase.invoke().onSuccess {
                 setSourcesState(DataState.Success, it)
             }.onFailure {
@@ -94,9 +101,11 @@ class UsageRecordFilterViewModel @Inject constructor(
         }
     }
 
-    private fun setSourcesState(state: DataState, data: List<DropdownItem>) {
-        _filtersState.update {
-            it.copy(sourcesState = state, sourcesList = data)
+    private suspend fun setSourcesState(state: DataState, data: List<DropdownItem>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(sourcesState = state, sourcesList = data)
+            }
         }
     }
 }

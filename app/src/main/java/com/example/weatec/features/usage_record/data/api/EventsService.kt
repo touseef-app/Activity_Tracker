@@ -6,7 +6,7 @@ import com.example.weatec.core.data.api.User
 import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.data.EventRule
-import com.example.weatec.features.usage_record.data.UsageRecord
+import com.example.weatec.features.usage_record.data.Event
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -18,14 +18,14 @@ interface EventsService {
 
     @POST(EndPoint.GET_FILTERED_EVENTS)
     suspend fun getFilteredEvents(
-        @Body body: GetRecordsRequest
-    ): Response<ApiResponse<PaginationResponse<List<UsageRecord>>>>
+        @Body body: GetEventsRequest
+    ): Response<ApiResponse<PaginationResponse<List<Event>>>>
 
     @GET(EndPoint.GET_FILTER_USERS)
     suspend fun getFilterUsers(): Response<ApiResponse<List<User>>>
 
     @GET(EndPoint.GET_EVENT)
-    suspend fun getEventDetails(@Path("event_id") eventId: Int): Response<ApiResponse<List<UsageRecord>>>
+    suspend fun getEventDetails(@Path("event_id") eventId: Int): Response<ApiResponse<List<Event>>>
 
     @GET(EndPoint.GET_EVENT_CATEGORIES)
     suspend fun getEventCategories(@Path("event_id") eventId: Int): Response<ApiResponse<List<EventCategory>>>

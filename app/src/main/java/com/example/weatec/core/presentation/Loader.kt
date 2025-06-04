@@ -1,4 +1,4 @@
-package nl.qrfit.qrfit.composeViews
+package com.example.weatec.core.presentation
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode

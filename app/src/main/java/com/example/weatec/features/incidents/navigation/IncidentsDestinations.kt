@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object IncidentsFilter
 
-@Serializable object IncidentDetails//(val incident: String)
+@Serializable data class IncidentDetails(val id: Int)
 
 @Serializable object IncidentLogs
 

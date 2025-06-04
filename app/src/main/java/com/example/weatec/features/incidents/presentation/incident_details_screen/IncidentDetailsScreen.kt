@@ -1,9 +1,12 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
-import android.R.attr.shadowColor
+import WebViewScreenshot
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -41,21 +46,25 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -66,44 +75,96 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.presentation.EmptyRecordsView
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.TonalButton
+import com.example.weatec.core.utils.AppConstants
+import com.example.weatec.core.utils.FlagColor
 import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.UrlValidator
 import com.example.weatec.core.utils.drawBorder
-import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.dashboard.data.api.CommentData
+import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
+import com.example.weatec.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
+import com.example.weatec.features.incidents.presentation.preset_comments.PresetCommentsViewModel
+import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
+import com.example.weatec.features.usage_record.presentation.components.EventLogsDialog
+import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
+import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoDialog
+import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoViewModel
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.flow.collectLatest
 
 
 @Composable
 fun IncidentDetailsScreen(
-    viewModel: IncidentDetailsViewModel,
+    viewModel: IncidentDetailsViewModel = hiltViewModel(),
+    presetCommentsViewModel: PresetCommentsViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
     onIncidentLogsClick: () -> Unit = {},
-    onIncidentCommentsClick: () -> Unit = {},
-    onEventLogsClick: () -> Unit = {},
-    onEventClick: () -> Unit = {},
 ) {
 
+    val dataState by viewModel.dataState.collectAsState()
+    val presetCommentsDataState by presetCommentsViewModel.dataState.collectAsState()
+    var showLoader by remember { mutableStateOf(false) }
     val tintColor = LocalColors.current.textFieldHint
+    val context = LocalContext.current
+
+    var showInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
+    var showEventLogsDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
+    var showPresetCommentsDialog = remember { mutableStateOf(false) }
+
+    val factory = remember {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext, IncidentUsageInfoViewModelFactoryEntryPoint::class.java
+        ).incidentUsageInfoViewModelFactory()
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collectLatest { event ->
+            when (event) {
+                is DefaultUiEvent.Loading -> {
+                    showLoader = true
+                }
+
+                is DefaultUiEvent.Success -> {
+                    showLoader = false
+                }
+
+                is DefaultUiEvent.Error -> {
+                    showLoader = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+
+                else -> {}
+            }
+        }
+    }
 
     Column(
-        modifier = Modifier
-            .fillMaxHeight()
-            ,
+        modifier = Modifier.fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -120,83 +181,168 @@ fun IncidentDetailsScreen(
                 Spacer(modifier = Modifier.weight(1f))
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = viewModel.incident.score,
+                    text = dataState.incident.score ?: "",
                     icon = painterResource(id = R.drawable.ic_flag),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = FlagColor.fromString(dataState.incident.scoreColor)?.color ?: Color.Red,
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
                 )
             }
         })
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-        ) {
-
-            item {}
-
-            item {
-                IncidentImage(viewModel.incident, tintColor)
+        if (showLoader) {
+            Box(
+                modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+            ) {
+                Loader()
             }
+        }
+        if (!showLoader && dataState.incident.incidentId != null) {
 
-            item {
-                IncidentInfoCard(viewModel.incident, tintColor)
-            }
+            val viewModelMap = remember { mutableStateMapOf<String, EventUsageInfoViewModel>() }
 
-            item {
-                IncidentDescription(viewModel.incident, tintColor)
-            }
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+            ) {
 
-            item {
-                EventLogCard(tintColor, onEventLogsClick, onEventClick)
-            }
+                item {}
 
-            item {
-                EventLogCard(tintColor, onEventLogsClick, onEventClick)
-            }
-
-            item {
-                CommentsView()
-            }
-
-            item {
-                ActionsView(tintColor, onIncidentCommentsClick)
-            }
-
-            item {
-                Row(
-                    modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-                ) {
-                    AppOutlinedFilledButton(
-                        text = stringResource(R.string.incident_logs),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        onIncidentLogsClick()
-                    }
-                    AppOutlinedFilledButton(
-                        text = stringResource(R.string.next_incident),
-                        modifier = Modifier.weight(1f)
-                    ) { }
+                item {
+                    IncidentImage(viewModel, tintColor)
                 }
-            }
 
-            item {}
+                item {
+                    IncidentInfoCard(dataState.incident, tintColor)
+                }
+
+                item {
+                    IncidentDescription(dataState.incident, tintColor)
+                }
+
+                items(dataState.events) { event ->
+
+                    val viewModel = viewModelMap.getOrPut(event.eventId.toString()) {
+                        val store = ViewModelStore()
+                        val provider = ViewModelProvider(store, object : ViewModelProvider.Factory {
+                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                                @Suppress("UNCHECKED_CAST")
+                                return factory.create(event) as T
+                            }
+                        })
+                        provider[EventUsageInfoViewModel::class.java]
+                    }
+
+                    EventCard(
+                        viewModel,
+                        tintColor = tintColor,
+                        onEventLogsClick = { showEventLogsDialog.value = it },
+                        onEventClick = { showInfoDialog.value = it })
+                }
+
+                item {
+                    CommentsView(viewModel)
+                }
+
+                item {
+                    ActionsView(
+                        viewModel,
+                        presetCommentsViewModel,
+                        tintColor,
+                        onPresetCommentsClick = {
+                            showPresetCommentsDialog.value = true
+                        })
+                }
+
+                item {
+                    Row(
+                        modifier = Modifier,
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                    ) {
+                        AppOutlinedFilledButton(
+                            text = stringResource(R.string.incident_logs),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            onIncidentLogsClick()
+                        }
+                        AppOutlinedFilledButton(
+                            text = stringResource(R.string.next_incident),
+                            modifier = Modifier.weight(1f)
+                        ) { }
+                    }
+                }
+
+                item {}
+            }
         }
 
+    }
+
+    AnimatedVisibility(
+        visible = showInfoDialog.value != null, enter = fadeIn(), exit = fadeOut()
+    ) {
+        val vm = showInfoDialog.value
+        if (vm != null) {
+            EventUsageInfoDialog(
+                vm
+            ) {
+                showInfoDialog.value = null
+            }
+        }
+    }
+
+    AnimatedVisibility(
+        visible = showEventLogsDialog.value != null, enter = fadeIn(), exit = fadeOut()
+    ) {
+        val vm = showEventLogsDialog.value
+        if (vm != null) {
+            EventLogsDialog(
+                vm
+            ) {
+                showEventLogsDialog.value = null
+            }
+        }
+    }
+
+    AnimatedVisibility(
+        visible = showPresetCommentsDialog.value,
+        enter = fadeIn(),
+        exit = fadeOut()
+    ) {
+        MyPresetCommentsDialog(
+            viewModel = presetCommentsViewModel,
+            onPickedComment = {
+                viewModel.newComment.value = it
+                showPresetCommentsDialog.value = false
+            },
+            onBackClick = {
+                showPresetCommentsDialog.value = false
+            }
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = {}) {
+private fun ActionsView(
+    viewModel: IncidentDetailsViewModel,
+    presetCommentsViewModel: PresetCommentsViewModel,
+    tintColor: Color,
+    onPresetCommentsClick: () -> Unit = {}
+) {
+
     val titleStyle = TextStyle(
         fontFamily = primaryFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         color = tintColor
     )
+
+    val presetCommentsDataState by presetCommentsViewModel.dataState.collectAsState()
+
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -205,8 +351,7 @@ private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = 
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -214,35 +359,16 @@ private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = 
                     "Add Comment", style = titleStyle
                 )
 
-//                AppOutlinedFilledButton(
-//                    text = "View Comments",
-//                    modifier = Modifier.height(30.dp),
-//                    contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
-//                    textStyle = MaterialTheme.typography.bodySmall,
-//                    colors = ButtonDefaults.outlinedButtonColors(
-//                        contentColor = tintColor,
-//                        containerColor = Color.Transparent,
-//                    ),
-//                    border = BorderStroke(
-//                        width = 1.dp,
-//                        color = tintColor,
-//                    )
-//                ) {
-//                    onIncidentCommentsClick()
-//                }
             }
 
-            val notes = remember { mutableStateOf("") }
-
             AppTextField(
-                notes.value,
-                { notes.value = it },
+                viewModel.newComment.value,
+                { viewModel.newComment.value = it },
                 height = 190.dp,
                 multiLine = true,
                 borderColor = tintColor,
                 textStyle = TextStyle(
-                    fontSize = 12.sp,
-                    color = tintColor
+                    fontSize = 12.sp, color = tintColor
                 ),
             )
 
@@ -251,12 +377,12 @@ private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = 
             ) {
                 Spacer(modifier = Modifier.weight(1f))
                 Row(
-                    modifier = Modifier.weight(3f),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)//SpaceEvenly
                 ) {
-                    listOf("1", "2", "3", "4").forEach { index ->
+                    presetCommentsDataState.presetComments.take(4).forEachIndexed { index, item ->
                         AppOutlinedFilledButton(
-                            text = index,
+                            text = (index + 1).toString(),
                             modifier = Modifier.size(30.dp),
                             contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
                             textStyle = MaterialTheme.typography.bodySmall,
@@ -269,13 +395,15 @@ private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = 
                                 color = tintColor,
                             )
                         ) {
-
+                            viewModel.newComment.value = item.comment ?: ""
                         }
                     }
 
                     OutlinedButton(
                         modifier = Modifier.size(30.dp),
-                        onClick = {},
+                        onClick = {
+                            onPresetCommentsClick()
+                        },
                         shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = tintColor,
@@ -288,8 +416,7 @@ private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = 
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp)
                             )
-                        }
-                    )
+                        })
                 }
                 Spacer(modifier = Modifier.weight(1f))
             }
@@ -317,23 +444,18 @@ private fun ActionsView(tintColor: Color, onIncidentCommentsClick: () -> Unit = 
                 ) {
                     rowItems.forEach { item ->
                         AppCheckbox(
-                            recipientResponse.contains(item),
-                            onCheckedChange = { check ->
+                            recipientResponse.contains(item), onCheckedChange = { check ->
                                 if (check) {
                                     recipientResponse.add(item)
                                 } else {
                                     recipientResponse.remove(item)
                                 }
-                            },
-                            label = item,
-                            colors = CheckboxDefaults.colors(
+                            }, label = item, colors = CheckboxDefaults.colors(
                                 checkedColor = tintColor,
                                 uncheckedColor = tintColor,
-                            ),
-                            labelStyle = TextStyle(
+                            ), labelStyle = TextStyle(
                                 fontWeight = FontWeight.Normal
-                            ),
-                            modifier = Modifier.weight(1f)
+                            ), modifier = Modifier.weight(1f)
                         )
                     }
                     if (rowItems.size < 2) {
@@ -363,8 +485,7 @@ private fun SaveButton() {
     )
 
     ExposedDropdownMenuBox(
-        expanded = expanded, onExpandedChange = { expanded = !expanded }
-    ) {
+        expanded = expanded, onExpandedChange = { expanded = !expanded }) {
         TonalButton(
             onClick = { },
             modifier = Modifier
@@ -372,9 +493,7 @@ private fun SaveButton() {
                 .height(dimensionResource(id = R.dimen.button_large_height)),
         ) {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center
             ) {
                 Row(
                     modifier = Modifier
@@ -386,12 +505,12 @@ private fun SaveButton() {
                         Icons.Default.ArrowDropDown,
                         modifier = Modifier.size(24.dp),
                         contentDescription = "drawable_icons",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = Color.White
                     )
                 }
                 Text(
                     text = stringResource(R.string.send_and_save),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.White,
                     style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700)
                 )
             }
@@ -412,7 +531,11 @@ private fun SaveButton() {
 }
 
 @Composable
-private fun IncidentImage(incident: Incident, tintColor: Color) {
+private fun IncidentImage(viewModel: IncidentDetailsViewModel, tintColor: Color) {
+
+    val dataState by viewModel.dataState.collectAsState()
+    val name = dataState.incident.name ?: ""
+
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -420,15 +543,33 @@ private fun IncidentImage(incident: Incident, tintColor: Color) {
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if (incident.image != null) {
-                AsyncImage(
-                    model = incident.image,
-                    contentDescription = "Sample image",
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier
-                        .fillMaxWidth()
+            if (false && !name.isEmpty() && UrlValidator().validate(name).isValid) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
                         .aspectRatio(2f)
-                        .clip(RoundedCornerShape(10.dp))
+                ) {
+                    val bitmap = viewModel.bitmap.value
+                    if (bitmap != null) {
+                        Image(
+                            bitmap = bitmap.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Inside
+                        )
+                    } else {
+                        WebViewScreenshot(name) {
+                            viewModel.bitmap.value = it
+                        }
+                    }
+                }
+            } else if (!name.isEmpty()) {
+                NoContentView(
+                    "no image available",
+                    painterResource(R.drawable.ic_no_image),
+                    textStyle = TextStyle(
+                        fontSize = 14.sp
+                    )
                 )
             } else {
                 Column(
@@ -444,18 +585,15 @@ private fun IncidentImage(incident: Incident, tintColor: Color) {
                         tint = tintColor
                     )
                     Text(
-                        "Image blocked Due To High Score",
-                        style = TextStyle(
-                            fontFamily = primaryFontFamily,
-                            fontSize = 10.sp,
-                            color = tintColor
+                        "Image blocked Due To High Score", style = TextStyle(
+                            fontFamily = primaryFontFamily, fontSize = 10.sp, color = tintColor
                         )
                     )
                 }
             }
 
             Text(
-                incident.name, style = TextStyle(
+                name, style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -485,12 +623,14 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    incident.id,
+                    incident.incidentId.toString(),
                     painterResource(R.drawable.comment_id),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.createdAt,
+                    text = if (incident.createdAt != null) formatDateString(
+                        incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    ) else "N/A",
                     icon = painterResource(R.drawable.ic_clock),
                 )
             }
@@ -500,12 +640,12 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    incident.userName,
+                    incident.userName ?: "",
                     painterResource(R.drawable.ic_name),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.createdAt,
+                    text = incident.deviceName ?: "",
                     icon = painterResource(R.drawable.tab_devices),
                 )
             }
@@ -515,12 +655,12 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    incident.congregation,
+                    incident.wwmrcDivision ?: "",
                     painterResource(R.drawable.ic_congregation),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.status,
+                    text = incident.statusDescription ?: "",
                     icon = painterResource(R.drawable.ic_info),
                 )
             }
@@ -538,10 +678,8 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
         ) {
             Text(
-                incident.description, style = TextStyle(
-                    fontFamily = primaryFontFamily,
-                    fontSize = 14.sp,
-                    color = tintColor
+                incident.description ?: "", style = TextStyle(
+                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
                 )
             )
         }
@@ -549,9 +687,11 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
 }
 
 @Composable
-private fun CommentsView() {
+private fun CommentsView(viewModel: IncidentDetailsViewModel) {
+
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
+    val dataState by viewModel.dataState.collectAsState()
 
     Column(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
@@ -560,8 +700,7 @@ private fun CommentsView() {
             contentAlignment = Alignment.CenterEnd
         ) {
             AppOutlinedFilledButton(
-                text = stringResource(R.string.view_comments),
-                modifier = Modifier.fillMaxWidth()
+                text = stringResource(R.string.view_comments), modifier = Modifier.fillMaxWidth()
             ) {
                 expanded = !expanded
             }
@@ -574,32 +713,47 @@ private fun CommentsView() {
                     .width(30.dp)
             ) {
                 Icon(
-                    icon, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
 
         AnimatedVisibility(visible = expanded) {
             Column(
-                modifier = Modifier,
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                CommentCard(
-                    CommentData(
-                        comment = "Suggestions are based on your Web & App activity You can turn off Web & App Activity at any time. Suggestions are based on your Web & App activity You can turn off Web & App Activity at any time. Suggestions are based on your Web & App activity You can turn off Web & App Activity at any time.",
-                        createdAt = "2024-08-30 18:09:06",
-                        commentId = 123
-                    )
-                )
-                CommentCard(CommentData(comment = "Comment", createdAt = "2024-08-30 18:09:06"))
+                LaunchedEffect(Unit) {
+                    viewModel.getComments()
+                }
+                when (dataState.commentsState) {
+                    DataState.Loading -> LoadingRecordsView(Modifier.padding(12.dp))
+
+                    DataState.Success -> if (dataState.comments.isEmpty()) {
+                        EmptyRecordsView(Modifier.padding(12.dp))
+                    } else {
+                        dataState.comments.forEachIndexed { index, item ->
+                            CommentCard(item)
+                        }
+                    }
+
+                    else -> {}
+                }
             }
         }
     }
 }
 
 @Composable
-private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEventClick: () -> Unit) {
+private fun EventCard(
+    viewModel: EventUsageInfoViewModel,
+    tintColor: Color,
+    onEventLogsClick: (EventUsageInfoViewModel) -> Unit,
+    onEventClick: (EventUsageInfoViewModel) -> Unit
+) {
+
+    val dataState by viewModel.dataState.collectAsState()
+
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
 
@@ -650,30 +804,34 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEvent
                             modifier = Modifier.padding(vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_4))
                         ) {
-                            Text(
-                                "https://google.com", style = TextStyle(
-                                    fontFamily = primaryFontFamily,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = tintColor
+//                            if (dataState.event.url != null) {
+//                                Text(
+//                                    dataState.event.url!!, style = TextStyle(
+//                                        fontFamily = primaryFontFamily,
+//                                        fontSize = 14.sp,
+//                                        fontWeight = FontWeight.SemiBold,
+//                                        color = tintColor
+//                                    )
+//                                )
+//                            }
+                            if (dataState.event.title != null) {
+                                Text(
+                                    dataState.event.title!!,
+                                    style = TextStyle(
+                                        fontFamily = primaryFontFamily,
+                                        fontSize = 12.sp,
+                                        color = tintColor
+                                    ),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
-                            )
-                            Text(
-                                "This app was opened for 00:01:21 in the past 24 hours. This is a monitored app, per the Ever Accountable setting This app was opened for 00:01:21 in the past 24 hours. This is a monitored app, per the Ever Accountable setting",
-                                style = TextStyle(
-                                    fontFamily = primaryFontFamily,
-                                    fontSize = 12.sp,
-                                    color = tintColor
-                                ),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            }
                         }
 
                         Row {
                             IconAndTextRow(
                                 modifier = Modifier.weight(2f),
-                                text = "750.0",
+                                text = dataState.event.score ?: "",
                                 icon = painterResource(id = R.drawable.ic_flag),
                                 tint = tintColor,
                                 textStyle = TextStyle(
@@ -682,7 +840,7 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEvent
                             )
                             IconAndTextRow(
                                 modifier = Modifier.weight(3f),
-                                text = "app_activity",
+                                text = dataState.event.type ?: "",
                                 icon = painterResource(id = R.drawable.ic_info),
                                 textStyle = TextStyle(
                                     color = tintColor
@@ -690,7 +848,10 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEvent
                             )
                             IconAndTextRow(
                                 modifier = Modifier.weight(4f),
-                                text = "02-03-2025 11:59 PM",
+                                text = if (dataState.event.eventDate != null) formatDateString(
+                                    dataState.event.eventDate!!,
+                                    outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                                ) else "N/A",
                                 icon = painterResource(id = R.drawable.ic_clock),
                                 textStyle = TextStyle(
                                     color = tintColor
@@ -708,7 +869,7 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEvent
                         ) {
                             IconButton(
                                 onClick = {
-                                    onEventClick()
+                                    onEventClick(viewModel)
                                 },
                                 modifier = Modifier.height(30.dp),
                                 colors = IconButtonDefaults.iconButtonColors(
@@ -731,7 +892,7 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEvent
                                     contentColor = tintColor
                                 )
                             ) {
-                                onEventLogsClick()
+                                onEventLogsClick(viewModel)
                             }
                         }
                     }
@@ -742,17 +903,15 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEvent
                         }, modifier = Modifier.width(30.dp)
                     ) {
                         Icon(
-                            icon, contentDescription = null,
-                            tint = tintColor
+                            icon, contentDescription = null, tint = tintColor
                         )
                     }
                 }
             }
         }
-//        if (expanded) {
         AnimatedVisibility(visible = expanded) {
             Column(
-                modifier = Modifier
+                modifier = Modifier,
             ) {
                 TabRow(
                     selectedTabIndex = tabIndex,
@@ -766,152 +925,67 @@ private fun EventLogCard(tintColor: Color, onEventLogsClick: () -> Unit, onEvent
                             onClick = { tabIndex = index })
                     }
                 }
-                val rules = listOf("", "", "", "")
-                val cats = listOf("", "")
                 when (tabIndex) {
-                    0 -> rules.forEachIndexed { index, item ->
-                        Column {
-                            RulesCard()
-                            if (index < rules.lastIndex) {
-                                HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+                    0 -> {
+                        LaunchedEffect(Unit) {
+                            viewModel.getRules()
+                        }
+                        when (dataState.eventRulesState) {
+                            DataState.Loading -> LoadingRecordsView(Modifier.padding(12.dp))
+
+                            DataState.Success -> if (dataState.eventRules.isEmpty()) {
+                                EmptyRecordsView(Modifier.padding(12.dp))
+                            } else {
+                                dataState.eventRules.forEachIndexed { index, item ->
+
+                                    EventRulesCard(
+                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
+                                        info = item,
+                                        colors = CardDefaults.elevatedCardColors(
+                                            containerColor = Color.Transparent
+                                        ),
+                                        elevation = CardDefaults.cardElevation(
+                                            defaultElevation = 0.dp
+                                        ),
+                                        addShadow = false
+                                    )
+                                    if (index < dataState.eventRules.lastIndex) {
+                                        HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+                                    }
+                                }
                             }
+
+                            else -> {}
                         }
                     }
 
-                    1 -> cats.forEachIndexed { index, item ->
-                        CategoryCard()
-                        if (index < cats.lastIndex) {
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+                    1 -> {
+                        LaunchedEffect(Unit) {
+                            viewModel.getCategories()
+                        }
+                        when (dataState.eventCategoriesState) {
+                            DataState.Loading -> LoadingRecordsView(Modifier.padding(12.dp))
+
+                            DataState.Success -> if (dataState.eventCategories.isEmpty()) {
+                                EmptyRecordsView(Modifier.padding(12.dp))
+
+                            } else {
+                                dataState.eventCategories.forEachIndexed { index, item ->
+                                    EventCategoryCard(
+                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
+                                        item = item
+                                    )
+                                    if (index < dataState.eventCategories.lastIndex) {
+                                        HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+                                    }
+                                }
+                            }
+
+                            else -> {}
                         }
                     }
                 }
-
             }
-        }
-//        }
-    }
-}
-
-@Composable
-private fun RulesCard() {
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(dimensionResource(R.dimen.padding_cards_content)),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-        ) {
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "URL/Keyword",
-                    text = "Unacceptable: web browser",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Created Date",
-                    text = "03-11-2025 4:43 PM",
-                )
-            }
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Rule Type",
-                    text = "CATEGORY",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Max Points",
-                    text = "760.0",
-                )
-            }
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Total Points",
-                    text = "760.0",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Times Seen",
-                    text = "",
-                )
-            }
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Points Type",
-                    text = "ABSOLUTE",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Category",
-                    text = "",
-                )
-            }
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Start Time",
-                    text = "11:00 AM",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "End time",
-                    text = "11:00 AM",
-                )
-            }
-
-        }
-    }
-
-}
-
-@Composable
-private fun CategoryCard() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(dimensionResource(R.dimen.padding_cards_content)),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-        ) {
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Category",
-                    text = "ZV-Dynamic : ZVELO",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Category Level",
-                    text = "High Green",
-                )
-            }
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Category Weight",
-                    text = "0.00",
-                )
-            }
-
         }
     }
 }
@@ -921,7 +995,6 @@ private fun CategoryCard() {
 private fun GreetingPreview() {
     WeatecTheme {
         IncidentDetailsScreen(
-            viewModel = IncidentDetailsViewModel(incident = Incident()),
             onBackClick = {})
     }
 }

@@ -9,6 +9,12 @@ data class EventCategory(
     val level: String? = null,
     @SerializedName("category_original_score_nr")
     val originalWeight: String? = null,
+    @SerializedName("category_level_points_nr")
+    val categoryWeight: Int? = null,
+    @SerializedName("category_type_cd")
+    val categoryType: String? = null,
+    @SerializedName("top_level_name_tx")
+    val topLevelName: String? = null,
     @SerializedName("creat_dt")
     val createdAt: String? = null,
 )

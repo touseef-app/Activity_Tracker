@@ -41,10 +41,10 @@ import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.ui.theme.WeatecTheme
-import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun ChurchDirectoryLogins(

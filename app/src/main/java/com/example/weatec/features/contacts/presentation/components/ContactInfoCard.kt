@@ -19,7 +19,7 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.R
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 
 @Composable
 fun ContactInfoCard(

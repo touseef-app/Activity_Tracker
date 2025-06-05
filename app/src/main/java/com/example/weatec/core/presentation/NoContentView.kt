@@ -29,6 +29,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 fun NoContentView(
     text: String,
     icon: Painter?,
+    textStyle: TextStyle? = null,
     actionTitle: String? = null,
     onRetry: (() -> Unit)? = null
 ) {
@@ -57,7 +58,7 @@ fun NoContentView(
                     fontFamily = primaryFontFamily,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.surfaceVariant
-                )
+                ).merge(textStyle)
             )
             if (actionTitle != null) {
                 AppTextButton(text = actionTitle) {

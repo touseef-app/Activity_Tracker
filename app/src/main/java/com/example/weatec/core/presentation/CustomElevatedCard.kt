@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +29,8 @@ fun CustomElevatedCard(
     onClick: (() -> Unit)? = null,
     shape: Shape = RoundedCornerShape(MaterialTheme.shapes.medium.topEnd),
     colors: CardColors = CardDefaults.elevatedCardColors(),
+    elevation: CardElevation = CardDefaults.elevatedCardElevation(),
+    addShadow: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val finalModifier = if (onClick != null) {
@@ -40,7 +43,7 @@ fun CustomElevatedCard(
     } else {
         Modifier
             .shadow(
-                1.5.dp, shape, clip = false
+                if (addShadow)  1.5.dp else 0.dp, shape, clip = false
             )
             .clip(shape)
     }
@@ -48,7 +51,7 @@ fun CustomElevatedCard(
         modifier = modifier
     ) {
         ElevatedCard(
-            modifier = finalModifier, colors = colors, content = content
+            modifier = finalModifier, colors = colors, content = content, elevation = elevation
         )
     }
 }

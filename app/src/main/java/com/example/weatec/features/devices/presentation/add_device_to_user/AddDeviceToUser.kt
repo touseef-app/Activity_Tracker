@@ -65,7 +65,7 @@ import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 @Composable
 fun AddDeviceToUserScreen(

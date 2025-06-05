@@ -1,6 +1,6 @@
 package com.example.weatec.features.contacts.domain.usecase
 
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.domain.repository.ContactsRepository
 
 class AddNewContactUseCase(private val repository: ContactsRepository) {

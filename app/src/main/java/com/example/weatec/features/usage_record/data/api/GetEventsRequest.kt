@@ -3,7 +3,9 @@ package com.example.weatec.features.usage_record.data.api
 import com.google.gson.annotations.SerializedName
 
 
-data class GetRecordsRequest(
+data class GetEventsRequest(
+    @SerializedName("events,incident_id")
+    val incidentId: String? = null,
     @SerializedName("events,rules_processed")
     val rules: String? = null,
     @SerializedName("events,source_cd")
@@ -30,5 +32,6 @@ data class GetRecordsRequest(
     val perPage: Int = 100,
     @SerializedName("page")
     val currentPage: Int = 1,
-    val select: String = "device_internal_id,event_id,url_tx,title_tx,app_title_tx,extra,type_cd,score_nr,users.name_tx as user_name_tx,events.creat_dt"
+    val select: String? = null,
+    val pagination: String? = "true"
 )

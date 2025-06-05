@@ -5,11 +5,13 @@ import kotlinx.serialization.Serializable
 
 
 @Serializable
-data class UsageRecord(
+data class Event(
     @SerializedName("event_id")
     val eventId: Int? = null,
     @SerializedName("title_tx")
-    val title: String? = null,
+    private val _title: String? = null,
+    @SerializedName("description_tx")
+    val description: String? = null,
     @SerializedName("score_nr")
     val score: String? = null,
     @SerializedName("type_cd")
@@ -23,6 +25,8 @@ data class UsageRecord(
     val userId: Int? = null,
     @SerializedName("creat_dt")
     val createdAt: String? = null,
+    @SerializedName("event_dt")
+    val eventDate: String? = null,
     @SerializedName("device_name_tx")
     val device: String? = null,
     @SerializedName("device_id")
@@ -33,10 +37,13 @@ data class UsageRecord(
     val source: String? = null,
     @SerializedName("extra")
     val extra: AppInfo? = null,
-)
+) {
+    val title: String?
+        get() = _title?.replace("\n", " ")
+}
 
 @Serializable
-data class AppInfo (
+data class AppInfo(
     @SerializedName("app_title_tx")
     val appName: String? = null,
     @SerializedName("app_package_name")

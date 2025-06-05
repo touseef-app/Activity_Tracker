@@ -1,6 +1,6 @@
 package com.example.weatec.features.users.data.api
 
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.google.gson.annotations.SerializedName
 
 /**

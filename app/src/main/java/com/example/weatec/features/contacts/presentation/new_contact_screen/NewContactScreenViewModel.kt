@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
-import com.example.weatec.core.data.ContactInfo
-import com.example.weatec.core.data.toContact
+import com.example.weatec.features.contacts.data.ContactInfo
+import com.example.weatec.features.contacts.data.toContact
 import com.example.weatec.features.contacts.domain.usecase.AddNewContactUseCase
-import com.example.weatec.core.domain.use_case.UpdateContactUseCase
+import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -18,7 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NewContactScreenViewModel @Inject constructor(
     private val addNewContactUseCase: AddNewContactUseCase,
-    private val updateContactUseCase: UpdateContactUseCase,
+    private val updateContactUseCase: UpdateContactDetailsUseCase,
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()

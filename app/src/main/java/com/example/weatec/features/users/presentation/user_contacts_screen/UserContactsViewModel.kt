@@ -3,10 +3,10 @@ package com.example.weatec.features.users.presentation.user_contacts_screen
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.ContactCategory
-import com.example.weatec.core.domain.use_case.UpdateContactUseCase
+import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
@@ -21,7 +21,7 @@ import javax.inject.Inject
 class UserContactsViewModel @Inject constructor(
     private val getUserContactsUseCase: GetUserContactsUseCase,
     private val updateUserContactUseCase: UpdateUserContactUseCase,
-    private val updateContactUseCase: UpdateContactUseCase,
+    private val updateContactUseCase: UpdateContactDetailsUseCase,
     private val removeUserContactUseCase: RemoveUserContactUseCase,
     private val userId: Int,
 ) : ViewModel() {
@@ -93,7 +93,7 @@ class UserContactsViewModel @Inject constructor(
             updateContactUseCase.invoke(newContact)
                 .onSuccess { result ->
                     setContactForCategory(category = category, contact = newContact.copy(_method = null))
-                    _uiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
+                    _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Contact updated successfully"))
                     showLoader.value = false
                 }
                 .onFailure {

@@ -1,18 +1,35 @@
 package com.example.weatec.features.incidents.data
 
+import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class Incident(
-    val id: String = "1234",
-    val name: String = "Google",
-    val description: String = "87655334 | RELAY | eParts and 15 more pages - Work - Microsoft? 87655334 | RELAY | eParts and 15 more pages - Work - Microsoft? 87655334 | RELAY | eParts and 15 more pages - Work - Microsoft?",
-    val score: String = "1234.0",
-    val status: String = "AWAITING_DEACON",
-    val userName: String = "Jay Zimmerman",
-    val deviceName: String = "LAVON-PC-2024",
-    val congregation: String = "Bethel",
-    val createdAt: String = "22-03-2025 11:59 PM",
+    @SerializedName("incident_id")
+    val incidentId: Int? = null,
+    @SerializedName("incidentname_tx")
+    val name: String? = null,
+    @SerializedName("description_tx")
+    private val _description: String? = null,
+    @SerializedName("score_nr")
+    val score: String? = null,
+    @SerializedName("ref_status_description_tx")
+    val statusDescription: String? = null,
+    @SerializedName("ref_level_display_cd")
+    val scoreColor: String? = null,
+    @SerializedName("ref_status_cd")
+    val status: String? = null,
+    @SerializedName("user_name_tx")
+    val userName: String? = null,
+    @SerializedName("device_name_tx")
+    val deviceName: String? = null,
+    @SerializedName("wmrc_division")
+    val wwmrcDivision: String? = null,
+    @SerializedName("creat_dt")
+    val createdAt: String? = null,
+    @SerializedName("image")
     val image: String? = null
 ) {
+    val description: String?
+        get() = _description?.replace("\n", " ")
 }

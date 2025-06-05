@@ -1,10 +1,8 @@
 package com.example.weatec.features.dashboard.data
 
 import android.content.Context
-import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
-import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.dashboard.data.api.DashboardService
 import com.example.weatec.features.dashboard.data.api.OpenIncident
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
@@ -18,7 +16,7 @@ class DashboardRepositoryImpl(
 
     override suspend fun getIncidentStatusWise(): Result<List<StatusWiseIncident>> {
         return getResult(
-            apiCall =  { dashboardService.getIncidentStatusWise() },
+            apiCall = { dashboardService.getIncidentStatusWise() },
             mapper = {
                 it.data
             })
@@ -26,7 +24,7 @@ class DashboardRepositoryImpl(
 
     override suspend fun getUsersForUnreviewedFilter(filterInfo: UnreviewedFilterUsersInfo): Result<List<User>> {
         return getResult(
-            apiCall =  { dashboardService.getUsersForUnreviewedFilter(filterInfo = filterInfo) },
+            apiCall = { dashboardService.getUsersForUnreviewedFilter(filterInfo = filterInfo) },
             mapper = {
                 it.data
             })
@@ -34,7 +32,7 @@ class DashboardRepositoryImpl(
 
     override suspend fun getOpenIncidents(): Result<List<OpenIncident>> {
         return getResult(
-            apiCall =  { dashboardService.getOpenIncidents() },
+            apiCall = { dashboardService.getOpenIncidents() },
             mapper = {
                 it.data
             })

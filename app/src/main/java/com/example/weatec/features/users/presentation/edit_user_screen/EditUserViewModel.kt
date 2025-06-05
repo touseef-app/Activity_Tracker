@@ -2,7 +2,7 @@ package com.example.weatec.features.users.presentation.edit_user_screen
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import com.example.weatec.core.domain.use_case.UpdateContactUseCase
+import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
@@ -38,7 +38,7 @@ class EditUserViewModel @Inject constructor(
     private val getUserContactsUseCase: GetUserContactsUseCase,
     private val updateUserContactUseCase: UpdateUserContactUseCase,
     private val removeUserContactUseCase: RemoveUserContactUseCase,
-    private val updateContactUseCase: UpdateContactUseCase,
+    private val updateContactUseCase: UpdateContactDetailsUseCase,
 ) : ViewModel() {
     val userId: Int = checkNotNull(savedStateHandle["userId"])
 

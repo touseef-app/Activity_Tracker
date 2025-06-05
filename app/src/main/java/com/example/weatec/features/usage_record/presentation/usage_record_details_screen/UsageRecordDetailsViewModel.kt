@@ -9,7 +9,7 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.data.EventRule
-import com.example.weatec.features.usage_record.data.UsageRecord
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.domain.use_case.GetEventCategoriesUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventDetailsUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventLogsUseCase
@@ -29,9 +29,6 @@ import javax.inject.Inject
 class UsageRecordDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getEventDetailsUseCase: GetEventDetailsUseCase,
-    private val getEventCategoriesUseCase: GetEventCategoriesUseCase,
-    private val getEventRulesUseCase: GetEventRulesUseCase,
-    private val getEventLogsUseCase: GetEventLogsUseCase,
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
@@ -44,9 +41,6 @@ class UsageRecordDetailsViewModel @Inject constructor(
         val details = savedStateHandle.toRoute<UsageRecordDetails>()
         viewModelScope.launch {
             getDetails(details.id)
-            getCategories(details.id)
-            getRules(details.id)
-            getLogs(details.id)
         }
     }
 
@@ -64,81 +58,16 @@ class UsageRecordDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun setDetailsState(data: UsageRecord) {
+    private fun setDetailsState(data: Event) {
         _dataState.update {
             it.copy( record = data)
         }
     }
 
-    private fun getCategories(id: Int) {
-        viewModelScope.launch {
-            setCategoriesState(DataState.Loading, emptyList())
-            getEventCategoriesUseCase.invoke(id)
-                .onSuccess {
-                    setCategoriesState(DataState.Success, it)
-                }
-                .onFailure {
-                    setCategoriesState(DataState.Error(it.message ?: ""), emptyList())
-                }
-        }
-    }
-
-    private fun setCategoriesState(state: DataState, data: List<EventCategory>) {
-        _dataState.update {
-            it.copy(eventCategoriesState = state, eventCategories = data)
-        }
-    }
-
-    private fun getRules(id: Int) {
-        viewModelScope.launch {
-            setRulesState(DataState.Loading, emptyList())
-            getEventRulesUseCase.invoke(id)
-                .onSuccess {
-                    setRulesState(DataState.Success, it)
-                }
-                .onFailure {
-                    setRulesState(DataState.Error(it.message ?: ""), emptyList())
-                }
-        }
-    }
-
-    private fun setRulesState(state: DataState, data: List<EventRule>) {
-        _dataState.update {
-            it.copy(eventRulesState = state, eventRules = data)
-        }
-    }
-
-    private fun getLogs(id: Int) {
-        viewModelScope.launch {
-            setLogsState(DataState.Loading, emptyList())
-            getEventLogsUseCase.invoke(id)
-                .onSuccess {
-                    setLogsState(DataState.Success, it)
-                }
-                .onFailure {
-                    setLogsState(DataState.Error(it.message ?: ""), emptyList())
-                }
-        }
-    }
-
-    private fun setLogsState(state: DataState, data: List<EventLog>) {
-        _dataState.update {
-            it.copy(eventLogsState = state, eventLogs = data)
-        }
-    }
 }
 
 data class UsageRecordDetailsState(
 
-    val record: UsageRecord = UsageRecord(),
+    val record: Event = Event(),
 
-    val eventLogsState: DataState = DataState.Loading,
-    val eventLogs: List<EventLog> = emptyList(),
-
-    val eventCategoriesState: DataState = DataState.Loading,
-    val eventCategories: List<EventCategory> = emptyList(),
-
-    val eventRulesState: DataState = DataState.Loading,
-    val eventRules: List<EventRule> = emptyList(),
-
-)
+    )

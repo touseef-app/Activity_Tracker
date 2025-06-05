@@ -1,6 +1,5 @@
 package com.example.weatec.features.contacts.presentation.components
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,9 +24,9 @@ import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.PhoneNumberVisualTransformation
 import com.example.weatec.core.utils.PhoneValidator
 import com.example.weatec.core.utils.ZipCodeValidator
-import com.example.weatec.core.data.Contact
-import com.example.weatec.core.data.ContactInfo
-import com.example.weatec.core.data.toContactInfo
+import com.example.weatec.features.contacts.data.Contact
+import com.example.weatec.features.contacts.data.ContactInfo
+import com.example.weatec.features.contacts.data.toContactInfo
 import com.example.weatec.core.data.StateData
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel

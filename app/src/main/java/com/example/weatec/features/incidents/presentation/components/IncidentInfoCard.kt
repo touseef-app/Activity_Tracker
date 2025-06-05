@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -24,6 +24,7 @@ import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
+import com.example.weatec.core.utils.FlagColor
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -48,15 +49,15 @@ import com.example.weatec.ui.theme.WeatecTheme
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                   text = incident.id,
+                   text = incident.incidentId.toString(),
                    icon = painterResource(R.drawable.comment_id),
                     border = SideBorder.BOTTOM
                 )
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = incident.score,
+                    text = incident.score ?: "",
                     icon = painterResource(R.drawable.ic_flag),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = FlagColor.fromString(incident.scoreColor)?.color ?: Color.Red,
                     textStyle = TextStyle(
                         color = LocalColors.current.textFieldHint
                     ),
@@ -65,7 +66,7 @@ import com.example.weatec.ui.theme.WeatecTheme
             }
 
             Text(
-                incident.name, style = TextStyle(
+                incident.name ?: "", style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
@@ -74,7 +75,7 @@ import com.example.weatec.ui.theme.WeatecTheme
             )
 
             Text(
-                incident.description, style = TextStyle(
+                incident.description ?: "", style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Normal,
                     fontSize = 12.sp
@@ -90,12 +91,12 @@ import com.example.weatec.ui.theme.WeatecTheme
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    incident.deviceName,
+                    incident.deviceName ?: "",
                     painterResource(R.drawable.tab_devices),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.congregation,
+                    text = incident.wwmrcDivision ?: "",
                     icon = painterResource(R.drawable.ic_congregation),
                 )
             }
@@ -105,7 +106,7 @@ import com.example.weatec.ui.theme.WeatecTheme
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    incident.status,
+                    incident.statusDescription ?: "",
                     painterResource(R.drawable.ic_info),
                     border = SideBorder.BOTTOM
                 )
@@ -126,12 +127,12 @@ import com.example.weatec.ui.theme.WeatecTheme
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.userName,
+                    text = incident.userName ?: "",
                     icon = painterResource(R.drawable.ic_name),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.deviceName,
+                    text = incident.createdAt ?: "",
                     icon = painterResource(R.drawable.ic_clock),
                 )
             }

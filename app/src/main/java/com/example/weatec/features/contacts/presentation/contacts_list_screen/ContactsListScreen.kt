@@ -40,11 +40,11 @@ import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.contacts.presentation.components.ContactInfoCard
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 
 @Composable

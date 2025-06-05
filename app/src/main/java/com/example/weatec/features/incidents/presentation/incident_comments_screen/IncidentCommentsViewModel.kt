@@ -1,16 +1,11 @@
 package com.example.weatec.features.incidents.presentation.incident_comments_screen
 
 import android.util.Log
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.api.User
-import com.example.weatec.core.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.dashboard.data.api.CommentData
-import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
-import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
-import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class IncidentCommentsViewModel @Inject constructor(
-    private val getIncidentCommentsUseCase: GetIncidentCommentsUseCase,
-): ViewModel() {
+    private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
+) : ViewModel() {
 
     private var _incidentCommentsState = MutableStateFlow(IncidentCommentsState())
     val incidentCommentsState = _incidentCommentsState.asStateFlow()
@@ -30,7 +25,7 @@ class IncidentCommentsViewModel @Inject constructor(
     var totalPages: Int = 1
 
     init {
-        getIncidentComments(1,10)
+        getIncidentComments(1, 10)
         Log.d("ViewModel", "DashboardViewModel init")
 
     }
@@ -38,8 +33,9 @@ class IncidentCommentsViewModel @Inject constructor(
     private fun updateCommentsList(data: List<CommentData>) {
         _incidentCommentsState.update { it.copy(commentsList = it.commentsList + data) }
     }
+
     private fun updateCommentsState(state: DataState) {
-        _incidentCommentsState.update { it.copy(commentsState = state,) }
+        _incidentCommentsState.update { it.copy(commentsState = state) }
     }
 
     fun loadNextPage() {
@@ -58,11 +54,11 @@ class IncidentCommentsViewModel @Inject constructor(
                     updateCommentsList(it.data ?: emptyList())
                     totalPages = it.totalPages
                     currentPage = it.currentPage
-                    Log.d("MainClass","getIncidentComments onSuccess ${it.data?.size}")
+                    Log.d("MainClass", "getIncidentComments onSuccess ${it.data?.size}")
                 }
                 .onFailure {
                     updateCommentsState(DataState.Error(it.message ?: ""))
-                    Log.d("MainClass","getIncidentComments onFailure $it, ${it.message}")
+                    Log.d("MainClass", "getIncidentComments onFailure $it, ${it.message}")
                 }
         }
     }

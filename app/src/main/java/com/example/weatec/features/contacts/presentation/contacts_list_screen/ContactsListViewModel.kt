@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.utils.formatPhoneNumber
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactsListFilters
 import com.example.weatec.features.contacts.data.api.GetContactsRequest
 import com.example.weatec.features.contacts.domain.usecase.GetContactsUseCase

@@ -28,7 +28,6 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -64,13 +63,12 @@ import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.core.presentation.SelectableButton
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.drawer.presentation.DrawerController
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 @Composable
 fun DashboardScreen(

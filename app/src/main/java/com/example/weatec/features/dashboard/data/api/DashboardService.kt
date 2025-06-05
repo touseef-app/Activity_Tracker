@@ -1,13 +1,11 @@
 package com.example.weatec.features.dashboard.data.api
 
 import com.example.weatec.core.data.api.ApiResponse
-import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
-import retrofit2.http.Query
 
 interface DashboardService {
 

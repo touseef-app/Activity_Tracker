@@ -4,9 +4,9 @@ import android.content.Context
 import com.example.weatec.features.dashboard.data.DashboardRepositoryImpl
 import com.example.weatec.features.dashboard.data.api.DashboardService
 import com.example.weatec.features.dashboard.domain.repository.DashboardRepository
-import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetOpenIncidentsUseCase
+import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

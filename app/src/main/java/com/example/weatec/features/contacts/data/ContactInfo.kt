@@ -1,5 +1,6 @@
-package com.example.weatec.core.data
+package com.example.weatec.features.contacts.data
 
+import com.example.weatec.core.data.StateData
 import com.example.weatec.core.utils.formatPhoneNumber
 
 data class ContactInfo(

@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.weatec.R
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.features.devices.presentation.user_devices.UserDevicesList

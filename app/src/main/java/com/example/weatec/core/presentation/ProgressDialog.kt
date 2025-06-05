@@ -1,6 +1,5 @@
 package com.example.weatec.core.presentation
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.weatec.R
-import nl.qrfit.qrfit.composeViews.Loader
 
 @Composable
 fun ProgressDialog(

@@ -1,5 +1,19 @@
 package com.example.weatec.core.utils
 
+import androidx.compose.ui.graphics.Color
+import com.example.weatec.ui.theme.DeepAquaBg
+import com.example.weatec.ui.theme.DeepAquaText
+import com.example.weatec.ui.theme.GreenBg
+import com.example.weatec.ui.theme.GreenText
+import com.example.weatec.ui.theme.GreyBg
+import com.example.weatec.ui.theme.GreyText
+import com.example.weatec.ui.theme.Neutral0
+import com.example.weatec.ui.theme.Neutral100
+import com.example.weatec.ui.theme.OrangeBg
+import com.example.weatec.ui.theme.OrangeText
+import com.example.weatec.ui.theme.PurpleBg
+import com.example.weatec.ui.theme.PurpleText
+
 object AppConstants {
 
     // NETWORK
@@ -14,4 +28,16 @@ enum class SideBorder {
     TOP,
     BOTTOM,
     NONE
+}
+
+enum class FlagColor(val color: Color) {
+    RED(Color.Red),
+    ORANGE(Color(0xFFFFA500)), // orange hex
+    GRAY(Color.Gray);
+
+    companion object {
+        fun fromString(value: String?): FlagColor? {
+            return values().find { it.name.equals(value, ignoreCase = true) }
+        }
+    }
 }

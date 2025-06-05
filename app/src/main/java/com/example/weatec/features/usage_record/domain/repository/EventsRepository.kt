@@ -5,17 +5,17 @@ import com.example.weatec.core.data.api.User
 import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.data.EventRule
-import com.example.weatec.features.usage_record.data.UsageRecord
-import com.example.weatec.features.usage_record.data.api.GetRecordsRequest
+import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 
 
 interface EventsRepository {
 
-    suspend fun getFilteredEvents(params: GetRecordsRequest):Result<PaginationResponse<List<UsageRecord>>>
+    suspend fun getFilteredEvents(params: GetEventsRequest):Result<PaginationResponse<List<Event>>>
 
     suspend fun getFilterUsers():Result<List<User>>
 
-    suspend fun getEventDetails(eventId: Int):Result<UsageRecord>
+    suspend fun getEventDetails(eventId: Int):Result<Event>
 
     suspend fun getEventCategories(eventId: Int):Result<List<EventCategory>>
 

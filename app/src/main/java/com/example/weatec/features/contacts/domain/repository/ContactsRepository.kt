@@ -2,7 +2,7 @@ package com.example.weatec.features.contacts.domain.repository
 
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactLinkUser
 import com.example.weatec.features.contacts.data.api.GetContactsRequest
 

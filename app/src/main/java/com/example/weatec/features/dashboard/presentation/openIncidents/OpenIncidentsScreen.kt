@@ -33,10 +33,9 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.dashboard.data.api.OpenIncident
 import com.example.weatec.ui.theme.WeatecTheme
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 @Composable
 fun OpenIncidentsScreen(

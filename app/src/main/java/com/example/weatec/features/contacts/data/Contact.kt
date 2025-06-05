@@ -1,5 +1,6 @@
-package com.example.weatec.core.data
+package com.example.weatec.features.contacts.data
 
+import com.example.weatec.core.data.StateData
 import com.example.weatec.core.utils.unformatPhoneNumber
 import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable
@@ -62,7 +63,7 @@ fun Contact.toContactInfo(): ContactInfo {
         city = city ?: "",
         zipCode = zipCode ?: "",
         state = StateData(abbreviation = state),
-        phone = unformatPhoneNumber(phone?: "") ,
+        phone = unformatPhoneNumber(phone ?: ""),
         cell = unformatPhoneNumber(cell ?: "")
     )
 }

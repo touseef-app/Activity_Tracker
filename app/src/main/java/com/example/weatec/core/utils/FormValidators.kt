@@ -9,12 +9,43 @@ import androidx.compose.ui.text.input.VisualTransformation
 interface Validator<T> {
     fun validate(value: T): ValidationResult
     val maxLength: Int? get() = null
+    val minLength: Int? get() = null
+
 }
 
 data class ValidationResult(
     val isValid: Boolean,
     val errorMessage: String? = null
 )
+
+class UrlValidator() : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        // A simple regex for URL validation (http, https, ftp)
+        val regex = Regex(
+            "^(https?|ftp)://[\\w\\-]+(\\.[\\w\\-]+)+(:\\d+)?(/\\S*)?$",
+            RegexOption.IGNORE_CASE
+        )
+        return if (regex.matches(value)) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Invalid URL")
+        }
+    }
+}
+
+class PresetCommentValidator() : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.length >= minLength) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Please enter 3 letters or words atleast")
+        }
+    }
+
+    override val minLength: Int
+        get() = 3
+}
+
 
 class EmailValidator(val isNullable: Boolean = false) : Validator<String> {
     override fun validate(value: String): ValidationResult {
@@ -74,6 +105,16 @@ class NotEmptyValidator(private val fieldName: String) : Validator<String> {
     }
 }
 
+class ConfirmPasswordValidator(private val passWord: String, ) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.isNotBlank() && value == passWord) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Password and Confirm Password should match")
+        }
+    }
+}
+
 class OtpValidator : Validator<String> {
     override fun validate(value: String): ValidationResult {
         return if (value.length == 5) {
@@ -84,15 +125,6 @@ class OtpValidator : Validator<String> {
     }
 }
 
-class ConfirmPasswordValidator(private val passWord: String, ) : Validator<String> {
-    override fun validate(value: String): ValidationResult {
-        return if (value.isNotBlank() && value == passWord) {
-            ValidationResult(true)
-        } else {
-            ValidationResult(false, "Password and Confirm Password should match")
-        }
-    }
-}
 
 /*class MultiValueDropDownValidator<T>(private val fieldName: String) : Validator<List<T>> {
     override fun validate(value: List<T>): ValidationResult {

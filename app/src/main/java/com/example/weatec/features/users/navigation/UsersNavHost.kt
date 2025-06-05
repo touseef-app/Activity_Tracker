@@ -11,7 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.navigation.NewContact
 import com.example.weatec.features.contacts.presentation.assign_contact_screen.AssignContactScreen
 import com.example.weatec.features.contacts.presentation.new_contact_screen.NewContactScreen

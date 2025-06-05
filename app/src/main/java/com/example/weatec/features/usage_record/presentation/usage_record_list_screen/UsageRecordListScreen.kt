@@ -53,20 +53,19 @@ import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
-import com.example.weatec.features.usage_record.data.UsageRecord
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterViewModel
 import com.example.weatec.ui.theme.LocalColors
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 @Composable
 fun UsageRecordListScreen(
     viewModel: UsageRecordListViewModel,
     filtersViewModel: UsageRecordFilterViewModel,
     onFilterClick: () -> Unit,
-    onRecordClick: (UsageRecord) -> Unit
+    onRecordClick: (Event) -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -223,7 +222,7 @@ fun UsageRecordListScreen(
 }
 
 @Composable
-fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
+fun UserRecordCard(event: Event, onClick: () -> Unit) {
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -242,7 +241,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = usageRecord.title ?: "",
+                    text = event.title ?: "",
                     icon = null,
                     textStyle = TextStyle(
                         fontWeight = FontWeight.SemiBold,
@@ -252,7 +251,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 )
                 IconAndTextRow(
                     modifier = Modifier,
-                    text = usageRecord.score ?: "",
+                    text = event.score ?: "",
                     icon = painterResource(id = R.drawable.ic_flag),
                     tint = MaterialTheme.colorScheme.onSurface,
                     textStyle = TextStyle(
@@ -269,12 +268,12 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "App Name",
-                    text = usageRecord.extra?.appName ?: "N/A",
+                    text = event.extra?.appName ?: "N/A",
                     )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "App Package Name",
-                    text = usageRecord.extra?.appPackageName ?: "N/A",
+                    text = event.extra?.appPackageName ?: "N/A",
                     )
             }
 
@@ -286,12 +285,12 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "Type",
-                    text = usageRecord.type ?: "",
+                    text = event.type ?: "",
                     )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "Unscorable",
-                    text = usageRecord.unScoreAble ?: "",
+                    text = event.unScoreAble ?: "",
                     )
             }
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
@@ -299,7 +298,7 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
             HeadingWithText(
                 modifier = Modifier.fillMaxWidth(),
                 headingText = "URL",
-                text = usageRecord.url ?: "N/A",
+                text = event.url ?: "N/A",
             )
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
@@ -318,12 +317,12 @@ fun UserRecordCard(usageRecord: UsageRecord, onClick: () -> Unit) {
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = usageRecord.userName ?: "",
+                    text = event.userName ?: "",
                     icon = painterResource(R.drawable.ic_name),
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = if (usageRecord.createdAt != null) formatDateString(usageRecord.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT) else "N/A",
+                    text = if (event.createdAt != null) formatDateString(event.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT) else "N/A",
                     icon = painterResource(R.drawable.ic_clock),
                 )
             }

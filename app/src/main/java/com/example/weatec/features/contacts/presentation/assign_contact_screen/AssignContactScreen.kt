@@ -38,7 +38,7 @@ import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.SearchTextField
-import com.example.weatec.core.data.Contact
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.data.ContactsListFilters
 import com.example.weatec.features.contacts.presentation.components.ContactInfoCard
 import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
@@ -47,7 +47,7 @@ import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
-import nl.qrfit.qrfit.composeViews.Loader
+import com.example.weatec.core.presentation.Loader
 
 @Composable
 fun AssignContactScreen(

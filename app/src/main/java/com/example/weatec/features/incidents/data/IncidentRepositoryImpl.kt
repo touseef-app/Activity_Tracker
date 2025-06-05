@@ -1,12 +1,14 @@
 package com.example.weatec.features.incidents.data
 
 import android.content.Context
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.IncidentService
+import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 
 
@@ -23,14 +25,14 @@ class IncidentRepositoryImpl(
 
     }
 
-    override suspend fun getIncidentsStatus():Result<List<IncidentStatus>> {
+    override suspend fun getIncidentsStatus(): Result<List<IncidentStatus>> {
         return getResult(
             apiCall = { service.getIncidentsStatus() },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getIncidentDetails(incidentId: Int):Result<Incident> {
+    override suspend fun getIncidentDetails(incidentId: Int): Result<Incident> {
         return getResult(
             apiCall = { service.getIncidentDetails(incidentId) },
             mapper = { it.data.data?.first() ?: Incident() }
@@ -51,9 +53,44 @@ class IncidentRepositoryImpl(
         )
     }
 
-    override suspend fun getIncidentCommentsDashboard(page: Int, perPage: Int): Result<PaginationResponse<List<CommentData>>> {
+    override suspend fun getIncidentCommentsDashboard(
+        page: Int,
+        perPage: Int
+    ): Result<PaginationResponse<List<CommentData>>> {
         return getResult(
-            apiCall =  { service.getIncidentComments(page = page, perPage = perPage) },
+            apiCall = { service.getIncidentComments(page = page, perPage = perPage) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun updatePresetComment(comment: PresetComment): Result<NoData> {
+        return getResult(
+            apiCall = { service.updatePresetComment(commentId = comment.id ?: 0, body = comment) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun deletePresetComment(comment: PresetComment): Result<NoData> {
+        return getResult(
+            apiCall = { service.deletePresetComment(commentId = comment.id ?: 0) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun createPresetComment(comment: PresetComment): Result<NoData> {
+        return getResult(
+            apiCall = { service.createPresetComment(comment) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun updatePresetCommentsOrder(params: UpdatePresetCommentsOrderRequest): Result<NoData> {
+        return getResult(
+            apiCall = { service.updatePresetCommentsOrder(params) },
             mapper = {
                 it.data
             })

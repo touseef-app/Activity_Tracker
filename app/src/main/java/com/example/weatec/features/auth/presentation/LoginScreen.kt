@@ -64,14 +64,17 @@ fun LoginScreen(
                 is LoginUiEvent.LoadingState -> {
                     showLoader.value = true
                 }
+
                 is LoginUiEvent.ShowError -> {
                     showLoader.value = false
                     loginValidationMessage.value = event.errorMessage
                     showLoginValidationDialog.value = true
                 }
+
                 LoginUiEvent.LoggedInSuccessfully -> {
                     showLoader.value = false
                 }
+
                 LoginUiEvent.Idle -> Unit
             }
         }
@@ -150,35 +153,18 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_20)))
 
                 TonalButton(
+                    text = stringResource(R.string.login),
+                    icon = {
+                        Icon(
+                            painterResource(id = R.drawable.ic_login),
+                            modifier = Modifier.size(24.dp),
+                            contentDescription = "drawable_icons",
+                        )
+                    },
                     onClick = {
                         viewModel.signInUser()
-//                        navigateToDashboard.invoke()
-//                        mainViewModel.logOutUser()
-                              },
-                    modifier = Modifier.height(dimensionResource(id = R.dimen.button_large_height)),
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .wrapContentWidth()
-                                .align(Alignment.CenterStart),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painterResource(id = R.drawable.ic_login),
-                                modifier = Modifier.size(24.dp),
-                                contentDescription = "drawable_icons",
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.login),
-                            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700)
-                        )
-                    }
-                }
+                    },
+                )
 
                 Spacer(modifier = Modifier.fillMaxHeight())
 

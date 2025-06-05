@@ -7,11 +7,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.weatec.R
 import com.example.weatec.core.utils.Validator
 import com.example.weatec.ui.theme.LocalColors
 
@@ -21,6 +24,8 @@ fun FormTextField(
     onValueChange: (String) -> Unit,
     placeholder: String = "",
     modifier: Modifier = Modifier,
+    multiLine: (Boolean) = false,
+    height: Dp = 40.dp,
     isEnabled: (Boolean) = true,
     isPassword: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -54,7 +59,8 @@ fun FormTextField(
         },
         placeholder = placeholder,
         label = label,
-        height = 40.dp,
+        multiLine = multiLine,
+        height = height,
         borderColor = LocalColors.current.textFieldHint,
         textStyle = TextStyle(
             fontSize = 12.sp,

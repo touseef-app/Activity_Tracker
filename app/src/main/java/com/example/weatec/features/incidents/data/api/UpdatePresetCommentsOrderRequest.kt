@@ -1,0 +1,10 @@
+package com.example.weatec.features.incidents.data.api
+
+import com.example.weatec.features.incidents.data.PresetComment
+import com.google.gson.annotations.SerializedName
+
+
+data class UpdatePresetCommentsOrderRequest(
+    @SerializedName("comments") val comments: List<PresetComment>,
+    @SerializedName("_method") private val method: String? = "PUT",
+)

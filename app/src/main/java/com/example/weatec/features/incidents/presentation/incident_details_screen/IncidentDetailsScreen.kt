@@ -1,6 +1,8 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
+import android.util.Log
+import android.util.Log.e
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -103,6 +105,7 @@ import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
+import com.example.weatec.features.incidents.presentation.components.IncidentInfoCard
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
 import com.example.weatec.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
 import com.example.weatec.features.incidents.presentation.preset_comments.PresetCommentsViewModel
@@ -116,6 +119,8 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 
 @Composable
@@ -262,12 +267,12 @@ fun IncidentDetailsScreen(
                         modifier = Modifier,
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        AppOutlinedFilledButton(
-                            text = stringResource(R.string.incident_logs),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            onIncidentLogsClick()
-                        }
+//                        AppOutlinedFilledButton(
+//                            text = stringResource(R.string.incident_logs),
+//                            modifier = Modifier.weight(1f)
+//                        ) {
+//                            onIncidentLogsClick()
+//                        }
                         AppOutlinedFilledButton(
                             text = stringResource(R.string.next_incident),
                             modifier = Modifier.weight(1f)
@@ -487,34 +492,21 @@ private fun SaveButton() {
     ExposedDropdownMenuBox(
         expanded = expanded, onExpandedChange = { expanded = !expanded }) {
         TonalButton(
+            text = stringResource(R.string.send_and_save),
+            icon = {
+                Icon(
+                    Icons.Default.ArrowDropDown,
+                    modifier = Modifier.size(24.dp),
+                    contentDescription = "drawable_icons",
+                    tint = Color.White
+                )
+            },
+            iconAlignment = Alignment.CenterEnd,
             onClick = { },
             modifier = Modifier
                 .menuAnchor(MenuAnchorType.PrimaryEditable)
                 .height(dimensionResource(id = R.dimen.button_large_height)),
-        ) {
-            Box(
-                modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    modifier = Modifier
-                        .wrapContentWidth()
-                        .align(Alignment.CenterEnd),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.ArrowDropDown,
-                        modifier = Modifier.size(24.dp),
-                        contentDescription = "drawable_icons",
-                        tint = Color.White
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.send_and_save),
-                    color = Color.White,
-                    style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700)
-                )
-            }
-        }
+        )
 
         ExposedDropdownMenu(
             expanded = expanded,
@@ -535,6 +527,9 @@ private fun IncidentImage(viewModel: IncidentDetailsViewModel, tintColor: Color)
 
     val dataState by viewModel.dataState.collectAsState()
     val name = dataState.incident.name ?: ""
+    val score: Double = dataState.incident.score?.toDoubleOrNull() ?: 0.0
+    val url: String = if (UrlValidator().validate(name).isValid) name else "https://www.google.com/search?q=${URLEncoder.encode(name, StandardCharsets.UTF_8.toString())}"
+    val hideImage = remember { mutableStateOf(false) }
 
     CustomElevatedCard {
         Column(
@@ -543,53 +538,73 @@ private fun IncidentImage(viewModel: IncidentDetailsViewModel, tintColor: Color)
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if (false && !name.isEmpty() && UrlValidator().validate(name).isValid) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .aspectRatio(2f)
-                ) {
-                    val bitmap = viewModel.bitmap.value
-                    if (bitmap != null) {
-                        Image(
-                            bitmap = bitmap.asImageBitmap(),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Inside
-                        )
-                    } else {
-                        WebViewScreenshot(name) {
-                            viewModel.bitmap.value = it
+            if (score <= 900) {
+                if (!name.isEmpty()) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .aspectRatio(2f),
+                        contentAlignment = Alignment.TopEnd
+                    ) {
+                        if (!hideImage.value) {
+                            val bitmap = viewModel.bitmap.value
+                            if (bitmap != null) {
+                                Image(
+                                    bitmap = bitmap.asImageBitmap(),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Inside
+                                )
+                            } else {
+                                WebViewScreenshot(url) {
+                                    viewModel.bitmap.value = it
+                                }
+                            }
+                        } else {
+                            NoContentView(
+                                "image hidden",
+                                painterResource(R.drawable.ic_no_image),
+                                textStyle = TextStyle(
+                                    fontSize = 14.sp
+                                )
+                            )
+                        }
+                        AppOutlinedFilledButton(
+                            modifier = Modifier.height(30.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            text = if (hideImage.value) "show" else "hide",
+                            textStyle = MaterialTheme.typography.headlineLarge.merge(
+                                color = tintColor
+                            ),
+                            border = BorderStroke(
+                                width = 2.dp,
+                                color = tintColor
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = tintColor,
+                                containerColor = Color.Transparent,
+                            )
+                        ) {
+                            hideImage.value = !hideImage.value
                         }
                     }
+                } else if (name.isEmpty()) {
+                    NoContentView(
+                        "no image available",
+                        painterResource(R.drawable.ic_no_image),
+                        textStyle = TextStyle(
+                            fontSize = 14.sp
+                        )
+                    )
                 }
-            } else if (!name.isEmpty()) {
+            } else {
                 NoContentView(
-                    "no image available",
-                    painterResource(R.drawable.ic_no_image),
+                    "Image blocked Due To High Score",
+                    painterResource(R.drawable.ic_alert),
                     textStyle = TextStyle(
                         fontSize = 14.sp
                     )
                 )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_alert),
-                        contentDescription = null,
-                        modifier = Modifier.size(60.dp),
-                        tint = tintColor
-                    )
-                    Text(
-                        "Image blocked Due To High Score", style = TextStyle(
-                            fontFamily = primaryFontFamily, fontSize = 10.sp, color = tintColor
-                        )
-                    )
-                }
             }
 
             Text(

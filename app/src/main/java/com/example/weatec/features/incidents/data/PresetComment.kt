@@ -8,4 +8,7 @@ data class PresetComment(
     @SerializedName("comment_tx") val comment: String? = null,
     @SerializedName("name_tx") val name: String? = null,
     @SerializedName("creat_dt") val createdAt: String? = null,
+    @SerializedName("sort_order") val sortOrder: Int? = null,
+
+    @SerializedName("_method") val method: String? = null,
 )

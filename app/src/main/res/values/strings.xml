@@ -151,6 +151,7 @@
     <string name="event_logs">"Event Logs"</string>
     <string name="my_comments_preset">"My Comments Preset"</string>
     <string name="incident_comments">"Incident Comments"</string>
+    <string name="post_selected_comments">"Post Selected Comments"</string>
     <string name="next_incident">"Next Incident"</string>
     <string name="view_comments">"View Comments"</string>
 

@@ -31,7 +31,7 @@ fun WebViewScreenshot(url: String, onBitmapCaptured: (Bitmap) -> Unit) {
                 layoutParams = FrameLayout.LayoutParams(1080, 1920)
                 visibility = View.GONE
             }
-
+            var isResumed = false
             val webView = WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.useWideViewPort = true
@@ -41,6 +41,8 @@ fun WebViewScreenshot(url: String, onBitmapCaptured: (Bitmap) -> Unit) {
                 layout(0, 0, 1080, 1920)
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
+                        if (isResumed) return
+                        isResumed = true
                         postDelayed({
                             val b = Bitmap.createBitmap(
                                 width,
@@ -55,8 +57,10 @@ fun WebViewScreenshot(url: String, onBitmapCaptured: (Bitmap) -> Unit) {
                             // Clean up
                             container.removeAllViews()
                             (container.parent as? FrameLayout)?.removeView(container)
-                            continuation.resume(Unit)
-                        }, 300) // Give time for rendering
+                            if (continuation.isActive) {
+                                continuation.resume(Unit)
+                            }
+                        }, 800) // Give time for rendering
                     }
                 }
             }

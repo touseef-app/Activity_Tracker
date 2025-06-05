@@ -4,12 +4,16 @@ import android.content.Context
 import com.example.weatec.features.incidents.data.IncidentRepositoryImpl
 import com.example.weatec.features.incidents.data.api.IncidentService
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
+import com.example.weatec.features.incidents.domain.use_case.CreatePresetCommentUseCase
+import com.example.weatec.features.incidents.domain.use_case.DeletePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUseCase
+import com.example.weatec.features.incidents.domain.use_case.UpdatePresetCommentUseCase
+import com.example.weatec.features.incidents.domain.use_case.UpdatePresetCommentsOrderUseCase
 import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoViewModel
 import dagger.Module
 import dagger.Provides
@@ -76,6 +80,30 @@ object IncidentModule {
     @Singleton
     fun provideGetIncidentCommentsDashboardUseCase(repository: IncidentRepository): GetIncidentCommentsDashboardUseCase {
         return GetIncidentCommentsDashboardUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUpdatePresetCommentUseCase(repository: IncidentRepository): UpdatePresetCommentUseCase {
+        return UpdatePresetCommentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDeletePresetCommentUseCase(repository: IncidentRepository): DeletePresetCommentUseCase {
+        return DeletePresetCommentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCreatePresetCommentUseCase(repository: IncidentRepository): CreatePresetCommentUseCase {
+        return CreatePresetCommentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUpdatePresetCommentsOrderUseCase(repository: IncidentRepository): UpdatePresetCommentsOrderUseCase {
+        return UpdatePresetCommentsOrderUseCase(repository)
     }
 
 }

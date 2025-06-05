@@ -9,6 +9,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 interface Validator<T> {
     fun validate(value: T): ValidationResult
     val maxLength: Int? get() = null
+    val minLength: Int? get() = null
 }
 
 data class ValidationResult(
@@ -34,7 +35,7 @@ class UrlValidator() : Validator<String> {
 class EmailValidator(val isNullable: Boolean = false) : Validator<String> {
     override fun validate(value: String): ValidationResult {
         if (value.isEmpty() && isNullable) {
-           return ValidationResult(true)
+            return ValidationResult(true)
         }
         val regex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$")
         return if (regex.matches(value)) {
@@ -89,7 +90,20 @@ class NotEmptyValidator(private val fieldName: String) : Validator<String> {
     }
 }
 
-class ConfirmPasswordValidator(private val passWord: String, ) : Validator<String> {
+class PresetCommentValidator() : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.length >= minLength) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "Please enter 3 letters or words atleast")
+        }
+    }
+
+    override val minLength: Int
+        get() = 3
+}
+
+class ConfirmPasswordValidator(private val passWord: String) : Validator<String> {
     override fun validate(value: String): ValidationResult {
         return if (value.isNotBlank() && value == passWord) {
             ValidationResult(true)

@@ -72,6 +72,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -121,6 +122,7 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import java.util.Locale
 
 
 @Composable
@@ -345,7 +347,7 @@ private fun ActionsView(
         fontSize = 12.sp,
         color = tintColor
     )
-
+    val dataState by viewModel.dataState.collectAsState()
     val presetCommentsDataState by presetCommentsViewModel.dataState.collectAsState()
 
     CustomElevatedCard {
@@ -430,17 +432,8 @@ private fun ActionsView(
                 "Select Recipient", style = titleStyle
             )
 
-            val recipients = listOf(
-                "Email To Primary",
-                "Email To Secondary",
-                "Email To Deacon",
-                "Email To WMRC",
-                "Email To Weatec Deacon",
-                "Email To Alt Contact",
-                "Include Incident Report"
-            )
 
-            var recipientResponse = remember { mutableStateListOf("") }
+            val recipients = dataState.contacts.keys
 
             recipients.chunked(2).forEach { rowItems ->
                 Row(
@@ -449,18 +442,30 @@ private fun ActionsView(
                 ) {
                     rowItems.forEach { item ->
                         AppCheckbox(
-                            recipientResponse.contains(item), onCheckedChange = { check ->
+                            viewModel.selectedContactRecipients.contains(dataState.contacts[item]?.contactId.toString()),
+                            onCheckedChange = { check ->
                                 if (check) {
-                                    recipientResponse.add(item)
+                                    viewModel.selectedContactRecipients.add(dataState.contacts[item]?.contactId.toString())
                                 } else {
-                                    recipientResponse.remove(item)
+                                    viewModel.selectedContactRecipients.remove(dataState.contacts[item]?.contactId.toString())
                                 }
-                            }, label = item, colors = CheckboxDefaults.colors(
+                            },
+                            enabled = dataState.contacts[item]?.contactId != 0,
+                            label = "Email To " + item.apiName
+                                .lowercase()
+                                .replace("_", " ")
+                                .split(" ")
+                                .joinToString(" ") { word ->
+                                    word.replaceFirstChar { if (it.isLowerCase()) it.titlecaseChar() else it }
+                                },
+                            colors = CheckboxDefaults.colors(
                                 checkedColor = tintColor,
                                 uncheckedColor = tintColor,
-                            ), labelStyle = TextStyle(
+                            ),
+                            labelStyle = TextStyle(
                                 fontWeight = FontWeight.Normal
-                            ), modifier = Modifier.weight(1f)
+                            ),
+                            modifier = Modifier.weight(1f)
                         )
                     }
                     if (rowItems.size < 2) {
@@ -469,25 +474,43 @@ private fun ActionsView(
                 }
             }
 
-            SaveButton()
+            AppCheckbox(
+                viewModel.includeAttachment.value,
+                onCheckedChange = { viewModel.includeAttachment.value = it },
+                label = "Include Incident Report",
+                colors = CheckboxDefaults.colors(
+                    checkedColor = tintColor,
+                    uncheckedColor = tintColor,
+                ),
+                labelStyle = TextStyle(
+                    fontWeight = FontWeight.Normal
+                ),
+            )
+
+            SaveButton(viewModel)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SaveButton() {
+private fun SaveButton(
+    viewModel: IncidentDetailsViewModel,
+) {
+
+    val dataState by viewModel.dataState.collectAsState()
 
     var expanded by remember { mutableStateOf(false) }
-    val options = listOf(
-        "Awaiting User",
-        "Awaiting WMRC",
-        "Need Rule Adjust",
-        "Awaiting Admin",
-        "Awaiting Deacon",
-        "Adjust Score",
-        "Close",
-    )
+    val options = dataState.statusesList
+//        listOf(
+//        "Awaiting User",
+//        "Awaiting WMRC",
+//        "Need Rule Adjust",
+//        "Awaiting Admin",
+//        "Awaiting Deacon",
+//        "Adjust Score",
+//        "Close",
+//    )
 
     ExposedDropdownMenuBox(
         expanded = expanded, onExpandedChange = { expanded = !expanded }) {
@@ -514,7 +537,7 @@ private fun SaveButton() {
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
         ) {
             options.forEach { option ->
-                DropdownMenuItem(text = { Text(option) }, onClick = {
+                DropdownMenuItem(text = { Text(option.displayName) }, onClick = {
                     expanded = false
                 })
             }
@@ -528,7 +551,13 @@ private fun IncidentImage(viewModel: IncidentDetailsViewModel, tintColor: Color)
     val dataState by viewModel.dataState.collectAsState()
     val name = dataState.incident.name ?: ""
     val score: Double = dataState.incident.score?.toDoubleOrNull() ?: 0.0
-    val url: String = if (UrlValidator().validate(name).isValid) name else "https://www.google.com/search?q=${URLEncoder.encode(name, StandardCharsets.UTF_8.toString())}"
+    val url: String =
+        if (UrlValidator().validate(name).isValid) name else "https://www.google.com/search?q=${
+            URLEncoder.encode(
+                name,
+                StandardCharsets.UTF_8.toString()
+            )
+        }"
     val hideImage = remember { mutableStateOf(false) }
 
     CustomElevatedCard {

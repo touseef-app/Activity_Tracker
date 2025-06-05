@@ -5,11 +5,17 @@ import com.example.weatec.features.users.data.UsersRepositoryImpl
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.domain.repository.UsersRepository
 import com.example.weatec.features.users.domain.use_case.AddUserUseCase
+import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
+import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
 import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
+import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase
+import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import com.example.weatec.features.users.domain.use_case.GetUsersUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
+import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,14 +28,12 @@ import javax.inject.Named
 @InstallIn(ViewModelComponent::class)
 object UsersModule {
 
-
     @Provides
     fun provideUsersService(
         @Named("Retrofit") retrofit: Retrofit
     ): UsersService {
         return retrofit.create(UsersService::class.java)
     }
-
 
     @Provides
     fun provideUsersRepository(
@@ -67,10 +71,39 @@ object UsersModule {
         return GetWmrcGroupUseCase(usersRepository = usersRepository)
     }
 
-
     @Provides
     fun provideAddUserUseCase(usersRepository: UsersRepository): AddUserUseCase {
         return AddUserUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetChurchDirectoryLoginsUseCase(usersRepository: UsersRepository): GetChurchDirectoryLoginsUseCase {
+        return GetChurchDirectoryLoginsUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetUserRulesUseCase(usersRepository: UsersRepository): GetUserRulesUseCase {
+        return GetUserRulesUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideDeleteChurchDirectoryLoginUseCase(usersRepository: UsersRepository): DeleteChurchDirectoryLoginUseCase {
+        return DeleteChurchDirectoryLoginUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetUserContactsUseCase(usersRepository: UsersRepository): GetUserContactsUseCase {
+        return GetUserContactsUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideUpdateUserContactUseCase(usersRepository: UsersRepository): UpdateUserContactUseCase {
+        return UpdateUserContactUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideRemoveUserContactUseCase(usersRepository: UsersRepository): RemoveUserContactUseCase {
+        return RemoveUserContactUseCase(usersRepository = usersRepository)
     }
 
 }

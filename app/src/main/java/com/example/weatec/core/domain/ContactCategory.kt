@@ -1,4 +1,4 @@
-package com.example.weatec.features.users.domain
+package com.example.weatec.core.domain
 
 import kotlinx.serialization.Serializable
 
@@ -8,7 +8,7 @@ enum class ContactCategory(val displayName: String, val apiName: String) {
     SECONDARY("Secondary", "SECONDARY"),
     HOME_DEACON("Home Deacon", "DEACON"),
     WMRC("WMRC", "WMRC"),
-    WEATEC_DEACON("Weatec Deacon", "WEATEC_DAECON"),
+    WEATEC_DEACON("Weatec Deacon", "WEATEC_DEACON"),
     ALT_CONTACT("Bill Contacts", "ALT_CONTACT");
 
     companion object {

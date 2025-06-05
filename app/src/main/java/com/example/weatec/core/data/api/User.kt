@@ -24,4 +24,13 @@ data class User(
     val phone: String? = null,
     @SerializedName("role")
     val role: Role = Role(),
+    @SerializedName("pivot")
+    val pivot: Pivot = Pivot(),
+)
+
+data class Pivot(
+    @SerializedName("ref_contact_type_cd")
+    val refContactTypeCd: String? = null,
+    @SerializedName("users_id")
+    val usersId: Int? = null,
 )

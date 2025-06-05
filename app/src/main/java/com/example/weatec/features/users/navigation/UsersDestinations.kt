@@ -1,6 +1,6 @@
 package com.example.weatec.features.users.navigation
 
-import com.example.weatec.features.users.domain.ContactCategory
+import com.example.weatec.core.domain.ContactCategory
 import kotlinx.serialization.Serializable
 
 
@@ -15,4 +15,6 @@ data class UsersList(val fromDashboard: String = "")
 
 @Serializable data class AssignContact(val contactLabel: ContactCategory)
 
-@Serializable object EditUser
+@Serializable data class EditContact(val contactCategory: ContactCategory, val contactJson: String)
+
+@Serializable data class EditUser(val userId: Int)

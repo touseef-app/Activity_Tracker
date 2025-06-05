@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.edit_user_screen
 
+import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -13,45 +14,61 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import com.example.weatec.R
+import com.example.weatec.core.data.Contact
 import com.example.weatec.core.presentation.SelectableButton
 import com.example.weatec.core.presentation.NavBar
-import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.presentation.user_devices.UserDevicesList
 import com.example.weatec.features.users.presentation.user_contacts_screen.UserContactsScreen
-import com.example.weatec.features.users.presentation.component.LoginInformation
-import com.example.weatec.features.users.presentation.component.OtherInformation
-import com.example.weatec.features.users.presentation.component.PersonalInformation
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.features.users.data.ChurchDirectoryLogin
-import com.example.weatec.features.users.data.UserRules
+import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.features.users.presentation.component.ChurchDirectoryLogins
 import com.example.weatec.features.users.presentation.component.RulesSpecificToUser
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
 fun EditUserScreen(
+    navController: NavHostController,
     viewModel: EditUserViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onAddDeviceToUserClick: () -> Unit = {}
+    onAddDeviceToUserClick: (Int) -> Unit = {},
+    onAssignContactClick: (ContactCategory) -> Unit = {},
+    onEditContactClick: (ContactCategory, Contact) -> Unit
 ) {
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    val selectedTab by viewModel.selectedTab.collectAsState()
+//    var selectedTab by remember { mutableStateOf<TabInfo>(TabInfo.UserProfile) }
 
-    var selectedTab by remember { mutableStateOf<TabInfo>(TabInfo.UserProfile) }
+    LaunchedEffect(savedStateHandle?.get<Pair<ContactCategory, Contact>?>("selected_contact_result")) {
+        val result = savedStateHandle?.remove<Pair<ContactCategory, Contact>>("selected_contact_result")
+        result?.let { (label, contact) ->
+            viewModel.userContactsViewModel.updateUserContact(label, contact)
+        }
+    }
+
+    LaunchedEffect(savedStateHandle?.get<Pair<ContactCategory, Contact>?>("updated_contact_result")) {
+        val result = savedStateHandle?.remove<Pair<ContactCategory, Contact>>("updated_contact_result")
+        result?.let { (label, contact) ->
+            Log.d("MainClass","updated contact -> ${contact.name}")
+            viewModel.userContactsViewModel.setContactForCategory(label, contact)
+        }
+    }
+
 
     Column(
         modifier = Modifier
@@ -78,45 +95,25 @@ fun EditUserScreen(
                     TabInfo.RulesForUser,
                 ),
                 selectedIndex = selectedTab,
-                onTabSelected = { selectedTab = it }
+                onTabSelected = { viewModel.updateSelectedTab(it) }
             )
             Box(
 //                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_between_content))
             ) {
                 when (selectedTab) {
                     TabInfo.UserProfile -> UserProfile(viewModel)
-                    TabInfo.Contacts -> UserContactsScreen()
+                    TabInfo.Contacts -> UserContactsScreen(
+                        onAssignContactClick = onAssignContactClick,
+                        onEditContactClick = onEditContactClick,
+                        viewModel =  viewModel.userContactsViewModel)
                     TabInfo.Devices -> UserDevicesList(
-                        userId = 5,
+                        userId = viewModel.userId,
                         onAddClick =  onAddDeviceToUserClick
                     )
 
-                    TabInfo.DirectoryLogins -> ChurchDirectoryLogins(
-                        listOf(
-                            ChurchDirectoryLogin(
-                                deviceName = "asdwqd2ewdqweqdw",
-                                firstUseDate = "06-20-2023 4:18 AM",
-                                lastAuthDate = "06-20-2023 4:18 AM",
-                                tokenExpiryDate = "06-20-2023 4:18 AM"
-                            ),
-                            ChurchDirectoryLogin(
-                                deviceName = "asdwqd2ewdqweqdw",
-                                firstUseDate = "06-20-2023 4:18 AM",
-                                lastAuthDate = "06-20-2023 4:18 AM",
-                                tokenExpiryDate = "06-20-2023 4:18 AM"
-                            )
-                        )
-                    )
+                    TabInfo.DirectoryLogins -> ChurchDirectoryLogins( viewModel.churchDirectoryLoginsViewModel )
 
-                    TabInfo.RulesForUser -> RulesSpecificToUser(
-                        listOf(
-                            UserRules(),
-                            UserRules(),
-                            UserRules(),
-                            UserRules(),
-                            UserRules()
-                        )
-                    )
+                    TabInfo.RulesForUser -> RulesSpecificToUser( viewModel.rulesSpecificToUserViewModel )
                 }
             }
         }
@@ -246,6 +243,6 @@ private fun TabView(
 private fun GreetingPreview() {
 
     WeatecTheme {
-        EditUserScreen()
+        EditUserScreen(NavHostController(LocalContext.current), onEditContactClick = {contactCategory, contact ->  })
     }
 }

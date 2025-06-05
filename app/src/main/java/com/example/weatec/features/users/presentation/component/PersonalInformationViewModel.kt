@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.users.data.api.StateData
+import com.example.weatec.core.data.StateData
 import com.example.weatec.features.users.domain.UserPersonalInfo
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import kotlinx.coroutines.delay
@@ -58,4 +58,4 @@ data class StatesListState(
     val dataState: DataState = DataState.Loading,
     val statesList: List<StateData> = emptyList(),
 
-)
+    )

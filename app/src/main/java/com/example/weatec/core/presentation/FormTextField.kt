@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ fun FormTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     validator: Validator<String>? = null,
     isFormSubmit: Boolean = false,
+    keyboardAction: ImeAction = ImeAction.Done,
 ) {
 
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -69,7 +71,8 @@ fun FormTextField(
         trailingIcon = trailingIcon,
         keyboardType = keyboardType,
         errorMessage = errorMessage,
-        visualTransformation = visualTransformation
+        visualTransformation = visualTransformation,
+        keyboardAction = keyboardAction
     )
 
 }

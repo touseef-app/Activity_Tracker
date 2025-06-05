@@ -7,10 +7,10 @@ import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
-import com.example.weatec.features.contacts.data.Contact
-import com.example.weatec.features.contacts.data.ContactInfo
+import com.example.weatec.core.data.Contact
+import com.example.weatec.core.data.ContactInfo
 import com.example.weatec.features.contacts.data.ContactLinkUser
-import com.example.weatec.features.contacts.data.toContact
+import com.example.weatec.core.data.toContact
 import com.example.weatec.features.contacts.domain.usecase.DeleteContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactLinkedUsersUseCase

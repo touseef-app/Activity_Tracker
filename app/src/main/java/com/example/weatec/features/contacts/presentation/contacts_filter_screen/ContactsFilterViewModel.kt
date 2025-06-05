@@ -7,7 +7,7 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.PhoneValidator
 import com.example.weatec.features.contacts.data.ContactsListFilters
-import com.example.weatec.features.users.data.api.StateData
+import com.example.weatec.core.data.StateData
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

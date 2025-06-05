@@ -1,18 +1,25 @@
 package com.example.weatec.features.users.data
 
 import android.content.Context
+import com.example.weatec.core.data.Contact
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.users.data.api.AddUserRequest
+import com.example.weatec.features.users.data.api.ChurchLoginDirectoryRequest
+import com.example.weatec.features.users.data.api.GetUserRulesRequest
 import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.users.data.api.GroupFilterData
 import com.example.weatec.features.users.data.api.GroupFilterRequest
-import com.example.weatec.features.users.data.api.StateData
+import com.example.weatec.core.data.StateData
+import com.example.weatec.features.users.data.api.RemoveContactRequest
+import com.example.weatec.features.users.data.api.UpdateContactRequest
+import com.example.weatec.features.users.data.api.UserContactData
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.data.api.WmrcGroupData
+import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.features.users.domain.repository.UsersRepository
 
 class UsersRepositoryImpl(
@@ -62,6 +69,105 @@ class UsersRepositoryImpl(
             apiCall = { usersService.addUser(request) },
             mapper = { it.data }
         )
+    }
+
+    override suspend fun getUserRules(userId: Int,page: Int,perPage: Int): Result<PaginationResponse<List<RuleData>>> {
+        return getResult(
+            apiCall = { usersService.getUserRules(GetUserRulesRequest(userId = userId, page = page, perPage = perPage)) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getChurchDirectoryLogins(
+        userId: Int,
+        order: String,
+        pagination: String
+    ): Result<List<ChurchDirectoryLogin>> {
+        return getResult(
+            apiCall = {
+                usersService.getChurchDirectoryLogins(
+                    ChurchLoginDirectoryRequest(
+                        userId = userId,
+                        order = order,
+                        pagination = pagination
+                    ))},
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun deleteChurchDirectoryLogin(userId: Int): Result<String> {
+        return getResult(
+            apiCall = { usersService.deleteChurchDirectoryLogin(userId) },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun getUserContacts(userId: Int, activeYN: String): Result<PaginationResponse<Map<ContactCategory, Contact>>> {
+        return getResult(
+            apiCall = { usersService.getUserContacts(userId = userId, activeYN = activeYN) },
+            mapper = { response ->
+                val list = response.data.data.orEmpty()
+                val mappedData = mapUserContactDataToCategoryContactMap(list)
+
+                PaginationResponse(
+                    currentPage = response.data.currentPage,
+                    totalPages = response.data.totalPages,
+                    data = mappedData
+                )
+            }
+        )
+    }
+
+    override suspend fun updateUserContact(
+        activeYN: String,
+        contactId: Int,
+        refContactTypeCd: String,
+        userId: String
+    ): Result<String> {
+        return getResult(
+            apiCall = {
+                usersService.updateUserContact(
+                    UpdateContactRequest(
+                        activeYN = activeYN,
+                        contactId = contactId,
+                        refContactTypeCd = refContactTypeCd,
+                        userId = userId
+                    )
+                )
+            },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun removeUserContact(
+        contactId: Int,
+        refContactTypeCd: String,
+        userId: String
+    ): Result<String> {
+        return getResult(
+            apiCall = {
+                usersService.removeUserContact(
+                    RemoveContactRequest(
+                        contactId = contactId,
+                        refContactTypeCd = refContactTypeCd,
+                        userId = userId
+                    )
+                )
+            },
+            mapper = { it.message }
+        )
+    }
+
+    private fun mapUserContactDataToCategoryContactMap(
+        userContacts: List<UserContactData>
+    ): Map<ContactCategory, Contact> {
+        // First, build a map from apiName -> UserContactData
+        val contactMapByApiName = userContacts.associateBy { it.refContactType?.trim()?.uppercase() }
+
+        return ContactCategory.entries.associateWith { category ->
+            val userContactData = contactMapByApiName[category.apiName]
+            userContactData?.contactList?.firstOrNull() ?: Contact()
+        }
     }
 
 }

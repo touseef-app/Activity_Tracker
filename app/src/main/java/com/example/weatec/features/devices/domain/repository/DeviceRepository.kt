@@ -28,4 +28,6 @@ interface DeviceRepository {
     suspend fun unAssignDevice(deviceId: Int):Result<NoData>
 
     suspend fun deleteDevice(deviceId: Int):Result<NoData>
+
+    suspend fun addDeviceToUser(userId: Int, deviceId: Int, categoryNumber: String):Result<String>
 }

@@ -11,8 +11,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.core.data.Contact
 import com.example.weatec.features.contacts.navigation.NewContact
 import com.example.weatec.features.contacts.presentation.assign_contact_screen.AssignContactScreen
+import com.example.weatec.features.contacts.presentation.new_contact_screen.NewContactScreen
 import com.example.weatec.features.devices.navigation.AddDeviceToUser
 import com.example.weatec.features.devices.presentation.add_device_to_user.AddDeviceToUserScreen
 import com.example.weatec.features.users.presentation.add_user_screen.AddUserScreen
@@ -22,6 +24,7 @@ import com.example.weatec.features.users.presentation.users_filter_screen.UsersF
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListScreen
 import com.example.weatec.features.users.presentation.users_list_screen.UsersListViewModel
 import com.example.weatec.navigation.TabsNav
+import kotlinx.serialization.json.Json
 
 fun NavGraphBuilder.usersTabNavGraph(
     rootController: NavHostController,
@@ -48,7 +51,7 @@ fun NavGraphBuilder.usersTabNavGraph(
             }, onAddClick = {
                 rootController.navigate(AddUser)
             }, onUserClick = { user ->
-                rootController.navigate(EditUser)
+                rootController.navigate(EditUser(user.userId ?: 0))
             })
         }
 
@@ -121,19 +124,60 @@ fun NavGraphBuilder.usersNavGraph(
             )
         }
 
+        composable<EditContact> { backStackEntry ->
+            val params: EditContact = backStackEntry.toRoute()
+            val contact = Json.decodeFromString(Contact.serializer(), params.contactJson)
+/*            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(ContactsGraph)
+            }
+            val viewModel: ContactsListViewModel = hiltViewModel(parentEntry)*/
+
+            NewContactScreen(
+                navController = navController,
+                contactCategory =  params.contactCategory,
+                contact = contact,
+                onBackClick = {
+                navController.popBackStack()
+            }, onContactAdd = {
+                navController.popBackStack()
+            })
+        }
+
         composable<EditUser> { backStackEntry ->
             EditUserScreen(
+                navController = navController,
+                viewModel = hiltViewModel(),
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onAddDeviceToUserClick = {
-                    navController.navigate(AddDeviceToUser)
+                onAddDeviceToUserClick = { userId ->
+                    navController.navigate(AddDeviceToUser(userId = userId))
+                },
+                onAssignContactClick = { label ->
+                    navController.navigate(
+                        AssignContact(
+                            contactLabel = label
+                        )
+                    )
+                },
+                onEditContactClick = { category, contact ->
+                    val contactJson = Json.encodeToString(Contact.serializer(), contact)
+
+                    navController.navigate(
+                        EditContact(
+                            contactCategory = category,
+                            contactJson = contactJson
+                        )
+                    )
                 }
             )
         }
 
         composable<AddDeviceToUser> { backStackEntry ->
-            AddDeviceToUserScreen(onCloseClick = {
+            val params: AddDeviceToUser = backStackEntry.toRoute()
+            AddDeviceToUserScreen(
+                userId = params.userId,
+                onCloseClick = {
                 navController.popBackStack()
             })
         }

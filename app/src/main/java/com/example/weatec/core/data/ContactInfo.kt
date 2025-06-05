@@ -1,7 +1,6 @@
-package com.example.weatec.features.contacts.data
+package com.example.weatec.core.data
 
 import com.example.weatec.core.utils.formatPhoneNumber
-import com.example.weatec.features.users.data.api.StateData
 
 data class ContactInfo(
     val contactId: Int = 0,

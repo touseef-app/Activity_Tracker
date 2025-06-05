@@ -1,9 +1,10 @@
-package com.example.weatec.features.contacts.data
+package com.example.weatec.core.data
 
 import com.example.weatec.core.utils.unformatPhoneNumber
-import com.example.weatec.features.users.data.api.StateData
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Contact(
     @SerializedName("contact_id")
     val contactId: Int = 0,
@@ -34,6 +35,10 @@ data class Contact(
 
     @SerializedName("_method")
     private val _method: String? = null,
+    @SerializedName("enable_sms_nr")
+    val enableSmsNr: Int = 0,
+    @SerializedName("sms_alert_yn")
+    val smsAlertYN: String? = null,
 
     ) {
 

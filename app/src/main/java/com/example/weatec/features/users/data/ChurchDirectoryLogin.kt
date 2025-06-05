@@ -1,6 +1,21 @@
 package com.example.weatec.features.users.data
 
+import com.google.gson.annotations.SerializedName
 
-data class ChurchDirectoryLogin(val deviceName: String, val firstUseDate: String, val lastAuthDate: String, val tokenExpiryDate: String) {
-
-}
+/**
+ * Created by Touseef Zia on 03/06/2025
+ */
+data class ChurchDirectoryLogin(
+    @SerializedName("id")
+    val id: Int? = null,
+    @SerializedName("device_identifier")
+    val deviceName: String? = null,
+    @SerializedName("user_id")
+    val userId: Int? = null,
+    @SerializedName("creat_dt")
+    val firstUseDate: String? = null,
+    @SerializedName("mod_dt")
+    val lastAuthDate: String? = null,
+    @SerializedName("expiry_dt")
+    val tokenExpiryDate: String? = null,
+    )

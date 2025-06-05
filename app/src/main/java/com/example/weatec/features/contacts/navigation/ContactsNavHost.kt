@@ -46,7 +46,9 @@ fun NavGraphBuilder.contactsNavGraph(
             }
             val viewModel: ContactsListViewModel = hiltViewModel(parentEntry)
 
-            NewContactScreen(onBackClick = {
+            NewContactScreen(
+                navController = navController,
+                onBackClick = {
                 navController.popBackStack()
             }, onContactAdd = {
                 navController.popBackStack()

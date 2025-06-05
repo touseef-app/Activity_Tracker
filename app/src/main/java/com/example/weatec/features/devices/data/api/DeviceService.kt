@@ -52,6 +52,12 @@ interface DeviceService {
     @DELETE(EndPoint.DELETE_DEVICE)
     suspend fun deleteDevice(@Path("device_id") deviceId: Int): Response<ApiResponse<NoData>>
 
+    @PUT(EndPoint.ADD_DEVICE_TO_USER)
+    suspend fun addDeviceToUser(
+        @Path("user_id") userId: Int,
+        @Body request: AddDeviceToUserRequest
+    ): Response<ApiResponse<NoData>>
+
     companion object EndPoint {
         const val GET_FILTERED_DEVICES = "devices/filter"
         const val GET_DEVICE_SOURCES = "devices/get_device_sources"
@@ -64,6 +70,7 @@ interface DeviceService {
             "users/get_user_devices/{user_id}?activ_yn=Y&pagination=false"//&select=devices.device_id,devices.name_tx"
         const val UPDATE_DEVICE_DETAILS = "devices/{device_id}"
         const val UNASSIGN_DEVICE = "devices/unassign_device/{device_id}"
-        const val DELETE_DEVICE = "devices/unassign_device/{device_id}"
+        const val DELETE_DEVICE = "devices/{device_id}"
+        const val ADD_DEVICE_TO_USER = "users/assign_device/{user_id}"
     }
 }

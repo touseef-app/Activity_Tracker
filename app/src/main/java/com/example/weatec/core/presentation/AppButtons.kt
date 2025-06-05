@@ -215,6 +215,8 @@ fun CircularFloatingActionButton(
 @Composable
 fun AppOutlinedFilledButton(
     modifier: Modifier = Modifier,
+    textModifier: Modifier = Modifier,
+    enabled: Boolean = true,
     text: String,
     shape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     colors: ButtonColors = ButtonDefaults.outlinedButtonColors(
@@ -235,12 +237,14 @@ fun AppOutlinedFilledButton(
     OutlinedButton(
         modifier = modifier.then(Modifier.height(dimensionResource(R.dimen.button_large_height))),
         onClick = onClick,
+        enabled = enabled,
         shape = shape,
         colors = colors,
         border = border,
         contentPadding = contentPadding,
         content = {
             Text(
+                modifier = textModifier,
                 text = text,
                 style = textStyle
             )

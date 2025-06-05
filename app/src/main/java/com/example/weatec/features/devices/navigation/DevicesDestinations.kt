@@ -8,6 +8,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable object DevicesFilter
 
-@Serializable object AddDeviceToUser
+@Serializable data class AddDeviceToUser(val userId: Int)
 
 @Serializable data class DeviceDetails(val id: Int)

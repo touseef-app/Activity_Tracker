@@ -50,7 +50,6 @@ import kotlinx.coroutines.flow.collectLatest
 fun LoginScreen(
     navigateToForgotPasswordScreen: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel(),
-//    mainViewModel: MainViewModel = hiltViewModel(),
 ) {
 
     val context = LocalContext.current
@@ -132,6 +131,7 @@ fun LoginScreen(
                     placeholder = stringResource(R.string.username) + " *",
                     validator = NotEmptyValidator(stringResource(R.string.username)),
                     isFormSubmit = viewModel.validateForm.value,
+                    keyboardAction = ImeAction.Next
                 )
 
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_between_form_components)))

@@ -9,6 +9,7 @@ import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
+import com.example.weatec.features.devices.domain.use_case.AddDeviceToUserUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetFilteredDevicesUseCase
@@ -21,12 +22,16 @@ import javax.inject.Inject
 @HiltViewModel
 class DevicesListViewModel @Inject constructor(
     private val getFilteredDevicesUseCase: GetFilteredDevicesUseCase,
+    private val addDeviceToUserUseCase: AddDeviceToUserUseCase,
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
+
+    private val _addDeviceUiEvent = MutableSharedFlow<DefaultUiEvent>()
+    val addDeviceUiEvent = _addDeviceUiEvent.asSharedFlow()
 
     private var _devices = mutableStateOf<List<Device>>(emptyList())
     val devices: State<List<Device>> = _devices
@@ -91,6 +96,21 @@ class DevicesListViewModel @Inject constructor(
         getDevices()
     }
 
-}
+    fun addDeviceToUser(userId: Int, deviceId: Int, categoryNumber: String){
+        viewModelScope.launch {
+            _addDeviceUiEvent.emit(DefaultUiEvent.Loading)
+            addDeviceToUserUseCase.invoke(userId = userId, deviceId = deviceId, categoryNumber = categoryNumber)
+                .onSuccess {
+                    _addDeviceUiEvent.emit(DefaultUiEvent.SuccessWithMessage(it))
+                }.onFailure {
+                    _addDeviceUiEvent.emit(DefaultUiEvent.Error(it.message ?: "Unable to add device to user"))
+                }
+        }
+    }
 
+}
+enum class DeviceType(val displayName: String, val apiData: String) {
+    OTHER_DEVICES("Other Devices", "1"),
+    Phone("Phone", "2");
+}
 

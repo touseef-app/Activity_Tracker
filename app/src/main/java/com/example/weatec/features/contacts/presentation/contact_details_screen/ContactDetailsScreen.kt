@@ -50,8 +50,7 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.getStatusBarHeight
-import com.example.weatec.features.contacts.data.Contact
+import com.example.weatec.core.data.Contact
 import com.example.weatec.features.contacts.data.ContactLinkUser
 import com.example.weatec.features.contacts.presentation.components.ContactForm
 import com.example.weatec.features.contacts.presentation.components.ContactFormViewModel

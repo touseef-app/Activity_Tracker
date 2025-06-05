@@ -3,7 +3,7 @@ package com.example.weatec.features.users.domain
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.PhoneValidator
 import com.example.weatec.core.utils.ZipCodeValidator
-import com.example.weatec.features.users.data.api.StateData
+import com.example.weatec.core.data.StateData
 
 data class UserPersonalInfo(
     val fullName: String = "",

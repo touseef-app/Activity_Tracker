@@ -1,9 +1,9 @@
 package com.example.weatec.features.contacts.presentation.components
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -25,13 +25,12 @@ import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.PhoneNumberVisualTransformation
 import com.example.weatec.core.utils.PhoneValidator
 import com.example.weatec.core.utils.ZipCodeValidator
-import com.example.weatec.features.contacts.data.Contact
-import com.example.weatec.features.contacts.data.ContactInfo
-import com.example.weatec.features.contacts.data.toContactInfo
-import com.example.weatec.features.users.data.api.StateData
+import com.example.weatec.core.data.Contact
+import com.example.weatec.core.data.ContactInfo
+import com.example.weatec.core.data.toContactInfo
+import com.example.weatec.core.data.StateData
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dalvik.system.ZipPathValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -173,6 +172,8 @@ class ContactFormViewModel @Inject constructor(
     var contactInfo by mutableStateOf(ContactInfo())
 
     val validateForm = mutableStateOf(false)
+    val isUpdating = mutableStateOf(false)
+    val updatingContactState = mutableStateOf("")
 
     init {
         getStatesList()
@@ -191,6 +192,13 @@ class ContactFormViewModel @Inject constructor(
             setStatesListState(DataState.Loading, emptyList())
             getAllStatesUseCase.invoke().onSuccess {
                 setStatesListState(DataState.Success, it)
+                if (isUpdating.value){
+                    // statesList is empty while populating the data so update contactInfo after receiving the states list
+                    val stateData =
+                        _formState.value.statesList.find { it.abbreviation == updatingContactState.value }
+                    contactInfo = contactInfo.copy(state = stateData ?: StateData(abbreviation = updatingContactState.value),
+                    )
+                }
             }.onFailure {
                 setStatesListState(DataState.Error(it.message ?: ""), emptyList())
             }

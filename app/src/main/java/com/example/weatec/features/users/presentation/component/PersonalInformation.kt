@@ -34,7 +34,6 @@ import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.PhoneNumberVisualTransformation
 import com.example.weatec.core.utils.PhoneValidator
 import com.example.weatec.core.utils.ZipCodeValidator
-import com.example.weatec.features.users.data.api.StateData
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable

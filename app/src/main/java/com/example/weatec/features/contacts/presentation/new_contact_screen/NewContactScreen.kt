@@ -19,19 +19,25 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import com.example.weatec.R
+import com.example.weatec.core.data.Contact
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.data.toContact
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ProgressDialog
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.contacts.presentation.components.ContactForm
 import com.example.weatec.features.contacts.presentation.components.ContactFormViewModel
+import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun NewContactScreen(
+    navController: NavHostController,
+    contactCategory: ContactCategory? = null,
+    contact: Contact? = null,
     viewModel: NewContactScreenViewModel = hiltViewModel(),
     contactFormViewModel: ContactFormViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
@@ -39,6 +45,14 @@ fun NewContactScreen(
 ) {
 
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        if (contact != null){
+            contactFormViewModel.populate(contact)
+            contactFormViewModel.isUpdating.value = true
+            contactFormViewModel.updatingContactState.value = contact.state ?: ""
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -57,6 +71,18 @@ fun NewContactScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    if (contact != null){
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set("updated_contact_result", Pair(
+                                contactCategory,
+                                contactFormViewModel.
+                                contactInfo.toContact()
+                                    .copy(
+                                        smsAlertYN = contact.smsAlertYN,
+                                        enableSmsNr = contact.enableSmsNr )
+                            ))
+                    }
                     onContactAdd()
                 }
 
@@ -98,8 +124,14 @@ fun NewContactScreen(
                         text = stringResource(id = R.string.save),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        contactFormViewModel.validateForm()?.let {
-                            viewModel.onSave(it)
+                        if (contact != null){
+                            contactFormViewModel.validateForm()?.let {
+                                viewModel.onUpdateContact(it, contact.smsAlertYN ?: "")
+                            }
+                        } else{
+                            contactFormViewModel.validateForm()?.let {
+                                viewModel.onSave(it)
+                            }
                         }
                     }
                 }
@@ -119,6 +151,6 @@ fun NewContactScreen(
 private fun GreetingPreview() {
 
     WeatecTheme {
-        NewContactScreen()
+        NewContactScreen(navController = NavHostController(LocalContext.current))
     }
 }

@@ -1,6 +1,5 @@
 package com.example.weatec.core.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,13 +17,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -38,7 +35,8 @@ fun AppCheckbox(
         uncheckedColor = MaterialTheme.colorScheme.primary,
     ),
     labelStyle: TextStyle? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier = modifier,
@@ -50,6 +48,7 @@ fun AppCheckbox(
                 modifier = Modifier
                     .matchParentSize()
                     .padding(0.dp),
+                enabled = enabled,
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 colors = colors

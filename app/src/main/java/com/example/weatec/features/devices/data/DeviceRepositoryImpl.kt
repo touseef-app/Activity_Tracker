@@ -7,6 +7,7 @@ import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
 import com.example.weatec.features.devices.data.api.DeviceService
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.features.devices.data.api.AddDeviceToUserRequest
 
 
 class DeviceRepositoryImpl(
@@ -82,6 +83,19 @@ class DeviceRepositoryImpl(
         return getResult(
             apiCall = { deviceService.deleteDevice(deviceId) },
             mapper = { it.data }
+        )
+    }
+
+    override suspend fun addDeviceToUser(userId: Int, deviceId: Int, categoryNumber: String): Result<String> {
+        return getResult(
+            apiCall = {
+                deviceService.addDeviceToUser(
+                    userId = userId,
+                    request = AddDeviceToUserRequest(
+                        categoryTypeNr = categoryNumber,
+                        deviceId = deviceId)
+                ) },
+            mapper = { it.message }
         )
     }
 }

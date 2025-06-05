@@ -1,10 +1,13 @@
 package com.example.weatec.features.devices.presentation.user_devices
 
 import android.R.id.message
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,87 +23,122 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
 import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.ui.theme.WeatecTheme
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun UserDevicesList(
     viewModel: UserDevicesListViewModel = hiltViewModel(),
     userId: Int,
-    onAddClick: () -> Unit
+    onAddClick: (Int) -> Unit
 ) {
 
-    var showDialog by remember { mutableStateOf(false) }
-    var deviceToDelete by remember { mutableStateOf<Device?>(null) }
+    val context = LocalContext.current
+    val showDeleteDeviceDialog = remember { mutableStateOf(false) }
+    val deviceToDelete = remember { mutableStateOf<Device?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.getUserDevices(userId)
     }
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collectLatest { event ->
+            when (event) {
+                is DefaultUiEvent.Loading -> {
+                    viewModel.showLoader.value = true
+                }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-    ) {
+                is DefaultUiEvent.Success -> {
+                    viewModel.showLoader.value = false
+                }
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-        ) {
-            item {}
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
 
-            items(viewModel.devices.value) { item ->
-                DeviceInfoCard(
-                    device = item,
-                    rightView = {
-                        Image(
-                            painterResource(R.drawable.ic_trash),
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                            modifier = Modifier
-                                .clickable(onClick = {
-                                    deviceToDelete = item
-                                    showDialog = true
-                                }),
-                        )
-                    })
+                is DefaultUiEvent.Error -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+
+                else -> {}
             }
-
-            item {}
-        }
-
-        AppFilledButton(
-            modifier = Modifier
-                .fillMaxWidth(),
-            text = "Add Devices"
-        ) {
-            onAddClick()
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+        ) {
+
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+            ) {
+                item {}
+
+                items(viewModel.devices.value) { item ->
+                    DeviceInfoCard(
+                        device = item,
+                        rightView = {
+                            Image(
+                                painterResource(R.drawable.ic_trash),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                modifier = Modifier
+                                    .clickable(onClick = {
+                                        deviceToDelete.value = item
+                                        showDeleteDeviceDialog.value = true
+                                    }),
+                            )
+                        })
+                }
+
+                item {}
+            }
+
+            AppFilledButton(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                text = "Add Devices"
+            ) {
+                onAddClick(userId)
+            }
+        }
+
+    }
+
     // Dialog
-    if (showDialog) {
+    if (showDeleteDeviceDialog.value) {
         CustomAlertDialog(
-            title =  "Delete Alert",
-            message = "Are you sure you want to remove this device from user?",
-            actionTitle = "Yes",
-            actionColor = MaterialTheme.colorScheme.error,
+            title = "Are you sure?",
+            message = "You won't be able to revert this!",
+            actionTitle = "Delete",
             cancelTitle = "Cancel",
+            actionColor = MaterialTheme.colorScheme.error,
             onAction = {
-                showDialog = false
+                showDeleteDeviceDialog.value = false
+                deviceToDelete.value?.deviceId?.let{ deviceId ->
+                    viewModel.deleteDevice(deviceId)
+                }
             },
             onCancel = {
-                showDialog = false
+                showDeleteDeviceDialog.value = false
+                deviceToDelete.value = null
             }
         )
     }

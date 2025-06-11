@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.weatec.features.apps.navigation.appsNavGraph
 import com.example.weatec.features.auth.navigation.authNavGraph
 import com.example.weatec.features.contacts.navigation.contactsNavGraph
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
@@ -43,6 +44,8 @@ fun RootNavHost(
         usersNavGraph(navController)
 
         contactsNavGraph(navController)
+
+        appsNavGraph(navController)
 
     }
 

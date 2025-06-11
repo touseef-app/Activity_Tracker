@@ -19,6 +19,8 @@ data class GetIncidentsRequest(
     var count: Boolean? = true,
     @SerializedName("user_name_tx")
     var userName: String? = null,
+    @SerializedName("user_id")
+    var userId: Int? = null,
     @SerializedName("limit")
     val perPage: Int = 100,
     @SerializedName("offset")

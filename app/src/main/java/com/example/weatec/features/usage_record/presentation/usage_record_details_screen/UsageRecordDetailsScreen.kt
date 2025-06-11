@@ -47,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.data.api.User
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.EmptyRecordsView
@@ -56,8 +57,6 @@ import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.features.incidents.data.User
-import com.example.weatec.features.incidents.data.UserType
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.EventCategory
@@ -201,7 +200,7 @@ fun UsageRecordDetailsScreen(
                         modifier = Modifier.weight(1f),
                         text = stringResource(R.string.go_to_user),
                     ) {
-                        onGoToUserClick(User(name = "", type = UserType.USER))
+                        onGoToUserClick(User(userId = dataState.record.userId))
                     }
                 }
 
@@ -467,7 +466,7 @@ private fun InfoCard(record: Event) {
             HeadingWithText(
                 modifier = Modifier,
                 headingText = stringResource(R.string.app) + ":",
-                text = record.extra?.appName ?: "N/A",
+                text = record.extra?.appTitle ?: "N/A",
                 headingTextStyle = TextStyle(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ),

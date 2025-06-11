@@ -101,7 +101,7 @@ fun NavGraphBuilder.usageRecordNavGraph(
                 navController.popBackStack()
                 navController.navigate(DeviceDetails(id = it))
             }, onGoToUserClick = {
-                navController.navigate(EditUser(0))
+                navController.navigate(EditUser(it.userId ?: 0))
             })
         }
     }

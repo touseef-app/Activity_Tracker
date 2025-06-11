@@ -125,7 +125,7 @@ fun IncidentsListScreen(
             "No Incidents found",
             icon = painterResource(R.drawable.tab_incident),
             actionTitle = "Reset Filters",
-            onRetry =  {
+            onRetry = {
                 viewModel.presetFilters(filtersState.statusesList)
             }
         )
@@ -133,14 +133,13 @@ fun IncidentsListScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxHeight()
-            ,
+            .fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
         NavBar(
             stringResource(
-                id = R.string.incidents
+                id = if (viewModel.userId != null) R.string.my_incidents else R.string.incidents
             ), leftIcon = painterResource(R.drawable.hamburger), onLeftClick = {
                 drawerController.open()
             }, rightView = {
@@ -213,7 +212,6 @@ fun IncidentsListScreen(
 }
 
 
-
 @Preview(showBackground = true)
 @Composable
 private fun GreetingPreview() {
@@ -224,7 +222,10 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            IncidentsListScreen(filtersViewModel = hiltViewModel(), onFilterClick = {}, onIncidentClick = {})
+            IncidentsListScreen(
+                filtersViewModel = hiltViewModel(),
+                onFilterClick = {},
+                onIncidentClick = {})
         }
     }
 }

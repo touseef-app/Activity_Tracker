@@ -27,6 +27,11 @@
     <string name="cancel">Cancel</string>
     <string name="loading">Loading…</string>
 
+    <string name="app_list">"App List"</string>
+    <string name="app_group_list">"App Group List"</string>
+    <string name="add_app_group">"Add App Group"</string>
+    <string name="edit_app_list">"Edit App List"</string>
+
     <string name="user_settings">User Settings</string>
     <string name="device_details">Device Details</string>
     <string name="event_details">Event Details</string>
@@ -112,6 +117,7 @@
     <string name="page_title">Page Title</string>
     <string name="title">Title</string>
     <string name="score_from">Score From</string>
+    <string name="score_level">Score Level</string>
     <string name="app">App</string>
     <string name="to">To</string>
     <string name="name">Name</string>
@@ -119,8 +125,14 @@
     <string name="original_weight">Original Weight</string>
     <string name="category_weight">Category Weight</string>
     <string name="app_package_name">App Package Name</string>
+    <string name="other_device_category_name">Other Device Category Name</string>
+    <string name="other_device_score_level">Other Device Score Level</string>
+    <string name="phone_category_name">Phone Category Name</string>
+    <string name="phone_score_level">Phone Score Level</string>
+    <string name="app_platform">App Platform</string>
     <string name="installer_source_name">Installer Source Name</string>
     <string name="app_name_field_title">App Name</string>
+    <string name="app_group_name">App Group Name</string>
     <string name="go_to_device">Go to Device</string>
     <string name="go_to_user">Go to User</string>
     <string name="url">Url</string>
@@ -142,6 +154,7 @@
     <string name="category">Category</string>
 
     <string name="incidents">Local Incidents</string>
+    <string name="my_incidents">My Incidents</string>
     <string name="incident_id">Incident Id</string>
     <string name="new_score">New Score</string>
     <string name="incident_name">Incident Name</string>

@@ -1,0 +1,118 @@
+package com.example.weatec.features.apps.presentation.add_app_group_dialog
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.weatec.R
+import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.ui.theme.primaryFontFamily
+import kotlin.text.ifEmpty
+
+@Composable
+fun AddAppGroupDialog(
+    onBackClick: () -> Unit = {},
+    onCreate: (String) -> Unit = {}
+) {
+
+    val paddingTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val paddingBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    var name = remember { mutableStateOf("") }
+
+    Dialog(
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false
+        ), onDismissRequest = {
+
+        }) {
+
+        CustomElevatedCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .padding(
+                    top = paddingTop,
+                    bottom = paddingBottom.times(2.0f) + paddingTop
+                ), shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_cards_content)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+            ) {
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(modifier = Modifier.width(40.dp))
+
+                    Text(
+                        stringResource(R.string.add_app_group),
+                        modifier = Modifier,
+                        style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+
+                    IconButton(
+                        onBackClick,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_cross),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                FormTextField(
+                    name.value,
+                    { name.value = it },
+                    label = stringResource(R.string.app_group_name) + ":",
+                )
+
+                AppFilledButton(text = "Create New App Group", modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                    if (!name.value.isEmpty()) {
+                        onCreate(name.value)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -2,7 +2,6 @@ package com.example.weatec.features.drawer.presentation
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,8 +40,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.weatec.MainViewModel
 import com.example.weatec.R
+import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.contacts.navigation.ContactsList
+import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -79,6 +81,7 @@ fun Drawer(
         DrawerItem.Dashboard,
         DrawerItem.MyIncidents,
         DrawerItem.Contacts,
+        DrawerItem.Apps,
         DrawerItem.Logout
     )
 
@@ -139,6 +142,26 @@ fun Drawer(
 
                                             DrawerItem.Contacts -> {
                                                 navController.navigate(ContactsList) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+
+                                            DrawerItem.MyIncidents -> {
+                                                navController.navigate(MyIncidentsList(AppState.currentUser.value?.userId)) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+
+                                            DrawerItem.Apps -> {
+                                                navController.navigate(AppsList) {
                                                     popUpTo(navController.graph.startDestinationId) {
                                                         saveState = true
                                                     }

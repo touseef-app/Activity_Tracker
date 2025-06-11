@@ -26,13 +26,16 @@ fun HeadingWithText(
         modifier = modifier
     ) {
         Text(
-            headingText, style = MaterialTheme.typography.labelSmall.merge(headingTextStyle)
+            headingText,
+            style = MaterialTheme.typography.labelSmall.merge(headingTextStyle),
+            modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(dimensionResource(R.dimen.heading_text_spacer_size)))
         Text(
             text, style = MaterialTheme.typography.labelSmall
                 .copy(color = MaterialTheme.colorScheme.surfaceVariant)
-                .merge(textStyle)
+                .merge(textStyle),
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

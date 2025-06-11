@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +65,9 @@ fun AdjustScoreDialog(
 
     val dataState by viewModel.dataState.collectAsState()
 
+    val paddingTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val paddingBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Dialog(
         properties = DialogProperties(
             usePlatformDefaultWidth = false
@@ -84,10 +89,8 @@ fun AdjustScoreDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
                 .padding(
-                    top = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
-                        .times(2.0f),
-                    bottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
-                        .times(1.5f)
+                    top = paddingTop,
+                    bottom = paddingBottom.times(2.0f) + paddingTop
                 ), shape = RoundedCornerShape(24.dp)
         ) {
             Column(

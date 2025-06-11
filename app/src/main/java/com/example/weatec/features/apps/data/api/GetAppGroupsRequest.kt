@@ -1,0 +1,16 @@
+package com.example.weatec.features.apps.data.api
+
+import com.google.gson.annotations.SerializedName
+
+data class GetAppGroupsRequest(
+    @SerializedName("app_group_name_tx")
+    val groupName: String? = null,
+    @SerializedName("id")
+    val groupID: String? = null,
+    @SerializedName("order")
+    val order: String? = "asc",
+    @SerializedName("page")
+    val page: Int,
+    @SerializedName("per_page")
+    val perPage: Int = 100,
+)

@@ -62,6 +62,7 @@ fun <T> AppDropdown(
     isLoading: Boolean = false,
     showClearButton: Boolean = false,
     onClearDropDown: () -> Unit = {},
+    limitDropDownSize: Boolean = true
 ) {
 
 
@@ -142,7 +143,7 @@ fun <T> AppDropdown(
                             enabled = false
                         )
                     } else {
-                        Box(modifier = Modifier.size(width = 250.dp, height = if (options.size > 4) 200.dp else 50.dp.times(options.size))) {
+                        Box(modifier = Modifier.size(width = 250.dp, height = if (options.size > 4 && limitDropDownSize) 200.dp else 50.dp.times(options.size))) {
                             LazyColumn {
 //                            options.forEach { option ->
                                 items(options.size) { index ->

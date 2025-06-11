@@ -268,7 +268,7 @@ fun UserRecordCard(event: Event, onClick: () -> Unit) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "App Name",
-                    text = event.extra?.appName ?: "N/A",
+                    text = event.extra?.appTitle ?: "N/A",
                     )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),

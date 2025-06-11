@@ -1,5 +1,6 @@
 package com.example.weatec.features.usage_record.data
 
+import com.example.weatec.features.apps.data.AppInfo
 import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable
 
@@ -41,18 +42,4 @@ data class Event(
     val title: String?
         get() = _title?.replace("\n", " ")
 }
-
-@Serializable
-data class AppInfo(
-    @SerializedName("app_title_tx")
-    val appName: String? = null,
-    @SerializedName("app_package_name")
-    val appPackageName: String? = null,
-    @SerializedName("installer")
-    val installerSourceName: String? = null,
-    @SerializedName("app_platform_tx")
-    val appPlatform: String? = null,
-    @SerializedName("device_tx")
-    val deviceTx: String? = null,
-)
 

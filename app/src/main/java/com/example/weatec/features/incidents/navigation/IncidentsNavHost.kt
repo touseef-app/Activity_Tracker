@@ -1,5 +1,6 @@
 package com.example.weatec.features.incidents.navigation
 
+import android.util.Log
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -78,9 +79,9 @@ fun NavGraphBuilder.incidentsNavGraph(
     navigation<IncidentsGraph>(startDestination = IncidentDetails::class) {
 
         composable<IncidentDetails> { backStackEntry ->
-
+            val args = backStackEntry.toRoute<IncidentDetails>()
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(TabsNav)
+                navController.getBackStackEntry(if (args.userId != null) MyIncidentsList(args.userId) else TabsNav)
             }
             val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
 
@@ -92,6 +93,7 @@ fun NavGraphBuilder.incidentsNavGraph(
                 if (nextIndex < list.size) {
                     return@IncidentDetailsScreen list[nextIndex].incidentId
                 }
+                navController.popBackStack()
                 return@IncidentDetailsScreen null
             })
         }
@@ -101,6 +103,54 @@ fun NavGraphBuilder.incidentsNavGraph(
 
             IncidentCommentsScreen(
                 openedFromDashboard = args.openedFromDashboard, onBackClick = {
+                    navController.popBackStack()
+                })
+        }
+
+        composable<MyIncidentsList> { backStackEntry ->
+            val args = backStackEntry.toRoute<MyIncidentsList>()
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(MyIncidentsList(args.userId))
+            }
+            val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
+
+            IncidentsListScreen(viewModel, filterViewModel, onFilterClick = {
+                navController.navigate(MyIncidentsFilter(args.userId))
+            }, onIncidentClick = { obj ->
+                navController.navigate(
+                    IncidentDetails(
+                        id = obj.incidentId ?: 0,
+                        userId = args.userId
+                    )
+                )
+            })
+        }
+
+        dialog<MyIncidentsFilter>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false, dismissOnClickOutside = false
+            )
+        ) { backStackEntry ->
+            val args = backStackEntry.toRoute<MyIncidentsFilter>()
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(MyIncidentsList(args.userId))
+            }
+            val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
+
+            IncidentListFiltersScreen(
+                filterViewModel,
+                viewModel.selectedFilters.value ?: IncidentListFilters(),
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onResetFiltersClick = {
+                    viewModel.presetFilters(filterViewModel.filtersState.value.statusesList)
+                    navController.popBackStack()
+                },
+                onCloseClick = {
                     navController.popBackStack()
                 })
         }

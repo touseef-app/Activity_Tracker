@@ -1,15 +1,20 @@
 package com.example.weatec.features.incidents.presentation.incidents_list
 
+import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
+import com.example.weatec.features.incidents.navigation.IncidentDetails
+import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -18,6 +23,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class IncidentsListViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val getFilteredIncidentsUseCase: GetFilteredIncidentsUseCase,
 ) : ViewModel() {
 
@@ -29,18 +35,27 @@ class IncidentsListViewModel @Inject constructor(
     private val _selectedFilters = mutableStateOf<IncidentListFilters?>(null)
     val selectedFilters = _selectedFilters
 
-    fun updateFilters(newFilters: IncidentListFilters) {
-        _selectedFilters.value = newFilters
-        _incidents.value = emptyList()
-        resetList()
-    }
-
     private var _incidents = mutableStateOf<List<Incident>>(emptyList())
     val incidents: MutableState<List<Incident>> = _incidents
 
     var offset: Int = 0
     var total: Int = 1
 
+    private var _userId: Int? = null
+
+    val userId: Int?
+        get() = _userId
+
+    init {
+        val details = savedStateHandle.toRoute<MyIncidentsList>()
+        _userId = details.userId
+    }
+
+    fun updateFilters(newFilters: IncidentListFilters) {
+        _selectedFilters.value = newFilters
+        _incidents.value = emptyList()
+        resetList()
+    }
 
     fun loadNextPage() {
         if (offset < total) {
@@ -71,7 +86,8 @@ class IncidentsListViewModel @Inject constructor(
                     endDate = _selectedFilters.value?.endDate,
                     startDate = _selectedFilters.value?.startDate,
                     incidentId = _selectedFilters.value?.incidentId?.toIntOrNull(),
-                    userName = if (_selectedFilters.value?.user?.userId == -1) "IS_NULL" else _selectedFilters.value?.user?.userName,
+                    userName = if (_selectedFilters.value?.user?.userId == -1) "IS_NULL" else _selectedFilters.value?.user?.name,
+                    userId = _userId,
                     offset = offset
                 )
             ).onSuccess { result ->

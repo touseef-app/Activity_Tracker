@@ -40,6 +40,8 @@ data class Contact(
     val enableSmsNr: Int = 0,
     @SerializedName("sms_alert_yn")
     val smsAlertYN: String? = null,
+    @SerializedName("contact_link_id")
+    val contactLinkId: Int? = null,
 
     ) {
 

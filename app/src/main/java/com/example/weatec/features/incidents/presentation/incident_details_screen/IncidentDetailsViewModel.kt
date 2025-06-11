@@ -16,10 +16,12 @@ import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
+import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUseCase
+import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.navigation.IncidentDetails
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
@@ -44,7 +46,7 @@ class IncidentDetailsViewModel @Inject constructor(
     private val getFilteredEventsUseCase: GetFilteredEventsUseCase,
     private val getIncidentCommentsUseCase: GetIncidentCommentsUseCase,
     private val getUserContactsUseCase: GetUserContactsUseCase,
-    private val getIncidentsStatusUseCase: GetIncidentsStatusUseCase,
+    private val updateIncidentUseCase: UpdateIncidentUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
@@ -56,7 +58,7 @@ class IncidentDetailsViewModel @Inject constructor(
 
 
     var bitmap = mutableStateOf<Bitmap?>(null)
-    var selectedContactRecipients = mutableStateListOf("")
+    var selectedContactRecipients = mutableStateListOf<Int?>()
     var includeAttachment = mutableStateOf(true)
     var newComment = mutableStateOf<String>("")
 
@@ -65,7 +67,50 @@ class IncidentDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             getDetails(details.id)
             getEvents(details.id)
-            getStatuses()
+        }
+    }
+
+    fun saveIncident(status: IncidentStatus) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            updateIncidentUseCase.invoke(
+                UpdateIncidentRequest(
+                    id = _dataState.value.incident.incidentId ?: 0,
+                    contacts = selectedContactRecipients,
+                    refStatusCd = status.refStatusCd ?: "",
+                    attachment = includeAttachment.value
+                )
+            ).onSuccess {
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Incident updated successfully"))
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
+    }
+
+    fun saveComment(comment: String) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            updateIncidentUseCase.invoke(
+                UpdateIncidentRequest(
+                    id = _dataState.value.incident.incidentId ?: 0,
+                    comment = comment
+                )
+            ).onSuccess {
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Comment added successfully"))
+                setCommentsState(DataState.Idle, _dataState.value.comments)
+                getComments()
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
+    }
+
+    fun loadIncident(id: Int) {
+        viewModelScope.launch {
+            setDetailsState(Incident())
+            getDetails(id)
+            getEvents(id)
         }
     }
 
@@ -96,7 +141,7 @@ class IncidentDetailsViewModel @Inject constructor(
                 userId = _dataState.value.incident.userId ?: -1,
                 activeYN = "Y"
             ).onSuccess {
-                selectedContactRecipients.add(it.data?.values?.first()?.contactId.toString())
+                selectedContactRecipients.add(it.data?.values?.first()?.contactLinkId)
                 setUserContactsState(it.data ?: emptyMap())
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
@@ -112,19 +157,9 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun getStatuses() {
-        viewModelScope.launch {
-            setStatusesState(DataState.Loading, emptyList())
-            getIncidentsStatusUseCase.invoke().onSuccess {
-                var arr = listOf(
-                    IncidentStatus(refStatusCd = "Not Closed", description = "NOT CLOSED"),
-                    IncidentStatus(refStatusCd = "ALL", description = "ALL")
-                ) + it
-                setStatusesState(DataState.Success, arr)
-            }.onFailure {
-                setStatusesState(DataState.Error(it.message ?: ""), emptyList())
-            }
-        }
+    suspend fun updateStatusesList(data: List<IncidentStatus>) {
+        var arr = data.filter { it.description != "UNREVIEWED" }
+        setStatusesState(DataState.Success, arr)
     }
 
     private suspend fun setStatusesState(state: DataState, data: List<IncidentStatus>) {
@@ -198,4 +233,4 @@ data class IncidentDetailsState(
     val statusesState: DataState = DataState.Loading,
     val statusesList: List<IncidentStatus> = emptyList(),
 
-)
+    )

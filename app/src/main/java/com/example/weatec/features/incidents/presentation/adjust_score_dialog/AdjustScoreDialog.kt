@@ -1,0 +1,307 @@
+package com.example.weatec.features.incidents.presentation.adjust_score_dialog
+
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.weatec.R
+import com.example.weatec.core.data.DataState
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.core.presentation.TonalButton
+import com.example.weatec.core.utils.AppConstants
+import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.core.utils.ScoreValidator
+import com.example.weatec.core.utils.formatDateString
+import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.data.IncidentStatus
+import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
+import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
+import com.example.weatec.ui.theme.primaryFontFamily
+
+@Composable
+fun AdjustScoreDialog(
+    viewModel: AdjustScoreViewModel,
+    incident: Incident,
+    onBackClick: () -> Unit = {},
+    onUpdate: () -> Unit = {}
+) {
+
+    val dataState by viewModel.dataState.collectAsState()
+
+    Dialog(
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false
+        ), onDismissRequest = {
+
+        }) {
+
+        val context = LocalContext.current
+
+        LaunchedEffect(dataState.updateScoreState) {
+            if (dataState.updateScoreState == DataState.Success) {
+                Toast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
+                onUpdate()
+            }
+        }
+
+        CustomElevatedCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .padding(
+                    top = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
+                        .times(2.0f),
+                    bottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
+                        .times(1.5f)
+                ), shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_cards_content)),
+//                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+            ) {
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(modifier = Modifier.width(40.dp))
+
+                    Text(
+                        stringResource(R.string.change_incident_score),
+                        modifier = Modifier,
+                        style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+
+                    IconButton(
+                        onBackClick,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_cross),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    TextWithLabel(
+                        modifier = Modifier,
+                        label = "Incident ID:",
+                        text = "${incident.incidentId}"
+                    )
+                    TextWithLabel(
+                        modifier = Modifier,
+                        label = "Incident Name:",
+                        text = incident.name ?: ""
+                    )
+                    TextWithLabel(
+                        modifier = Modifier,
+                        label = "Description:",
+                        text = incident.description ?: ""
+                    )
+                    TextWithLabel(
+                        modifier = Modifier,
+                        label = "Date:",
+                        text = if (incident.createdAt != null) formatDateString(
+                            incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        ) else "N/A"
+                    )
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "Current Score: ${incident.score}",
+                        modifier = Modifier,
+                        style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                    TextWithLabel(
+                        modifier = Modifier,
+                        label = "Level:",
+                        text = "${incident.status}"
+                    )
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+
+                    Row(
+                        modifier = Modifier,
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    ) {
+
+                        FormDropdown<ScoreAdjustmentFlag>(
+                            modifier = Modifier.weight(1f),
+                            options = dataState.scoreAdjustmentList,
+                            selectedOption = viewModel.selectedScoreAdjustmentFlag.value,
+                            onOptionSelected = {
+                                viewModel.selectedScoreAdjustmentFlag.value = it
+                                viewModel.newScore.value = it.flagScoreNr ?: ""
+                            },
+                            getLabel = { it.flagName ?: "" },
+                            label = stringResource(R.string.quick_score_adjustment),
+                            isLoading = dataState.scoreAdjustmentState == DataState.Loading,
+                            showClearButton = viewModel.selectedScoreAdjustmentFlag.value != null,
+                            onClearDropDown = {
+                                viewModel.selectedScoreAdjustmentFlag.value = null
+                                viewModel.newScore.value = ""
+                            },
+                            placeholder = "Select...",
+                            validator = null,
+                        )
+
+                        FormDropdown<IncidentStatus>(
+                            modifier = Modifier.weight(1f),
+                            options = dataState.statusesList,
+                            selectedOption = viewModel.status.value,
+                            onOptionSelected = { viewModel.status.value = it },
+                            getLabel = { it.description ?: "" },
+                            label = stringResource(R.string.status),
+                            isLoading = dataState.statusesState == DataState.Loading,
+                            placeholder = "Select...",
+                            validator = null,
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier,
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    ) {
+                        FormTextField(
+                            modifier = Modifier.weight(1f),
+                            value = viewModel.newScore.value,
+                            onValueChange = {
+                                val filtered = it.filterIndexed { index, c ->
+                                    c.isDigit() ||
+                                            (c == '.' && !it.take(index).contains('.')) ||
+                                            (index == 0 && c == '-')
+                                }
+                                viewModel.newScore.value = filtered
+                            },
+                            label = stringResource(R.string.new_score),
+                            keyboardType = KeyboardType.Number,
+                            validator = ScoreValidator(),
+                            isFormSubmit = viewModel.validateForm.value,
+                        )
+
+                        FormDropdown<ScoreAdjustmentReason>(
+                            modifier = Modifier.weight(1f),
+                            options = dataState.scoreAdjustmentReasonList,
+                            selectedOption = viewModel.selectedScoreAdjustmentReason.value,
+                            onOptionSelected = {
+                                viewModel.selectedScoreAdjustmentReason.value = it
+                                viewModel.explanationText.value = it.reasonName ?: ""
+                            },
+                            getLabel = { it.reasonName ?: "" },
+                            label = stringResource(R.string.adjustment_reason),
+                            isLoading = dataState.adjustmentReasonState == DataState.Loading,
+                            placeholder = "Select...",
+                            validator = null,
+                            showClearButton = viewModel.selectedScoreAdjustmentReason.value != null,
+                            onClearDropDown = {
+                                viewModel.selectedScoreAdjustmentReason.value = null
+                            }
+                        )
+                    }
+
+                    FormTextField(
+                        height = 120.dp,
+                        value = viewModel.explanationText.value,
+                        onValueChange = { viewModel.explanationText.value = it },
+                        label = stringResource(R.string.score_adjustment_explanation),
+                        multiLine = true,
+                        validator = NotEmptyValidator("Comment"),
+                        isFormSubmit = viewModel.validateForm.value,
+                    )
+                }
+
+                TonalButton(
+                    text = stringResource(R.string.save), icon = {
+                        if (dataState.updateScoreState == DataState.Loading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp), color = Color.White
+                            )
+                        }
+                    }, iconAlignment = Alignment.CenterEnd
+                ) {
+                    if (viewModel.validateForm()) {
+                        viewModel.updateScore(incident.incidentId ?: 0)
+                    }
+                }
+
+            }
+        }
+    }
+}
+
+@Composable
+private fun TextWithLabel(
+    modifier: Modifier,
+    label: String,
+    text: String,
+) {
+    Row(
+        modifier = modifier
+    ) {
+        Text(
+            label, style = MaterialTheme.typography.labelSmall
+        )
+        Spacer(Modifier.width(dimensionResource(R.dimen.heading_text_spacer_size)))
+        Text(
+            text, style = MaterialTheme.typography.labelSmall
+        )
+    }
+}

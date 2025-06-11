@@ -8,6 +8,8 @@ import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.IncidentService
+import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
+import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 
@@ -36,6 +38,34 @@ class IncidentRepositoryImpl(
         return getResult(
             apiCall = { service.getIncidentDetails(incidentId) },
             mapper = { it.data.data?.first() ?: Incident() }
+        )
+    }
+
+    override suspend fun updateIncident(request: UpdateIncidentRequest): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateIncident(request.id, request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateIncidentScore(request: UpdateIncidentScoreRequest):Result<NoData> {
+        return getResult(
+            apiCall = { service.updateIncidentScore(request.id, request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getScoreAdjustmentReasons(): Result<List<ScoreAdjustmentReason>> {
+        return getResult(
+            apiCall = { service.getScoreAdjustmentReasons() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getScoreAdjustmentFlags(): Result<List<ScoreAdjustmentFlag>> {
+        return getResult(
+            apiCall = { service.getScoreAdjustmentFlags() },
+            mapper = { it.data }
         )
     }
 

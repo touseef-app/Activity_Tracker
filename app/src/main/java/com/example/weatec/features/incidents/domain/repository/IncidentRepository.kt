@@ -6,8 +6,12 @@ import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
+import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
+import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
+import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
+import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 
 interface IncidentRepository {
@@ -17,6 +21,8 @@ interface IncidentRepository {
     suspend fun getIncidentsStatus():Result<List<IncidentStatus>>
 
     suspend fun getIncidentDetails(incidentId: Int):Result<Incident>
+
+    suspend fun updateIncident(request: UpdateIncidentRequest):Result<NoData>
 
     suspend fun getIncidentComments(incidentId: Int):Result<List<CommentData>>
 
@@ -31,4 +37,11 @@ interface IncidentRepository {
     suspend fun createPresetComment(comment: PresetComment):Result<NoData>
 
     suspend fun updatePresetCommentsOrder(params: UpdatePresetCommentsOrderRequest):Result<NoData>
+
+    suspend fun getScoreAdjustmentReasons():Result<List<ScoreAdjustmentReason>>
+
+    suspend fun getScoreAdjustmentFlags():Result<List<ScoreAdjustmentFlag>>
+
+    suspend fun updateIncidentScore(request: UpdateIncidentScoreRequest):Result<NoData>
+
 }

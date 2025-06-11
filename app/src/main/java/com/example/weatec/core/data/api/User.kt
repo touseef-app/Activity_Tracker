@@ -26,6 +26,8 @@ data class User(
     val role: Role = Role(),
     @SerializedName("pivot")
     val pivot: Pivot = Pivot(),
+    @SerializedName("contact_link_id")
+    val contactLinkId: Int? = null,
 )
 
 data class Pivot(

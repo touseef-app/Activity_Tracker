@@ -12,6 +12,10 @@ import com.example.weatec.features.incidents.domain.use_case.GetIncidentComments
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentFlagsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentReasonsUseCase
+import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentScoreUseCase
+import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdatePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdatePresetCommentsOrderUseCase
 import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoViewModel
@@ -104,6 +108,30 @@ object IncidentModule {
     @Singleton
     fun provideUpdatePresetCommentsOrderUseCase(repository: IncidentRepository): UpdatePresetCommentsOrderUseCase {
         return UpdatePresetCommentsOrderUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUpdateIncidentUseCase(repository: IncidentRepository): UpdateIncidentUseCase {
+        return UpdateIncidentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetScoreAdjustmentFlagsUseCase(repository: IncidentRepository): GetScoreAdjustmentFlagsUseCase {
+        return GetScoreAdjustmentFlagsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetScoreAdjustmentReasonsUseCase(repository: IncidentRepository): GetScoreAdjustmentReasonsUseCase {
+        return GetScoreAdjustmentReasonsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUpdateIncidentScoreUseCase(repository: IncidentRepository): UpdateIncidentScoreUseCase {
+        return UpdateIncidentScoreUseCase(repository)
     }
 
 }

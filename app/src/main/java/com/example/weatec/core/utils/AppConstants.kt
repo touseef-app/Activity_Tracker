@@ -31,6 +31,7 @@ enum class SideBorder {
 }
 
 enum class FlagColor(val color: Color) {
+    GREEN(Color(0xFF008000)),
     RED(Color.Red),
     ORANGE(Color(0xFFFFA500)), // orange hex
     GRAY(Color.Gray);

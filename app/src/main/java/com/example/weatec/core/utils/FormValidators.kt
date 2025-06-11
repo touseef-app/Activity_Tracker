@@ -33,6 +33,25 @@ class UrlValidator() : Validator<String> {
     }
 }
 
+class ScoreValidator() : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        if (value.isBlank()) {
+            return ValidationResult(false, "Score is required")
+        }
+
+        val number = value.toDoubleOrNull()
+        if (number == null) {
+            return ValidationResult(false, "Score must be a valid number")
+        }
+
+        if (number !in -50000.0..50000.0) {
+            return ValidationResult(false, "Score must be between -50000 and 50000")
+        }
+
+        return ValidationResult(true)
+    }
+}
+
 class PresetCommentValidator() : Validator<String> {
     override fun validate(value: String): ValidationResult {
         return if (value.length >= minLength) {

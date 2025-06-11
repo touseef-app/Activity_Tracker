@@ -1,8 +1,7 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
-import android.util.Log
-import android.util.Log.e
+import android.R.attr.visible
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,7 +50,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +69,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -82,11 +78,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppCheckbox
+import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.AppTextField
@@ -97,6 +93,7 @@ import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.FlagColor
@@ -105,7 +102,10 @@ import com.example.weatec.core.utils.UrlValidator
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
+import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
+import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
 import com.example.weatec.features.incidents.presentation.components.IncidentInfoCard
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
 import com.example.weatec.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
@@ -122,19 +122,19 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import java.util.Locale
 
 
 @Composable
 fun IncidentDetailsScreen(
     viewModel: IncidentDetailsViewModel = hiltViewModel(),
     presetCommentsViewModel: PresetCommentsViewModel = hiltViewModel(),
+    adjustScoreViewModel: AdjustScoreViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onIncidentLogsClick: () -> Unit = {},
+    onNextIncidentClick: (currentIncident: Incident) -> Int? = { null },
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
-    val presetCommentsDataState by presetCommentsViewModel.dataState.collectAsState()
+    val adjustScoreDataState by adjustScoreViewModel.dataState.collectAsState()
     var showLoader by remember { mutableStateOf(false) }
     val tintColor = LocalColors.current.textFieldHint
     val context = LocalContext.current
@@ -142,11 +142,16 @@ fun IncidentDetailsScreen(
     var showInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
     var showEventLogsDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
     var showPresetCommentsDialog = remember { mutableStateOf(false) }
+    var showAdjustScoreDialog = remember { mutableStateOf(false) }
 
     val factory = remember {
         EntryPointAccessors.fromApplication(
             context.applicationContext, IncidentUsageInfoViewModelFactoryEntryPoint::class.java
         ).incidentUsageInfoViewModelFactory()
+    }
+
+    LaunchedEffect(adjustScoreDataState.statusesList) {
+        viewModel.updateStatusesList(adjustScoreDataState.statusesList)
     }
 
     LaunchedEffect(Unit) {
@@ -158,6 +163,11 @@ fun IncidentDetailsScreen(
 
                 is DefaultUiEvent.Success -> {
                     showLoader = false
+                }
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    showLoader = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -186,26 +196,29 @@ fun IncidentDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(modifier = Modifier.weight(1f))
-                IconAndTextRow(
-                    modifier = Modifier,
-                    text = dataState.incident.score ?: "",
-                    icon = painterResource(id = R.drawable.ic_flag),
-                    tint = FlagColor.fromString(dataState.incident.scoreColor)?.color ?: Color.Red,
-                    textStyle = TextStyle(
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                )
+                if (dataState.incident.score != null) {
+                    IconAndTextRow(
+                        modifier = Modifier,
+                        text = dataState.incident.score ?: "",
+                        icon = painterResource(id = R.drawable.ic_flag),
+                        tint = FlagColor.fromString(dataState.incident.scoreColor)?.color
+                            ?: Color.Red,
+                        textStyle = TextStyle(
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                    )
+                }
             }
         })
 
-        if (showLoader) {
+        if (showLoader && dataState.incident.incidentId == null) {
             Box(
                 modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
             ) {
                 Loader()
             }
         }
-        if (!showLoader && dataState.incident.incidentId != null) {
+        if (dataState.incident.incidentId != null) {
 
             val viewModelMap = remember { mutableStateMapOf<String, EventUsageInfoViewModel>() }
 
@@ -236,8 +249,7 @@ fun IncidentDetailsScreen(
                         val store = ViewModelStore()
                         val provider = ViewModelProvider(store, object : ViewModelProvider.Factory {
                             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                @Suppress("UNCHECKED_CAST")
-                                return factory.create(event) as T
+                                @Suppress("UNCHECKED_CAST") return factory.create(event) as T
                             }
                         })
                         provider[EventUsageInfoViewModel::class.java]
@@ -261,6 +273,9 @@ fun IncidentDetailsScreen(
                         tintColor,
                         onPresetCommentsClick = {
                             showPresetCommentsDialog.value = true
+                        },
+                        onAdjustScore = {
+                            showAdjustScoreDialog.value = true
                         })
                 }
 
@@ -269,16 +284,15 @@ fun IncidentDetailsScreen(
                         modifier = Modifier,
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-//                        AppOutlinedFilledButton(
-//                            text = stringResource(R.string.incident_logs),
-//                            modifier = Modifier.weight(1f)
-//                        ) {
-//                            onIncidentLogsClick()
-//                        }
                         AppOutlinedFilledButton(
                             text = stringResource(R.string.next_incident),
                             modifier = Modifier.weight(1f)
-                        ) { }
+                        ) {
+                            val next = onNextIncidentClick(dataState.incident)
+                            if (next != null) {
+                                viewModel.loadIncident(next)
+                            }
+                        }
                     }
                 }
 
@@ -286,6 +300,10 @@ fun IncidentDetailsScreen(
             }
         }
 
+    }
+
+    if (showLoader && dataState.incident.incidentId != null) {
+        ProgressDialog()
     }
 
     AnimatedVisibility(
@@ -315,20 +333,28 @@ fun IncidentDetailsScreen(
     }
 
     AnimatedVisibility(
-        visible = showPresetCommentsDialog.value,
-        enter = fadeIn(),
-        exit = fadeOut()
+        visible = showPresetCommentsDialog.value, enter = fadeIn(), exit = fadeOut()
     ) {
-        MyPresetCommentsDialog(
-            viewModel = presetCommentsViewModel,
-            onPickedComment = {
-                viewModel.newComment.value = it
-                showPresetCommentsDialog.value = false
-            },
+        MyPresetCommentsDialog(viewModel = presetCommentsViewModel, onPickedComment = {
+            viewModel.newComment.value = it
+            showPresetCommentsDialog.value = false
+        }, onBackClick = {
+            showPresetCommentsDialog.value = false
+        })
+    }
+
+    AnimatedVisibility(
+        visible = showAdjustScoreDialog.value, enter = fadeIn(), exit = fadeOut()
+    ) {
+        AdjustScoreDialog(
+            viewModel = adjustScoreViewModel,
+            incident = dataState.incident,
             onBackClick = {
-                showPresetCommentsDialog.value = false
-            }
-        )
+                showAdjustScoreDialog.value = false
+            }, onUpdate = {
+                showAdjustScoreDialog.value = false
+                viewModel.loadIncident(dataState.incident.incidentId ?: 0)
+            })
     }
 }
 
@@ -338,7 +364,8 @@ private fun ActionsView(
     viewModel: IncidentDetailsViewModel,
     presetCommentsViewModel: PresetCommentsViewModel,
     tintColor: Color,
-    onPresetCommentsClick: () -> Unit = {}
+    onPresetCommentsClick: () -> Unit = {},
+    onAdjustScore: () -> Unit
 ) {
 
     val titleStyle = TextStyle(
@@ -363,7 +390,7 @@ private fun ActionsView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Add Comment", style = titleStyle
+                    "Enter Comment", style = titleStyle
                 )
 
             }
@@ -380,58 +407,78 @@ private fun ActionsView(
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
             ) {
-                Spacer(modifier = Modifier.weight(1f))
-                Row(
-                    modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)//SpaceEvenly
+//                Spacer(modifier = Modifier.weight(1f))
+                Box(
+                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
                 ) {
-                    presetCommentsDataState.presetComments.take(4).forEachIndexed { index, item ->
-                        AppOutlinedFilledButton(
-                            text = (index + 1).toString(),
+                    Row(
+                        modifier = Modifier,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        presetCommentsDataState.presetComments.take(4)
+                            .forEachIndexed { index, item ->
+                                AppOutlinedFilledButton(
+                                    text = (index + 1).toString(),
+                                    modifier = Modifier.size(30.dp),
+                                    contentPadding = PaddingValues(
+                                        vertical = 0.dp, horizontal = 8.dp
+                                    ),
+                                    textStyle = MaterialTheme.typography.bodySmall,
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        contentColor = tintColor,
+                                        containerColor = Color.Transparent,
+                                    ),
+                                    border = BorderStroke(
+                                        width = 1.dp,
+                                        color = tintColor,
+                                    )
+                                ) {
+                                    viewModel.newComment.value = item.comment ?: ""
+                                }
+                            }
+
+                        OutlinedButton(
                             modifier = Modifier.size(30.dp),
-                            contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
-                            textStyle = MaterialTheme.typography.bodySmall,
+                            onClick = {
+                                onPresetCommentsClick()
+                            },
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = tintColor,
                                 containerColor = Color.Transparent,
                             ),
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = tintColor,
-                            )
-                        ) {
-                            viewModel.newComment.value = item.comment ?: ""
-                        }
+                            contentPadding = PaddingValues(0.dp),
+                            content = {
+                                Icon(
+                                    painterResource(R.drawable.ic_filter_2),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            })
                     }
-
-                    OutlinedButton(
-                        modifier = Modifier.size(30.dp),
-                        onClick = {
-                            onPresetCommentsClick()
-                        },
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = tintColor,
-                            containerColor = Color.Transparent,
-                        ),
-                        contentPadding = PaddingValues(0.dp),
-                        content = {
-                            Icon(
-                                painterResource(R.drawable.ic_filter_2),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        })
                 }
-                Spacer(modifier = Modifier.weight(1f))
+//                Box(
+//                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+//                ) {
+                AppFilledButton(
+                    text = "Save Comment",
+                    modifier = Modifier.height(40.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                ) {
+                    if (!viewModel.newComment.value.isEmpty()) {
+                        viewModel.saveComment(viewModel.newComment.value)
+                    }
+                }
+//                }
+//                Spacer(modifier = Modifier.weight(1f))
             }
 
             Text(
                 "Select Recipient", style = titleStyle
             )
-
 
             val recipients = dataState.contacts.keys
 
@@ -442,25 +489,23 @@ private fun ActionsView(
                 ) {
                     rowItems.forEach { item ->
                         AppCheckbox(
-                            viewModel.selectedContactRecipients.contains(dataState.contacts[item]?.contactId.toString()),
+                            viewModel.selectedContactRecipients.contains(dataState.contacts[item]?.contactLinkId),
                             onCheckedChange = { check ->
                                 if (check) {
-                                    viewModel.selectedContactRecipients.add(dataState.contacts[item]?.contactId.toString())
+                                    viewModel.selectedContactRecipients.add(dataState.contacts[item]?.contactLinkId)
                                 } else {
-                                    viewModel.selectedContactRecipients.remove(dataState.contacts[item]?.contactId.toString())
+                                    viewModel.selectedContactRecipients.remove(dataState.contacts[item]?.contactLinkId)
                                 }
                             },
-                            enabled = dataState.contacts[item]?.contactId != 0,
-                            label = "Email To " + item.apiName
-                                .lowercase()
-                                .replace("_", " ")
-                                .split(" ")
-                                .joinToString(" ") { word ->
+                            enabled = dataState.contacts[item]?.contactLinkId != null,
+                            label = "Email To " + item.apiName.lowercase().replace("_", " ")
+                                .split(" ").joinToString(" ") { word ->
                                     word.replaceFirstChar { if (it.isLowerCase()) it.titlecaseChar() else it }
                                 },
                             colors = CheckboxDefaults.colors(
                                 checkedColor = tintColor,
                                 uncheckedColor = tintColor,
+                                disabledUncheckedColor = tintColor.copy(alpha = 0.5f),
                             ),
                             labelStyle = TextStyle(
                                 fontWeight = FontWeight.Normal
@@ -487,7 +532,23 @@ private fun ActionsView(
                 ),
             )
 
-            SaveButton(viewModel)
+//            Row(
+//                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+//            ) {
+            AppOutlinedFilledButton(
+                text = stringResource(R.string.adjust_Score), modifier = Modifier.fillMaxWidth()
+            ) {
+                onAdjustScore()
+            }
+
+//                Box(
+//                    modifier = Modifier.weight(1f)
+//                ) {
+            SaveButton(viewModel, onOptionSelection = {
+                viewModel.saveIncident(it)
+            })
+//                }
+//            }
         }
     }
 }
@@ -495,22 +556,13 @@ private fun ActionsView(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SaveButton(
-    viewModel: IncidentDetailsViewModel,
+    viewModel: IncidentDetailsViewModel, onOptionSelection: (IncidentStatus) -> Unit
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
 
     var expanded by remember { mutableStateOf(false) }
     val options = dataState.statusesList
-//        listOf(
-//        "Awaiting User",
-//        "Awaiting WMRC",
-//        "Need Rule Adjust",
-//        "Awaiting Admin",
-//        "Awaiting Deacon",
-//        "Adjust Score",
-//        "Close",
-//    )
 
     ExposedDropdownMenuBox(
         expanded = expanded, onExpandedChange = { expanded = !expanded }) {
@@ -538,6 +590,7 @@ private fun SaveButton(
         ) {
             options.forEach { option ->
                 DropdownMenuItem(text = { Text(option.displayName) }, onClick = {
+                    onOptionSelection(option)
                     expanded = false
                 })
             }
@@ -554,8 +607,7 @@ private fun IncidentImage(viewModel: IncidentDetailsViewModel, tintColor: Color)
     val url: String =
         if (UrlValidator().validate(name).isValid) name else "https://www.google.com/search?q=${
             URLEncoder.encode(
-                name,
-                StandardCharsets.UTF_8.toString()
+                name, StandardCharsets.UTF_8.toString()
             )
         }"
     val hideImage = remember { mutableStateOf(false) }
@@ -572,8 +624,7 @@ private fun IncidentImage(viewModel: IncidentDetailsViewModel, tintColor: Color)
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .aspectRatio(2f),
-                        contentAlignment = Alignment.TopEnd
+                            .aspectRatio(2f), contentAlignment = Alignment.TopEnd
                     ) {
                         if (!hideImage.value) {
                             val bitmap = viewModel.bitmap.value
@@ -606,8 +657,7 @@ private fun IncidentImage(viewModel: IncidentDetailsViewModel, tintColor: Color)
                                 color = tintColor
                             ),
                             border = BorderStroke(
-                                width = 2.dp,
-                                color = tintColor
+                                width = 2.dp, color = tintColor
                             ),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = tintColor,

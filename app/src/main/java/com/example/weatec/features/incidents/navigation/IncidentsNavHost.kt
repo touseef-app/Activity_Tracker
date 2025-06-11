@@ -14,10 +14,10 @@ import com.example.weatec.features.incidents.presentation.incident_comments_scre
 import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
 import com.example.weatec.features.incidents.presentation.incident_list_filters.IncidentListFilterViewModel
 import com.example.weatec.features.incidents.presentation.incident_list_filters.IncidentListFiltersScreen
-import com.example.weatec.features.incidents.presentation.incident_logs_screen.IncidentLogsScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.example.weatec.navigation.TabsNav
+import java.time.temporal.TemporalAdjusters.next
 
 fun NavGraphBuilder.incidentsTabNavGraph(
     rootController: NavHostController, navController: NavHostController
@@ -78,19 +78,22 @@ fun NavGraphBuilder.incidentsNavGraph(
     navigation<IncidentsGraph>(startDestination = IncidentDetails::class) {
 
         composable<IncidentDetails> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(TabsNav)
+            }
+            val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
+
             IncidentDetailsScreen(onBackClick = {
                 navController.popBackStack()
-            }, onIncidentLogsClick = {
-                navController.navigate(IncidentLogs)
-            }
-            )
-        }
-
-        composable<IncidentLogs> { backStackEntry ->
-            IncidentLogsScreen(
-                onBackClick = {
-                    navController.popBackStack()
-                })
+            }, onNextIncidentClick = { currentIncident ->
+                val list = viewModel.incidents.value
+                val nextIndex = list.indexOf(currentIncident) + 1
+                if (nextIndex < list.size) {
+                    return@IncidentDetailsScreen list[nextIndex].incidentId
+                }
+                return@IncidentDetailsScreen null
+            })
         }
 
         composable<IncidentComments> { backStackEntry ->

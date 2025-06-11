@@ -4,8 +4,10 @@ import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.dashboard.data.api.CommentData
+import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
+import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -27,6 +29,9 @@ interface IncidentService {
 
     @GET(EndPoint.GET_INCIDENT)
     suspend fun getIncidentDetails(@Path("incident_id") eventId: Int): Response<ApiResponse<GetIncidentsResponse>>
+
+    @POST(EndPoint.UPDATE_INCIDENT)
+    suspend fun updateIncident(@Path("incident_id") eventId: Int, @Body body: UpdateIncidentRequest): Response<ApiResponse<NoData>>
 
     @GET(EndPoint.GET_INCIDENT_COMMENTS)
     suspend fun getIncidentComments(@Path("incident_id") eventId: Int): Response<ApiResponse<List<CommentData>>>
@@ -52,10 +57,20 @@ interface IncidentService {
     @DELETE(EndPoint.DELETE_PRESET_COMMENT)
     suspend fun deletePresetComment(@Path("comment_id") commentId: Int): Response<ApiResponse<NoData>>
 
+    @GET(EndPoint.GET_SCORE_ADJUSTMENT_FLAGS)
+    suspend fun getScoreAdjustmentFlags(): Response<ApiResponse<List<ScoreAdjustmentFlag>>>
+
+    @GET(EndPoint.GET_SCORE_ADJUSTMENT_REASONS)
+    suspend fun getScoreAdjustmentReasons(): Response<ApiResponse<List<ScoreAdjustmentReason>>>
+
+    @POST(EndPoint.UPDATE_INCIDENT_SCORE)
+    suspend fun updateIncidentScore(@Path("incident_id") eventId: Int, @Body body: UpdateIncidentScoreRequest): Response<ApiResponse<NoData>>
+
     companion object EndPoint {
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
         const val GET_INCIDENTS_STATUS = "ref_status?pagination=false"
         const val GET_INCIDENT = "incidents/{incident_id}"
+        const val UPDATE_INCIDENT = "incidents/{incident_id}"
         const val GET_INCIDENT_COMMENTS = "incidents/get_incident_comments/{incident_id}"
         const val GET_PRESET_COMMENTS = "comments_preset?pagination=false"
         const val INCIDENT_COMMENTS = "wmrc_dashboard/getComments"
@@ -63,5 +78,8 @@ interface IncidentService {
         const val UPDATE_PRESET_COMMENT = "comments_preset/{comment_id}"
         const val CREATE_PRESET_COMMENT = "comments_preset"
         const val REORDER_PRESET_COMMENT = "comments_preset/reorder"
+        const val GET_SCORE_ADJUSTMENT_FLAGS = "score_adjustment_flags?pagination=false"
+        const val GET_SCORE_ADJUSTMENT_REASONS = "score_adjustment_reason?pagination=false"
+        const val UPDATE_INCIDENT_SCORE = "incidents/adjust_score/{incident_id}"
     }
 }

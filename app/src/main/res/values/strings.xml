@@ -143,16 +143,22 @@
 
     <string name="incidents">Local Incidents</string>
     <string name="incident_id">Incident Id</string>
+    <string name="new_score">New Score</string>
     <string name="incident_name">Incident Name</string>
+    <string name="score_adjustment_explanation">Explain Why this Usage Should Score Differently </string>
     <string name="status">Status</string>
+    <string name="quick_score_adjustment">Quick Score Adjustment</string>
+    <string name="adjustment_reason">Adjustment Reason</string>
     <string name="incident_details">Incident Details</string>
     <string name="send_and_save">Send and Save</string>
     <string name="incident_logs">"Incident Logs"</string>
     <string name="event_logs">"Event Logs"</string>
     <string name="my_comments_preset">"My Comments Preset"</string>
+    <string name="change_incident_score">"Change Incident Score"</string>
     <string name="incident_comments">"Incident Comments"</string>
     <string name="post_selected_comments">"Post Selected Comments"</string>
     <string name="next_incident">"Next Incident"</string>
+    <string name="adjust_Score">"Adjust Score"</string>
     <string name="view_comments">"View Comments"</string>
 
     <string name="bad_request_error">We are unable to fetch data based on your request</string>

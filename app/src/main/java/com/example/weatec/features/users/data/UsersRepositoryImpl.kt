@@ -166,7 +166,9 @@ class UsersRepositoryImpl(
 
         return ContactCategory.entries.associateWith { category ->
             val userContactData = contactMapByApiName[category.apiName]
-            userContactData?.contactList?.firstOrNull() ?: Contact()
+            (userContactData?.contactList?.firstOrNull() ?: Contact()).copy(
+                contactLinkId = userContactData?.usersList?.firstOrNull()?.contactLinkId
+            )
         }
     }
 

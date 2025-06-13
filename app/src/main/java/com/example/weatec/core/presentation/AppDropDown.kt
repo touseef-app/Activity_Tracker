@@ -62,7 +62,8 @@ fun <T> AppDropdown(
     isLoading: Boolean = false,
     showClearButton: Boolean = false,
     onClearDropDown: () -> Unit = {},
-    limitDropDownSize: Boolean = true
+    limitDropDownSize: Boolean = true,
+    isEnabled: (Boolean) = true,
 ) {
 
 
@@ -114,6 +115,7 @@ fun <T> AppDropdown(
                     backgroundColor = backgroundColor,
                     textStyle = textStyle,
                     placeholderTextStyle = placeholderTextStyle,
+                    isEnabled = isEnabled
                 )
 
                 ExposedDropdownMenu(
@@ -143,7 +145,14 @@ fun <T> AppDropdown(
                             enabled = false
                         )
                     } else {
-                        Box(modifier = Modifier.size(width = 250.dp, height = if (options.size > 4 && limitDropDownSize) 200.dp else 50.dp.times(options.size))) {
+                        Box(
+                            modifier = Modifier.size(
+                                width = 250.dp,
+                                height = if (options.size > 4 && limitDropDownSize) 200.dp else 50.dp.times(
+                                    options.size
+                                )
+                            )
+                        ) {
                             LazyColumn {
 //                            options.forEach { option ->
                                 items(options.size) { index ->
@@ -194,15 +203,25 @@ fun <T> AppDropdown(
 private fun Preview() {
 
     WeatecTheme {
-
-        AppDropdown<String>(
-            options = listOf("asd", "sD"),
-            selectedOption = "asd",
-            onOptionSelected = { },
-            getLabel = { it },
-            showClearButton = true,
-            errorMessage = null
-        )
+        Column {
+            AppDropdown<String>(
+                options = listOf("asd", "sD"),
+                selectedOption = "asd",
+                onOptionSelected = { },
+                getLabel = { it },
+                showClearButton = true,
+                errorMessage = null
+            )
+            AppDropdown<String>(
+                options = listOf("asd", "sD"),
+                selectedOption = "asd",
+                onOptionSelected = { },
+                getLabel = { it },
+                showClearButton = true,
+                errorMessage = null,
+                isEnabled = false
+            )
+        }
     }
 
 }

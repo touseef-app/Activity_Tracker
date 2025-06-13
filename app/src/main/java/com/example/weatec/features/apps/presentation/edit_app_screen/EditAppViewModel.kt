@@ -5,53 +5,194 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
-import com.example.weatec.features.apps.data.AppInfo
-import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
+import com.example.weatec.features.apps.data.App
+import com.example.weatec.features.apps.data.AppDeviceCategory
+import com.example.weatec.features.apps.data.AppGroup
+import com.example.weatec.features.apps.data.AppGuidelineCategory
+import com.example.weatec.features.apps.data.CategoryLevel
+import com.example.weatec.features.apps.domain.usecase.GetAppDetailsUseCase
 import com.example.weatec.features.apps.navigation.EditApp
-import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.navigation.DeviceDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class EditAppViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle, val getAppDetailsUseCase: GetAppDetailsUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
-    private var _appInfo = mutableStateOf<AppInfo>(AppInfo())
-    val appInfo = _appInfo
+    private var _dataState = MutableStateFlow(DataState())
+    val dataState = _dataState.asStateFlow()
+
+    private var _app = mutableStateOf<App>(App())
+    val appInfo = _app
+
+    var selectedAppGroup = mutableStateOf<AppGroup?>(null)
+
+    var otherDevicesState = mutableStateOf<DeviceState?>(DeviceState())
+    var otherMDMState = mutableStateOf<DeviceState?>(DeviceState(selectedCategory = DeviceCategoryState.Private))
+    var phonesState = mutableStateOf<DeviceState?>(DeviceState())
+    var phonesMDMState = mutableStateOf<DeviceState?>(DeviceState(selectedCategory = DeviceCategoryState.Private))
+
+    var enableOtherMDMTraffic = mutableStateOf(true)
+    var enablePhonesTraffic = mutableStateOf(false)
+    var enablePhonesMDMTraffic = mutableStateOf(false)
+
+    var reviewerNotes = mutableStateOf("")
 
     init {
-        val details: EditApp = savedStateHandle.toRoute<EditApp>()
+        val details: EditApp
+        if (savedStateHandle.get<EditApp>("route") != null) {
+            details = savedStateHandle.get<EditApp>("route") ?: EditApp(id = 0)
+        } else {
+            details = savedStateHandle.toRoute<EditApp>()
+        }
         getDetails(details.id)
+    }
+
+    fun updateOtherDeviceState(deviceState: DeviceState?) {
+        otherDevicesState.value = deviceState
+        otherMDMState.value = deviceState
+        if (enablePhonesTraffic.value == false) {
+            phonesState.value = deviceState
+        }
+        if (enablePhonesMDMTraffic.value == false) {
+            phonesMDMState.value = deviceState
+        }
+    }
+
+    fun updatePhoneState(deviceState: DeviceState?) {
+        phonesState.value = deviceState
+    }
+
+    fun updateOtherMDMState(deviceState: DeviceState?) {
+        otherMDMState.value = deviceState
+        if (enablePhonesMDMTraffic.value == false) {
+            phonesMDMState.value = deviceState
+        }
+    }
+
+    fun updatePhonesMDMState(deviceState: DeviceState?) {
+        phonesMDMState.value = deviceState
+    }
+
+    fun enableDisablePhonesTraffic(enable: Boolean) {
+        enablePhonesTraffic.value = enable
+        if (!enable) {
+            phonesState.value = otherDevicesState.value
+        }
+    }
+
+    fun enableDisablePhonesMDMTraffic(enable: Boolean) {
+        enablePhonesMDMTraffic.value = enable
+        if (!enable) {
+            phonesMDMState.value = otherMDMState.value
+        }
     }
 
     private fun getDetails(id: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-//            getDeviceDetailsUseCase.invoke(id)
-//                .onSuccess {
-//                    if (it.isNotEmpty()) _device.value = it.first()
-//                    _subscriptionReminder.value = _device.value.subscriptionReminder
-//                    _deviceType.value = deviceTypes.value.first { it.name == _device.value.deviceTypeName }
-//                    _mdmDeviceId.value = _device.value.mdmDeviceId ?: ""
-//                    _prevAlarmThreshould.value = _device.value.prevAlarmThreshold.toString()
-//                    _alarmThreshould.value = _device.value.alarmThreshold ?: ""
-//                    _notes.value = _device.value.notes ?: ""
-//                    _ignoreNotes.value = _device.value.ignoreNotes
-//                    _uiEvent.emit(DefaultUiEvent.Success)
-//                }
-//                .onFailure {
-//                    _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
-//                }
+            getAppDetailsUseCase.invoke(id).onSuccess {
+                _app.value = it
+                it.categorization?.let {
+//                    if (it.sameScoring == true && it.sameScoringMDM == null && it.sameScoringOtherMDM == null) {
+//                    enableOtherMDMTraffic.value = it.sameScoringOtherMDM == false
+                    enablePhonesTraffic.value = it.sameScoring == false
+                    enablePhonesMDMTraffic.value = it.sameScoringMDM == false
+//                    }
+                    it.otherDevice?.let {
+                        otherDevicesState.value = DeviceState(
+                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
+                            selectedCategory = getAppDeviceCategoryState(it),
+                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
+                            manualScore = it.manualScoreNr
+                        )
+                    }
+                    it.phone?.let {
+                        phonesState.value = DeviceState(
+                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
+                            selectedCategory = getAppDeviceCategoryState(it),
+                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
+                            manualScore = it.manualScoreNr
+                        )
+                    }
+                    it.mdmDevice?.let {
+                        otherMDMState.value = DeviceState(
+                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
+                            selectedCategory = getAppDeviceCategoryState(it),
+                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
+                            manualScore = it.manualScoreNr
+                        )
+                    }
+                    it.otherMdmDevice?.let {
+                        phonesMDMState.value = DeviceState(
+                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
+                            selectedCategory = getAppDeviceCategoryState(it),
+                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
+                            manualScore = it.manualScoreNr
+                        )
+                    }
+                }
+                _uiEvent.emit(DefaultUiEvent.Success)
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
         }
     }
+
+    fun getAppDeviceCategoryState(info: AppDeviceCategory): DeviceCategoryState? {
+        return when (info.appTypeName) {
+            DeviceCategoryState.Private.label -> DeviceCategoryState.Private
+
+            "PrivateUnless", DeviceCategoryState.PrivateUnless.label -> {
+                DeviceCategoryState.PrivateUnless
+            }
+
+            "Monitored", DeviceCategoryState.Monitored.label -> {
+                DeviceCategoryState.Monitored
+            }
+
+            DeviceCategoryState.Unacceptable.label -> DeviceCategoryState.Unacceptable
+
+            else -> null
+        }
+    }
+}
+
+data class DataState(
+
+    val appGroupsState: DataState = DataState.Loading,
+    val appGroupsList: List<AppGroup> = emptyList(),
+
+    val guidelinesCategoriesState: DataState = DataState.Loading,
+    val guidelinesCategoriesList: List<AppGuidelineCategory> = emptyList(),
+
+    val categoryLevelsState: DataState = DataState.Loading,
+    val categoryLevelsList: List<CategoryLevel> = emptyList()
+
+)
+
+data class DeviceState(
+    val selectedGuideline: AppGuidelineCategory? = null,
+    val selectedCategory: DeviceCategoryState? = null,
+    val selectedCategoryLevel: CategoryLevel? = null,
+    val manualScore: String? = null
+)
+
+sealed class DeviceCategoryState(val label: String) {
+    object Private : DeviceCategoryState("Private")
+    object PrivateUnless : DeviceCategoryState("Private Unless")
+    object Monitored : DeviceCategoryState("Monitored")
+    object Unacceptable : DeviceCategoryState("Unacceptable")
 }

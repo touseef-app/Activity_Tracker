@@ -14,7 +14,7 @@ class AppsRepositoryImpl(
     private val service: AppsService
 ) : AppsRepository, BaseRepository(context = context) {
 
-    override suspend fun getAppsList(params: GetAppsRequest): Result<PaginationResponse<List<AppInfo>>> {
+    override suspend fun getAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>> {
         return getResult(
             apiCall = { service.getApps(params) },
             mapper = {
@@ -27,6 +27,14 @@ class AppsRepositoryImpl(
             apiCall = { service.getAppGroups(params) },
             mapper = {
                 it.data
+            })
+    }
+
+    override suspend fun getAppDetails(appId: Int): Result<App> {
+        return getResult(
+            apiCall = { service.getAppDetails(appId) },
+            mapper = {
+                it.data.firstOrNull() ?: App()
             })
     }
 }

@@ -40,14 +40,11 @@ import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppDropdown
 import com.example.weatec.core.presentation.AppFilledButton
-import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
-import com.example.weatec.features.apps.data.AppInfo
-import com.example.weatec.features.apps.data.AppPlatform
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.presentation.components.AppInfoCard
-import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.collections.lastIndex
@@ -59,7 +56,7 @@ fun AppsListScreen(
     onFilterClick: () -> Unit,
     onAddClick: () -> Unit,
     onAppGroupsClick: () -> Unit,
-    onAppClick: (AppInfo) -> Unit
+    onAppClick: (App) -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current

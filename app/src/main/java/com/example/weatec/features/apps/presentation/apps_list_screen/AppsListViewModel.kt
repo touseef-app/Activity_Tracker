@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.apps.data.AppInfo
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.apps.data.AppsListFilters
@@ -28,8 +28,8 @@ class AppsListViewModel @Inject constructor(
     var currentPage: Int = 1
     var totalPages: Int = 1
 
-    private var _apps = mutableStateOf<List<AppInfo>>(emptyList())
-    val apps: State<List<AppInfo>> = _apps
+    private var _apps = mutableStateOf<List<App>>(emptyList())
+    val apps: State<List<App>> = _apps
 
     private var _selectedFilters = mutableStateOf(AppsListFilters())
     val selectedFilters = _selectedFilters

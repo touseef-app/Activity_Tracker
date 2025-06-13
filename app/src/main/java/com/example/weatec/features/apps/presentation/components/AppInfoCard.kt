@@ -28,13 +28,13 @@ import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
-import com.example.weatec.features.apps.data.AppInfo
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 
 
 @Composable
-fun AppInfoCard(app: AppInfo, onClick: () -> Unit) {
+fun AppInfoCard(app: App, onClick: () -> Unit) {
 
     CustomElevatedCard(
         onClick = onClick
@@ -212,6 +212,6 @@ fun AppInfoCard(app: AppInfo, onClick: () -> Unit) {
 @Composable
 private fun GreetingPreview() {
     WeatecTheme {
-        AppInfoCard(AppInfo()) {}
+        AppInfoCard(App()) {}
     }
 }

@@ -1,10 +1,8 @@
 package com.example.weatec.features.apps.data
 
 import com.google.gson.annotations.SerializedName
-import kotlinx.serialization.Serializable
 
-@Serializable
-data class AppInfo(
+data class App(
     @SerializedName("id")
     val id: Int? = 0,
     @SerializedName("app_title_tx")
@@ -19,4 +17,10 @@ data class AppInfo(
     val appPlatform: String? = null,
     @SerializedName("device_tx")
     val deviceTx: String? = null,
+    @SerializedName("creat_dt")
+    val firstSeenDate: String? = null,
+    @SerializedName("mod_dt")
+    val modifiedDate: String? = null,
+    @SerializedName("categorization")
+    val categorization: AppCategorization? = null,
 )

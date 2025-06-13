@@ -3,6 +3,10 @@ package com.example.weatec.core.network
 import com.example.weatec.BuildConfig
 import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.utils.AppConstants
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonDeserializationContext
+import com.google.gson.JsonDeserializer
+import com.google.gson.JsonElement
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,6 +19,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import javax.inject.Singleton
+import java.lang.reflect.Type
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -27,10 +32,15 @@ object NetworkModule {
         httpClient: OkHttpClient,
 //        factory: Converter.Factory
     ): Retrofit {
+        val gson = GsonBuilder()
+            .registerTypeAdapter(Boolean::class.java, FlexibleBooleanDeserializer())
+            .registerTypeAdapter(Boolean::class.javaObjectType, FlexibleBooleanDeserializer()) // for Boolean?
+            .create()
         return Retrofit.Builder()
             .baseUrl(BuildConfig.BASE_URL)
             .client(httpClient)
-            .addConverterFactory(/*factory*/GsonConverterFactory.create())
+//            .addConverterFactory(/*factory*/GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
     }
 
@@ -55,5 +65,31 @@ object NetworkModule {
                 )
             }
             .build()
+    }
+}
+
+class FlexibleBooleanDeserializer : JsonDeserializer<Boolean> {
+    override fun deserialize(
+        json: JsonElement,
+        typeOfT: Type?,
+        context: JsonDeserializationContext?
+    ): Boolean {
+        return when {
+            json.isJsonPrimitive -> {
+                val prim = json.asJsonPrimitive
+                when {
+                    prim.isBoolean -> prim.asBoolean
+                    prim.isNumber -> prim.asInt == 1
+                    prim.isString -> prim.asString == "1" || prim.asString.equals(
+                        "true",
+                        ignoreCase = true
+                    )
+
+                    else -> false
+                }
+            }
+
+            else -> false
+        }
     }
 }

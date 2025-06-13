@@ -30,6 +30,7 @@
     <string name="app_list">"App List"</string>
     <string name="app_group_list">"App Group List"</string>
     <string name="add_app_group">"Add App Group"</string>
+    <string name="add_group_name">"Add Group Name"</string>
     <string name="edit_app_list">"Edit App List"</string>
 
     <string name="user_settings">User Settings</string>
@@ -46,6 +47,10 @@
     <string name="city">"City"</string>
     <string name="zip_code">"Zip Code"</string>
     <string name="phone">"Phone"</string>
+    <string name="phones">"Phones"</string>
+    <string name="other_devices">"Other Devices"</string>
+    <string name="other_mdm">"Other MDM"</string>
+    <string name="phones_mdm">"Phones MDM"</string>
     <string name="cell">"Cell"</string>
     <string name="confirm_password">"Confirm Password"</string>
     <string name="logins_last_30_days">"Logins in last 30 days"</string>
@@ -130,8 +135,14 @@
     <string name="phone_category_name">Phone Category Name</string>
     <string name="phone_score_level">Phone Score Level</string>
     <string name="app_platform">App Platform</string>
+    <string name="last_modified_date">Last Modified Date</string>
+    <string name="last_month_usage_count">Last Month Usage Count</string>
+    <string name="date_modified">Date Modified</string>
+    <string name="app_id_playstore_listing">App ID(Play Store Listing)</string>
     <string name="installer_source_name">Installer Source Name</string>
     <string name="app_name_field_title">App Name</string>
+    <string name="app_title">App Title</string>
+    <string name="first_seen_date">First Seen Date</string>
     <string name="app_group_name">App Group Name</string>
     <string name="go_to_device">Go to Device</string>
     <string name="go_to_user">Go to User</string>

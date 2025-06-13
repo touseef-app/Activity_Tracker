@@ -118,10 +118,10 @@ fun NavGraphBuilder.appsNavGraph(
 
         composable<EditApp> { backStackEntry ->
 
-            val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(EditApp)
-            }
-            val viewModel: EditAppViewModel = hiltViewModel(parentEntry)
+//            val parentEntry = remember(backStackEntry) {
+//                navController.getBackStackEntry(EditApp)
+//            }
+            val viewModel: EditAppViewModel = hiltViewModel()
 
             EditAppScreen(viewModel = viewModel, onBackClick = {
                 navController.popBackStack()

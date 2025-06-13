@@ -39,9 +39,9 @@ class AddUserViewModel @Inject constructor(
     val uiEvent = _uiEvent.asSharedFlow()
     val showLoader = mutableStateOf(false)
 
-    val personalInfoViewModel = PersonalInformationViewModel(getAllStatesUseCase)
-    val loginInfoViewModel = LoginInformationViewModel(getRolesUseCase)
-    val otherInfoViewModel = OtherInformationViewModel(getGroupFilterUseCase,getWmrcGroupUseCase)
+    val personalInfoViewModel = PersonalInformationViewModel(false, getAllStatesUseCase)
+    val loginInfoViewModel = LoginInformationViewModel(false, getRolesUseCase)
+    val otherInfoViewModel = OtherInformationViewModel(false, getGroupFilterUseCase,getWmrcGroupUseCase)
 
     private val _primaryContactError = MutableStateFlow(false)
     val primaryContactError: StateFlow<Boolean> = _primaryContactError

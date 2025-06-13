@@ -14,6 +14,10 @@ import com.example.weatec.features.users.data.api.GroupFilterRequest
 import com.example.weatec.core.data.StateData
 import com.example.weatec.features.users.data.api.WmrcGroupData
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.features.users.data.api.LoginHistoryResponse
+import com.example.weatec.features.users.data.api.TempDivisionAccessResponse
+import com.example.weatec.features.users.data.api.UpdateUserRequest
+import com.example.weatec.features.users.data.api.UserDetails
 
 interface UsersRepository {
 
@@ -40,5 +44,17 @@ interface UsersRepository {
     suspend fun updateUserContact(activeYN: String, contactId: Int, refContactTypeCd: String, userId: String ): Result<String>
 
     suspend fun removeUserContact(contactId: Int, refContactTypeCd: String, userId: String ): Result<String>
+
+    suspend fun getLoginHistory(pagination: String, userId: String ): Result<List<LoginHistoryResponse>>
+
+    suspend fun getTempDivision(userId: Int): Result<List<TempDivisionAccessResponse>>
+
+    suspend fun getUserDetail(userId: Int, primaryCongregation: String ): Result<List<UserDetails>>
+
+    suspend fun getCongregationType(groupId: Int, userId: Int): Result<List<WmrcGroupData>>
+
+    suspend fun updateUser(userId: Int, body: UpdateUserRequest): Result<String>
+
+    suspend fun deleteUser(userId: Int): Result<String>
 
 }

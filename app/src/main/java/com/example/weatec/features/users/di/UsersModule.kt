@@ -6,16 +6,22 @@ import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.domain.repository.UsersRepository
 import com.example.weatec.features.users.domain.use_case.AddUserUseCase
 import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
+import com.example.weatec.features.users.domain.use_case.DeleteUserUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
 import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
+import com.example.weatec.features.users.domain.use_case.GetLoginHistoryUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
+import com.example.weatec.features.users.domain.use_case.GetTempDivisionUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase
+import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import com.example.weatec.features.users.domain.use_case.GetUsersUseCase
+import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
+import com.example.weatec.features.users.domain.use_case.UpdateUserUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -104,6 +110,36 @@ object UsersModule {
     @Provides
     fun provideRemoveUserContactUseCase(usersRepository: UsersRepository): RemoveUserContactUseCase {
         return RemoveUserContactUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetLoginHistoryUseCase(usersRepository: UsersRepository): GetLoginHistoryUseCase {
+        return GetLoginHistoryUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetTempDivisionUseCase(usersRepository: UsersRepository): GetTempDivisionUseCase {
+        return GetTempDivisionUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetUserDetailUseCase(usersRepository: UsersRepository): GetWmrcCongregationsUseCase {
+        return GetWmrcCongregationsUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetWmrcCongregationsUseCase(usersRepository: UsersRepository): GetUserDetailUseCase {
+        return GetUserDetailUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideUpdateUserUseCase(usersRepository: UsersRepository): UpdateUserUseCase {
+        return UpdateUserUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideDeleteUserUseCase(usersRepository: UsersRepository): DeleteUserUseCase {
+        return DeleteUserUseCase(usersRepository = usersRepository)
     }
 
 }

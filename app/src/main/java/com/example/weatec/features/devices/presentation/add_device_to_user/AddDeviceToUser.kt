@@ -53,6 +53,7 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
@@ -66,6 +67,7 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.utils.NotEmptyValidator
 
 @Composable
 fun AddDeviceToUserScreen(

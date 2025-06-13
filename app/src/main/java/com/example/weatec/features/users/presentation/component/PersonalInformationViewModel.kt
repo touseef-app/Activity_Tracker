@@ -17,12 +17,15 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class PersonalInformationViewModel @Inject constructor(
+    private val isUpdatingUser: Boolean = false,
     private val getAllStatesUseCase: GetAllStatesUseCase,
     ) : ViewModel() {
         init {
             viewModelScope.launch {
                 delay(100)
-            getAllStatesList()
+                if (!isUpdatingUser){
+                    getAllStatesList()
+                }
             }
         }
     val validateForm = mutableStateOf(false)
@@ -43,7 +46,7 @@ class PersonalInformationViewModel @Inject constructor(
             }
         }
     }
-    private fun setStatesListState(state: DataState, data: List<StateData>) {
+    fun setStatesListState(state: DataState, data: List<StateData>) {
         _statesListState.update {
             it.copy(dataState = state, statesList = data)
         }

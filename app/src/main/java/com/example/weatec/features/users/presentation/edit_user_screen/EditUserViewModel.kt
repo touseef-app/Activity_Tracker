@@ -1,20 +1,34 @@
 package com.example.weatec.features.users.presentation.edit_user_screen
 
+import android.util.Log
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.formatPhoneNumber
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
-import com.example.weatec.features.incidents.navigation.MyIncidentsList
+import com.example.weatec.features.users.data.api.GroupFilterRequest
+import com.example.weatec.features.users.data.api.UpdateUserRequest
 import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
+import com.example.weatec.features.users.domain.use_case.DeleteUserUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
 import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
+import com.example.weatec.features.users.domain.use_case.GetLoginHistoryUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
+import com.example.weatec.features.users.domain.use_case.GetTempDivisionUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase
+import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
+import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
+import com.example.weatec.features.users.domain.use_case.UpdateUserUseCase
 import com.example.weatec.features.users.navigation.EditUser
 import com.example.weatec.features.users.presentation.component.ChurchDirectoryLoginsViewModel
 import com.example.weatec.features.users.presentation.component.LoginInformationViewModel
@@ -23,9 +37,12 @@ import com.example.weatec.features.users.presentation.component.PersonalInformat
 import com.example.weatec.features.users.presentation.component.RulesSpecificToUserViewModel
 import com.example.weatec.features.users.presentation.user_contacts_screen.UserContactsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -42,8 +59,23 @@ class EditUserViewModel @Inject constructor(
     private val updateUserContactUseCase: UpdateUserContactUseCase,
     private val removeUserContactUseCase: RemoveUserContactUseCase,
     private val updateContactUseCase: UpdateContactDetailsUseCase,
+    private val getLoginHistoryUseCase: GetLoginHistoryUseCase,
+    private val getUserDetailUseCase: GetUserDetailUseCase,
+    private val getTempDivisionUseCase: GetTempDivisionUseCase,
+    private val getWmrcCongregationsUseCase: GetWmrcCongregationsUseCase,
+    private val updateUserUseCase: UpdateUserUseCase,
+    private val deleteUserUseCase: DeleteUserUseCase,
 ) : ViewModel() {
+
     val userId: Int = checkNotNull(savedStateHandle.toRoute<EditUser>().userId)
+    val showLoader = mutableStateOf(true)
+
+    private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
+    val uiEvent = _uiEvent.asSharedFlow()
+
+//    val userId: Int = checkNotNull(savedStateHandle["userId"])
+
+    var userToUpdate: User = User()
 
     private val _selectedTab = MutableStateFlow<TabInfo>(TabInfo.UserProfile)
     val selectedTab: StateFlow<TabInfo> = _selectedTab.asStateFlow()
@@ -52,14 +84,236 @@ class EditUserViewModel @Inject constructor(
         _selectedTab.value = tab
     }
 
-    val personalInfoViewModel = PersonalInformationViewModel(getAllStatesUseCase)
-    val loginInfoViewModel = LoginInformationViewModel(getRolesUseCase)
-    val otherInfoViewModel = OtherInformationViewModel(getGroupFilterUseCase,getWmrcGroupUseCase)
+    val personalInfoViewModel = PersonalInformationViewModel(true, getAllStatesUseCase)
+    val loginInfoViewModel = LoginInformationViewModel(true, getRolesUseCase)
+    val otherInfoViewModel =
+        OtherInformationViewModel(true, getGroupFilterUseCase, getWmrcGroupUseCase)
     val churchDirectoryLoginsViewModel = ChurchDirectoryLoginsViewModel(
         getChurchDirectoryLoginsUseCase,
         deleteChurchDirectoryLoginUseCase,
-        userId = userId)
-    val rulesSpecificToUserViewModel = RulesSpecificToUserViewModel(getUserRulesUseCase, userId = userId)
-    val userContactsViewModel = UserContactsViewModel(getUserContactsUseCase, updateUserContactUseCase, updateContactUseCase, removeUserContactUseCase, userId = userId)
+        userId = userId
+    )
+    val rulesSpecificToUserViewModel =
+        RulesSpecificToUserViewModel(getUserRulesUseCase, userId = userId)
+    val userContactsViewModel = UserContactsViewModel(
+        getUserContactsUseCase,
+        updateUserContactUseCase,
+        updateContactUseCase,
+        removeUserContactUseCase,
+        userId = userId
+    )
+
+    init {
+        getLoginHistory()
+        getAllStatesList()
+        getCongregationGroupsList()
+    }
+
+    private fun getLoginHistory() {
+        viewModelScope.launch {
+//            _uiEvent.emit(DefaultUiEvent.Loading)
+            getLoginHistoryUseCase.invoke(pagination = "false", userId = userId.toString())
+                .onSuccess {
+                    loginInfoViewModel.loginInfo =
+                        loginInfoViewModel.loginInfo.copy(lastMonthLoginHistory = it.size.toString())
+                    Log.d("MainClass", "onSuccess Login history = ${it.size}")
+                }
+                .onFailure {
+                    Log.d("MainClass", "onFailure Login history = ${it.message}")
+//                    _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+                }
+        }
+    }
+
+    private fun getAllStatesList() {
+        personalInfoViewModel.setStatesListState(DataState.Loading, emptyList())
+        viewModelScope.launch {
+            getAllStatesUseCase.invoke().onSuccess {
+                personalInfoViewModel.setStatesListState(DataState.Success, it)
+                getRolesList()
+            }.onFailure {
+                personalInfoViewModel.setStatesListState(
+                    DataState.Error(it.message ?: ""),
+                    emptyList()
+                )
+            }
+        }
+    }
+
+    private fun getRolesList() {
+        viewModelScope.launch {
+            getRolesUseCase.invoke(false).onSuccess {
+                loginInfoViewModel.setRolesState(DataState.Success, it)
+                getUserDetail()
+            }.onFailure {
+                loginInfoViewModel.setRolesState(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+
+
+    private fun getUserDetail() {
+        viewModelScope.launch {
+//            _uiEvent.emit(DefaultUiEvent.Loading)
+            getUserDetailUseCase.invoke(userId = userId, primaryCongregation = "Y")
+                .onSuccess { data ->
+                    data.first().groupId?.let {
+                        getCongregationGroupsList(it)
+                    }
+                    data.first().user?.let { user ->
+                        userToUpdate = user
+                        otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(
+                            billableDevice = "",
+                            autoDeviceBilling = user.billableYn == "1",
+                            note = user.note ?: "",
+                        )
+
+                        personalInfoViewModel.userInfo = personalInfoViewModel.userInfo.copy(
+                            fullName = user.name ?: "",
+                            companyName = user.companyName ?: "",
+                            email = user.email ?: "",
+                            address = user.address ?: "",
+                            city = user.city ?: "",
+                            zipCode = user.zipCode ?: "",
+                            primaryPhone = user.phone ?: "",
+                            secondaryPhone = user.cell ?: "",
+                            state = personalInfoViewModel.statesListState.value.statesList.find { it.abbreviation == user.state }
+                        )
+
+                        loginInfoViewModel.loginInfo = loginInfoViewModel.loginInfo.copy(
+                            userName = user.userName ?: "",
+                            userType = loginInfoViewModel.userTypesListState.value.userTypesList.find { it.id == user.roleId }
+                        )
+                    }
+                    data.first().group?.let {
+                        otherInfoViewModel.otherInfo =
+                            otherInfoViewModel.otherInfo.copy(congregationGroup = data.first().group)
+                    }
+
+                    Log.d("MainClass", "onSuccess UserDetail = ${data.size}")
+                }
+                .onFailure {
+                    Log.d("MainClass", "onFailure UserDetail = ${it.message}")
+//                    _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+                }
+        }
+    }
+
+    private fun getCongregationGroupsList(groupId: Int) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            getWmrcCongregationsUseCase.invoke(groupId = groupId, userId = userId)
+                .onSuccess { wmrcGroupsList ->
+                    val selectedGroup =
+                        wmrcGroupsList.find { it.type == it.groupLinking?.groupContactWmrc?.type }
+
+                    otherInfoViewModel.otherInfo =
+                        otherInfoViewModel.otherInfo.copy(wmrcGroup = selectedGroup)
+                    otherInfoViewModel.setWmrcGroupsState(DataState.Success, wmrcGroupsList)
+                    _uiEvent.emit(DefaultUiEvent.Success)
+                }.onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
+                }
+        }
+    }
+
+    private fun getCongregationGroupsList() {
+        otherInfoViewModel.setCongregationGroupsState(DataState.Loading, emptyList())
+        viewModelScope.launch {
+            getGroupFilterUseCase.invoke(
+                GroupFilterRequest(activeYN = "Y", "false", "CONGREGATION")
+            ).onSuccess {
+                otherInfoViewModel.tempDivisionList.addAll(it)
+                otherInfoViewModel.setCongregationGroupsState(DataState.Success, it)
+                getTempDivisionAccess()
+            }.onFailure {
+                otherInfoViewModel.setCongregationGroupsState(
+                    DataState.Error(it.message ?: ""),
+                    emptyList()
+                )
+            }
+        }
+    }
+
+    private fun getTempDivisionAccess() {
+        viewModelScope.launch {
+            getTempDivisionUseCase.invoke(userId = userId)
+                .onSuccess { data ->
+                    val groupIdsInTempAccess = data.mapNotNull { it.groupId }.toSet()
+                    val selectedTempAccessGroups =
+                        otherInfoViewModel.tempDivisionList.filter { it.groupId != null && it.groupId in groupIdsInTempAccess }
+                    otherInfoViewModel.otherInfo =
+                        otherInfoViewModel.otherInfo.copy(temporaryDivisionAccess = selectedTempAccessGroups)
+                    otherInfoViewModel.updateTempDivisionList()
+                }
+                .onFailure {
+                }
+        }
+    }
+
+    fun deleteUser() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            deleteUserUseCase.invoke(userId = userId)
+                .onSuccess { result ->
+                    _uiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
+                }
+                .onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
+                }
+        }
+    }
+
+    fun updateUser() {
+        if (!validateForm()) {
+            return
+        }
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            updateUserUseCase.invoke(
+                userId = userToUpdate.userId ?: 0,
+                body = UpdateUserRequest(
+                    activeYn = userToUpdate.activeYn,
+                    address = personalInfoViewModel.userInfo.address,
+                    wmrcGroup = otherInfoViewModel.otherInfo.wmrcGroup?.type,
+                    billableYn = if (otherInfoViewModel.otherInfo.autoDeviceBilling) "1" else "0",
+                    cell = formatPhoneNumber(personalInfoViewModel.userInfo.secondaryPhone),
+                    city = personalInfoViewModel.userInfo.city,
+                    company = personalInfoViewModel.userInfo.companyName,
+                    congregation = otherInfoViewModel.otherInfo.congregationGroup?.groupId ?: 0,
+                    deviceBillType = userToUpdate.deviceBillType,
+                    divisionAccess = otherInfoViewModel.otherInfo.temporaryDivisionAccess.mapNotNull { it.groupId },
+                    email = personalInfoViewModel.userInfo.email,
+                    name = personalInfoViewModel.userInfo.fullName,
+                    note = otherInfoViewModel.otherInfo.note,
+                    phone = formatPhoneNumber(personalInfoViewModel.userInfo.primaryPhone),
+                    roleName = loginInfoViewModel.loginInfo.userType?.name,
+                    role = loginInfoViewModel.loginInfo.userType,
+                    roleId = loginInfoViewModel.loginInfo.userType?.id,
+                    state = personalInfoViewModel.userInfo.state?.abbreviation,
+                    wmrcType = otherInfoViewModel.otherInfo.wmrcGroup?.type,
+                    userId = userToUpdate.userId,
+                    username = loginInfoViewModel.loginInfo.userName,
+                    zip = personalInfoViewModel.userInfo.zipCode,
+                )
+            ).onSuccess {
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("User added successfully"))
+            }.onFailure {
+
+                _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
+            }
+        }
+    }
+
+    fun validateForm(): Boolean {
+        loginInfoViewModel.validateForm.value = true
+        personalInfoViewModel.validateForm.value = true
+        otherInfoViewModel.validateForm.value = true
+
+        return (personalInfoViewModel.userInfo.validateMe() != null
+                && loginInfoViewModel.loginInfo.validateMeWithoutPassword() != null
+                && otherInfoViewModel.otherInfo.validateMe() != null)
+    }
+
 
 }

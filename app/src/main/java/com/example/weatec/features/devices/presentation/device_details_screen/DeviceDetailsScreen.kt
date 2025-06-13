@@ -72,8 +72,8 @@ fun DeviceDetailsScreen(
 ) {
     val context = LocalContext.current
     var showLoader by remember { mutableStateOf(false) }
-    var showUnAssignDialog = remember { mutableStateOf(false) }
-    var showDeleteDialog = remember { mutableStateOf(false) }
+    val showUnAssignDialog = remember { mutableStateOf(false) }
+    val showDeleteDialog = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->

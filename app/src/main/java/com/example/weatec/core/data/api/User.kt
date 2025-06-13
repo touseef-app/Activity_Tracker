@@ -26,8 +26,53 @@ data class User(
     val role: Role = Role(),
     @SerializedName("pivot")
     val pivot: Pivot = Pivot(),
+
     @SerializedName("contact_link_id")
     val contactLinkId: Int? = null,
+
+    @SerializedName("external_user_id")
+    val externalUserId: String? = null,
+    @SerializedName("city_tx")
+    val city: String? = null,
+    @SerializedName("state_tx")
+    val state: String? = null,
+    @SerializedName("zip_tx")
+    val zipCode: String? = null,
+    @SerializedName("primarycontact_name_tx")
+    val primaryContactName: String? = null,
+    @SerializedName("primarycontact_email_tx")
+    val primaryContactEmail: String? = null,
+    @SerializedName("primarycontact_phone_tx")
+    val primaryContactPhone: String? = null,
+    @SerializedName("primarycontact_cell_tx")
+    val primaryContactCell: String? = null,
+    @SerializedName("creat_dt")
+    val createdAt: String? = null,
+    @SerializedName("mod_dt")
+    val modAt: String? = null,
+    @SerializedName("activ_yn")
+    val activeYn: String? = null,
+    @SerializedName("ref_user_cd")
+    val refUserCd: String? = null,
+    @SerializedName("note_tx")
+    val note: String? = null,
+    @SerializedName("last_login_at")
+    val lastLoginAt: String? = null,
+    @SerializedName("force_change_pass")
+    val forceChangePass: String? = null,
+    @SerializedName("inv_plan_tx")
+    val invPlan: String? = null,
+    @SerializedName("billable_yn")
+    val billableYn: String? = null,
+    @SerializedName("lastbill_dt")
+    val lastBillDate: String? = null,
+    @SerializedName("deacon_approval_dt")
+    val deaconApprovalDate: String? = null,
+    @SerializedName("device_bill_type_tx")
+    val deviceBillType: String? = null,
+    @SerializedName("role_id")
+    val roleId: Int? = null,
+
 )
 
 data class Pivot(

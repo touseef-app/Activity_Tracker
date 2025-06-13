@@ -1,0 +1,26 @@
+package com.example.weatec.features.users.data.api
+
+import com.example.weatec.core.data.api.User
+import com.google.gson.annotations.SerializedName
+
+/**
+ * Created by Touseef Zia on 12/06/2025
+ */
+data class UserDetails(
+    @SerializedName("activ_yn")
+    val activeYn: String?,
+    @SerializedName("primary_congregation")
+    val primaryCongregation: String?,
+    @SerializedName("group_id")
+    val groupId: Int?,
+    @SerializedName("mod_by")
+    val modBy: Int?,
+    @SerializedName("mod_dt")
+    val modAt: String?,
+    @SerializedName("user_id")
+    val userId: Int?,
+    @SerializedName("group")
+    val group: GroupFilterData?,
+    @SerializedName("user")
+    val user: User?,
+)

@@ -20,4 +20,10 @@ data class UserLoginInfo(
         }
         return  this
     }
+    fun validateMeWithoutPassword(): UserLoginInfo?{
+        if ( userName.isEmpty() || userType == null ) {
+            return null
+        }
+        return  this
+    }
 }

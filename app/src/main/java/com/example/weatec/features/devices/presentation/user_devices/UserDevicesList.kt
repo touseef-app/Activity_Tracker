@@ -41,7 +41,8 @@ import kotlinx.coroutines.flow.collectLatest
 fun UserDevicesList(
     viewModel: UserDevicesListViewModel = hiltViewModel(),
     userId: Int,
-    onAddClick: (Int) -> Unit
+    onAddClick: (Int) -> Unit,
+    onEditDeviceClick: (Int) -> Unit = {},
 ) {
 
     val context = LocalContext.current
@@ -92,20 +93,24 @@ fun UserDevicesList(
                 item {}
 
                 items(viewModel.devices.value) { item ->
-                    DeviceInfoCard(
-                        device = item,
-                        rightView = {
-                            Image(
-                                painterResource(R.drawable.ic_trash),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                                modifier = Modifier
-                                    .clickable(onClick = {
-                                        deviceToDelete.value = item
-                                        showDeleteDeviceDialog.value = true
-                                    }),
-                            )
-                        })
+                    Box(Modifier.clickable {
+                        onEditDeviceClick(item.deviceId ?: -1)
+                    }) {
+                        DeviceInfoCard(
+                            device = item,
+                            rightView = {
+                                Image(
+                                    painterResource(R.drawable.ic_trash),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                    modifier = Modifier
+                                        .clickable(onClick = {
+                                            deviceToDelete.value = item
+                                            showDeleteDeviceDialog.value = true
+                                        }),
+                                )
+                            })
+                    }
                 }
 
                 item {}
@@ -149,6 +154,6 @@ fun UserDevicesList(
 @Composable
 private fun GreetingPreview() {
     WeatecTheme {
-        UserDevicesList(userId = 3) {}
+        UserDevicesList(userId = 3, onAddClick = {}) {}
     }
 }

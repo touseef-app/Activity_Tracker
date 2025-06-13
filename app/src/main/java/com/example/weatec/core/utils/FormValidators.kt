@@ -105,6 +105,16 @@ class NotEmptyValidator(private val fieldName: String) : Validator<String> {
     }
 }
 
+class MinimumCharacterValidator(private val characterCount: Int, private val errorMessage: String) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.length >= characterCount) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, errorMessage)
+        }
+    }
+}
+
 class ConfirmPasswordValidator(private val passWord: String, ) : Validator<String> {
     override fun validate(value: String): ValidationResult {
         return if (value.isNotBlank() && value == passWord) {

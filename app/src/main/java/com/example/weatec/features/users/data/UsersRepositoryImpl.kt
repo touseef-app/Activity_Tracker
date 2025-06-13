@@ -20,6 +20,11 @@ import com.example.weatec.features.users.data.api.UserContactData
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.users.data.api.WmrcGroupData
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.features.users.data.api.LoginHistoryRequest
+import com.example.weatec.features.users.data.api.LoginHistoryResponse
+import com.example.weatec.features.users.data.api.TempDivisionAccessResponse
+import com.example.weatec.features.users.data.api.UpdateUserRequest
+import com.example.weatec.features.users.data.api.UserDetails
 import com.example.weatec.features.users.domain.repository.UsersRepository
 
 class UsersRepositoryImpl(
@@ -154,6 +159,54 @@ class UsersRepositoryImpl(
                     )
                 )
             },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun getLoginHistory(
+        pagination: String,
+        userId: String
+    ): Result<List<LoginHistoryResponse>> {
+        return getResult(
+            apiCall = { usersService.getLoginHistory(LoginHistoryRequest(pagination,userId))},
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getTempDivision(userId: Int): Result<List<TempDivisionAccessResponse>> {
+        return getResult(
+            apiCall = { usersService.getTempDivision(userId = userId)},
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getUserDetail(userId: Int, primaryCongregation: String): Result<List<UserDetails>> {
+        return getResult(
+            apiCall = { usersService.getUserDetail(userId = userId, primaryCongregation = primaryCongregation) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getCongregationType(
+        groupId: Int,
+        userId: Int
+    ): Result<List<WmrcGroupData>> {
+        return getResult(
+            apiCall = { usersService.getCongregationType(groupId = groupId, userId = userId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateUser(userId: Int, body: UpdateUserRequest): Result<String> {
+        return getResult(
+            apiCall = { usersService.updateUser(userId = userId, body = body) },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun deleteUser(userId: Int): Result<String> {
+        return getResult(
+            apiCall = { usersService.deleteUser(userId = userId) },
             mapper = { it.message }
         )
     }

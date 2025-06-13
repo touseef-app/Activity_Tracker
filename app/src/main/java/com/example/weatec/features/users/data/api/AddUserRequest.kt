@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.data.api
 
+import com.example.weatec.core.data.api.Role
 import com.example.weatec.features.contacts.data.Contact
 import com.google.gson.annotations.SerializedName
 
@@ -41,6 +42,8 @@ data class AddUserRequest(
     val phone: String,
     @SerializedName("role_id")
     val roleId: Int,
+    @SerializedName("role")
+    val role: Role? = null,
     @SerializedName("state_tx")
     val state: String,
     @SerializedName("type")

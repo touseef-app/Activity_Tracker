@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.component
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class OtherInformationViewModel @Inject constructor(
+    val isUpdatingUser: Boolean,
     private val getGroupFilterUseCase: GetGroupFilterUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
 ) : ViewModel() {
@@ -29,7 +31,10 @@ class OtherInformationViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             delay(100)
-            getCongregationGroupsList()
+            if (!isUpdatingUser){
+                Log.d("MainClass", "not updating the user")
+                getCongregationGroupsList()
+            }
         }
     }
 
@@ -60,7 +65,7 @@ class OtherInformationViewModel @Inject constructor(
             }
         }
     }
-    private fun setCongregationGroupsState(state: DataState, data: List<GroupFilterData>) {
+    fun setCongregationGroupsState(state: DataState, data: List<GroupFilterData>) {
         _otherInfoState.update {
             it.copy(congregationGroupsState = state, congregationGroupsList = data)
         }
@@ -81,7 +86,7 @@ class OtherInformationViewModel @Inject constructor(
             }
         }
     }
-    private fun setWmrcGroupsState(state: DataState, data: List<WmrcGroupData>) {
+    fun setWmrcGroupsState(state: DataState, data: List<WmrcGroupData>) {
         _otherInfoState.update {
             it.copy(wmrcGroupState = state, wmrcGroupsList = data)
         }

@@ -17,13 +17,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class LoginInformationViewModel @Inject constructor(
+    private val isUpdatingUser: Boolean = false,
     private val getRolesUseCase: GetRolesUseCase,
 ) : ViewModel() {
 
     init {
         viewModelScope.launch {
             delay(100)
-            getRolesList()
+            if (!isUpdatingUser){
+                getRolesList()
+            }
         }
     }
     val validateForm = mutableStateOf(false)
@@ -44,7 +47,7 @@ class LoginInformationViewModel @Inject constructor(
             }
         }
     }
-    private fun setRolesState(state: DataState, data: List<Role>) {
+    fun setRolesState(state: DataState, data: List<Role>) {
         _userTypesListState.update {
             it.copy(dataState = state, userTypesList = data)
         }

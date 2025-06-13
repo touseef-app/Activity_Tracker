@@ -77,6 +77,39 @@ interface UsersService {
         @Body request: RemoveContactRequest,
     ): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.GET_LOGIN_HISTORY)
+    suspend fun getLoginHistory(
+        @Body request: LoginHistoryRequest,
+    ): Response<ApiResponse<List<LoginHistoryResponse>>>
+
+    @GET(EndPoint.GET_TEMP_DIVISION)
+    suspend fun getTempDivision(
+        @Path("user_id") userId: Int
+    ): Response<ApiResponse<List<TempDivisionAccessResponse>>>
+
+    @GET(EndPoint.GET_USER_DETAIL)
+    suspend fun getUserDetail(
+        @Path("user_id") userId: Int,
+        @Query("primary_congregation") primaryCongregation: String
+    ): Response<ApiResponse<List<UserDetails>>>
+
+    @GET(EndPoint.GET_CONGREGATION_TYPE)
+    suspend fun getCongregationType(
+        @Path("group_id") groupId: Int,
+        @Query("user_id") userId: Int
+    ): Response<ApiResponse<List<WmrcGroupData>>>
+
+    @POST(EndPoint.UPDATE_USER)
+    suspend fun updateUser(
+        @Path("user_id") userId: Int,
+        @Body body: UpdateUserRequest
+    ): Response<ApiResponse<NoData>>
+
+    @POST(EndPoint.DELETE_USER)
+    suspend fun deleteUser(
+        @Path("user_id") userId: Int,
+    ): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"
@@ -90,5 +123,11 @@ interface UsersService {
         const val GET_USER_CONTACTS = "users/get_user_contacts"
         const val ADD_USER_CONTACT = "users/add_contact"
         const val REMOVE_USER_CONTACT = "users/remove_contact"
+        const val GET_LOGIN_HISTORY = "history/filter"
+        const val GET_TEMP_DIVISION = "users/get_temp_division/{user_id}"
+        const val GET_USER_DETAIL = "users/get_groups/{user_id}"
+        const val GET_CONGREGATION_TYPE = "groups/get_congregation_type/{group_id}"
+        const val UPDATE_USER = "users/{user_id}"
+        const val DELETE_USER = "users/delete/{user_id}"
     }
 }

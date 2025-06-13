@@ -16,6 +16,7 @@ import com.example.weatec.features.contacts.navigation.NewContact
 import com.example.weatec.features.contacts.presentation.assign_contact_screen.AssignContactScreen
 import com.example.weatec.features.contacts.presentation.new_contact_screen.NewContactScreen
 import com.example.weatec.features.devices.navigation.AddDeviceToUser
+import com.example.weatec.features.devices.navigation.DeviceDetails
 import com.example.weatec.features.devices.presentation.add_device_to_user.AddDeviceToUserScreen
 import com.example.weatec.features.users.presentation.add_user_screen.AddUserScreen
 import com.example.weatec.features.users.presentation.edit_user_screen.EditUserScreen
@@ -152,6 +153,9 @@ fun NavGraphBuilder.usersNavGraph(
                 },
                 onAddDeviceToUserClick = { userId ->
                     navController.navigate(AddDeviceToUser(userId = userId))
+                },
+                onEditDeviceClick = { userId ->
+                    navController.navigate(DeviceDetails(id = userId))
                 },
                 onAssignContactClick = { label ->
                     navController.navigate(

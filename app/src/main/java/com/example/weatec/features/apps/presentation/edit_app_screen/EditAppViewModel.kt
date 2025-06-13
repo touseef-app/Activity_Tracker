@@ -1,6 +1,8 @@
 package com.example.weatec.features.apps.presentation.edit_app_screen
 
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +15,7 @@ import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.CategoryLevel
+import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.domain.usecase.GetAppDetailsUseCase
 import com.example.weatec.features.apps.navigation.EditApp
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,15 +43,32 @@ class EditAppViewModel @Inject constructor(
     var selectedAppGroup = mutableStateOf<AppGroup?>(null)
 
     var otherDevicesState = mutableStateOf<DeviceState?>(DeviceState())
-    var otherMDMState = mutableStateOf<DeviceState?>(DeviceState(selectedCategory = DeviceCategoryState.Private))
+    var otherMDMState =
+        mutableStateOf<DeviceState?>(DeviceState(selectedCategory = DeviceCategoryState.Private))
     var phonesState = mutableStateOf<DeviceState?>(DeviceState())
-    var phonesMDMState = mutableStateOf<DeviceState?>(DeviceState(selectedCategory = DeviceCategoryState.Private))
+    var phonesMDMState =
+        mutableStateOf<DeviceState?>(DeviceState(selectedCategory = DeviceCategoryState.Private))
 
     var enableOtherMDMTraffic = mutableStateOf(true)
     var enablePhonesTraffic = mutableStateOf(false)
     var enablePhonesMDMTraffic = mutableStateOf(false)
 
     var reviewerNotes = mutableStateOf("")
+
+    var selectedInstallerSources = mutableStateListOf<InstallerSource>()
+
+    val tempInstallerSourcesList: SnapshotStateList<InstallerSource> = mutableStateListOf()
+
+    var selectedSameCategoryApps = mutableStateListOf<App>()
+
+    fun updateTempInstallerSourcesList() {
+        tempInstallerSourcesList.clear()
+        tempInstallerSourcesList.addAll(_dataState.value.installerSourcesList.filterNot {
+            selectedInstallerSources.contains(
+                it
+            )
+        })
+    }
 
     init {
         val details: EditApp
@@ -179,7 +199,32 @@ data class DataState(
     val guidelinesCategoriesList: List<AppGuidelineCategory> = emptyList(),
 
     val categoryLevelsState: DataState = DataState.Loading,
-    val categoryLevelsList: List<CategoryLevel> = emptyList()
+    val categoryLevelsList: List<CategoryLevel> = emptyList(),
+
+    val installerSourcesListState: DataState = DataState.Loading,
+    val installerSourcesList: List<InstallerSource> = emptyList(),
+
+    val sameCategoryAppsListState: DataState = DataState.Loading,
+    val sameCategoryAppsList: List<App> = listOf(
+        App(
+            id = 0,
+            appName = "System UI",
+            appPackageName = "com.abc",
+            appPlatform = "google"
+        ),
+        App(
+            id = 1,
+            appName = "System UI",
+            appPackageName = "com.abc",
+            appPlatform = "google"
+        ),
+        App(
+            id = 2,
+            appName = "System UI",
+            appPackageName = "com.abc",
+            appPlatform = "google"
+        )
+    )//emptyList()
 
 )
 

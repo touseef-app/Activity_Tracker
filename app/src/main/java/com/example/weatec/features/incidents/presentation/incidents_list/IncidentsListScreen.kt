@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.drawer.presentation.DrawerController
@@ -72,6 +73,15 @@ fun IncidentsListScreen(
 
     LaunchedEffect(filtersState) {
         if (!filtersState.statusesList.isEmpty() && viewModel.selectedFilters.value == null) {
+            viewModel.presetFilters(filtersState.statusesList)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (viewModel.filterForStatus != null
+            && !filtersState.statusesList.isEmpty()
+            && viewModel.selectedFilters.value?.status?.refStatusCd != viewModel.filterForStatus
+        ) {
             viewModel.presetFilters(filtersState.statusesList)
         }
     }

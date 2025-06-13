@@ -35,6 +35,7 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlin.text.ifEmpty
 
@@ -48,6 +49,8 @@ fun AddAppGroupDialog(
     val paddingBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     var name = remember { mutableStateOf("") }
+
+    var vaidateForm = remember { mutableStateOf(false) }
 
     Dialog(
         properties = DialogProperties(
@@ -105,12 +108,16 @@ fun AddAppGroupDialog(
                     name.value,
                     { name.value = it },
                     label = stringResource(R.string.app_group_name) + ":",
+                    validator = NotEmptyValidator("Name"),
+                    isFormSubmit = vaidateForm.value
                 )
 
                 AppFilledButton(text = "Create New App Group", modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                    vaidateForm.value = true
                     if (!name.value.isEmpty()) {
                         onCreate(name.value)
                     }
+//                    vaidateForm.value = false
                 }
             }
         }

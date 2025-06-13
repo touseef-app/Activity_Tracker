@@ -29,6 +29,8 @@ class IncidentsListViewModel @Inject constructor(
 
     var showLoader = mutableStateOf(true)
 
+    var filterForStatus: String? = null // used when viewing incident from dashboard
+
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
@@ -65,7 +67,10 @@ class IncidentsListViewModel @Inject constructor(
     }
 
     fun presetFilters(statuses: List<IncidentStatus>?) {
-        val st = statuses?.firstOrNull { it.refStatusCd?.contains("WMRC") == true }
+        val str = filterForStatus ?: "WMRC"
+        val st = statuses?.firstOrNull {
+            it.refStatusCd?.lowercase()?.contains(str.lowercase()) == true
+        }
         updateFilters(IncidentListFilters(status = st))
     }
 

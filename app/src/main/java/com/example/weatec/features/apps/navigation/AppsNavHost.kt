@@ -36,7 +36,7 @@ fun NavGraphBuilder.appsNavGraph(
             AppsListScreen(viewModel = viewModel, onFilterClick = {
                 navController.navigate(AppsFilter)
             }, onAddClick = {
-                navController.navigate(NewContact)
+//                navController.navigate(NewContact)
             }, onAppGroupsClick = {
                 navController.navigate(AppGroups)
             }, onAppClick = {

@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object IncidentsGraph
 
-@Serializable object IncidentsList
+@Serializable data class IncidentsList(val filterStatus: String? = null)
 
 @Serializable object IncidentsFilter
 

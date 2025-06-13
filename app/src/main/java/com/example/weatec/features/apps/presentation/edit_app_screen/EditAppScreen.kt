@@ -1,5 +1,10 @@
 package com.example.weatec.features.apps.presentation.edit_app_screen
 
+import android.R.attr.checked
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +16,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,9 +26,11 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -37,26 +45,28 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.weatec.R
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.AppRadioButton
-import com.example.weatec.core.presentation.AppTextField
+import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.AppConstants
-import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppsRepositoryImpl
 import com.example.weatec.features.apps.data.CategoryLevel
+import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.data.api.AppsServiceStub
 import com.example.weatec.features.apps.domain.usecase.GetAppDetailsUseCase
 import com.example.weatec.features.apps.navigation.EditApp
+import com.example.weatec.features.apps.presentation.add_app_group_dialog.AddAppGroupDialog
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -67,6 +77,8 @@ fun EditAppScreen(
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
+    var showAddDialog = remember { mutableStateOf(false) }
+    val showDeleteDialog = remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxHeight(),
@@ -101,7 +113,9 @@ fun EditAppScreen(
             }
 
             item {
-                AppInfoCard(viewModel.appInfo.value, viewModel)
+                AppInfoCard(viewModel.appInfo.value, viewModel, onAddClick = {
+                    showAddDialog.value = true
+                })
             }
 
             item {
@@ -117,7 +131,42 @@ fun EditAppScreen(
             }
 
             item {
+                SameCategoryApps(viewModel)
+            }
+
+            item {
+                InstallerSourceForApp(viewModel)
+            }
+
+            item {
                 ReviewerNotes(viewModel)
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                ) {
+                    AppOutlinedFilledButton(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(R.string.delete),
+                        textStyle = MaterialTheme.typography.headlineLarge.merge(
+                            color = MaterialTheme.colorScheme.error
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.error,
+                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                            containerColor = Color.Transparent,
+                        )
+                    ) { showDeleteDialog.value = true }
+                    AppFilledButton(
+                        modifier = Modifier.weight(1f), text = stringResource(R.string.save)
+                    ) {
+                    }
+                }
             }
 
             item {
@@ -126,10 +175,37 @@ fun EditAppScreen(
         }
     }
 
+    AnimatedVisibility(
+        visible = showAddDialog.value, enter = fadeIn(), exit = fadeOut()
+    ) {
+        AddAppGroupDialog(onBackClick = {
+            showAddDialog.value = false
+        }, onCreate = {
+            showAddDialog.value = false
+        })
+    }
+
+    if (showDeleteDialog.value) {
+        CustomAlertDialog(
+            title = "Are you sure?",
+            message = "You won't be able to revert this!",
+            actionTitle = "Delete",
+            cancelTitle = "Cancel",
+            actionColor = MaterialTheme.colorScheme.error,
+            onAction = {
+                showDeleteDialog.value = false
+//                viewModel.deleteDevice()
+            },
+            onCancel = {
+                showDeleteDialog.value = false
+            }
+        )
+    }
+
 }
 
 @Composable
-private fun AppInfoCard(info: App, viewModel: EditAppViewModel) {
+private fun AppInfoCard(info: App, viewModel: EditAppViewModel, onAddClick: () -> Unit) {
 
     val dataState by viewModel.dataState.collectAsState()
 
@@ -191,7 +267,7 @@ private fun AppInfoCard(info: App, viewModel: EditAppViewModel) {
                     modifier = Modifier.weight(1f)
                 )
                 FormTextField(
-                    info.appPlatform ?: "",
+                    info.appPackageName ?: "",
                     { },
                     label = stringResource(R.string.app_id_playstore_listing) + ":",
                     isEnabled = false,
@@ -217,7 +293,7 @@ private fun AppInfoCard(info: App, viewModel: EditAppViewModel) {
                 AppFilledButton(
                     text = stringResource(R.string.add_group_name),
                 ) {
-
+                    onAddClick()
                 }
             }
         }
@@ -302,9 +378,8 @@ private fun UsageCountInfoCard(info: App) {
 
 @Composable
 private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
-    val dataState by viewModel.dataState.collectAsState()
 
-    val info = viewModel.appInfo.value
+    val dataState by viewModel.dataState.collectAsState()
 
     CustomElevatedCard(
 
@@ -313,13 +388,11 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
-//            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-//                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
             ) {
                 if (viewModel.otherDevicesState.value != null) {
                     DeviceCategorizationInfo(
@@ -337,7 +410,6 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                 }
                 VerticalDivider(
                     modifier = Modifier
-                        .fillMaxHeight()
                         .padding(horizontal = dimensionResource(R.dimen.padding_between_form_components)),
                     color = MaterialTheme.colorScheme.primary,
                     thickness = 0.5.dp
@@ -355,7 +427,7 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                         },
                         enabled = viewModel.enablePhonesTraffic.value,
                         checked = viewModel.enablePhonesTraffic.value,
-                        checkboxLabel = "Enable Phones Traffic",
+                        checkboxLabel = "Phones Traffic",
                         onCheckedChange = {
                             viewModel.enableDisablePhonesTraffic(it)
                         }
@@ -372,7 +444,6 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-//                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
             ) {
                 if (viewModel.otherMDMState.value != null) {
                     DeviceCategorizationInfo(
@@ -390,7 +461,6 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                 }
                 VerticalDivider(
                     modifier = Modifier
-                        .fillMaxHeight()
                         .padding(horizontal = 10.dp),
                     color = MaterialTheme.colorScheme.primary,
                     thickness = 0.5.dp
@@ -408,7 +478,7 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                         },
                         enabled = viewModel.enablePhonesMDMTraffic.value,
                         checked = viewModel.enablePhonesMDMTraffic.value,
-                        checkboxLabel = "Enable Phones MDM Traffic",
+                        checkboxLabel = "Phones MDM Traffic",
                         onCheckedChange = {
                             viewModel.enableDisablePhonesMDMTraffic(it)
                         }
@@ -458,7 +528,8 @@ private fun DeviceCategorizationInfo(
                     onCheckedChange = onCheckedChange,
                     label = checkboxLabel,
                     labelStyle = TextStyle(
-                        fontSize = 8.sp
+                        fontSize = 8.sp,
+                        color = MaterialTheme.colorScheme.onSurface
                     ),
                     size = 15.dp,
                 )
@@ -585,17 +656,152 @@ private fun ReviewerNotes(viewModel: EditAppViewModel) {
                 )
 
             }
-
-            AppTextField(
+            FormTextField(
                 viewModel.reviewerNotes.value,
                 { viewModel.reviewerNotes.value = it },
                 height = 140.dp,
                 multiLine = true,
-//                borderColor = tintColor,
-                textStyle = TextStyle(
-                    fontSize = 12.sp, //color = tintColor
-                ),
             )
+        }
+    }
+}
+
+@Composable
+private fun InstallerSourceForApp(viewModel: EditAppViewModel) {
+    val dataState by viewModel.dataState.collectAsState()
+    CustomElevatedCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Enable/Disable Installer Source For App", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+
+            }
+
+            MultiSelectDropDown<InstallerSource>(
+                minHeight = 40.dp,
+                options = dataState.installerSourcesList,
+                selectedOptions = viewModel.selectedInstallerSources,
+                onOptionSelected = { selectedItem ->
+                    viewModel.selectedInstallerSources.add(selectedItem)
+                    viewModel.updateTempInstallerSourcesList()
+                },
+                onOptionRemoved = { removedItem ->
+                    viewModel.selectedInstallerSources.remove(removedItem)
+                    viewModel.updateTempInstallerSourcesList()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                getLabel = { it.packageName ?: "" },
+//                isLoading = showCongregationGroupsLoading.value,
+                validator = null,
+            )
+
+        }
+    }
+}
+
+@Composable
+private fun SameCategoryApps(viewModel: EditAppViewModel) {
+    val dataState by viewModel.dataState.collectAsState()
+    CustomElevatedCard(
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "App Group List", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+
+            }
+            dataState.sameCategoryAppsList.forEach { app ->
+                SameCategoryAppInfo(
+                    app,
+                    viewModel.selectedSameCategoryApps.contains(app),
+                    {
+                        if (viewModel.selectedSameCategoryApps.contains(app)) {
+                            viewModel.selectedSameCategoryApps.remove(app)
+                        } else {
+                            viewModel.selectedSameCategoryApps.add(app)
+                        }
+                    }
+                )
+            }
+
+        }
+    }
+}
+
+@Composable
+private fun SameCategoryAppInfo(app: App, checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AppCheckbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            labelStyle = TextStyle(
+                fontSize = 8.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            ),
+            size = 15.dp,
+        )
+        CustomElevatedCard {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_cards_content)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.app_name_field_title),
+                    text = app.appName ?: "N/A",
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                ) {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.app_platform),
+                        text = app.appPlatform ?: "N/A",
+                    )
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.app_package_name),
+                        text = app.appPackageName ?: "N/A",
+                    )
+                }
+            }
         }
     }
 }

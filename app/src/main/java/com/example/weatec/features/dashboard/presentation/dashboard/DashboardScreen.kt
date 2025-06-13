@@ -75,7 +75,8 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
     onSearchUserClick: (String) -> Unit,
     onOpenIncidentsClick: () -> Unit,
-    onViewCommentsClick: () -> Unit
+    onViewCommentsClick: () -> Unit,
+    onOpenLocalIncidents: (String) -> Unit,
 ) {
 
     val dashboardState by viewModel.dashboardState.collectAsState()
@@ -136,7 +137,7 @@ fun DashboardScreen(
             item {}
 
             item {
-                IncidentOptions(state = dashboardState)
+                IncidentOptions(state = dashboardState, onOpenLocalIncidents)
             }
             item {
                 UnreviewedIncidentReport(viewModel, state = dashboardState)
@@ -326,7 +327,7 @@ private fun SearchUserView(viewModel: DashboardViewModel, onSearchUserClick: (St
 }
 
 @Composable
-private fun IncidentOptions(state: DashboardState) {
+private fun IncidentOptions(state: DashboardState, onOpenIncidents: (String) -> Unit) {
 
     CustomElevatedCard {
         Row(
@@ -341,7 +342,7 @@ private fun IncidentOptions(state: DashboardState) {
                 icon = R.drawable.dash_wmrc,
                 badge = state.statusWiseIncidents?.waitingForWMRCCount ?: 0
             ) {
-
+                onOpenIncidents("WaitingForWMRC")
             }
             SelectableButton(
                 modifier = Modifier,//.weight(1f),
@@ -349,7 +350,7 @@ private fun IncidentOptions(state: DashboardState) {
                 icon = R.drawable.dash_deacon,
                 badge = state.statusWiseIncidents?.waitingForDeaconCount ?: 0
             ) {
-
+                onOpenIncidents("WaitingForDeacon")
             }
             SelectableButton(
                 modifier = Modifier,//.weight(1f),
@@ -357,7 +358,7 @@ private fun IncidentOptions(state: DashboardState) {
                 icon = R.drawable.dash_admin,
                 badge = state.statusWiseIncidents?.waitingForAdminCount ?: 0
             ) {
-
+                onOpenIncidents("WaitingForAdmin")
             }
             SelectableButton(
                 modifier = Modifier,//.weight(1f),
@@ -365,7 +366,7 @@ private fun IncidentOptions(state: DashboardState) {
                 icon = R.drawable.dash_flags,
                 badge = state.statusWiseIncidents?.openCount ?: 0
             ) {
-
+                onOpenIncidents("OPEN")
             }
             SelectableButton(
                 modifier = Modifier,//.weight(1f),
@@ -373,7 +374,7 @@ private fun IncidentOptions(state: DashboardState) {
                 icon = R.drawable.dash_comments,
                 badge = state.statusWiseIncidents?.awaitingUserCommentCount ?: 0
             ) {
-
+                onOpenIncidents("AwaitingUserComment")
             }
         }
     }
@@ -494,7 +495,8 @@ private fun GreetingPreview() {
             DashboardScreen(
                 onSearchUserClick = {},
                 onOpenIncidentsClick = {},
-                onViewCommentsClick = {})
+                onViewCommentsClick = {},
+                onOpenLocalIncidents = {})
         }
     }
 }

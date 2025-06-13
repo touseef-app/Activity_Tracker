@@ -1,0 +1,12 @@
+package com.example.weatec.features.apps.data
+
+import com.google.gson.annotations.SerializedName
+
+data class InstallerSource(
+    @SerializedName("installer_source_id")
+    val id: Int? = 0,
+    @SerializedName("installer_package_name")
+    val packageName: String? = null,
+    @SerializedName("record_creat_dt")
+    val createdDate: String? = null,
+)

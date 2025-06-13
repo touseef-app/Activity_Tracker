@@ -73,9 +73,10 @@ class AppsServiceStub : AppsService {
                             otherDevice = AppDeviceCategory(
                                 appTypeName = "Private",
                                 categoryLevel = "Green",
-                                manualScoreNr = "12"
+                                manualScoreNr = "12",
+                                categoryName = "Test"
                             ),
-                            phone = AppDeviceCategory(appTypeName = "Private"),
+                            phone = AppDeviceCategory(appTypeName = "Private", categoryName = "Test"),
 //                            mdmDevice = AppDeviceCategory(appTypeName = "Private"),
 //                            otherMdmDevice = AppDeviceCategory(appTypeName = "Private"),
                             sameScoring = true,

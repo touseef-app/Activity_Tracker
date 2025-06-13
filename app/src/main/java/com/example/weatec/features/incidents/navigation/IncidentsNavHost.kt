@@ -1,6 +1,6 @@
 package com.example.weatec.features.incidents.navigation
 
-import android.util.Log
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.IncidentCommentsScreen
 import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
@@ -18,20 +19,20 @@ import com.example.weatec.features.incidents.presentation.incident_list_filters.
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.example.weatec.navigation.TabsNav
-import java.time.temporal.TemporalAdjusters.next
 
 fun NavGraphBuilder.incidentsTabNavGraph(
     rootController: NavHostController, navController: NavHostController
 ) {
 
-    navigation<IncidentsGraph>(startDestination = IncidentsList) {
+    navigation<IncidentsGraph>(startDestination = IncidentsList()) {
 
         composable<IncidentsList> { backStackEntry ->
-
+            val args = backStackEntry.toRoute<IncidentsList>()
             val parentEntry = remember(backStackEntry) {
                 rootController.getBackStackEntry(TabsNav)
             }
             val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
+            viewModel.filterForStatus = args.filterStatus
             val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
 
             IncidentsListScreen(viewModel, filterViewModel, onFilterClick = {
@@ -57,10 +58,12 @@ fun NavGraphBuilder.incidentsTabNavGraph(
                 filterViewModel,
                 viewModel.selectedFilters.value ?: IncidentListFilters(),
                 onActionClick = { filters ->
+                    viewModel.filterForStatus = null
                     viewModel.updateFilters(filters)
                     navController.popBackStack()
                 },
                 onResetFiltersClick = {
+                    viewModel.filterForStatus = null
                     viewModel.presetFilters(filterViewModel.filtersState.value.statusesList)
                     navController.popBackStack()
                 },
@@ -120,8 +123,7 @@ fun NavGraphBuilder.incidentsNavGraph(
             }, onIncidentClick = { obj ->
                 navController.navigate(
                     IncidentDetails(
-                        id = obj.incidentId ?: 0,
-                        userId = args.userId
+                        id = obj.incidentId ?: 0, userId = args.userId
                     )
                 )
             })

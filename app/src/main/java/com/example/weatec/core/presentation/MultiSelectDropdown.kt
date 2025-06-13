@@ -153,16 +153,20 @@ fun <T> MultiSelectDropDown(
                         }
                     }
                 }
-
-                    Icon(
-                        icon,
-                        contentDescription = "selection",
-                        tint = borderColor,
-                        modifier = Modifier
-                            .size(size)
+                    Row(
+                        modifier = Modifier.padding(4.dp)
+                    ) {
+                        Icon(
+                            icon,
+                            contentDescription = "selection",
+                            tint = borderColor,
+                            modifier = Modifier
+                                .size(size)
                             /*.clickable {
                                 expanded = !expanded
-                            }*/)
+                            }*/
+                        )
+                    }
             }
 
                 ExposedDropdownMenu(

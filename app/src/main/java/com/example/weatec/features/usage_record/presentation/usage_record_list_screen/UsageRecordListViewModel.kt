@@ -44,8 +44,7 @@ class UsageRecordListViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            currentPage += 1
-            getRecords()
+            getRecords(currentPage + 1)
         }
     }
 
@@ -56,10 +55,10 @@ class UsageRecordListViewModel @Inject constructor(
     private fun resetList() {
         currentPage = 1
         totalPages = 1
-        getRecords()
+        getRecords(currentPage)
     }
 
-    fun getRecords() {
+    fun getRecords(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getFilteredEventsUseCase.invoke(
@@ -74,7 +73,7 @@ class UsageRecordListViewModel @Inject constructor(
                     appName = if (_selectedFilters.value?.appName != null) "like:" + _selectedFilters.value?.appName else null,
                     date = "<=::${_selectedFilters.value?.endDate}||>=::${_selectedFilters.value?.startDate}",
                     select = "device_internal_id,event_id,url_tx,title_tx,app_title_tx,extra,type_cd,score_nr,users.name_tx as user_name_tx,events.creat_dt",
-                    currentPage = currentPage
+                    currentPage = page
                 )
             ).onSuccess { result ->
                 _records.value = _records.value + (result.data ?: emptyList())

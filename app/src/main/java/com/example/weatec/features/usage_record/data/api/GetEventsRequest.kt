@@ -1,5 +1,6 @@
 package com.example.weatec.features.usage_record.data.api
 
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.google.gson.annotations.SerializedName
 
 
@@ -29,7 +30,7 @@ data class GetEventsRequest(
     @SerializedName("events,event_dt")
     var date: String? = null,
     @SerializedName("per_page")
-    val perPage: Int = 100,
+    val perPage: Int = PER_PAGE,
     @SerializedName("page")
     val currentPage: Int = 1,
     val select: String? = null,

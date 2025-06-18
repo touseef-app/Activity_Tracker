@@ -29,6 +29,7 @@ import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.data.App
+import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -44,13 +45,16 @@ fun AppInfoCard(app: App, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .padding(
                     vertical = 2.dp,
-                    horizontal =  dimensionResource(R.dimen.padding_cards_content)
+                    horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
             Row(
-                modifier = Modifier.drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider),
+                modifier = Modifier.drawBorder(
+                    SideBorder.BOTTOM,
+                    LocalColors.current.horizontalDivider
+                ),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -91,120 +95,72 @@ fun AppInfoCard(app: App, onClick: () -> Unit) {
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    "Other Device",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-            }
-
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.primary,
-                thickness = 0.5.dp
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.type),
-                    text = "Private",
-                    headingTextStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    ),
-                    textStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    )
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.category),
-                    text = "Window Desktop Application",
-                    headingTextStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    ),
-                    textStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    )
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.score_level),
-                    text = "Green",
-                    headingTextStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    ),
-                    textStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    )
-                )
-            }
+            CategoryInfo(category = app.categorization?.otherDevice, title = "Other Device")
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    "Phone",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-            }
-
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.primary,
-                thickness = 0.5.dp
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.type),
-                    text = "Private",
-                    headingTextStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    ),
-                    textStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    )
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.category),
-                    text = "Window Desktop Application",
-                    headingTextStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    ),
-                    textStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    )
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.score_level),
-                    text = "Green",
-                    headingTextStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    ),
-                    textStyle = TextStyle(
-                        textAlign = TextAlign.Center
-                    )
-                )
-            }
+            CategoryInfo(category = app.categorization?.phone, title = "Phone")
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
         }
+    }
+}
+
+@Composable
+private fun CategoryInfo(category: AppDeviceCategory?, title: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.SemiBold
+            )
+        )
+    }
+
+    HorizontalDivider(
+        color = MaterialTheme.colorScheme.primary,
+        thickness = 0.5.dp
+    )
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+    ) {
+        HeadingWithText(
+            modifier = Modifier.weight(1f),
+            headingText = stringResource(R.string.type),
+            text = category?.appTypeName ?: "-",
+            headingTextStyle = TextStyle(
+                textAlign = TextAlign.Center
+            ),
+            textStyle = TextStyle(
+                textAlign = TextAlign.Center
+            )
+        )
+        HeadingWithText(
+            modifier = Modifier.weight(1f),
+            headingText = stringResource(R.string.category),
+            text = category?.categoryName ?: "-",
+            headingTextStyle = TextStyle(
+                textAlign = TextAlign.Center
+            ),
+            textStyle = TextStyle(
+                textAlign = TextAlign.Center
+            )
+        )
+        HeadingWithText(
+            modifier = Modifier.weight(1f),
+            headingText = stringResource(R.string.score_level),
+            text = category?.categoryLevel ?: "-",
+            headingTextStyle = TextStyle(
+                textAlign = TextAlign.Center
+            ),
+            textStyle = TextStyle(
+                textAlign = TextAlign.Center
+            )
+        )
     }
 }
 

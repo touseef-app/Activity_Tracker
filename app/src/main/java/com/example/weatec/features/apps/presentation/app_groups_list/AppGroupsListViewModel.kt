@@ -1,6 +1,5 @@
 package com.example.weatec.features.apps.presentation.app_groups_list
 
-import android.R.attr.name
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -8,21 +7,21 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGroupFilters
-import com.example.weatec.features.apps.data.AppsListFilters
+import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppGroupsRequest
-import com.example.weatec.features.apps.data.api.GetAppsRequest
+import com.example.weatec.features.apps.domain.usecase.CreateAppGroupUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppGroupsUseCase
-import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.collections.plus
 
 @HiltViewModel
 class AppGroupsListViewModel @Inject constructor(
-    val getAppGroupsUseCase: GetAppGroupsUseCase
+    val getAppGroupsUseCase: GetAppGroupsUseCase,
+    val createAppGroupUseCase: CreateAppGroupUseCase
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -40,7 +39,7 @@ class AppGroupsListViewModel @Inject constructor(
     val selectedFilters = _selectedFilters
 
     init {
-        getGroupsList()
+        getGroupsList(currentPage)
     }
 
     fun updateFilters(newFilters: AppGroupFilters) {
@@ -57,25 +56,24 @@ class AppGroupsListViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            currentPage += 1
-            getGroupsList()
+            getGroupsList(currentPage + 1)
         }
     }
 
     fun resetList() {
         currentPage = 1
         totalPages = 1
-        getGroupsList()
+        getGroupsList(currentPage)
     }
 
-    fun getGroupsList() {
+    fun getGroupsList(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getAppGroupsUseCase.invoke(
                 GetAppGroupsRequest(
                     groupName = _selectedFilters.value.groupName?.let { "like:$it" },
                     groupID = _selectedFilters.value.groupID,
-                    page = currentPage,
+                    page = page,
                 )
             ).onSuccess { result ->
                 _groups.value += result.data ?: emptyList()
@@ -84,7 +82,6 @@ class AppGroupsListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->
-                currentPage -= 1
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }

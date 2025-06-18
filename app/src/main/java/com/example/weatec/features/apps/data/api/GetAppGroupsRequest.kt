@@ -1,5 +1,6 @@
 package com.example.weatec.features.apps.data.api
 
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.google.gson.annotations.SerializedName
 
 data class GetAppGroupsRequest(
@@ -12,5 +13,5 @@ data class GetAppGroupsRequest(
     @SerializedName("page")
     val page: Int,
     @SerializedName("per_page")
-    val perPage: Int = 100,
+    val perPage: Int = PER_PAGE,
 )

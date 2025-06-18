@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,8 +41,7 @@ class IncidentCommentsViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage + 1 < totalPages) {
-            currentPage += 1
-            getIncidentComments(page = currentPage, perPage = 10)
+            getIncidentComments(page = currentPage + 1, perPage = PER_PAGE)
         }
     }
 

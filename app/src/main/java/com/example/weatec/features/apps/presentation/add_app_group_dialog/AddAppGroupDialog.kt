@@ -1,5 +1,6 @@
 package com.example.weatec.features.apps.presentation.add_app_group_dialog
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,18 +10,23 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,19 +36,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
-import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.ui.theme.primaryFontFamily
-import kotlin.text.ifEmpty
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AddAppGroupDialog(
+    viewModel: AddAppGroupViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onCreate: (String) -> Unit = {}
+    onCreate: () -> Unit = {}
 ) {
 
     val paddingTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -58,6 +66,29 @@ fun AddAppGroupDialog(
         ), onDismissRequest = {
 
         }) {
+
+        val context = LocalContext.current
+
+        LaunchedEffect(Unit) {
+            viewModel.uiEvent.collectLatest { event ->
+                when (event) {
+                    is DefaultUiEvent.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+
+                    is DefaultUiEvent.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+
+                    is DefaultUiEvent.Error -> {
+                        viewModel.showLoader.value = false
+                        Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    }
+
+                    else -> {}
+                }
+            }
+        }
 
         CustomElevatedCard(
             modifier = Modifier
@@ -109,15 +140,24 @@ fun AddAppGroupDialog(
                     { name.value = it },
                     label = stringResource(R.string.app_group_name) + ":",
                     validator = NotEmptyValidator("Name"),
-                    isFormSubmit = vaidateForm.value
+                    isFormSubmit = vaidateForm.value,
                 )
 
-                AppFilledButton(text = "Create New App Group", modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                TonalButton(
+                    text = "Create New App Group", icon = {
+                        if (viewModel.showLoader.value) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp), color = Color.White
+                            )
+                        }
+                    }, iconAlignment = Alignment.CenterEnd
+                ) {
                     vaidateForm.value = true
                     if (!name.value.isEmpty()) {
-                        onCreate(name.value)
+                        viewModel.createNewAppGroup(name.value) {
+                            onCreate()
+                        }
                     }
-//                    vaidateForm.value = false
                 }
             }
         }

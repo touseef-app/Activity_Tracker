@@ -1,5 +1,6 @@
 package com.example.weatec.features.apps.presentation.apps_list_screen
 
+import android.R.attr.name
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -35,7 +36,7 @@ class AppsListViewModel @Inject constructor(
     val selectedFilters = _selectedFilters
 
     init {
-        getAppsList()
+        getAppsList(currentPage)
     }
 
     fun updateFilters(newFilters: AppsListFilters) {
@@ -52,23 +53,40 @@ class AppsListViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            currentPage += 1
-            getAppsList()
+            getAppsList(currentPage + 1)
         }
     }
 
     fun resetList() {
         currentPage = 1
         totalPages = 1
-        getAppsList()
+        getAppsList(currentPage)
     }
 
-    fun getAppsList() {
+    fun getAppsList(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
+            var categorizationList:MutableList<String> = mutableListOf()
+            if (_selectedFilters.value.otherDeviceCategory.categoryName != null) {
+                categorizationList.add("JSONLIKE:1:category_name_tx:" + _selectedFilters.value.otherDeviceCategory.categoryName)
+            }
+            if (_selectedFilters.value.otherDeviceCategory.categoryLevel != null) {
+                categorizationList.add("JSONLIKE:1:category_level_cd:" + _selectedFilters.value.otherDeviceCategory.categoryLevel)
+            }
+            if (_selectedFilters.value.phoneCategory.categoryName != null) {
+                categorizationList.add("JSONLIKE:2:category_name_tx:" + _selectedFilters.value.phoneCategory.categoryName)
+            }
+            if (_selectedFilters.value.phoneCategory.categoryLevel != null) {
+                categorizationList.add("JSONLIKE:2:category_level_cd:" + _selectedFilters.value.phoneCategory.categoryLevel)
+            }
             getAppsUseCase.invoke(
                 GetAppsRequest(
-                    page = currentPage,
+                    categorization = if (categorizationList.isNotEmpty()) categorizationList.joinToString("||") else null,
+                    id = _selectedFilters.value.appID?.toIntOrNull(),
+                    appPlatform = if (_selectedFilters.value.platform != null) "like:" + _selectedFilters.value.platform?.value else null,
+                    appName = if (_selectedFilters.value.appName != null) "like:" + _selectedFilters.value.appName else null,
+                    appPackageName = if (_selectedFilters.value.packageName != null) "like:" + _selectedFilters.value.packageName else null,
+                    page = page,
                 )
             ).onSuccess { result ->
                 _apps.value += result.data ?: emptyList()
@@ -77,7 +95,6 @@ class AppsListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->
-                currentPage -= 1
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }

@@ -1,14 +1,16 @@
 package com.example.weatec.features.apps.data
 
+import com.example.weatec.features.devices.data.DropdownItem
+
 data class AppsListFilters(
     val appName: String? = null,
     val appID: String? = null,
     val packageName: String? = null,
-    val platform: AppPlatform? = null,
-    val otherDeviceCategoryName: String? = null,
-    val otherDeviceScoreLevel: String? = null,
-    val phoneCategoryName: String? = null,
-    val phoneScoreLevel: String? = null,
+    val platform: DropdownItem? = null,
+    val otherDeviceCategory: AppDeviceCategory = AppDeviceCategory(categoryId = "1"),
+//    val otherDeviceScoreLevel: String? = null,
+    val phoneCategory: AppDeviceCategory = AppDeviceCategory(categoryId = "2"),
+//    val phoneScoreLevel: String? = null,
 
     ) {
     fun appliedFiltersCount(): Int {
@@ -17,10 +19,10 @@ data class AppsListFilters(
             appID,
             packageName,
             platform,
-            otherDeviceCategoryName,
-            otherDeviceScoreLevel,
-            phoneCategoryName,
-            phoneScoreLevel
+            otherDeviceCategory.categoryName,
+            otherDeviceCategory.categoryLevel,
+            phoneCategory.categoryName,
+            phoneCategory.categoryLevel
         )
         return list.filter { it != null }.size
     }

@@ -1,6 +1,7 @@
 package com.example.weatec.features.apps.data.api
 
 import com.example.weatec.core.data.api.ApiResponse
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppCategorization
@@ -28,10 +29,14 @@ interface AppsService {
     @GET(EndPoint.GET_APP_DETAILS)
     suspend fun getAppDetails(@Path("app_id") appId: Int): Response<ApiResponse<List<App>>>
 
+    @POST(EndPoint.CREATE_APP_GROUP)
+    suspend fun createAppGroup( @Body body: CreateAppGroupRequest): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val GET_APPS = "app_list/filter"
         const val GET_APP_GROUPS = "app_groups/filter"
         const val GET_APP_DETAILS = "app_list/get_app_data/{app_id}"
+        const val CREATE_APP_GROUP = "app_groups"
     }
 }
 
@@ -89,6 +94,10 @@ class AppsServiceStub : AppsService {
                 message = "asdasda",
             )
         )
+    }
+
+    override suspend fun createAppGroup(body: CreateAppGroupRequest): Response<ApiResponse<NoData>> {
+        TODO("Not yet implemented")
     }
 
 }

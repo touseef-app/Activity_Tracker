@@ -4,13 +4,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.utils.EmailValidator
-import com.example.weatec.core.utils.PhoneValidator
+import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppsListFilters
-import com.example.weatec.core.data.StateData
-import com.example.weatec.features.apps.data.AppPlatform
-import com.example.weatec.features.contacts.presentation.contacts_filter_screen.ContactsFilterState
-import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
+import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +17,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AppsFilterViewModel @Inject constructor(
-    private val getAllStatesUseCase: GetAllStatesUseCase,
+    private val getDevicePlatformsUseCase: GetDevicePlatformsUseCase,
 ) : ViewModel() {
 
     private var _filtersState = MutableStateFlow(AppsFilterState())
@@ -29,7 +26,7 @@ class AppsFilterViewModel @Inject constructor(
     var appName = mutableStateOf<String?>(null)
     var appID = mutableStateOf<String?>(null)
     var packageName = mutableStateOf<String?>(null)
-    var platform = mutableStateOf<AppPlatform?>(null)
+    var platform = mutableStateOf<DropdownItem?>(null)
     var otherDeviceCategoryName = mutableStateOf<String?>(null)
     var otherDeviceScoreLevel = mutableStateOf<String?>(null)
     var phoneCategoryName = mutableStateOf<String?>(null)
@@ -37,7 +34,7 @@ class AppsFilterViewModel @Inject constructor(
 
 
     init {
-        getStatesList()
+        getPlatformsList()
     }
 
     fun populateFilters(filters: AppsListFilters) {
@@ -45,10 +42,10 @@ class AppsFilterViewModel @Inject constructor(
         appID.value = filters.appID
         packageName.value = filters.packageName
         platform.value = filters.platform
-        otherDeviceCategoryName.value = filters.otherDeviceCategoryName
-        otherDeviceScoreLevel.value = filters.otherDeviceScoreLevel
-        phoneCategoryName.value = filters.phoneCategoryName
-        phoneScoreLevel.value = filters.phoneScoreLevel
+        otherDeviceCategoryName.value = filters.otherDeviceCategory.categoryName
+        otherDeviceScoreLevel.value = filters.otherDeviceCategory.categoryLevel
+        phoneCategoryName.value = filters.phoneCategory.categoryName
+        phoneScoreLevel.value = filters.phoneCategory.categoryLevel
     }
 
     fun onSave(): AppsListFilters? {
@@ -57,24 +54,29 @@ class AppsFilterViewModel @Inject constructor(
             appID.value,
             packageName.value,
             platform.value,
-            otherDeviceCategoryName.value,
-            otherDeviceScoreLevel.value,
-            phoneCategoryName.value,
-            phoneScoreLevel.value,
+            AppDeviceCategory(
+                categoryName = otherDeviceCategoryName.value,
+                categoryLevel = otherDeviceScoreLevel.value,
+            ),
+            AppDeviceCategory(
+                categoryName = phoneCategoryName.value,
+                categoryLevel = phoneScoreLevel.value,
+            )
         )
     }
 
-    private fun getStatesList() {
+    private fun getPlatformsList() {
         viewModelScope.launch {
-//            getAllStatesUseCase.invoke().onSuccess {
-//                setRolesState(DataState.Success, it)
-//            }.onFailure {
-//                setRolesState(DataState.Error(it.message ?: ""), emptyList())
-//            }
+            getDevicePlatformsUseCase.invoke().onSuccess {
+                val arr = listOf(DropdownItem(label = "All", value = "All")) + it
+                setPlatformsState(DataState.Success, arr)
+            }.onFailure {
+                setPlatformsState(DataState.Error(it.message ?: ""), emptyList())
+            }
         }
     }
 
-    private fun setRolesState(state: DataState, data: List<AppPlatform>) {
+    private fun setPlatformsState(state: DataState, data: List<DropdownItem>) {
         _filtersState.update {
             it.copy(platformsState = state, platformsList = data)
         }
@@ -85,5 +87,5 @@ class AppsFilterViewModel @Inject constructor(
 data class AppsFilterState(
 
     val platformsState: DataState = DataState.Loading,
-    val platformsList: List<AppPlatform> = emptyList(),
+    val platformsList: List<DropdownItem> = emptyList(),
 )

@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.example.weatec.features.users.data.RuleData
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import kotlinx.coroutines.delay
@@ -34,15 +35,14 @@ class RulesSpecificToUserViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            currentPage += 1
-            getUserRulesList(userId = userId, page = currentPage)
+            getUserRulesList(userId = userId, page = currentPage + 1)
         }
     }
 
     private fun getUserRulesList(userId: Int, page: Int) {
         updateUseRulesState(DataState.Loading)
         viewModelScope.launch {
-            getUserRulesUseCase.invoke(userId = userId, page = page, perPage = 10)
+            getUserRulesUseCase.invoke(userId = userId, page = page, perPage = PER_PAGE)
                 .onSuccess { result ->
                     updateUseRulesState(DataState.Success)
                     updateUseRulesList(result.data ?: emptyList())

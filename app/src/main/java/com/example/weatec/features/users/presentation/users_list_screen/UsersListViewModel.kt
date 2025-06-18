@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.example.weatec.features.users.data.UsersListFilters
 import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
@@ -51,7 +52,7 @@ class UsersListViewModel @Inject constructor(
 //            getRolesList()
             if(_selectedFilters.value.userName == null || _selectedFilters.value.userName == ""){
                 Log.d("MainClass","userName is empty, updateFilter not called so calling getUsersList")
-                getUsersList()
+                getUsersList(currentPage)
             }
         }
 
@@ -67,19 +68,18 @@ class UsersListViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            currentPage += 1
-            getUsersList()
+            getUsersList(currentPage + 1)
         }
     }
 
     fun resetList() {
         currentPage = 1
         totalPages = 1
-        getUsersList()
+        getUsersList(currentPage)
     }
 
 
-    fun getUsersList() {
+    fun getUsersList(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getUsersUseCase.invoke(
@@ -87,8 +87,8 @@ class UsersListViewModel @Inject constructor(
                     name = _selectedFilters.value.userName?.let { "like:$it" },
                     companyName = _selectedFilters.value.companyName?.let { "like:$it" },
                     roleId = _selectedFilters.value.selectedUserType?.id,
-                    page = currentPage,
-                    perPage = 10
+                    page = page,
+                    perPage = PER_PAGE
                 )
             ).onSuccess { result ->
                 _users.value += result.data ?: emptyList()
@@ -97,7 +97,6 @@ class UsersListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->
-                currentPage -= 1
                 Log.e("MainClass", "onFailure = ${error.message}")
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }

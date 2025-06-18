@@ -2,6 +2,7 @@ package com.example.weatec.features.devices.data.api
 
 import android.R.attr.type
 import android.companion.DeviceFilter
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.google.gson.annotations.SerializedName
 
 
@@ -17,7 +18,7 @@ data class GetDevicesRequest(
     @SerializedName("devices,name_tx")
     var name: String? = null,
     @SerializedName("per_page")
-    val perPage: Int = 100,
+    val perPage: Int = PER_PAGE,
     @SerializedName("page")
     val currentPage: Int = 1,
     @SerializedName("order")

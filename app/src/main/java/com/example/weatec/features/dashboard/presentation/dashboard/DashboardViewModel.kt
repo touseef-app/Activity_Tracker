@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
@@ -101,7 +102,7 @@ class DashboardViewModel @Inject constructor(
     private fun getIncidentComments() {
         updateCommentsState(DataState.Loading)
         viewModelScope.launch(Dispatchers.IO) {
-            getIncidentCommentsUseCase.invoke(page = 1, perPage = 10)
+            getIncidentCommentsUseCase.invoke(page = 1, perPage = PER_PAGE)
                 .onSuccess {
                     updateCommentsState(DataState.Success)
                     updateCommentsList(it.data ?: emptyList())

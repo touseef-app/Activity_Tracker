@@ -1,6 +1,5 @@
 package com.example.weatec.features.apps.presentation.edit_app_screen
 
-import android.R.attr.checked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -457,6 +456,11 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                             viewModel.updateOtherMDMState(it)
                         },
                         enabled = viewModel.enableOtherMDMTraffic.value,
+                        checked = viewModel.enableOtherMDMTraffic.value,
+                        checkboxLabel = "Other MDM Traffic",
+                        onCheckedChange = {
+                            viewModel.enableDisableOtherMDMTraffic(it)
+                        }
                     )
                 }
                 VerticalDivider(
@@ -553,81 +557,81 @@ private fun DeviceCategorizationInfo(
         )
 
         val selected = deviceState?.selectedCategory
-        if (selected != null) {
+//        if (selected != null) {
 
+        AppRadioButton(
+            checked = selected == DeviceCategoryState.Private,
+            onCheckedChange = {
+                onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.Private))
+            },
+            label = DeviceCategoryState.Private.label,
+            isEnabled = enabled
+        )
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+        ) {
             AppRadioButton(
-                checked = selected == DeviceCategoryState.Private,
+                checked = selected == DeviceCategoryState.PrivateUnless,
                 onCheckedChange = {
-                    onDeviceStateChange(deviceState.copy(selectedCategory = DeviceCategoryState.Private))
+                    onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.PrivateUnless))
                 },
-                label = DeviceCategoryState.Private.label,
+                label = DeviceCategoryState.PrivateUnless.label,
                 isEnabled = enabled
             )
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                AppRadioButton(
-                    checked = selected == DeviceCategoryState.PrivateUnless,
-                    onCheckedChange = {
-                        onDeviceStateChange(deviceState.copy(selectedCategory = DeviceCategoryState.PrivateUnless))
-                    },
-                    label = DeviceCategoryState.PrivateUnless.label,
-                    isEnabled = enabled
-                )
+            FormTextField(
+                value = deviceState?.manualScore ?: "",
+                onValueChange = {
+                    val filtered = it.filterIndexed { index, c ->
+                        c.isDigit() ||
+                                (c == '.' && !it.take(index).contains('.')) ||
+                                (index == 0 && c == '-')
+                    }
+                    onDeviceStateChange(deviceState?.copy(manualScore = filtered))
+                },
+                keyboardType = KeyboardType.Number
+            )
+        }
 
-                FormTextField(
-                    value = deviceState.manualScore ?: "",
-                    onValueChange = {
-                        val filtered = it.filterIndexed { index, c ->
-                            c.isDigit() ||
-                                    (c == '.' && !it.take(index).contains('.')) ||
-                                    (index == 0 && c == '-')
-                        }
-                        onDeviceStateChange(deviceState.copy(manualScore = filtered))
-                    },
-                    keyboardType = KeyboardType.Number
-                )
-            }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+        ) {
+            AppRadioButton(
+                checked = selected == DeviceCategoryState.Monitored,
+                onCheckedChange = {
+                    onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.Monitored))
+                },
+                label = DeviceCategoryState.Monitored.label,
+                isEnabled = enabled
+            )
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                AppRadioButton(
-                    checked = selected == DeviceCategoryState.Monitored,
-                    onCheckedChange = {
-                        onDeviceStateChange(deviceState.copy(selectedCategory = DeviceCategoryState.Monitored))
-                    },
-                    label = DeviceCategoryState.Monitored.label,
-                    isEnabled = enabled
-                )
-
-                FormDropdown<CategoryLevel>(
-                    options = dataState.categoryLevelsList,
-                    selectedOption = deviceState.selectedCategoryLevel,
-                    onOptionSelected = {
-                        onDeviceStateChange(deviceState.copy(selectedCategoryLevel = it))
-                    },
-                    getLabel = { state -> state.categoryLevelCD ?: "" },
-                    placeholder = "Select...",
+            FormDropdown<CategoryLevel>(
+                options = dataState.categoryLevelsList,
+                selectedOption = deviceState?.selectedCategoryLevel,
+                onOptionSelected = {
+                    onDeviceStateChange(deviceState?.copy(selectedCategoryLevel = it))
+                },
+                getLabel = { state -> state.categoryLevelCD ?: "" },
+                placeholder = "Select...",
 //                    showClearButton = deviceState.value?.selectedCategoryLevel != null,
 //                    onClearDropDown = {
 //                        deviceState.value = deviceState.value?.copy(selectedCategoryLevel = null)
 //                    },
-                    validator = null,
-                    isEnabled = enabled
-                )
-            }
-
-            AppRadioButton(
-                checked = selected == DeviceCategoryState.Unacceptable,
-                onCheckedChange = {
-                    onDeviceStateChange(deviceState.copy(selectedCategory = DeviceCategoryState.Unacceptable))
-                },
-                label = DeviceCategoryState.Unacceptable.label,
+                validator = null,
                 isEnabled = enabled
             )
         }
+
+        AppRadioButton(
+            checked = selected == DeviceCategoryState.Unacceptable,
+            onCheckedChange = {
+                onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.Unacceptable))
+            },
+            label = DeviceCategoryState.Unacceptable.label,
+            isEnabled = enabled
+        )
+//        }
 
     }
 }

@@ -1,5 +1,6 @@
 package com.example.weatec.features.incidents.data.api
 
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.google.gson.annotations.SerializedName
 
 data class GetIncidentsRequest(
@@ -22,7 +23,7 @@ data class GetIncidentsRequest(
     @SerializedName("user_id")
     var userId: Int? = null,
     @SerializedName("limit")
-    val perPage: Int = 100,
+    val perPage: Int = PER_PAGE,
     @SerializedName("offset")
     val offset: Int = 1,
 )

@@ -3,6 +3,7 @@ package com.example.weatec.features.apps.di
 import android.content.Context
 import com.example.weatec.features.apps.data.AppsRepositoryImpl
 import com.example.weatec.features.apps.data.api.AppsService
+import com.example.weatec.features.apps.domain.usecase.CreateAppGroupUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppDetailsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppGroupsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
@@ -53,6 +54,11 @@ object AppsModule {
     @Provides
     fun provideGetAppDetailsUseCase(repository: AppsRepository): GetAppDetailsUseCase {
         return GetAppDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideCreateAppGroupUseCase(repository: AppsRepository): CreateAppGroupUseCase {
+        return CreateAppGroupUseCase(repository = repository)
     }
 
 }

@@ -52,6 +52,21 @@ class ScoreValidator() : Validator<String> {
     }
 }
 
+class IntValidator(private val fieldName: String, val isNullable: Boolean = true) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        if (value.isEmpty() && isNullable) {
+            return ValidationResult(true)
+        }
+
+        val number = value.toLongOrNull()
+        if (number == null) {
+            return ValidationResult(false, "$fieldName must be a valid integer")
+        }
+
+        return ValidationResult(true)
+    }
+}
+
 class PresetCommentValidator() : Validator<String> {
     override fun validate(value: String): ValidationResult {
         return if (value.length >= minLength) {

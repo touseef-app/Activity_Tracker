@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,8 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.presentation.add_app_group_dialog.AddAppGroupDialog
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
@@ -189,6 +192,12 @@ fun AppGroupsListScreen(
             )
         }
 
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.primary,
+            thickness = 0.5.dp,
+            modifier = Modifier.padding( horizontal =  dimensionResource(R.dimen.padding_screens))
+        )
+
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -231,6 +240,7 @@ fun AppGroupsListScreen(
         AddAppGroupDialog(onBackClick = {
             showAddDialog.value = false
         }, onCreate = {
+            viewModel.presetFilters()
             showAddDialog.value = false
         })
     }

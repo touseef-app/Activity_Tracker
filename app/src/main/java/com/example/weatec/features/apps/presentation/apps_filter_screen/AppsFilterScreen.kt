@@ -18,14 +18,9 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.core.utils.EmailValidator
-import com.example.weatec.core.utils.PhoneNumberVisualTransformation
-import com.example.weatec.core.utils.PhoneValidator
-import com.example.weatec.core.utils.ZipCodeValidator
+import com.example.weatec.core.utils.IntValidator
 import com.example.weatec.features.apps.data.AppsListFilters
-import com.example.weatec.core.data.StateData
-import com.example.weatec.features.apps.data.AppPlatform
-import com.example.weatec.features.contacts.presentation.contacts_filter_screen.ContactsFilterScreen
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -57,8 +52,15 @@ fun AppsFilterScreen(
 
             FormTextField(
                 viewModel.appID.value ?: "",
-                { viewModel.appID.value = it.ifEmpty { null } },
+                onValueChange = {
+                    val filtered = it.filterIndexed { index, c ->
+                        c.isDigit()
+                    }
+                    viewModel.appID.value = filtered
+                },
                 label = "ID:",
+                keyboardType = KeyboardType.Number,
+                validator = IntValidator(fieldName = "ID")
             )
             FormTextField(
                 viewModel.appName.value ?: "",
@@ -66,11 +68,11 @@ fun AppsFilterScreen(
                 label = stringResource(R.string.app_name_field_title) + ":",
             )
 
-            FormDropdown<AppPlatform>(
+            FormDropdown<DropdownItem>(
                 options = filtersState.platformsList,
                 selectedOption = viewModel.platform.value,
                 onOptionSelected = { viewModel.platform.value = it },
-                getLabel = { state -> state.name ?: "" },
+                getLabel = { state -> state.label },
                 label = stringResource(R.string.app_platform) + ":",
                 placeholder = "Select...",
                 showClearButton = viewModel.platform.value != null,

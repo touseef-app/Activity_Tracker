@@ -1,5 +1,6 @@
 package com.example.weatec.features.contacts.data.api
 
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.google.gson.annotations.SerializedName
 
 data class GetContactsRequest(
@@ -24,7 +25,7 @@ data class GetContactsRequest(
     @SerializedName("page")
     val page: Int,
     @SerializedName("per_page")
-    val perPage: Int = 100,
+    val perPage: Int = PER_PAGE,
     @SerializedName("order")
     val order: String? = "desc",
     @SerializedName("activ_yn")

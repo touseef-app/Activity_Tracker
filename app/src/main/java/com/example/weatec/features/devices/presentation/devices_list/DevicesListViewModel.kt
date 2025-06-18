@@ -48,7 +48,7 @@ class DevicesListViewModel @Inject constructor(
     var currentPage: Int = 1
     var totalPages: Int = 1
 
-    fun getDevices() {
+    fun getDevices(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getFilteredDevicesUseCase.invoke(
@@ -57,7 +57,7 @@ class DevicesListViewModel @Inject constructor(
                     source = if (_selectedFilters.value?.deviceSource != null) _selectedFilters.value?.deviceSource?.value else null,
                     assignment = if (_selectedFilters.value?.deviceAssignment != null) _selectedFilters.value?.deviceAssignment?.value else null,
                     name = if (_selectedFilters.value?.deviceName != null) "like:" + _selectedFilters.value?.deviceName else null,
-                    currentPage = currentPage,
+                    currentPage = page,
                     status = _selectedFilters.value?.deviceStatus
                 )
             ).onSuccess { result ->
@@ -73,8 +73,7 @@ class DevicesListViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            currentPage += 1
-            getDevices()
+            getDevices(currentPage + 1)
         }
     }
 
@@ -93,7 +92,7 @@ class DevicesListViewModel @Inject constructor(
     private fun resetList() {
         currentPage = 1
         totalPages = 1
-        getDevices()
+        getDevices(currentPage)
     }
 
     fun addDeviceToUser(userId: Int, deviceId: Int, categoryNumber: String){

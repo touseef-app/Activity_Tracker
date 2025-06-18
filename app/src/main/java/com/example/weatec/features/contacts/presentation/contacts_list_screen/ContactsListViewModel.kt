@@ -36,7 +36,7 @@ class ContactsListViewModel @Inject constructor(
     val selectedFilters = _selectedFilters
 
     init {
-        getContactsList()
+        getContactsList(currentPage)
     }
 
     fun updateFilters(newFilters: ContactsListFilters) {
@@ -53,18 +53,17 @@ class ContactsListViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            currentPage += 1
-            getContactsList()
+            getContactsList(currentPage + 1)
         }
     }
 
     fun resetList() {
         currentPage = 1
         totalPages = 1
-        getContactsList()
+        getContactsList(currentPage)
     }
 
-    fun getContactsList() {
+    fun getContactsList(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getContactsUseCase.invoke(
@@ -82,7 +81,7 @@ class ContactsListViewModel @Inject constructor(
                     city = _selectedFilters.value.city?.let { "like:$it" },
                     state = _selectedFilters.value.state?.abbreviation,
                     zipCode = _selectedFilters.value.zip?.let { "like:$it" },
-                    page = currentPage,
+                    page = page,
                 )
             ).onSuccess { result ->
                 _contacts.value += result.data ?: emptyList()
@@ -91,7 +90,6 @@ class ContactsListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->
-                currentPage -= 1
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }

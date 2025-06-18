@@ -82,7 +82,9 @@ class EditAppViewModel @Inject constructor(
 
     fun updateOtherDeviceState(deviceState: DeviceState?) {
         otherDevicesState.value = deviceState
-        otherMDMState.value = deviceState
+        if (enableOtherMDMTraffic.value == false) {
+            otherMDMState.value = deviceState
+        }
         if (enablePhonesTraffic.value == false) {
             phonesState.value = deviceState
         }
@@ -120,6 +122,13 @@ class EditAppViewModel @Inject constructor(
         }
     }
 
+    fun enableDisableOtherMDMTraffic(enable: Boolean) {
+        enableOtherMDMTraffic.value = enable
+        if (!enable) {
+            otherMDMState.value = otherDevicesState.value
+        }
+    }
+
     private fun getDetails(id: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
@@ -127,9 +136,9 @@ class EditAppViewModel @Inject constructor(
                 _app.value = it
                 it.categorization?.let {
 //                    if (it.sameScoring == true && it.sameScoringMDM == null && it.sameScoringOtherMDM == null) {
-//                    enableOtherMDMTraffic.value = it.sameScoringOtherMDM == false
-                    enablePhonesTraffic.value = it.sameScoring == false
-                    enablePhonesMDMTraffic.value = it.sameScoringMDM == false
+                    enableOtherMDMTraffic.value = it.sameScoringOtherMDM == true
+                    enablePhonesTraffic.value = it.sameScoring == true
+                    enablePhonesMDMTraffic.value = it.sameScoringMDM == true
 //                    }
                     it.otherDevice?.let {
                         otherDevicesState.value = DeviceState(

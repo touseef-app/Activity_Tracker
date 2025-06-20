@@ -119,14 +119,7 @@ fun ChurchDirectoryLogins(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            item {
-                if (churchDirectoryState.loginsList.isEmpty()){
-                    NoContentView(
-                        "No Record found",
-                        icon = painterResource(R.drawable.tab_devices),
-                    )
-                }
-            }
+            item {}
 
             items(churchDirectoryState.loginsList) { item ->
                 ChurchDirectoryLoginCard(
@@ -143,6 +136,15 @@ fun ChurchDirectoryLogins(
                                 }),
                         )
                     })
+            }
+
+            item {
+                if (churchDirectoryState.loginsList.isEmpty()){
+                    NoContentView(
+                        "No Record found",
+                        icon = painterResource(R.drawable.tab_devices),
+                    )
+                }
             }
 
             item {}

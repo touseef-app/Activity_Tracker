@@ -121,7 +121,7 @@ fun PersonalInformation(
                 onValueChange = {
                     viewModel.userInfo = viewModel.userInfo.copy(companyName = it)
                 },
-                label = stringResource(R.string.company_name) + " *",
+                label = stringResource(R.string.company_name),
                 validator = null,
                 isFormSubmit = viewModel.validateForm.value,
             )

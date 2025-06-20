@@ -18,6 +18,7 @@ import com.example.weatec.features.contacts.presentation.new_contact_screen.NewC
 import com.example.weatec.features.devices.navigation.AddDeviceToUser
 import com.example.weatec.features.devices.navigation.DeviceDetails
 import com.example.weatec.features.devices.presentation.add_device_to_user.AddDeviceToUserScreen
+import com.example.weatec.features.incidents.navigation.IncidentsList
 import com.example.weatec.features.users.presentation.add_user_screen.AddUserScreen
 import com.example.weatec.features.users.presentation.edit_user_screen.EditUserScreen
 import com.example.weatec.features.users.presentation.users_filter_screen.UsersFilterScreen
@@ -90,7 +91,8 @@ fun NavGraphBuilder.usersTabNavGraph(
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 fun NavGraphBuilder.usersNavGraph(
-    navController: NavHostController
+    navController: NavHostController,
+    tabsNavController: NavHostController
 ) {
 
     navigation<UsersGraph>(startDestination = AddUser) {
@@ -148,6 +150,16 @@ fun NavGraphBuilder.usersNavGraph(
             EditUserScreen(
                 navController = navController,
                 viewModel = hiltViewModel(),
+                onGoToIncident = {userId, userName ->
+                    navController.popBackStack()
+                    tabsNavController.navigate(
+                        IncidentsList(userId = userId, name = userName)
+                    ) {
+                        popUpTo(0) {
+                            inclusive = false
+                        }
+                    }
+                },
                 onBackClick = {
                     navController.popBackStack()
                 },

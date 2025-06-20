@@ -7,6 +7,7 @@ import com.example.weatec.features.dashboard.data.api.DashboardService
 import com.example.weatec.features.dashboard.data.api.OpenIncident
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
 import com.example.weatec.features.dashboard.data.api.UnreviewedFilterUsersInfo
+import com.example.weatec.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.example.weatec.features.dashboard.domain.repository.DashboardRepository
 
 class DashboardRepositoryImpl(
@@ -36,5 +37,12 @@ class DashboardRepositoryImpl(
             mapper = {
                 it.data
             })
+    }
+
+    override suspend fun getUnreviewedIncidentsReport(userId: Int): Result<UnreviewedIncidentsReportResponse> {
+        return getResult(
+            apiCall = { dashboardService.getUnreviewedIncidentsReport(userId) },
+            mapper = { it.data }
+        )
     }
 }

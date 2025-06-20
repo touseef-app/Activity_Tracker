@@ -42,6 +42,7 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.ui.theme.WeatecTheme
@@ -118,7 +119,14 @@ fun ChurchDirectoryLogins(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            item {}
+            item {
+                if (churchDirectoryState.loginsList.isEmpty()){
+                    NoContentView(
+                        "No Record found",
+                        icon = painterResource(R.drawable.tab_devices),
+                    )
+                }
+            }
 
             items(churchDirectoryState.loginsList) { item ->
                 ChurchDirectoryLoginCard(

@@ -41,7 +41,7 @@ fun RootNavHost(
 
         devicesNavGraph(navController, tabsNavController)
 
-        usersNavGraph(navController)
+        usersNavGraph(navController, tabsNavController)
 
         contactsNavGraph(navController)
 

@@ -35,6 +35,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun OtherInformation(
     viewModel: OtherInformationViewModel,
+    isAddingUser: Boolean,
     onSubmit: () -> Unit
 ) {
     val showCongregationGroupsLoading = remember { mutableStateOf(false) }
@@ -101,8 +102,8 @@ fun OtherInformation(
                     selectedOption = viewModel.otherInfo.congregationGroup,
                     onOptionSelected =
                         {
-                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = it)
-                            viewModel.getWmrcGroupList(it.groupId ?: 0)
+                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = it, wmrcGroup = null)
+                            viewModel.getWmrcGroupList(it.groupId ?: 0, false)
                         },
                     getLabel = { it.name ?: "" },
                     label = stringResource(R.string.congregation),
@@ -111,7 +112,7 @@ fun OtherInformation(
                     onClearDropDown =
                         {
                             viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = GroupFilterData(), wmrcGroup = null)
-                            viewModel.getWmrcGroupList(-1)
+                            viewModel.getWmrcGroupList(-1, false)
                         },
                     modifier = Modifier.weight(1f),
                     validator = DropDownValidator(stringResource(R.string.congregation)),
@@ -150,7 +151,7 @@ fun OtherInformation(
             )
 
             FormTextField(
-                isEnabled = !viewModel.otherInfo.autoDeviceBilling,
+                isEnabled = isAddingUser && !viewModel.otherInfo.autoDeviceBilling,
                 value = viewModel.otherInfo.billableDevice,
                 onValueChange = {
                     viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = it)

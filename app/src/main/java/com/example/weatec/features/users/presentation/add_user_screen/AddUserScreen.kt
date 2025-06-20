@@ -136,6 +136,7 @@ fun AddUserScreen(
             item {
                 OtherInformation(
                     viewModel.otherInfoViewModel,
+                    isAddingUser = true,
                     onSubmit = {},
                 )
             }

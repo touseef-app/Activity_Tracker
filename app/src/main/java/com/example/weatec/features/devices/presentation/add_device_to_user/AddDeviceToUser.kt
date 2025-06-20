@@ -362,48 +362,6 @@ fun DeviceTypeSelectorDialog(
                 }
             }
         }
-
-        /*AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text("Select Device Type") },
-            text = {
-                Column {
-                    FlowRow(*//*verticalAlignment = Alignment.CenterVertically*//*) {
-
-                        DeviceType.entries.forEach{ type ->
-                            Row(Modifier.padding(end = 10.dp)) {
-                                RadioButton(
-                                    selected = selectedOption == type,
-                                    onClick = { onDeviceTypeChange(type) }
-                                )
-                                Text(type.displayName)
-                            }
-                        }
-
-                    }
-                }
-            },
-            confirmButton = {
-                AppOutlinedFilledButton(
-                    modifier = Modifier
-//                        .weight(1f)
-                        .height(40.dp),
-                    text = "Assign device to user",
-                    contentPadding = PaddingValues(0.dp),
-                    onClick = { onDismiss() }
-                )
-            },
-            dismissButton = {
-                AppOutlinedFilledButton(
-                    modifier = Modifier
-//                        .weight(1f)
-                        .height(40.dp),
-                    text = "Cancel",
-                    contentPadding = PaddingValues(0.dp),
-                    onClick = { onDismiss() }
-                )
-            }
-        )*/
     }
 }
 

@@ -69,6 +69,16 @@ import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.core.presentation.Loader
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.rotate
+import androidx.compose.ui.platform.LocalDensity
 
 @Composable
 fun DashboardScreen(
@@ -174,6 +184,14 @@ fun DashboardScreen(
             }
 
             item {
+                Spacer(modifier = Modifier.padding(5.dp))
+            }
+            item {
+                val exampleData = listOf(0.2f, 0.4f, 0.1f, 0.3f, 0.7f, 0.6f, 0.9f, 1.0f, 0.8f, 0.5f, 0.3f, 0.6f)
+
+                Column(Modifier.fillMaxWidth().height(400.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    MonthlyLineGraph(data = exampleData)
+                }
                 Spacer(modifier = Modifier.padding(5.dp))
             }
         }
@@ -480,6 +498,890 @@ private fun ActionButton(
         )
     }
 }
+//8th
+@Composable
+fun MonthlyLineGraph(
+    modifier: Modifier = Modifier,
+    data: List<Float> // Must be size 12
+) {
+    require(data.size == 12) { "Data must contain exactly 12 values (one for each month)" }
+
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+
+    val labelPaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = android.graphics.Color.BLACK
+        textAlign = android.graphics.Paint.Align.RIGHT
+    }
+
+    val cellWidth = 80.dp
+    val graphHeight = 340.dp
+    val yAxisLabelWidth = 40.dp
+
+    val canvasWidth = with(LocalDensity.current) { yAxisLabelWidth + (cellWidth * 12) + 1.dp }
+
+    Box(
+        modifier = modifier
+            .horizontalScroll(rememberScrollState())
+            .height(graphHeight)
+    ) {
+        Canvas(
+            modifier = Modifier
+                .width(canvasWidth)
+                .height(graphHeight)
+        ) {
+            val spacing = 30.dp.toPx()
+            val graphBottom = size.height - spacing
+            val graphHeightPx = graphBottom - spacing
+            val yRange = 1f
+
+            val xStep = cellWidth.toPx()
+            val xOffset = yAxisLabelWidth.toPx()
+            val graphRight = xOffset + 12 * xStep
+
+            // Y-axis grid lines and labels
+            ySteps.forEach { value ->
+                val y = graphBottom - (value / yRange * graphHeightPx)
+
+                // Grid line
+                drawLine(
+                    color = Color.LightGray,
+                    start = Offset(xOffset, y),
+                    end = Offset(graphRight, y),
+                    strokeWidth = 1.dp.toPx()
+                )
+
+                // Y-axis label
+                drawContext.canvas.nativeCanvas.drawText(
+                    String.format("%.1f", value),
+                    xOffset - 10f,
+                    y + 10f,
+                    labelPaint
+                )
+            }
+
+            // Vertical lines between months
+            for (i in 0..months.size) {
+                val x = xOffset + i * xStep
+                drawLine(
+                    color = Color.LightGray,
+                    start = Offset(x, spacing),
+                    end = Offset(x, graphBottom),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+
+            // Right border line at end of December
+            val decRightX = xOffset + 12 * xStep - 0.5f // draw inside canvas
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(decRightX, spacing),
+                end = Offset(decRightX, graphBottom),
+                strokeWidth = 1.dp.toPx()
+            )
+
+            // Bottom border line
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(xOffset, graphBottom),
+                end = Offset(decRightX, graphBottom),
+                strokeWidth = 1.dp.toPx()
+            )
+
+            // Data points centered between month lines
+            val points = data.mapIndexed { index, value ->
+                val x = xOffset + (index + 0.5f) * xStep
+                val y = graphBottom - (value / yRange * graphHeightPx)
+                Offset(x, y)
+            }
+
+            // Connecting lines
+            for (i in 0 until points.size - 1) {
+                drawLine(
+                    color = Color.Blue,
+                    start = points[i],
+                    end = points[i + 1],
+                    strokeWidth = 3.dp.toPx()
+                )
+            }
+
+            // Dots and data values
+            points.forEachIndexed { index, point ->
+                drawCircle(
+                    color = Color.Red,
+                    radius = 5.dp.toPx(),
+                    center = point
+                )
+                drawContext.canvas.nativeCanvas.drawText(
+                    String.format("%.1f", data[index]),
+                    point.x,
+                    point.y - 15f,
+                    labelPaint
+                )
+            }
+
+            // Tilted month labels centered between lines
+            months.forEachIndexed { index, month ->
+                val x = xOffset + (index + 0.5f) * xStep
+                drawIntoCanvas { canvas ->
+                    canvas.save()
+                    canvas.rotate(
+                        degrees = -45f,
+                        pivotX = x,
+                        pivotY = size.height
+                    )
+                    canvas.nativeCanvas.drawText(
+                        month,
+                        x,
+                        size.height,
+                        labelPaint
+                    )
+                    canvas.restore()
+                }
+            }
+        }
+    }
+}
+
+
+//7th
+/*@Composable
+fun MonthlyLineGraph(
+    modifier: Modifier = Modifier,
+    data: List<Float> // Must be of size 12
+) {
+    require(data.size == 12) { "Data must contain exactly 12 values (one for each month)" }
+
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+
+    val labelPaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = android.graphics.Color.BLACK
+        textAlign = android.graphics.Paint.Align.RIGHT
+    }
+
+    val cellWidth = 80.dp
+    val graphHeight = 340.dp
+    val totalWidth = cellWidth * months.size
+    val yAxisLabelWidth = 40.dp
+
+    Box(
+        modifier = modifier
+            .horizontalScroll(rememberScrollState())
+            .height(graphHeight)
+    ) {
+        Canvas(
+            modifier = Modifier
+                .width(totalWidth + yAxisLabelWidth)
+                .height(graphHeight)
+                .padding(horizontal = 10.dp)
+        ) {
+            val spacing = 30.dp.toPx()
+            val graphTop = spacing
+            val graphBottom = size.height - spacing
+            val graphHeightPx = graphBottom - graphTop
+            val yRange = 1f
+
+            val xStep = cellWidth.toPx()
+            val xOffset = yAxisLabelWidth.toPx() // Leave space for Y-axis labels
+
+            // Y-axis grid lines and labels
+            ySteps.forEach { value ->
+                val y = graphBottom - (value / yRange * graphHeightPx)
+
+                // Grid line across entire graph width
+                drawLine(
+                    color = Color.LightGray,
+                    start = Offset(xOffset, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1.dp.toPx()
+                )
+
+                // Label
+                drawContext.canvas.nativeCanvas.drawText(
+                    String.format("%.1f", value),
+                    xOffset - 10f, // small padding between label and graph
+                    y + 10f,
+                    labelPaint
+                )
+            }
+
+            // Vertical lines at month boundaries (13 lines for 12 cells)
+            for (i in 0..months.size) {
+                val x = xOffset + i * xStep
+                drawLine(
+                    color = Color.LightGray,
+                    start = Offset(x, graphTop),
+                    end = Offset(x, graphBottom),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+
+            // Data points centered between vertical lines
+            val points = data.mapIndexed { index, value ->
+                val x = xOffset + (index + 0.5f) * xStep
+                val y = graphBottom - (value / yRange * graphHeightPx)
+                Offset(x, y)
+            }
+
+            // Connecting lines
+            for (i in 0 until points.size - 1) {
+                drawLine(
+                    color = Color.Blue,
+                    start = points[i],
+                    end = points[i + 1],
+                    strokeWidth = 3.dp.toPx()
+                )
+            }
+
+            // Circular dots and value labels
+            points.forEachIndexed { index, point ->
+                drawCircle(
+                    color = Color.Red,
+                    radius = 5.dp.toPx(),
+                    center = point
+                )
+                drawContext.canvas.nativeCanvas.drawText(
+                    String.format("%.1f", data[index]),
+                    point.x,
+                    point.y - 15f,
+                    labelPaint
+                )
+            }
+
+            // Month labels centered between lines and tilted
+            months.forEachIndexed { index, month ->
+                val x = xOffset + (index + 0.5f) * xStep
+                drawIntoCanvas { canvas ->
+                    canvas.save()
+                    canvas.rotate(
+                        degrees = -45f,
+                        pivotX = x,
+                        pivotY = size.height
+                    )
+                    canvas.nativeCanvas.drawText(
+                        month,
+                        x,
+                        size.height,
+                        labelPaint
+                    )
+                    canvas.restore()
+                }
+            }
+        }
+    }
+}*/
+
+//6th
+/*@Composable
+fun MonthlyLineGraph(
+    modifier: Modifier = Modifier,
+    data: List<Float>
+) {
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+
+    val labelPaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = android.graphics.Color.BLACK
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(340.dp)
+            .padding(horizontal = 0.dp)
+    ) {
+        val spacing = 0.dp.toPx()
+        val graphTop = spacing
+        val graphBottom = size.height - spacing
+        val graphHeight = graphBottom - graphTop
+        val totalSlots = months.size
+        val slotWidth = (size.width - spacing * 2) / totalSlots
+        val yRange = 1f
+
+        // 1. Draw vertical lines at start of each slot (13 lines for 12 months)
+        for (i in 0..totalSlots) {
+            val x = spacing + i * slotWidth
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(x, graphTop),
+                end = Offset(x, graphBottom),
+                strokeWidth = 1.dp.toPx()
+            )
+        }
+
+        // 2. Y-axis grid lines and labels
+        ySteps.forEach { value ->
+            val y = graphBottom - (value / yRange * graphHeight)
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(spacing, y),
+                end = Offset(size.width - spacing, y),
+                strokeWidth = 1.dp.toPx()
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                String.format("%.1f", value),
+                0f,
+                y + 10f,
+                labelPaint
+            )
+        }
+
+        // 3. Data points and lines (centered in each slot)
+        val points = data.mapIndexed { index, value ->
+            val x = spacing + (index + 0.5f) * slotWidth
+            val y = graphBottom - (value / yRange * graphHeight)
+            Offset(x, y)
+        }
+
+        for (i in 0 until points.size - 1) {
+            drawLine(
+                color = Color.Blue,
+                start = points[i],
+                end = points[i + 1],
+                strokeWidth = 3.dp.toPx()
+            )
+        }
+
+        points.forEachIndexed { index, point ->
+            // Draw dot
+            drawCircle(
+                color = Color.Red,
+                radius = 5.dp.toPx(),
+                center = point
+            )
+            // Draw value label above the dot
+            drawContext.canvas.nativeCanvas.drawText(
+                String.format("%.1f", data[index]),
+                point.x,
+                point.y - 10f,
+                labelPaint
+            )
+        }
+
+        // 4. Draw tilted month labels centered in slot
+        months.forEachIndexed { index, month ->
+            val x = spacing + (index + 0.5f) * slotWidth
+            drawIntoCanvas { canvas ->
+                canvas.save()
+                canvas.rotate(
+                    degrees = -45f,
+                    pivotX = x,
+                    pivotY = size.height
+                )
+                canvas.nativeCanvas.drawText(
+                    month,
+                    x,
+                    size.height,
+                    labelPaint
+                )
+                canvas.restore()
+            }
+        }
+    }
+}*/
+
+////5th
+//@Composable
+//fun MonthlyLineGraph(
+//    modifier: Modifier = Modifier,
+//    data: List<Float> // Must be size 12
+//) {
+//    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+//        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+//    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+//
+//    val labelPaint = Paint().asFrameworkPaint().apply {
+//        isAntiAlias = true
+//        textSize = 28f
+//        color = android.graphics.Color.BLACK
+//        textAlign = android.graphics.Paint.Align.CENTER
+//    }
+//
+//    Canvas(
+//        modifier = modifier
+//            .fillMaxWidth()
+//            .height(340.dp)
+//            .padding(horizontal = /*16*/5.dp)
+//    ) {
+//        val spacing = /*50*/20.dp.toPx()
+//        val graphTop = spacing
+//        val graphBottom = size.height - spacing
+//        val graphHeight = graphBottom - graphTop
+//        val xStep = (size.width - spacing) / (months.size - 1)
+//        val yRange = 1f
+//
+//        // 1. Draw graph border
+//        drawRect(
+//            color = Color.Black,
+//            topLeft = Offset(spacing, graphTop),
+//            size = androidx.compose.ui.geometry.Size(
+//                width = size.width - spacing,
+//                height = graphHeight
+//            ),
+//            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+//        )
+//
+//        // 2. Y-axis grid lines and labels
+//        ySteps.forEach { value ->
+//            val y = graphBottom - (value / yRange * graphHeight)
+//            drawLine(
+//                color = Color.LightGray,
+//                start = Offset(spacing, y),
+//                end = Offset(size.width, y),
+//                strokeWidth = 1.dp.toPx()
+//            )
+//            drawContext.canvas.nativeCanvas.drawText(
+//                String.format("%.1f", value),
+//                0f,
+//                y + 10f,
+//                labelPaint
+//            )
+//        }
+//
+//        // 3. X-axis vertical lines between months
+//        for (i in 0 until months.size - 1) {
+//            val x1 = spacing + i * xStep
+//            val x2 = spacing + (i + 1) * xStep
+//            val midX = (x1 + x2) / 2
+//            drawLine(
+//                color = Color.LightGray,
+//                start = Offset(midX, graphTop),
+//                end = Offset(midX, graphBottom),
+//                strokeWidth = 1.dp.toPx()
+//            )
+//        }
+//
+//        // 4. Data points
+//        val points = data.mapIndexed { index, value ->
+//            val x = spacing + index * xStep
+//            val y = graphBottom - (value / yRange * graphHeight)
+//            Offset(x, y)
+//        }
+//
+//        // 5. Connecting lines
+//        for (i in 0 until points.size - 1) {
+//            drawLine(
+//                color = Color.Blue,
+//                start = points[i],
+//                end = points[i + 1],
+//                strokeWidth = 3.dp.toPx()
+//            )
+//        }
+//
+//        // 6. Points
+//        points.forEach {
+//            drawCircle(
+//                color = Color.Red,
+//                radius = 5.dp.toPx(),
+//                center = it
+//            )
+//        }
+//
+//        // 7. Tilted month labels
+//        months.forEachIndexed { index, month ->
+//            val x = spacing + index * xStep
+//            drawIntoCanvas { canvas ->
+//                canvas.save()
+//                canvas.rotate(
+//                    degrees = -45f,
+//                    pivotX = x,
+//                    pivotY = size.height
+//                )
+//                canvas.nativeCanvas.drawText(
+//                    month,
+//                    x,
+//                    size.height,
+//                    labelPaint
+//                )
+//                canvas.restore()
+//            }
+//        }
+//    }
+//}
+
+
+//4th
+/*@Composable
+fun MonthlyLineGraph(
+    modifier: Modifier = Modifier,
+    data: List<Float> // Must be size 12
+) {
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+
+    val labelPaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = android.graphics.Color.BLACK
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(320.dp)
+            .padding(horizontal = /*16*/1.dp)
+    ) {
+        val spacing = /*50*/25.dp.toPx()
+        val graphHeight = size.height - spacing * 2f
+        val xStep = (size.width - spacing) / (months.size - 1)
+        val yRange = 1f
+
+        // Y-axis grid and labels
+        ySteps.forEach { value ->
+            val y = graphHeight - (value / yRange * graphHeight) + spacing
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(spacing, y),
+                end = Offset(size.width, y),
+                strokeWidth = 1.dp.toPx()
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                String.format("%.1f", value),
+                0f,
+                y + 10f,
+                labelPaint
+            )
+        }
+
+        // X-axis vertical lines between months
+        for (i in 0 until months.size - 1) {
+            val x1 = spacing + i * xStep
+            val x2 = spacing + (i + 1) * xStep
+            val midX = (x1 + x2) / 2
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(midX, spacing),
+                end = Offset(midX, graphHeight + spacing),
+                strokeWidth = 1.dp.toPx()
+            )
+        }
+
+        // Draw data points
+        val points = data.mapIndexed { index, value ->
+            val x = spacing + index * xStep
+            val y = graphHeight - (value / yRange * graphHeight) + spacing
+            Offset(x, y)
+        }
+
+        // Draw connecting lines
+        for (i in 0 until points.size - 1) {
+            drawLine(
+                color = Color.Blue,
+                start = points[i],
+                end = points[i + 1],
+                strokeWidth = 3.dp.toPx()
+            )
+        }
+
+        // Draw points
+        points.forEach {
+            drawCircle(
+                color = Color.Red,
+                radius = 5.dp.toPx(),
+                center = it
+            )
+        }
+
+        // Draw tilted month labels
+        months.forEachIndexed { index, month ->
+            val x = spacing + index * xStep
+            drawIntoCanvas { canvas ->
+                canvas.save()
+                canvas.rotate(
+                    degrees = -45f,
+                    pivotX = x,
+                    pivotY = size.height
+                )
+                canvas.nativeCanvas.drawText(
+                    month,
+                    x,
+                    size.height,
+                    labelPaint
+                )
+                canvas.restore()
+            }
+        }
+    }
+}*/
+
+//3rd
+/*@Composable
+fun MonthlyLineGraph(
+    modifier: Modifier = Modifier,
+    data: List<Float> // Must be size 12
+) {
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+
+    val labelPaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = android.graphics.Color.BLACK
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(300.dp)
+            .padding(horizontal = 16.dp)
+    ) {
+        val spacing = 50.dp.toPx()
+        val graphHeight = size.height - spacing * 1.5f
+        val xStep = (size.width - spacing) / (months.size - 1)
+        val yRange = 1f
+
+        // Y-axis grid and labels
+        ySteps.forEach { value ->
+            val y = graphHeight - (value / yRange * graphHeight) + 10f
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(spacing, y),
+                end = Offset(size.width, y),
+                strokeWidth = 1.dp.toPx()
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                String.format("%.1f", value),
+                0f,
+                y,
+                labelPaint
+            )
+        }
+
+        // X-axis vertical lines between months
+        for (i in 0 until months.size - 1) {
+            val x1 = spacing + i * xStep
+            val x2 = spacing + (i + 1) * xStep
+            val midX = (x1 + x2) / 2
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(midX, 0f),
+                end = Offset(midX, graphHeight),
+                strokeWidth = 1.dp.toPx()
+            )
+        }
+
+        // Draw data points
+        val points = data.mapIndexed { index, value ->
+            val x = spacing + index * xStep
+            val y = graphHeight - (value / yRange * graphHeight)
+            Offset(x, y)
+        }
+
+        // Draw connecting lines
+        for (i in 0 until points.size - 1) {
+            drawLine(
+                color = Color.Blue,
+                start = points[i],
+                end = points[i + 1],
+                strokeWidth = 3.dp.toPx()
+            )
+        }
+
+        // Draw points
+        points.forEach {
+            drawCircle(
+                color = Color.Red,
+                radius = 5.dp.toPx(),
+                center = it
+            )
+        }
+
+        // Draw X-axis month labels
+        months.forEachIndexed { index, month ->
+            val x = spacing + index * xStep
+            drawContext.canvas.nativeCanvas.drawText(
+                month,
+                x,
+                size.height,
+                labelPaint
+            )
+        }
+    }
+}*/
+
+//2nd
+/*@Composable
+fun MonthlyLineGraph(
+    modifier: Modifier = Modifier,
+    data: List<Float> // Must be size 12
+) {
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+
+    val labelPaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = android.graphics.Color.BLACK
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(300.dp)
+            .padding(horizontal = 16.dp)
+    ) {
+        val spacing = 50.dp.toPx()
+        val graphHeight = size.height - spacing * 1.5f
+        val xStep = (size.width - spacing) / (months.size - 1)
+        val yRange = 1f - 0f
+
+        // Y-Axis grid and labels
+        ySteps.forEach { value ->
+            val y = graphHeight - (value / yRange * graphHeight) + 10f
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(spacing, y),
+                end = Offset(size.width, y),
+                strokeWidth = 1.dp.toPx()
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                String.format("%.1f", value),
+                0f,
+                y,
+                labelPaint
+            )
+        }
+
+        // Draw data points and lines
+        val points = data.mapIndexed { index, value ->
+            val x = spacing + index * xStep
+            val y = graphHeight - (value / yRange * graphHeight)
+            Offset(x, y)
+        }
+
+        // Draw lines
+        for (i in 0 until points.size - 1) {
+            drawLine(
+                color = Color.Blue,
+                start = points[i],
+                end = points[i + 1],
+                strokeWidth = 3.dp.toPx()
+            )
+        }
+
+        // Draw points
+        points.forEach {
+            drawCircle(
+                color = Color.Red,
+                radius = 5.dp.toPx(),
+                center = it
+            )
+        }
+
+        // Draw X-axis month labels
+        months.forEachIndexed { index, month ->
+            val x = spacing + index * xStep
+            drawContext.canvas.nativeCanvas.drawText(
+                month,
+                x,
+                size.height,
+                labelPaint
+            )
+        }
+    }
+}*/
+
+//1st
+/*@Composable
+fun MonthlyLineGraph(
+    modifier: Modifier = Modifier,
+    data: List<Float> // should be size 12 (one for each month)
+) {
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+
+    val spacing = 50.dp
+    val textPaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = android.graphics.Color.BLACK
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(300.dp)
+            .padding(16.dp)
+    ) {
+        val xStep = (size.width - spacing.toPx()) / (months.size - 1)
+        val yMax = 1f
+        val yMin = 0f
+        val yRange = yMax - yMin
+
+        // Draw Y Axis
+        ySteps.forEach { value ->
+            val y = size.height - spacing.toPx() - (value - yMin) / yRange * (size.height - spacing.toPx() * 1.5f)
+            drawLine(
+                color = Color.LightGray,
+                start = Offset(spacing.toPx(), y),
+                end = Offset(size.width, y),
+                strokeWidth = 1.dp.toPx()
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                String.format("%.1f", value),
+                0f,
+                y + 10,
+                textPaint
+            )
+        }
+
+        // Draw X Axis
+        months.forEachIndexed { index, month ->
+            val x = spacing.toPx() + index * xStep
+            drawContext.canvas.nativeCanvas.drawText(
+                month,
+                x - 25f,
+                size.height,
+                textPaint
+            )
+        }
+
+        // Draw Data Line
+        val points = data.mapIndexed { index, value ->
+            val x = spacing.toPx() + index * xStep
+            val y = size.height - spacing.toPx() - (value - yMin) / yRange * (size.height - spacing.toPx() * 1.5f)
+            Offset(x, y)
+        }
+
+        for (i in 0 until points.size - 1) {
+            drawLine(
+                color = Color.Blue,
+                start = points[i],
+                end = points[i + 1],
+                strokeWidth = 3.dp.toPx()
+            )
+        }
+
+        // Draw Points
+        points.forEach {
+            drawCircle(
+                color = Color.Red,
+                radius = 5.dp.toPx(),
+                center = it
+            )
+        }
+    }
+}*/
+
+
 
 
 @Preview(showBackground = true)

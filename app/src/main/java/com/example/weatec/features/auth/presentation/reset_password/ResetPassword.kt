@@ -74,7 +74,7 @@ fun ResetPassword(
                         viewModel.confirmPassword.value = it
                     },
                     placeholder = stringResource(R.string.reenter_password) + " *",
-                    validator = ConfirmPasswordValidator(viewModel.password.value),
+                    validator = ConfirmPasswordValidator(false, viewModel.password.value),
                     isFormSubmit = viewModel.validateForm.value,
                 )
 

@@ -13,7 +13,7 @@ data class UserLoginInfo(
     fun validateMe(): UserLoginInfo?{
         if (userName.isEmpty()
             || password.isEmpty()
-            || (!ConfirmPasswordValidator(password).validate(confirmPassword).isValid)
+            || (!ConfirmPasswordValidator(false, password).validate(confirmPassword).isValid)
             || userType == null
         ) {
             return null
@@ -21,7 +21,7 @@ data class UserLoginInfo(
         return  this
     }
     fun validateMeWithoutPassword(): UserLoginInfo?{
-        if ( userName.isEmpty() || userType == null ) {
+        if ( userName.isEmpty() || userType == null || password != confirmPassword) {
             return null
         }
         return  this

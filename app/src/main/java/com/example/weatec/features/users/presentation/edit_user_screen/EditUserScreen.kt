@@ -4,11 +4,12 @@ import android.util.Log
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,23 +18,30 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +52,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.core.presentation.SelectableButton
@@ -55,13 +64,11 @@ import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.core.presentation.CustomAlertDialog
+import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.core.utils.MinimumCharacterValidator
-import com.example.weatec.core.utils.NotEmptyValidator
-import com.example.weatec.features.devices.presentation.add_device_to_user.DeviceTypeSelectorDialog
-import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
-import com.example.weatec.features.devices.presentation.devices_list.DeviceType
 import com.example.weatec.features.users.presentation.component.ChurchDirectoryLogins
 import com.example.weatec.features.users.presentation.component.LoginInformation
 import com.example.weatec.features.users.presentation.component.OtherInformation
@@ -75,6 +82,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun EditUserScreen(
     navController: NavHostController,
     viewModel: EditUserViewModel = hiltViewModel(),
+    onGoToIncident: (Int, String) -> Unit,
     onBackClick: () -> Unit = {},
     onAddDeviceToUserClick: (Int) -> Unit = {},
     onEditDeviceClick: (Int) -> Unit = {},
@@ -84,6 +92,7 @@ fun EditUserScreen(
     val context = LocalContext.current
     val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
     val selectedTab by viewModel.selectedTab.collectAsState()
+    val showDeleteDialog = remember { mutableStateOf(false) }
 //    var selectedTab by remember { mutableStateOf<TabInfo>(TabInfo.UserProfile) }
 
     LaunchedEffect(savedStateHandle?.get<Pair<ContactCategory, Contact>?>("selected_contact_result")) {
@@ -125,16 +134,55 @@ fun EditUserScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.relocateUiEvent.collectLatest { event ->
+            when (event) {
+                is DefaultUiEvent.Loading -> viewModel.showLoader.value = true
+
+                is DefaultUiEvent.Error -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                }
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    navController.popBackStack()
+                }
+
+                else -> {}
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxHeight()
             ,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
-        NavBar(stringResource(id = R.string.edit_user), onLeftClick = {
-            onBackClick()
-        })
+        showDeleteDialog.value
+        NavBar(
+            stringResource(id = R.string.edit_user),
+            onLeftClick = { onBackClick() },
+            rightView = {
+                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.weight(1f)) {
+                    IconButton(
+                        onClick = {
+                            showDeleteDialog.value = true
+                        },
+                        modifier = Modifier.size(30.dp),
+                        content = {
+                            Image(
+                                painterResource(R.drawable.ic_trash),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                            )
+                        }
+                    )
+                }
+            }
+        )
 
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -157,7 +205,7 @@ fun EditUserScreen(
                     //                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_between_content))
                 ) {
                     when (selectedTab) {
-                        TabInfo.UserProfile -> UserProfile(viewModel)
+                        TabInfo.UserProfile -> UserProfile(viewModel, onGoToIncident, showDeleteDialog)
                         TabInfo.Contacts -> UserContactsScreen(
                             onAssignContactClick = onAssignContactClick,
                             onEditContactClick = onEditContactClick,
@@ -193,10 +241,35 @@ fun EditUserScreen(
 }
 
 @Composable
-private fun UserProfile(viewModel: EditUserViewModel) {
-    var reason = remember { mutableStateOf("") }
+private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, String) -> Unit, showDeleteDialog : MutableState<Boolean>) {
+    val reason = remember { mutableStateOf("") }
     val showReasonDialog = remember { mutableStateOf(false) }
-    val showDeleteDialog = remember { mutableStateOf(false) }
+//    val showDeleteDialog = remember { mutableStateOf(false) }
+    val showRelocateDialog = remember { mutableStateOf(false) }
+
+    val userOtherInfoState by viewModel.otherInfoViewModel.otherInfoState.collectAsState()
+    val showWmrcListLoading = remember { mutableStateOf(false) }
+    val validateForm = remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { userOtherInfoState.dialogWmrcGroupState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        showWmrcListLoading.value = true
+                    }
+                    is DataState.Success -> {
+                        showWmrcListLoading.value = false
+                    }
+                    is DataState.Error -> {
+                        showWmrcListLoading.value = false
+                    }
+                    else -> {}
+                }
+            }
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth(),
@@ -224,6 +297,7 @@ private fun UserProfile(viewModel: EditUserViewModel) {
         item {
             OtherInformation(
                 viewModel.otherInfoViewModel,
+                isAddingUser = false,
                 {}
             )
         }
@@ -234,11 +308,12 @@ private fun UserProfile(viewModel: EditUserViewModel) {
             ) {
                 AppOutlinedFilledButton(
                     text = "Relocate",
-                    modifier = Modifier.weight(1f)
+//                    modifier = Modifier.weight(1f)
                 ) {
+                    showRelocateDialog.value = true
                 }
 
-                AppOutlinedFilledButton(
+                /*AppOutlinedFilledButton(
                     text = "Delete",
                     modifier = Modifier.weight(1f),
                     textStyle = MaterialTheme.typography.headlineLarge.merge(
@@ -254,7 +329,15 @@ private fun UserProfile(viewModel: EditUserViewModel) {
                     )
                 ) {
                     showReasonDialog.value = true
+                }*/
+
+                AppOutlinedFilledButton(
+                    text = "Go To Incident",
+                    modifier = Modifier.weight(1f)
+                ) {
+                    onGoToIncident(viewModel.userId, viewModel.personalInfoViewModel.userInfo.fullName)
                 }
+
             }
         }
 
@@ -268,6 +351,71 @@ private fun UserProfile(viewModel: EditUserViewModel) {
             }
         }
     }
+    RelocateDialog(
+        showDialog = showRelocateDialog.value,
+        content = {
+            LazyColumn {
+                item {
+                    FormDropdown(
+                        userOtherInfoState.congregationGroupsList,
+                        selectedOption = viewModel.otherInfoViewModel.selectedCongregation,
+                        onOptionSelected =
+                            {
+                                viewModel.otherInfoViewModel.selectedCongregation = it
+                                viewModel.otherInfoViewModel.selectedWmrcGroup = null
+                                viewModel.otherInfoViewModel.getWmrcGroupList(it.groupId ?: 0, true)
+                            },
+                        getLabel = { it.name ?: "" },
+                        label = stringResource(R.string.congregation),
+                        isLoading = userOtherInfoState.congregationGroupsList.isEmpty(),
+                        showClearButton = true,
+                        onClearDropDown =
+                            {
+                                viewModel.otherInfoViewModel.selectedWmrcGroup = null
+                                viewModel.otherInfoViewModel.selectedCongregation = null
+                                viewModel.otherInfoViewModel.getWmrcGroupList(-1, true)
+                            },
+                        validator = DropDownValidator(stringResource(R.string.congregation)),
+                        isFormSubmit = validateForm.value
+                    )
+                }
+
+                item {
+                    Spacer(Modifier.height(10.dp))
+                }
+
+                item {
+                    FormDropdown(
+                        userOtherInfoState.dialogWmrcGroupsList,
+                        selectedOption = viewModel.otherInfoViewModel.selectedWmrcGroup,
+                        onOptionSelected = { viewModel.otherInfoViewModel.selectedWmrcGroup = it },
+                        getLabel = { it.type ?: "" },
+                        label = stringResource(R.string.wmrc_group),
+                        isLoading = showWmrcListLoading.value,
+                        validator = DropDownValidator(stringResource(R.string.wmrc_group)),
+                        isFormSubmit = validateForm.value,
+                        isEnabled = false/*userOtherInfoState.dialogWmrcGroupsList.isNotEmpty()*/
+                    )
+                }
+
+            }
+        },
+        onDismiss = {
+            showRelocateDialog.value = false
+            viewModel.otherInfoViewModel.selectedWmrcGroup = null
+            viewModel.otherInfoViewModel.selectedCongregation = null
+                    },
+        onConfirm = {
+            validateForm.value = true
+            if (viewModel.otherInfoViewModel.selectedCongregation != null && viewModel.otherInfoViewModel.selectedWmrcGroup != null){
+                showRelocateDialog.value = false
+                viewModel.relocateUser(
+                    congregation = viewModel.otherInfoViewModel.selectedCongregation?.groupId,
+                    type = viewModel.otherInfoViewModel.selectedWmrcGroup?.type
+                )
+            }
+        }
+    )
     DeleteUserDialog(
         showDialog = showReasonDialog.value,
         value = reason.value,
@@ -457,47 +605,87 @@ fun DeleteUserDialog(
             }
         }
 
-        /*AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text("Select Device Type") },
-            text = {
-                Column {
-                    FlowRow(*//*verticalAlignment = Alignment.CenterVertically*//*) {
+    }
+}
 
-                        DeviceType.entries.forEach{ type ->
-                            Row(Modifier.padding(end = 10.dp)) {
-                                RadioButton(
-                                    selected = selectedOption == type,
-                                    onClick = { onDeviceTypeChange(type) }
-                                )
-                                Text(type.displayName)
-                            }
-                        }
+@Composable
+fun RelocateDialog(
+    showDialog: Boolean,
+    content: @Composable () -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+    actionColor: Color = MaterialTheme.colorScheme.primary,
+) {
+    if (showDialog) {
 
+        Dialog(
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+            onDismissRequest = onDismiss
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(
+                        start = dimensionResource(R.dimen.padding_5),
+                        end = dimensionResource(R.dimen.padding_5),
+                        bottom = dimensionResource(R.dimen.padding_20),
+                        top = dimensionResource(R.dimen.padding_10),
+                    )
+                    .background(
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.padding_20)),
+                        color = MaterialTheme.colorScheme.surface
+                    )
+                    .padding(
+                        start = dimensionResource(R.dimen.padding_20),
+                        end = dimensionResource(R.dimen.padding_20),
+                        top = dimensionResource(R.dimen.padding_20),
+                        bottom = dimensionResource(R.dimen.padding_30),
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = "Relocate",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.W800
+                        ),
+                        textAlign = TextAlign.Start
+                    )
+
+                    IconButton(
+                        onDismiss,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_cross),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                AppOutlinedFilledButton(
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_30)))
+
+                content()
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dialogue_text_top_padding)))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dialogue_text_top_padding)))
+
+                AppFilledButton(
                     modifier = Modifier
-//                        .weight(1f)
-                        .height(40.dp),
-                    text = "Assign device to user",
-                    contentPadding = PaddingValues(0.dp),
-                    onClick = { onDismiss() }
-                )
-            },
-            dismissButton = {
-                AppOutlinedFilledButton(
-                    modifier = Modifier
-//                        .weight(1f)
-                        .height(40.dp),
-                    text = "Cancel",
-                    contentPadding = PaddingValues(0.dp),
-                    onClick = { onDismiss() }
+                        .height(40.dp).fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = actionColor
+                    ),
+                    contentPadding = PaddingValues(horizontal = 5.dp),
+                    text = "Save",
+                    onClick = {
+                        onConfirm()
+                    }
                 )
             }
-        )*/
+        }
     }
 }
 
@@ -506,6 +694,6 @@ fun DeleteUserDialog(
 private fun GreetingPreview() {
 
     WeatecTheme {
-        EditUserScreen(NavHostController(LocalContext.current), onEditContactClick = {contactCategory, contact ->  })
+        EditUserScreen(NavHostController(LocalContext.current), onGoToIncident = { id, name -> },onEditContactClick = {contactCategory, contact ->  })
     }
 }

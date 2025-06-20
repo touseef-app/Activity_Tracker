@@ -1,6 +1,5 @@
 package com.example.weatec.features.incidents.presentation.incidents_list
 
-import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -8,12 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.data.api.User
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
-import com.example.weatec.features.incidents.navigation.IncidentDetails
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -66,12 +65,13 @@ class IncidentsListViewModel @Inject constructor(
         }
     }
 
-    fun presetFilters(statuses: List<IncidentStatus>?) {
+    fun presetFilters(statuses: List<IncidentStatus>?, userId: Int? = null, name: String? = null) {
+        val user = if(userId != null && name != null) User(userId = userId, name = name) else null // set user when viewing incident from users tab
         val str = filterForStatus ?: "WMRC"
         val st = statuses?.firstOrNull {
             it.refStatusCd?.lowercase()?.contains(str.lowercase()) == true
         }
-        updateFilters(IncidentListFilters(status = st))
+        updateFilters(IncidentListFilters(status = st, user = user))
     }
 
     private fun resetList() {

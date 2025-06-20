@@ -22,6 +22,7 @@ import com.example.weatec.features.users.data.api.WmrcGroupData
 import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.features.users.data.api.LoginHistoryRequest
 import com.example.weatec.features.users.data.api.LoginHistoryResponse
+import com.example.weatec.features.users.data.api.RelocateUserRequest
 import com.example.weatec.features.users.data.api.TempDivisionAccessResponse
 import com.example.weatec.features.users.data.api.UpdateUserRequest
 import com.example.weatec.features.users.data.api.UserDetails
@@ -207,6 +208,19 @@ class UsersRepositoryImpl(
     override suspend fun deleteUser(userId: Int): Result<String> {
         return getResult(
             apiCall = { usersService.deleteUser(userId = userId) },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun relocateUser(userId: Int, congregation: Int?, type: String?): Result<String> {
+        return getResult(
+            apiCall = { usersService.relocateUser(
+                userId = userId,
+                body = RelocateUserRequest(
+                    congregation = congregation,
+                    type = type,
+                )
+            )},
             mapper = { it.message }
         )
     }

@@ -134,9 +134,9 @@ class MinimumCharacterValidator(private val characterCount: Int, private val err
     }
 }
 
-class ConfirmPasswordValidator(private val passWord: String, ) : Validator<String> {
+class ConfirmPasswordValidator(private val isNullable: Boolean = false, private val passWord: String, ) : Validator<String> {
     override fun validate(value: String): ValidationResult {
-        return if (value.isNotBlank() && value == passWord) {
+        return if ( (isNullable || value.isNotBlank()) && value == passWord) {
             ValidationResult(true)
         } else {
             ValidationResult(false, "Password and Confirm Password should match")

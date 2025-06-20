@@ -110,6 +110,12 @@ interface UsersService {
         @Path("user_id") userId: Int,
     ): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.RELOCATE_USER)
+    suspend fun relocateUser(
+        @Path("user_id") userId: Int,
+        @Body body: RelocateUserRequest
+    ): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"
@@ -129,5 +135,6 @@ interface UsersService {
         const val GET_CONGREGATION_TYPE = "groups/get_congregation_type/{group_id}"
         const val UPDATE_USER = "users/{user_id}"
         const val DELETE_USER = "users/delete/{user_id}"
+        const val RELOCATE_USER = "users/relocate_user/{user_id}"
     }
 }

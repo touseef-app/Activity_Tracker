@@ -25,7 +25,6 @@ import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
 import androidx.compose.ui.text.TextStyle
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.api.Role
 import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -41,6 +40,11 @@ fun LoginInformation(
 ) {
     val showUserTypesListLoading = remember { mutableStateOf(false) }
     val userTypesListState by viewModel.userTypesListState.collectAsState()
+
+    val passwordValidator = if(isAddingUser) NotEmptyValidator(stringResource(R.string.password)) else null
+    val passwordLabel = if(isAddingUser) stringResource(R.string.password) + " *" else stringResource(R.string.password)
+    val confirmPasswordValidator = if(isAddingUser) ConfirmPasswordValidator(false, viewModel.loginInfo.password) else ConfirmPasswordValidator(true, viewModel.loginInfo.password)
+    val confirmPasswordLabel = if(isAddingUser) stringResource(R.string.confirm_password) + " *" else stringResource(R.string.confirm_password)
 
     LaunchedEffect(Unit) {
 
@@ -92,8 +96,8 @@ fun LoginInformation(
                 onValueChange = {
                     viewModel.loginInfo = viewModel.loginInfo.copy(password = it)
                 },
-                label = stringResource(R.string.password) + " *",
-                validator = NotEmptyValidator(stringResource(R.string.password)),
+                label = passwordLabel,
+                validator = passwordValidator,
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
             )
@@ -120,8 +124,8 @@ fun LoginInformation(
                 onValueChange = {
                     viewModel.loginInfo = viewModel.loginInfo.copy(confirmPassword = it)
                 },
-                label = stringResource(R.string.confirm_password) + " *",
-                validator = ConfirmPasswordValidator(viewModel.loginInfo.password)/* NotEmptyValidator(stringResource(R.string.confirm_password))*/,
+                label = confirmPasswordLabel,
+                validator = confirmPasswordValidator,
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
             )
@@ -146,6 +150,7 @@ fun LoginInformation(
                 label = stringResource(R.string.logins_last_30_days),
                 validator = null,
                 isFormSubmit = viewModel.validateForm.value,
+                isEnabled = false
             ) }
 
         }

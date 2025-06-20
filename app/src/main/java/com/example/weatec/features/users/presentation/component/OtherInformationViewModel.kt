@@ -41,6 +41,9 @@ class OtherInformationViewModel @Inject constructor(
     val validateForm = mutableStateOf(false)
     var otherInfo by mutableStateOf(OtherInfo())
 
+    var selectedCongregation by mutableStateOf<GroupFilterData?>(null)
+    var selectedWmrcGroup by mutableStateOf<WmrcGroupData?>(null)
+
     private var _otherInfoState = MutableStateFlow(OtherInfoState())
     val otherInfoState = _otherInfoState.asStateFlow()
 
@@ -72,23 +75,27 @@ class OtherInformationViewModel @Inject constructor(
     }
 
 
-    fun getWmrcGroupList(id: Int) {
+    fun getWmrcGroupList(id: Int, forDialog: Boolean) {
         if (id == -1){
-            setWmrcGroupsState(DataState.Success, emptyList())
+            setWmrcGroupsState(DataState.Success, emptyList(), forDialog)
             return
         }
-        setWmrcGroupsState(DataState.Loading, emptyList())
+        setWmrcGroupsState(DataState.Loading, emptyList(), forDialog)
         viewModelScope.launch {
             getWmrcGroupUseCase.invoke(id).onSuccess {
-                setWmrcGroupsState(DataState.Success, it)
+                setWmrcGroupsState(DataState.Success, it, forDialog)
             }.onFailure {
-                setWmrcGroupsState(DataState.Error(it.message ?: ""), emptyList())
+                setWmrcGroupsState(DataState.Error(it.message ?: ""), emptyList(), forDialog)
             }
         }
     }
-    fun setWmrcGroupsState(state: DataState, data: List<WmrcGroupData>) {
+    fun setWmrcGroupsState(state: DataState, data: List<WmrcGroupData>, forDialog: Boolean) {
         _otherInfoState.update {
-            it.copy(wmrcGroupState = state, wmrcGroupsList = data)
+            if (forDialog){
+                it.copy(dialogWmrcGroupState = state, dialogWmrcGroupsList = data)
+            } else{
+                it.copy(wmrcGroupState = state, wmrcGroupsList = data)
+            }
         }
     }
 
@@ -101,4 +108,7 @@ data class OtherInfoState(
 
     val wmrcGroupState: DataState = DataState.Loading,
     val wmrcGroupsList: List<WmrcGroupData> = emptyList(),
+
+    val dialogWmrcGroupState: DataState = DataState.Loading,
+    val dialogWmrcGroupsList: List<WmrcGroupData> = emptyList(),
 )

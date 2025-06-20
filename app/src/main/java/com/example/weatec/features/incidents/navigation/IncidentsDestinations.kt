@@ -4,7 +4,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable object IncidentsGraph
 
-@Serializable data class IncidentsList(val filterStatus: String? = null)
+@Serializable data class IncidentsList(
+    val filterStatus: String? = null,
+    // to receive following params when viewing incidents from edit user page
+    val userId: Int? = null,
+    val name: String? = null)
 
 @Serializable object IncidentsFilter
 

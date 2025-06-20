@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,7 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.users.data.RuleData
 import com.example.weatec.ui.theme.WeatecTheme
@@ -74,15 +76,6 @@ fun RulesSpecificToUser(
         }
     }
 
-    if (viewModel.showLoader.value && userRulesState.rulesList.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Loader()
-        }
-    }
-
     LazyColumn(
         state = listState,
         modifier = Modifier
@@ -98,7 +91,12 @@ fun RulesSpecificToUser(
         }
 
         item {
-            Spacer(modifier = Modifier.padding(5.dp))
+            if (userRulesState.rulesList.isEmpty()){
+                NoContentView(
+                    "No Record found",
+                    icon = painterResource(R.drawable.tab_devices),
+                )
+            }
         }
 
         if (viewModel.showLoader.value && userRulesState.rulesList.isNotEmpty()) {
@@ -115,6 +113,14 @@ fun RulesSpecificToUser(
         }
 
         item {}
+    }
+    if (viewModel.showLoader.value && userRulesState.rulesList.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Loader()
+        }
     }
 }
 

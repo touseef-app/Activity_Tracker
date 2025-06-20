@@ -1,5 +1,6 @@
 package com.example.weatec.features.devices.presentation.user_devices
 
+import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -21,7 +22,7 @@ class UserDevicesListViewModel @Inject constructor(
     private val getUserDevicesUseCase: GetUserDevicesUseCase,
     private val deleteDeviceUseCase: DeleteDeviceUseCase,
 ) : ViewModel() {
-    var showLoader =  mutableStateOf(false)
+    var showLoader =  mutableStateOf(true)
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -31,11 +32,14 @@ class UserDevicesListViewModel @Inject constructor(
 
     fun getUserDevices(userId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
+            Log.e("MainClass","emit(DefaultUiEvent.Loading)")
             _uiEvent.emit(DefaultUiEvent.Loading)
             getUserDevicesUseCase.invoke(userId = userId).onSuccess { result ->
+                Log.e("MainClass","emit(DefaultUiEvent.Success)")
                 _devices.value = result
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
+                Log.e("MainClass","emit(DefaultUiEvent.Error)")
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Unable to load contacts"))
             }
         }

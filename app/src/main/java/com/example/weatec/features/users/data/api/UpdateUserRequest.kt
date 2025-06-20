@@ -51,6 +51,10 @@ data class UpdateUserRequest(
     val username: String?,
     @SerializedName("zip_tx")
     val zip: String?,
+    @SerializedName("hash_tx")
+    val password: String? = null,
+    @SerializedName("retypePassword")
+    val confirmPassword: String? = null,
     @SerializedName("_method")
     val method: String? = "PUT",
 

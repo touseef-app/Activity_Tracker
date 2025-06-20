@@ -57,4 +57,6 @@ interface UsersRepository {
 
     suspend fun deleteUser(userId: Int): Result<String>
 
+    suspend fun relocateUser(userId: Int, congregation: Int?, type: String?): Result<String>
+
 }

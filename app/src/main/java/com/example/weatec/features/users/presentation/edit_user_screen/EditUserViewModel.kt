@@ -26,6 +26,7 @@ import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.users.domain.use_case.RelocateUserUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserUseCase
@@ -65,6 +66,7 @@ class EditUserViewModel @Inject constructor(
     private val getWmrcCongregationsUseCase: GetWmrcCongregationsUseCase,
     private val updateUserUseCase: UpdateUserUseCase,
     private val deleteUserUseCase: DeleteUserUseCase,
+    private val relocateUserUseCase: RelocateUserUseCase,
 ) : ViewModel() {
 
     val userId: Int = checkNotNull(savedStateHandle.toRoute<EditUser>().userId)
@@ -72,6 +74,9 @@ class EditUserViewModel @Inject constructor(
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
+
+    private val _relocateUiEvent = MutableSharedFlow<DefaultUiEvent>()
+    val relocateUiEvent = _relocateUiEvent.asSharedFlow()
 
 //    val userId: Int = checkNotNull(savedStateHandle["userId"])
 
@@ -157,37 +162,41 @@ class EditUserViewModel @Inject constructor(
 //            _uiEvent.emit(DefaultUiEvent.Loading)
             getUserDetailUseCase.invoke(userId = userId, primaryCongregation = "Y")
                 .onSuccess { data ->
-                    data.first().groupId?.let {
-                        getCongregationGroupsList(it)
-                    }
-                    data.first().user?.let { user ->
-                        userToUpdate = user
-                        otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(
-                            billableDevice = "",
-                            autoDeviceBilling = user.billableYn == "1",
-                            note = user.note ?: "",
-                        )
+                    if (data.isEmpty()){
+                        _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("User details are empty!"))
+                    }else{
+                        data.first().groupId?.let {
+                            getUserWmrcCongregationGroupsList(it)
+                        }
+                        data.first().user?.let { user ->
+                            userToUpdate = user
+                            otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(
+                                billableDevice = "",
+                                autoDeviceBilling = user.billableYn == "1",
+                                note = user.note ?: "",
+                            )
 
-                        personalInfoViewModel.userInfo = personalInfoViewModel.userInfo.copy(
-                            fullName = user.name ?: "",
-                            companyName = user.companyName ?: "",
-                            email = user.email ?: "",
-                            address = user.address ?: "",
-                            city = user.city ?: "",
-                            zipCode = user.zipCode ?: "",
-                            primaryPhone = user.phone ?: "",
-                            secondaryPhone = user.cell ?: "",
-                            state = personalInfoViewModel.statesListState.value.statesList.find { it.abbreviation == user.state }
-                        )
+                            personalInfoViewModel.userInfo = personalInfoViewModel.userInfo.copy(
+                                fullName = user.name ?: "",
+                                companyName = user.companyName ?: "",
+                                email = user.email ?: "",
+                                address = user.address ?: "",
+                                city = user.city ?: "",
+                                zipCode = user.zipCode ?: "",
+                                primaryPhone = user.phone ?: "",
+                                secondaryPhone = user.cell ?: "",
+                                state = personalInfoViewModel.statesListState.value.statesList.find { it.abbreviation == user.state }
+                            )
 
-                        loginInfoViewModel.loginInfo = loginInfoViewModel.loginInfo.copy(
-                            userName = user.userName ?: "",
-                            userType = loginInfoViewModel.userTypesListState.value.userTypesList.find { it.id == user.roleId }
-                        )
-                    }
-                    data.first().group?.let {
-                        otherInfoViewModel.otherInfo =
-                            otherInfoViewModel.otherInfo.copy(congregationGroup = data.first().group)
+                            loginInfoViewModel.loginInfo = loginInfoViewModel.loginInfo.copy(
+                                userName = user.userName ?: "",
+                                userType = loginInfoViewModel.userTypesListState.value.userTypesList.find { it.id == user.roleId }
+                            )
+                        }
+                        data.first().group?.let {
+                            otherInfoViewModel.otherInfo =
+                                otherInfoViewModel.otherInfo.copy(congregationGroup = data.first().group)
+                        }
                     }
 
                     Log.d("MainClass", "onSuccess UserDetail = ${data.size}")
@@ -199,7 +208,7 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
-    private fun getCongregationGroupsList(groupId: Int) {
+    private fun getUserWmrcCongregationGroupsList(groupId: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getWmrcCongregationsUseCase.invoke(groupId = groupId, userId = userId)
@@ -209,7 +218,7 @@ class EditUserViewModel @Inject constructor(
 
                     otherInfoViewModel.otherInfo =
                         otherInfoViewModel.otherInfo.copy(wmrcGroup = selectedGroup)
-                    otherInfoViewModel.setWmrcGroupsState(DataState.Success, wmrcGroupsList)
+                    otherInfoViewModel.setWmrcGroupsState(DataState.Success, wmrcGroupsList, false)
                     _uiEvent.emit(DefaultUiEvent.Success)
                 }.onFailure {
                     _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
@@ -264,6 +273,19 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
+    fun relocateUser(congregation: Int?, type: String?) {
+        viewModelScope.launch {
+            _relocateUiEvent.emit(DefaultUiEvent.Loading)
+            relocateUserUseCase.invoke(userId = userId, congregation = congregation, type = type)
+                .onSuccess { result ->
+                    _relocateUiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
+                }
+                .onFailure {
+                    _relocateUiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
+                }
+        }
+    }
+
     fun updateUser() {
         if (!validateForm()) {
             return
@@ -290,6 +312,8 @@ class EditUserViewModel @Inject constructor(
                     roleName = loginInfoViewModel.loginInfo.userType?.name,
                     role = loginInfoViewModel.loginInfo.userType,
                     roleId = loginInfoViewModel.loginInfo.userType?.id,
+                    password = if(loginInfoViewModel.loginInfo.password == "") null else loginInfoViewModel.loginInfo.password,
+                    confirmPassword = if(loginInfoViewModel.loginInfo.confirmPassword == "") null else loginInfoViewModel.loginInfo.confirmPassword,
                     state = personalInfoViewModel.userInfo.state?.abbreviation,
                     wmrcType = otherInfoViewModel.otherInfo.wmrcGroup?.type,
                     userId = userToUpdate.userId,

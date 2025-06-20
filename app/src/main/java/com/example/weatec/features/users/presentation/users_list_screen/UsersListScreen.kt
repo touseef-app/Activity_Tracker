@@ -118,7 +118,8 @@ fun UsersListScreen(
     ) {
         NoContentView(
             "No Users found",
-            icon = painterResource(R.drawable.tab_devices),
+            icon = painterResource(R.drawable.tab_users),
+            actionTitle = "Retry",
             onRetry =  {
                 viewModel.resetList()
             }

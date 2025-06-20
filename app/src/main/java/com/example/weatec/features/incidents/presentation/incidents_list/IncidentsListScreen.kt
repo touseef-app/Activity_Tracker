@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.drawer.presentation.DrawerController
@@ -61,6 +60,8 @@ import com.example.weatec.core.presentation.Loader
 fun IncidentsListScreen(
     viewModel: IncidentsListViewModel = hiltViewModel(),
     filtersViewModel: IncidentListFilterViewModel,
+    userId: Int? = null,
+    name: String? = null,
     onFilterClick: () -> Unit,
     onIncidentClick: (Incident) -> Unit
 ) {
@@ -72,17 +73,23 @@ fun IncidentsListScreen(
     val filtersState by filtersViewModel.filtersState.collectAsState()
 
     LaunchedEffect(filtersState) {
-        if (!filtersState.statusesList.isEmpty() && viewModel.selectedFilters.value == null) {
+        if (filtersState.statusesList.isNotEmpty() && viewModel.selectedFilters.value == null && userId == null) {
             viewModel.presetFilters(filtersState.statusesList)
         }
     }
 
     LaunchedEffect(Unit) {
         if (viewModel.filterForStatus != null
-            && !filtersState.statusesList.isEmpty()
+            && filtersState.statusesList.isNotEmpty()
             && viewModel.selectedFilters.value?.status?.refStatusCd != viewModel.filterForStatus
         ) {
             viewModel.presetFilters(filtersState.statusesList)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (userId != null && filtersState.statusesList.isNotEmpty()) {
+            viewModel.presetFilters(filtersState.statusesList, userId = userId, name = name) // set userId & name when viewing incident from users tab
         }
     }
 

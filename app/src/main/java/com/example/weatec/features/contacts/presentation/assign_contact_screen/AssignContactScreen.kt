@@ -110,7 +110,7 @@ fun AssignContactScreen(
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
+    if (viewModel.showLoader.value && viewModel.contacts.value.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -187,7 +187,7 @@ fun AssignContactScreen(
                 item {
                     Spacer(modifier = Modifier.padding(5.dp))
                 }
-                if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+                if (viewModel.showLoader.value && viewModel.contacts.value.isNotEmpty()) {
                     item {
                         Box(
                             modifier = Modifier

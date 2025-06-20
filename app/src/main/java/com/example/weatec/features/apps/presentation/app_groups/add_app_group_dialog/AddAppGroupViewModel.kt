@@ -1,4 +1,4 @@
-package com.example.weatec.features.apps.presentation.add_app_group_dialog
+package com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel

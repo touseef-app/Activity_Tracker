@@ -96,7 +96,7 @@ fun <T> AppDropdown(
                     value = selectedOption?.let(getLabel) ?: "",
                     onValueChange = {},
                     placeholder = placeholder,
-                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable),
+                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable, isEnabled),
                     trailingIcon = {
                         Row(
                             modifier = Modifier.padding(4.dp)

@@ -66,7 +66,7 @@ fun FormTextField(
         borderColor = LocalColors.current.textFieldHint,
         textStyle = TextStyle(
             fontSize = 12.sp,
-            color = LocalColors.current.textFieldHint
+            color = if (isEnabled) LocalColors.current.textFieldHint else LocalColors.current.textFieldHint.copy(alpha = 0.5f)
         ),
         placeholderTextStyle = TextStyle(
             fontSize = 12.sp

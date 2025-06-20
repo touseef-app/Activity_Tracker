@@ -12,8 +12,10 @@ import com.example.weatec.features.incidents.domain.use_case.GetIncidentComments
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetRefLevelsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentFlagsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentReasonsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetUnacceptableIncidentSettingUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentScoreUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdatePresetCommentUseCase
@@ -60,6 +62,18 @@ object IncidentModule {
     @Singleton
     fun provideGetIncidentsStatusUseCase(repository: IncidentRepository): GetIncidentsStatusUseCase {
         return GetIncidentsStatusUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetRefLevelsUseCase(repository: IncidentRepository): GetRefLevelsUseCase {
+        return GetRefLevelsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetUnacceptableIncidentSettingUseCase(repository: IncidentRepository): GetUnacceptableIncidentSettingUseCase {
+        return GetUnacceptableIncidentSettingUseCase(repository)
     }
 
     @Provides

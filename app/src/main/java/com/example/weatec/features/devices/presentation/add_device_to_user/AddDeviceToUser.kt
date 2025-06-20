@@ -209,7 +209,7 @@ fun AddDeviceToUserScreen(
 
                 item {}
 
-                if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+                if (viewModel.showLoader.value && viewModel.devices.value.isNotEmpty()) {
                     item {
                         Box(
                             modifier = Modifier

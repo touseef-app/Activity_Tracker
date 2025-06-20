@@ -15,8 +15,10 @@ data class Incident(
     val score: String? = null,
     @SerializedName("ref_status_description_tx")
     val statusDescription: String? = null,
+    @SerializedName("ref_level_cd")
+    val refLevelCd: String? = null,
     @SerializedName("ref_level_display_cd")
-    val scoreColor: String? = null,
+    val refLevelDisplayCd: String? = null,
     @SerializedName("ref_status_cd")
     val status: String? = null,
     @SerializedName("user_name_tx")

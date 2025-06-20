@@ -12,6 +12,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
 interface EventsService {
@@ -36,6 +37,13 @@ interface EventsService {
     @GET(EndPoint.GET_EVENT_LOGS)
     suspend fun getEventLogs(@Path("event_id") eventId: Int): Response<ApiResponse<List<EventLog>>>
 
+    @GET(EndPoint.GET_EVENTS_COUNT)
+    suspend fun getEventsCount(
+        @Query("category_type_nr") categoryType: Int,
+        @Query("app_package_name") appPackageName: String,
+        @Query("app_platform_tx") appPlatform: String,
+    ): Response<ApiResponse<GetEventsCountResponse>>
+
     companion object EndPoint {
         const val GET_FILTERED_EVENTS = "events/filter"
         const val GET_EVENT = "events/{event_id}"
@@ -43,5 +51,6 @@ interface EventsService {
         const val GET_EVENT_RULES = "events/get_event_rules/{event_id}"
         const val GET_EVENT_LOGS = "events/get_event_log/{event_id}"
         const val GET_FILTER_USERS = "users?pagination=false&role=true"
+        const val GET_EVENTS_COUNT = "events/get_events_count"
     }
 }

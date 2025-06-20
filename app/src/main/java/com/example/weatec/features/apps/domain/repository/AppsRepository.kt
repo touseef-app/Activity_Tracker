@@ -1,12 +1,18 @@
-package com.example.weatec.features.contacts.domain.repository
+package com.example.weatec.features.apps.domain.repository
 
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.App
+import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.apps.data.AppGuidelineCategory
+import com.example.weatec.features.apps.data.InstallerSource
+import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
 import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppGroupsRequest
+import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
 import com.example.weatec.features.apps.data.api.GetAppsRequest
+import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
 
 interface AppsRepository {
 
@@ -14,8 +20,26 @@ interface AppsRepository {
 
     suspend fun getAppGroups(params: GetAppGroupsRequest): Result<PaginationResponse<List<AppGroup>>>
 
+    suspend fun getAllAppGroups(): Result<List<AppGroup>>
+
+    suspend fun getInstallerSources(params: GetInstallerSourcesRequest): Result<PaginationResponse<List<InstallerSource>>>
+
+    suspend fun getAppInstallerSources(appId: Int): Result<List<InstallerSource>>
+
+    suspend fun getGuidelineCategories(params: GetAppGuidelineCategoriesRequest): Result<PaginationResponse<List<AppGuidelineCategory>>>
+
+    suspend fun getAllGuidelineCategories(): Result<List<AppGuidelineCategory>>
+
+    suspend fun getCategoryLevels(): Result<List<AppCategoryLevel>>
+
+    suspend fun getCategoryTypes(): Result<List<String>>
+
     suspend fun getAppDetails(appId: Int): Result<App>
 
     suspend fun createAppGroup(params: CreateAppGroupRequest): Result<NoData>
+
+    suspend fun createAppCategory(params: CreateAppCategoryRequest): Result<NoData>
+
+    suspend fun getSameCategoryApps(appId: Int): Result<List<App>>
 
 }

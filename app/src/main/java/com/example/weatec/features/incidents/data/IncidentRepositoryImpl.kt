@@ -10,6 +10,7 @@ import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.IncidentService
 import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
+import com.example.weatec.features.incidents.data.UnacceptableIncidentSetting
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 
@@ -31,6 +32,20 @@ class IncidentRepositoryImpl(
         return getResult(
             apiCall = { service.getIncidentsStatus() },
             mapper = { it.data }
+        )
+    }
+
+    override suspend fun getRefLevels():Result<List<RefLevel>> {
+        return getResult(
+            apiCall = { service.getRefLevels() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getUnacceptableIncidentSetting():Result<UnacceptableIncidentSetting> {
+        return getResult(
+            apiCall = { service.getUnacceptableIncidentSetting() },
+            mapper = { it.data.firstOrNull() ?: UnacceptableIncidentSetting() }
         )
     }
 

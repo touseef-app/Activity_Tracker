@@ -13,7 +13,6 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.features.apps.data.AppGroupFilters
-import com.example.weatec.features.apps.data.AppsListFilters
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable

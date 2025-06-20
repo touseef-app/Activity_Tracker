@@ -10,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -27,13 +29,14 @@ fun HeadingWithText(
     ) {
         Text(
             headingText,
-            style = MaterialTheme.typography.labelSmall.merge(headingTextStyle),
+            style = MaterialTheme.typography.labelSmall
+                .copy(color = MaterialTheme.colorScheme.surfaceVariant, fontSize = 10.sp)
+                .merge(headingTextStyle),
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(dimensionResource(R.dimen.heading_text_spacer_size)))
         Text(
             text, style = MaterialTheme.typography.labelSmall
-                .copy(color = MaterialTheme.colorScheme.surfaceVariant)
                 .merge(textStyle),
             modifier = Modifier.fillMaxWidth()
         )

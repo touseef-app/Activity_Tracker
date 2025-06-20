@@ -14,3 +14,11 @@ import kotlinx.serialization.Serializable
 @Serializable object AppGroupsFilter
 
 @Serializable data class EditApp(val id: Int)
+
+@Serializable object AppCategories
+
+@Serializable object AppCategoriesFilter
+
+@Serializable object AppNewCategory
+
+@Serializable object UnacceptableIncidentSetting

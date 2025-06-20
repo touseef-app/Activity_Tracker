@@ -1,4 +1,4 @@
-package com.example.weatec.features.apps.presentation.app_groups_list
+package com.example.weatec.features.apps.presentation.app_groups.app_groups_list
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf

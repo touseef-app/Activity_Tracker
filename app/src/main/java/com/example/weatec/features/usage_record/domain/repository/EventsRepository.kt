@@ -6,6 +6,7 @@ import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.api.GetEventsCountRequest
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 
 
@@ -22,4 +23,6 @@ interface EventsRepository {
     suspend fun getEventRules(eventId: Int):Result<List<EventRule>>
 
     suspend fun getEventLogs(eventId: Int):Result<List<EventLog>>
+
+    suspend fun getEventsCount(params: GetEventsCountRequest):Result<Int>
 }

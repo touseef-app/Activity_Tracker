@@ -108,6 +108,10 @@ class IncidentDetailsViewModel @Inject constructor(
 
     fun loadIncident(id: Int) {
         viewModelScope.launch {
+            bitmap.value = null
+            selectedContactRecipients.clear()
+            includeAttachment.value = true
+            newComment.value = ""
             setDetailsState(Incident())
             getDetails(id)
             getEvents(id)

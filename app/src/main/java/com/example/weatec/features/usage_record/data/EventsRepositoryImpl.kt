@@ -6,6 +6,7 @@ import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.data.api.EventsService
+import com.example.weatec.features.usage_record.data.api.GetEventsCountRequest
 import com.example.weatec.features.usage_record.domain.repository.EventsRepository
 
 
@@ -53,6 +54,17 @@ class EventsRepositoryImpl(
         return getResult(
             apiCall = { service.getEventLogs(eventId) },
             mapper = { it.data }
+        )
+    }
+
+    override suspend fun getEventsCount(params: GetEventsCountRequest):Result<Int> {
+        return getResult(
+            apiCall = { service.getEventsCount(
+                categoryType = params.categoryTypeNr,
+                appPackageName = params.appPackageName,
+                appPlatform = params.appPlatform
+            ) },
+            mapper = { it.data.count }
         )
     }
 }

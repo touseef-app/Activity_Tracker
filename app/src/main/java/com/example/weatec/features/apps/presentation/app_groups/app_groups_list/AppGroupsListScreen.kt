@@ -1,5 +1,6 @@
-package com.example.weatec.features.apps.presentation.app_groups_list
+package com.example.weatec.features.apps.presentation.app_groups.app_groups_list
 
+import android.R.attr.category
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -42,13 +43,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
-import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.data.AppGroup
-import com.example.weatec.features.apps.presentation.add_app_group_dialog.AddAppGroupDialog
+import com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
 
@@ -97,7 +97,7 @@ fun AppGroupsListScreen(
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
+    if (viewModel.showLoader.value && viewModel.groups.value.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
         ) {
@@ -172,32 +172,6 @@ fun AppGroupsListScreen(
                 }
             })
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_screens)),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components)),
-        ) {
-            Text(
-                "ID",
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = dimensionResource(R.dimen.padding_cards_content).times(2))
-            )
-            Text(
-                "App Group Name",
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.weight(3f)
-            )
-        }
-
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.primary,
-            thickness = 0.5.dp,
-            modifier = Modifier.padding( horizontal =  dimensionResource(R.dimen.padding_screens))
-        )
-
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -219,7 +193,7 @@ fun AppGroupsListScreen(
             item {
                 Spacer(modifier = Modifier.padding(5.dp))
             }
-            if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+            if (viewModel.showLoader.value && viewModel.groups.value.isNotEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -248,29 +222,53 @@ fun AppGroupsListScreen(
 
 @Composable
 private fun AppGroupCard(group: AppGroup, onClick: () -> Unit) {
-    CustomElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = onClick,
-    ) {
-        Row(
+    CustomElevatedCard {
+        Column(
             modifier = Modifier
-                .padding(dimensionResource(R.dimen.padding_cards_content))
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components)),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            Text(
-                "${group.id}",
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = dimensionResource(R.dimen.padding_cards_content))
-            )
-            Text(
-                group.name ?: "N/A",
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.weight(3f)
-            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            ) {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "ID",
+                    text = "${group.id}",
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.name),
+                    text = group.name ?: "",
+                )
+            }
         }
     }
+//    CustomElevatedCard(
+//        modifier = Modifier.fillMaxWidth(),
+//        onClick = onClick,
+//    ) {
+//        Row(
+//            modifier = Modifier
+//                .padding(dimensionResource(R.dimen.padding_cards_content))
+//                .fillMaxWidth(),
+//            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components)),
+//            verticalAlignment = Alignment.CenterVertically
+//        ) {
+//            Text(
+//                "${group.id}",
+//                style = MaterialTheme.typography.labelSmall,
+//                modifier = Modifier
+//                    .weight(1f)
+//                    .padding(start = dimensionResource(R.dimen.padding_cards_content))
+//            )
+//            Text(
+//                group.name ?: "N/A",
+//                style = MaterialTheme.typography.labelSmall,
+//                modifier = Modifier.weight(3f)
+//            )
+//        }
+//    }
 }

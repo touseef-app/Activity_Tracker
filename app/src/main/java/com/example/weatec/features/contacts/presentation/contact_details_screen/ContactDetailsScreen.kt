@@ -2,10 +2,13 @@ package com.example.weatec.features.contacts.presentation.contact_details_screen
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -57,6 +61,7 @@ import com.example.weatec.features.contacts.presentation.components.ContactFormV
 import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.features.users.presentation.users_list_screen.UserInfoCard
 
 @Composable
 fun ContactDetailsScreen(
@@ -127,6 +132,25 @@ fun ContactDetailsScreen(
 
         NavBar(stringResource(id = R.string.contact_details), onLeftClick = {
             onBackClick()
+        }, rightView = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+                Image(
+                    painterResource(R.drawable.ic_trash),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                    modifier = Modifier
+                        .clickable(onClick = {
+                            showDeleteDialog.value = true
+                        }),
+                )
+            }
         })
 
         Column(
@@ -166,24 +190,6 @@ fun ContactDetailsScreen(
                             }
 
                             item {}
-
-                            item {
-                                AppOutlinedFilledButton(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    text = stringResource(R.string.delete),
-                                    textStyle = MaterialTheme.typography.headlineLarge.merge(
-                                        color = MaterialTheme.colorScheme.error
-                                    ),
-                                    border = BorderStroke(
-                                        width = 2.dp,
-                                        color = MaterialTheme.colorScheme.error,
-                                    ),
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        contentColor = MaterialTheme.colorScheme.error,
-                                        containerColor = Color.Transparent,
-                                    )
-                                ) { showDeleteDialog.value = true }
-                            }
 
                             item {
                                 AppFilledButton(

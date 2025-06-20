@@ -3,7 +3,8 @@ package com.example.weatec.features.apps.presentation.edit_app_screen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,68 +17,77 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.SavedStateHandle
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.AppRadioButton
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormDropdownWithSections
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.apps.data.App
+import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
-import com.example.weatec.features.apps.data.AppsRepositoryImpl
-import com.example.weatec.features.apps.data.CategoryLevel
 import com.example.weatec.features.apps.data.InstallerSource
-import com.example.weatec.features.apps.data.api.AppsServiceStub
-import com.example.weatec.features.apps.domain.usecase.GetAppDetailsUseCase
-import com.example.weatec.features.apps.navigation.EditApp
-import com.example.weatec.features.apps.presentation.add_app_group_dialog.AddAppGroupDialog
-import com.example.weatec.ui.theme.WeatecTheme
+import com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun EditAppScreen(
     viewModel: EditAppViewModel,
+    commonDataViewModel: CommonDataViewModel,
     onBackClick: () -> Unit,
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
+    val commonDataState by commonDataViewModel.dataState.collectAsState()
+
     var showAddDialog = remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
+
+    LaunchedEffect(commonDataState) {
+        viewModel.updateDataSelection(commonDataState)
+    }
+
+    LaunchedEffect(dataState.appInfo) {
+        if (dataState.appInfo.id != null) {
+            viewModel.updateDataSelection(commonDataState)
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxHeight(),
@@ -98,8 +108,18 @@ fun EditAppScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
+                    Image(
+                        painterResource(R.drawable.ic_trash),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                        modifier = Modifier
+                            .clickable(onClick = {
+                                showDeleteDialog.value = true
+                            }),
+                    )
                 }
-            })
+            }
+        )
 
         LazyColumn(
             modifier = Modifier
@@ -112,25 +132,13 @@ fun EditAppScreen(
             }
 
             item {
-                AppInfoCard(viewModel.appInfo.value, viewModel, onAddClick = {
-                    showAddDialog.value = true
-                })
-            }
-
-            item {
-                AppImageCard()
-            }
-
-            item {
-                UsageCountInfoCard(viewModel.appInfo.value)
-            }
-
-            item {
-                CategorizationInfoCard(viewModel)
-            }
-
-            item {
-                SameCategoryApps(viewModel)
+                AppInfoCard(
+                    dataState.appInfo,
+                    viewModel,
+                    commonDataState.appGroupsList,
+                    onAddClick = {
+                        showAddDialog.value = true
+                    })
             }
 
             item {
@@ -138,33 +146,33 @@ fun EditAppScreen(
             }
 
             item {
+                AppImageCard()
+            }
+
+            item {
+                UsageCountInfoCard(viewModel)
+            }
+
+            item {
+                CategorizationInfoCard(
+                    viewModel,
+                    commonDataState.guidelinesCategoriesList,
+                    commonDataState.categoryLevelsList
+                )
+            }
+
+            item {
+                SameCategoryApps(viewModel)
+            }
+
+            item {
                 ReviewerNotes(viewModel)
             }
 
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                AppFilledButton(
+                    modifier = Modifier.fillMaxWidth(), text = stringResource(R.string.save)
                 ) {
-                    AppOutlinedFilledButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.delete),
-                        textStyle = MaterialTheme.typography.headlineLarge.merge(
-                            color = MaterialTheme.colorScheme.error
-                        ),
-                        border = BorderStroke(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.error,
-                        ),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error,
-                            containerColor = Color.Transparent,
-                        )
-                    ) { showDeleteDialog.value = true }
-                    AppFilledButton(
-                        modifier = Modifier.weight(1f), text = stringResource(R.string.save)
-                    ) {
-                    }
                 }
             }
 
@@ -180,6 +188,7 @@ fun EditAppScreen(
         AddAppGroupDialog(onBackClick = {
             showAddDialog.value = false
         }, onCreate = {
+            commonDataViewModel.getAppGroupsList()
             showAddDialog.value = false
         })
     }
@@ -204,9 +213,12 @@ fun EditAppScreen(
 }
 
 @Composable
-private fun AppInfoCard(info: App, viewModel: EditAppViewModel, onAddClick: () -> Unit) {
-
-    val dataState by viewModel.dataState.collectAsState()
+private fun AppInfoCard(
+    info: App,
+    viewModel: EditAppViewModel,
+    appGroupsList: List<AppGroup>,
+    onAddClick: () -> Unit
+) {
 
     CustomElevatedCard(
 
@@ -274,25 +286,34 @@ private fun AppInfoCard(info: App, viewModel: EditAppViewModel, onAddClick: () -
                 )
             }
 
-            FormDropdown<AppGroup>(
-                options = dataState.appGroupsList,
-                selectedOption = viewModel.selectedAppGroup.value,
-                onOptionSelected = { viewModel.selectedAppGroup.value = it },
-                getLabel = { state -> state.name ?: "" },
-                label = stringResource(R.string.app_group_name) + ":",
-                placeholder = "Select...",
-                showClearButton = viewModel.selectedAppGroup.value != null,
-                onClearDropDown = { viewModel.selectedAppGroup.value = null },
-                validator = null,
-            )
-
             Row(
-                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom
             ) {
-                AppFilledButton(
-                    text = stringResource(R.string.add_group_name),
+                FormDropdown<AppGroup>(
+                    modifier = Modifier.weight(1f),
+                    options = appGroupsList,
+                    selectedOption = viewModel.selectedAppGroup.value,
+                    onOptionSelected = { viewModel.selectedAppGroup.value = it },
+                    getLabel = { state -> state.name ?: "" },
+                    label = stringResource(R.string.app_group_name) + ":",
+                    placeholder = "Select...",
+                    showClearButton = viewModel.selectedAppGroup.value != null,
+                    onClearDropDown = { viewModel.selectedAppGroup.value = null },
+                    validator = null,
+                )
+                Box(
+                    modifier = Modifier.height(40.dp)
                 ) {
-                    onAddClick()
+                    IconButton(onClick = {
+                        onAddClick()
+                    }) {
+                        Icon(
+                            painterResource(R.drawable.ic_add),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }
@@ -328,7 +349,9 @@ private fun AppImageCard() {
 }
 
 @Composable
-private fun UsageCountInfoCard(info: App) {
+private fun UsageCountInfoCard(viewModel: EditAppViewModel) {
+
+    val dataState by viewModel.dataState.collectAsState()
 
     CustomElevatedCard(
 
@@ -354,20 +377,21 @@ private fun UsageCountInfoCard(info: App) {
                         HeadingWithText(
                             modifier = Modifier.weight(1f),
                             headingText = stringResource(R.string.phones),
-                            text = "0",
+                            text = "${dataState.phoneEventsCount}",
                         )
                         HeadingWithText(
                             modifier = Modifier.weight(1f),
                             headingText = stringResource(R.string.other_devices),
-                            text = "0",
+                            text = "${dataState.otherDeviceEventsCount}",
                         )
                     }
                 }
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.last_modified_date),
-                    text = if (info.modifiedDate != null) formatDateString(
-                        info.modifiedDate, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    text = if (dataState.appInfo.modifiedDate != null) formatDateString(
+                        dataState.appInfo.modifiedDate!!,
+                        outputFormat = AppConstants.DATE_DISPLAY_FORMAT
                     ) else "",
                 )
             }
@@ -376,9 +400,11 @@ private fun UsageCountInfoCard(info: App) {
 }
 
 @Composable
-private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
-
-    val dataState by viewModel.dataState.collectAsState()
+private fun CategorizationInfoCard(
+    viewModel: EditAppViewModel,
+    groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
+    appCategoryLevelsList: List<AppCategoryLevel>,
+) {
 
     CustomElevatedCard(
 
@@ -398,12 +424,13 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                         modifier = Modifier
                             .weight(1f)
                             .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        dataState = dataState,
                         title = stringResource(R.string.other_devices),
                         deviceState = viewModel.otherDevicesState.value,
                         onDeviceStateChange = {
                             viewModel.updateOtherDeviceState(it)
                         },
+                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+                        appCategoryLevelsList = appCategoryLevelsList,
                         enabled = true
                     )
                 }
@@ -418,12 +445,13 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                         modifier = Modifier
                             .weight(1f)
                             .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        dataState = dataState,
                         title = stringResource(R.string.phones),
                         deviceState = viewModel.phonesState.value,
                         onDeviceStateChange = {
                             viewModel.updatePhoneState(it)
                         },
+                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+                        appCategoryLevelsList = appCategoryLevelsList,
                         enabled = viewModel.enablePhonesTraffic.value,
                         checked = viewModel.enablePhonesTraffic.value,
                         checkboxLabel = "Phones Traffic",
@@ -449,12 +477,13 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                         modifier = Modifier
                             .weight(1f)
                             .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        dataState = dataState,
                         title = stringResource(R.string.other_mdm),
                         deviceState = viewModel.otherMDMState.value,
                         onDeviceStateChange = {
                             viewModel.updateOtherMDMState(it)
                         },
+                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+                        appCategoryLevelsList = appCategoryLevelsList,
                         enabled = viewModel.enableOtherMDMTraffic.value,
                         checked = viewModel.enableOtherMDMTraffic.value,
                         checkboxLabel = "Other MDM Traffic",
@@ -474,12 +503,13 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
                         modifier = Modifier
                             .weight(1f)
                             .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        dataState = dataState,
                         title = stringResource(R.string.phones_mdm),
                         deviceState = viewModel.phonesMDMState.value,
                         onDeviceStateChange = {
                             viewModel.updatePhonesMDMState(it)
                         },
+                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+                        appCategoryLevelsList = appCategoryLevelsList,
                         enabled = viewModel.enablePhonesMDMTraffic.value,
                         checked = viewModel.enablePhonesMDMTraffic.value,
                         checkboxLabel = "Phones MDM Traffic",
@@ -497,9 +527,10 @@ private fun CategorizationInfoCard(viewModel: EditAppViewModel) {
 private fun DeviceCategorizationInfo(
     modifier: Modifier,
     title: String,
-    dataState: DataState,
     deviceState: DeviceState?,
     onDeviceStateChange: (DeviceState?) -> Unit,
+    groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
+    appCategoryLevelsList: List<AppCategoryLevel>,
     enabled: Boolean = false,
     checked: Boolean? = null,
     checkboxLabel: String = "",
@@ -540,8 +571,8 @@ private fun DeviceCategorizationInfo(
             }
         }
 
-        FormDropdown<AppGuidelineCategory>(
-            options = dataState.guidelinesCategoriesList,
+        FormDropdownWithSections<AppGuidelineCategory>(
+            options = groupedAppGuidelineCategories,
             selectedOption = deviceState?.selectedGuideline,
             onOptionSelected = {
                 onDeviceStateChange(deviceState?.copy(selectedGuideline = it))
@@ -590,7 +621,8 @@ private fun DeviceCategorizationInfo(
                     }
                     onDeviceStateChange(deviceState?.copy(manualScore = filtered))
                 },
-                keyboardType = KeyboardType.Number
+                keyboardType = KeyboardType.Number,
+                isEnabled = enabled
             )
         }
 
@@ -606,8 +638,8 @@ private fun DeviceCategorizationInfo(
                 isEnabled = enabled
             )
 
-            FormDropdown<CategoryLevel>(
-                options = dataState.categoryLevelsList,
+            FormDropdown<AppCategoryLevel>(
+                options = appCategoryLevelsList,
                 selectedOption = deviceState?.selectedCategoryLevel,
                 onOptionSelected = {
                     onDeviceStateChange(deviceState?.copy(selectedCategoryLevel = it))
@@ -663,7 +695,7 @@ private fun ReviewerNotes(viewModel: EditAppViewModel) {
             FormTextField(
                 viewModel.reviewerNotes.value,
                 { viewModel.reviewerNotes.value = it },
-                height = 140.dp,
+                height = 80.dp,
                 multiLine = true,
             )
         }
@@ -698,7 +730,7 @@ private fun InstallerSourceForApp(viewModel: EditAppViewModel) {
 
             MultiSelectDropDown<InstallerSource>(
                 minHeight = 40.dp,
-                options = dataState.installerSourcesList,
+                options = viewModel.tempInstallerSourcesList,
                 selectedOptions = viewModel.selectedInstallerSources,
                 onOptionSelected = { selectedItem ->
                     viewModel.selectedInstallerSources.add(selectedItem)
@@ -747,20 +779,36 @@ private fun SameCategoryApps(viewModel: EditAppViewModel) {
                 )
 
             }
-            dataState.sameCategoryAppsList.forEach { app ->
-                SameCategoryAppInfo(
-                    app,
-                    viewModel.selectedSameCategoryApps.contains(app),
-                    {
-                        if (viewModel.selectedSameCategoryApps.contains(app)) {
-                            viewModel.selectedSameCategoryApps.remove(app)
-                        } else {
-                            viewModel.selectedSameCategoryApps.add(app)
-                        }
-                    }
-                )
-            }
+            when (dataState.sameCategoryAppsListState) {
 
+                DataState.Loading ->
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Loader()
+                    }
+
+                DataState.NoDataFound ->
+                    NoContentView("No Apps Found", null)
+
+                DataState.Success ->
+                    dataState.sameCategoryAppsList.forEach { app ->
+                        SameCategoryAppInfo(
+                            app,
+                            viewModel.selectedSameCategoryApps.contains(app),
+                            {
+                                if (viewModel.selectedSameCategoryApps.contains(app)) {
+                                    viewModel.selectedSameCategoryApps.remove(app)
+                                } else {
+                                    viewModel.selectedSameCategoryApps.add(app)
+                                }
+                            }
+                        )
+                    }
+
+                else -> {}
+            }
         }
     }
 }
@@ -810,22 +858,34 @@ private fun SameCategoryAppInfo(app: App, checked: Boolean, onCheckedChange: ((B
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun GreetingPreview() {
-    WeatecTheme {
-        val savedStateHandle = SavedStateHandle(mapOf("route" to EditApp(id = 5)))
-        EditAppScreen(
-            EditAppViewModel(
-                savedStateHandle = savedStateHandle,
-                getAppDetailsUseCase = GetAppDetailsUseCase(
-                    AppsRepositoryImpl(
-                        LocalContext.current,
-                        AppsServiceStub()
-                    )
-                )
-            ),
-            onBackClick = {}
-        )
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//private fun GreetingPreview() {
+//    WeatecTheme {
+//        val savedStateHandle = SavedStateHandle(mapOf("route" to EditApp(id = 5)))
+//        EditAppScreen(
+//            EditAppViewModel(
+//                savedStateHandle = savedStateHandle,
+//                getAppDetailsUseCase = GetAppDetailsUseCase(
+//                    AppsRepositoryImpl(
+//                        LocalContext.current,
+//                        AppsServiceStub()
+//                    )
+//                ),
+//                getAppGroupsUseCase = GetAllAppGroupsUseCase(
+//                    AppsRepositoryImpl(
+//                        LocalContext.current,
+//                        AppsServiceStub()
+//                    )
+//                ),
+//                getInstallerSourcesUseCase = GetInstallerSourcesUseCase(
+//                    AppsRepositoryImpl(
+//                        LocalContext.current,
+//                        AppsServiceStub()
+//                    )
+//                )
+//            ),
+//            onBackClick = {}
+//        )
+//    }
+//}

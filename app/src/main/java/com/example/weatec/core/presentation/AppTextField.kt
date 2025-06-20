@@ -112,7 +112,7 @@ fun AppTextField(
                     color = when {
                         errorMessage != null -> MaterialTheme.colorScheme.error
                         isFocused -> MaterialTheme.colorScheme.primary
-                        else -> borderColor
+                        else -> if (isEnabled) borderColor else borderColor.copy(alpha = 0.5f)
                     },
                     cornerShape
                 ),
@@ -140,7 +140,7 @@ fun AppTextField(
                 enabled = isEnabled,
                 readOnly = readOnly,
                 textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (isEnabled) MaterialTheme.colorScheme.onSurface else borderColor.copy(alpha = 0.5f),
                     fontSize = 14.sp,
                     fontFamily = primaryFontFamily,
                 ).merge(textStyle),

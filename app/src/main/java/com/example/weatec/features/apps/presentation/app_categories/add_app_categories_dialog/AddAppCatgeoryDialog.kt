@@ -1,0 +1,181 @@
+package com.example.weatec.features.apps.presentation.app_categories.add_app_categories_dialog
+
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.weatec.R
+import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.core.presentation.TonalButton
+import com.example.weatec.core.utils.DropDownValidator
+import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
+import com.example.weatec.ui.theme.primaryFontFamily
+import kotlinx.coroutines.flow.collectLatest
+
+@Composable
+fun AddAppCategoryDialog(
+    viewModel: AddAppCategoryViewModel = hiltViewModel(),
+    commonDataViewModel: CategoriesCommonDataViewModel,
+    onBackClick: () -> Unit = {},
+    onCreate: () -> Unit = {}
+) {
+
+    val paddingTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val paddingBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    var validateForm = remember { mutableStateOf(false) }
+
+    val filtersState by commonDataViewModel.filtersState.collectAsState()
+
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collectLatest { event ->
+            when (event) {
+                is DefaultUiEvent.Loading -> {
+                    viewModel.showLoader.value = true
+                }
+
+                is DefaultUiEvent.Success -> {
+                    viewModel.showLoader.value = false
+                    onCreate()
+                }
+
+                is DefaultUiEvent.Error -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+
+                else -> {}
+            }
+        }
+    }
+
+    CustomElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp)
+            .padding(
+                top = paddingTop,
+                bottom = paddingBottom.times(2.0f) + paddingTop
+            ), shape = RoundedCornerShape(24.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+        ) {
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.width(40.dp))
+
+                Text(
+                    stringResource(R.string.create_an_app_category),
+                    modifier = Modifier,
+                    style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+
+                IconButton(
+                    onBackClick,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_cross),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            FormTextField(
+                viewModel.categoryName.value,
+                { viewModel.categoryName.value = it },
+                label = stringResource(R.string.name) + ":",
+                validator = NotEmptyValidator("Name"),
+                isFormSubmit = validateForm.value
+            )
+
+            FormDropdown<String>(
+                options = filtersState.typesList,
+                selectedOption = viewModel.categoryType.value,
+                onOptionSelected = { viewModel.categoryType.value = it },
+                getLabel = { state -> state },
+                label = stringResource(R.string.type) + ":",
+                placeholder = "Select...",
+                validator = DropDownValidator("Type"),
+                isFormSubmit = validateForm.value
+            )
+
+            FormDropdown<AppCategoryLevel>(
+                options = filtersState.levelsList,
+                selectedOption = viewModel.categoryLevel.value,
+                onOptionSelected = { viewModel.categoryLevel.value = it },
+                getLabel = { state -> "${state.categoryLevelCD} : (${state.pointNr} points)" },
+                label = stringResource(R.string.level) + ":",
+                placeholder = "Select...",
+                validator = DropDownValidator("Level"),
+                isFormSubmit = validateForm.value
+            )
+
+            TonalButton(
+                text = "Create", icon = {
+                    if (viewModel.showLoader.value) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp), color = Color.White
+                        )
+                    }
+                }, iconAlignment = Alignment.CenterEnd
+            ) {
+                validateForm.value = true
+                viewModel.createNewAppCategory()
+            }
+        }
+    }
+}

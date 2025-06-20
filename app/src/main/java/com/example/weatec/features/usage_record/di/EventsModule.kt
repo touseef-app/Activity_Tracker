@@ -8,6 +8,7 @@ import com.example.weatec.features.usage_record.domain.use_case.GetEventCategori
 import com.example.weatec.features.usage_record.domain.use_case.GetEventDetailsUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventLogsUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventRulesUseCase
+import com.example.weatec.features.usage_record.domain.use_case.GetEventsCountUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import dagger.Module
@@ -74,5 +75,11 @@ object EventsModule {
     @Singleton
     fun provideGetEventLogsUseCase(repository: EventsRepository): GetEventLogsUseCase {
         return GetEventLogsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetEventsCountUseCase(repository: EventsRepository): GetEventsCountUseCase {
+        return GetEventsCountUseCase(repository)
     }
 }

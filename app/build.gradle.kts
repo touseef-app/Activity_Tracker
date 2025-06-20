@@ -70,6 +70,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.coil.compose)
     ksp(libs.hilt.android.compiler)
+    implementation(libs.image.viewer)
+    implementation(libs.sampling.decoder)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

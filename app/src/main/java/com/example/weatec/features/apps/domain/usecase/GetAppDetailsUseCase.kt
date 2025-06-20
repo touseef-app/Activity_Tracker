@@ -1,7 +1,7 @@
 package com.example.weatec.features.apps.domain.usecase
 
 import com.example.weatec.features.apps.data.App
-import com.example.weatec.features.contacts.domain.repository.AppsRepository
+import com.example.weatec.features.apps.domain.repository.AppsRepository
 
 
 class GetAppDetailsUseCase(private val repository: AppsRepository) {

@@ -1,4 +1,4 @@
-package com.example.weatec.features.apps.presentation.add_app_group_dialog
+package com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement

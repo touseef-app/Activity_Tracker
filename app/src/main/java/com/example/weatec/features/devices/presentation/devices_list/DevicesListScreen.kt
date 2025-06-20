@@ -111,7 +111,7 @@ fun DevicesListScreen(
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
+    if (viewModel.showLoader.value && viewModel.devices.value.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -201,7 +201,7 @@ fun DevicesListScreen(
                 Spacer(modifier = Modifier.padding(5.dp))
             }
 
-            if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+            if (viewModel.showLoader.value && viewModel.devices.value.isNotEmpty()) {
                 item {
                     Box(
                         modifier = Modifier

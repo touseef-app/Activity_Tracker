@@ -6,8 +6,10 @@ import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
+import com.example.weatec.features.incidents.data.RefLevel
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
 import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
+import com.example.weatec.features.incidents.data.UnacceptableIncidentSetting
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
@@ -19,6 +21,10 @@ interface IncidentRepository {
     suspend fun getFilteredIncidents(params: GetIncidentsRequest):Result<GetIncidentsResponse>
 
     suspend fun getIncidentsStatus():Result<List<IncidentStatus>>
+
+    suspend fun getRefLevels():Result<List<RefLevel>>
+
+    suspend fun getUnacceptableIncidentSetting():Result<UnacceptableIncidentSetting>
 
     suspend fun getIncidentDetails(incidentId: Int):Result<Incident>
 

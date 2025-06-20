@@ -3,22 +3,29 @@ package com.example.weatec.features.apps.navigation
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
-import com.example.weatec.features.apps.presentation.app_groups_list.AppGroupsListScreen
-import com.example.weatec.features.apps.presentation.app_groups_list.AppGroupsListViewModel
+import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
+import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterScreen
+import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterViewModel
+import com.example.weatec.features.apps.presentation.app_categories.app_categories_list.AppCategoriesListScreen
+import com.example.weatec.features.apps.presentation.app_categories.app_categories_list.AppCategoriesListViewModel
+import com.example.weatec.features.apps.presentation.app_categories.add_app_categories_dialog.AddAppCategoryDialog
+import com.example.weatec.features.apps.presentation.app_groups.app_groups_list.AppGroupsListScreen
+import com.example.weatec.features.apps.presentation.app_groups.app_groups_list.AppGroupsListViewModel
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppGroupsFilterScreen
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterScreen
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterViewModel
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListScreen
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
+import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppViewModel
-import com.example.weatec.features.contacts.navigation.ContactDetails
-import com.example.weatec.features.contacts.navigation.NewContact
+import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
 
 fun NavGraphBuilder.appsNavGraph(
     navController: NavHostController
@@ -32,6 +39,7 @@ fun NavGraphBuilder.appsNavGraph(
                 navController.getBackStackEntry(AppsGraph)
             }
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
+            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
 
             AppsListScreen(viewModel = viewModel, onFilterClick = {
                 navController.navigate(AppsFilter)
@@ -41,6 +49,10 @@ fun NavGraphBuilder.appsNavGraph(
                 navController.navigate(AppGroups)
             }, onAppClick = {
                 navController.navigate(EditApp(it.id ?: 0))
+            }, onAppCategoriesClick = {
+                navController.navigate(AppCategories)
+            }, onUnacceptableIncidentSettingClick = {
+                navController.navigate(UnacceptableIncidentSetting)
             })
         }
 
@@ -118,12 +130,91 @@ fun NavGraphBuilder.appsNavGraph(
 
         composable<EditApp> { backStackEntry ->
 
-//            val parentEntry = remember(backStackEntry) {
-//                navController.getBackStackEntry(EditApp)
-//            }
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppsGraph)
+            }
+            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
             val viewModel: EditAppViewModel = hiltViewModel()
 
-            EditAppScreen(viewModel = viewModel, onBackClick = {
+            EditAppScreen(viewModel = viewModel, commonDataViewModel, onBackClick = {
+                navController.popBackStack()
+            })
+        }
+
+        composable<AppCategories> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppCategories)
+            }
+            val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
+
+            AppCategoriesListScreen(viewModel = viewModel, onFilterClick = {
+                navController.navigate(AppCategoriesFilter)
+            }, onBackClick = {
+                navController.popBackStack()
+            }, onAddClick = {
+                navController.navigate(AppNewCategory)
+            })
+        }
+
+        dialog<AppCategoriesFilter>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppCategories)
+            }
+            val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: AppCategoriesFilterViewModel = hiltViewModel(parentEntry)
+            val commonDataViewModel: CategoriesCommonDataViewModel = hiltViewModel(parentEntry)
+
+            AppCategoriesFilterScreen(
+                viewModel = filterViewModel,
+                commonDataViewModel = commonDataViewModel,
+                filters = viewModel.selectedFilters.value,
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onResetFiltersClick = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                },
+                onCloseClick = {
+                    navController.popBackStack()
+                })
+        }
+
+        dialog<AppNewCategory>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppCategories)
+            }
+            val commonDataViewModel: CategoriesCommonDataViewModel = hiltViewModel(parentEntry)
+            val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
+
+            AddAppCategoryDialog(
+                commonDataViewModel = commonDataViewModel,
+                onBackClick = {
+                    navController.popBackStack()
+                }, onCreate = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                })
+        }
+
+        composable<UnacceptableIncidentSetting> { backStackEntry ->
+            UnacceptableIncidentSettingScreen(onBackClick = {
                 navController.popBackStack()
             })
         }

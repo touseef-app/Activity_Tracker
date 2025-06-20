@@ -57,7 +57,7 @@ import com.example.weatec.ui.theme.WeatecTheme
                     modifier = Modifier,
                     text = incident.score ?: "",
                     icon = painterResource(R.drawable.ic_flag),
-                    tint = FlagColor.fromString(incident.scoreColor)?.color ?: Color.Red,
+                    tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color ?: Color.Red,
                     textStyle = TextStyle(
                         color = LocalColors.current.textFieldHint
                     ),

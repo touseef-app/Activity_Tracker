@@ -4,7 +4,9 @@ import com.google.gson.annotations.SerializedName
 
 data class App(
     @SerializedName("id")
-    val id: Int? = 0,
+    val id: Int? = null,
+    @SerializedName("app_group_id")
+    val appGroupId: Int? = null,
     @SerializedName("app_title_tx")
     val appTitle: String? = null,
     @SerializedName("app_name_tx")

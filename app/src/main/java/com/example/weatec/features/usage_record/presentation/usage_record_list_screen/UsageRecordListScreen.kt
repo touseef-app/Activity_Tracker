@@ -111,7 +111,7 @@ fun UsageRecordListScreen(
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
+    if (viewModel.showLoader.value && viewModel.records.value.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -205,7 +205,7 @@ fun UsageRecordListScreen(
                 Spacer(modifier = Modifier.padding(5.dp))
             }
 
-            if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+            if (viewModel.showLoader.value && viewModel.records.value.isNotEmpty()) {
                 item {
                     Box(
                         modifier = Modifier

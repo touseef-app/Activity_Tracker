@@ -33,7 +33,7 @@ class UrlValidator() : Validator<String> {
     }
 }
 
-class ScoreValidator() : Validator<String> {
+class ScoreValidator(val min: Double = -50000.0, val max: Double = 50000.0) : Validator<String> {
     override fun validate(value: String): ValidationResult {
         if (value.isBlank()) {
             return ValidationResult(false, "Score is required")
@@ -44,8 +44,8 @@ class ScoreValidator() : Validator<String> {
             return ValidationResult(false, "Score must be a valid number")
         }
 
-        if (number !in -50000.0..50000.0) {
-            return ValidationResult(false, "Score must be between -50000 and 50000")
+        if (number !in min..max) {
+            return ValidationResult(false, "Score must be between ${min} and ${max}")
         }
 
         return ValidationResult(true)

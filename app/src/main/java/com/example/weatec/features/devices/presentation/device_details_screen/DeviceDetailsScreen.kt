@@ -1,9 +1,13 @@
 package com.example.weatec.features.devices.presentation.device_details_screen
 
+//import com.example.weatec.core.presentation.IconWithText
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -50,10 +55,8 @@ import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.IconAndTextRow
-//import com.example.weatec.core.presentation.IconWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ProgressDialog
-import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceType
 import com.example.weatec.ui.theme.LocalColors
@@ -106,8 +109,7 @@ fun DeviceDetailsScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxHeight()
-            ,
+            .fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
@@ -123,13 +125,14 @@ fun DeviceDetailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = viewModel.device.value.status.uppercase(),
-                        icon = painterResource(R.drawable.ic_info),
-                        textStyle = TextStyle(
-                            color = if (viewModel.device.value.status == "Online") ColorType.Green.text else MaterialTheme.colorScheme.error
-                        )
+                    Image(
+                        painterResource(R.drawable.ic_trash),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                        modifier = Modifier
+                            .clickable(onClick = {
+                                showDeleteDialog.value = true
+                            }),
                     )
                 }
             }
@@ -175,11 +178,24 @@ fun DeviceDetailsScreen(
                                 )
                             }
 
-                            IconAndTextRow(
-                                modifier = Modifier,
-                                text = viewModel.device.value.deviceTx ?: "",
-                                icon = painterResource(R.drawable.comment_id)
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                            ) {
+                                IconAndTextRow(
+                                    modifier = Modifier.weight(1f),
+                                    text = viewModel.device.value.deviceTx ?: "",
+                                    icon = painterResource(R.drawable.comment_id)
+                                )
+                                IconAndTextRow(
+                                    modifier = Modifier.weight(1f),
+                                    text = viewModel.device.value.status.uppercase(),
+                                    icon = painterResource(R.drawable.ic_info),
+                                    textStyle = TextStyle(
+                                        color = if (viewModel.device.value.status == "Online") ColorType.Green.text else MaterialTheme.colorScheme.error
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -190,18 +206,35 @@ fun DeviceDetailsScreen(
 
 
                 item {
-                    AppCheckbox(
-                        checked = viewModel.subscriptionReminder.value,
-                        onCheckedChange = { viewModel.subscriptionReminder.value = it },
-                        label = "Subscription Reminder",
-                        colors = CheckboxDefaults.colors(
-                            uncheckedColor = LocalColors.current.textFieldHint,
-                            checkmarkColor = Color.White
-                        ),
-                        labelStyle = TextStyle(
-                            color = LocalColors.current.textFieldHint
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppCheckbox(
+                            checked = viewModel.subscriptionReminder.value,
+                            onCheckedChange = { viewModel.subscriptionReminder.value = it },
+                            label = "Subscription Reminder",
+                            colors = CheckboxDefaults.colors(
+                                uncheckedColor = LocalColors.current.textFieldHint,
+                                checkmarkColor = Color.White
+                            ),
+                            labelStyle = TextStyle(
+                                color = LocalColors.current.textFieldHint
+                            )
                         )
-                    )
+                        AppOutlinedFilledButton(
+                            modifier = Modifier.height(30.dp), text = "Go to Usage",
+                            contentPadding = PaddingValues(vertical = 0.dp, horizontal = 4.dp),
+                            textStyle = TextStyle(fontSize = 12.sp),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                            ),
+                        ) {
+                            onGoToUsageClick(viewModel.device.value)
+                        }
+                    }
                 }
 
                 item {
@@ -228,21 +261,13 @@ fun DeviceDetailsScreen(
                         AppTextField(
                             viewModel.notes.value,
                             { viewModel.notes.value = it },
-                            height = 190.dp,
+                            height = 80.dp,
                             multiLine = true,
                             borderColor = LocalColors.current.textFieldHint,
                             textStyle = TextStyle(
                                 fontSize = 12.sp, color = LocalColors.current.textFieldHint
                             ),
                         )
-                    }
-                }
-
-                item {
-                    AppOutlinedFilledButton(
-                        modifier = Modifier.fillMaxWidth(), text = "Go to Usage"
-                    ) {
-                        onGoToUsageClick(viewModel.device.value)
                     }
                 }
 
@@ -266,29 +291,11 @@ fun DeviceDetailsScreen(
                                 containerColor = Color.Transparent,
                             )
                         ) { showUnAssignDialog.value = true }
-                        AppOutlinedFilledButton(
-                            modifier = Modifier.weight(1f),
-                            text = stringResource(R.string.delete),
-                            textStyle = MaterialTheme.typography.headlineLarge.merge(
-                                color = MaterialTheme.colorScheme.error
-                            ),
-                            border = BorderStroke(
-                                width = 2.dp,
-                                color = MaterialTheme.colorScheme.error,
-                            ),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error,
-                                containerColor = Color.Transparent,
-                            )
-                        ) { showDeleteDialog.value = true }
-                    }
-                }
-
-                item {
-                    AppFilledButton(
-                        modifier = Modifier.fillMaxWidth(), text = stringResource(R.string.save)
-                    ) {
-                        viewModel.updateDevice()
+                        AppFilledButton(
+                            modifier = Modifier.weight(1f), text = stringResource(R.string.save)
+                        ) {
+                            viewModel.updateDevice()
+                        }
                     }
                 }
 

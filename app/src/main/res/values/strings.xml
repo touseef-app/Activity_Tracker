@@ -28,10 +28,13 @@
     <string name="loading">Loading…</string>
 
     <string name="app_list">"App List"</string>
-    <string name="app_group_list">"App Group List"</string>
+    <string name="app_group_list">"App Groups"</string>
     <string name="add_app_group">"Add App Group"</string>
+    <string name="create_an_app_category">"Create An App Category"</string>
     <string name="add_group_name">"Add Group Name"</string>
     <string name="edit_app_list">"Edit App List"</string>
+    <string name="app_categories">"App Categories"</string>
+    <string name="Unacceptable_incident_setting">"Unacceptable App Incident Setting"</string>
 
     <string name="user_settings">User Settings</string>
     <string name="device_details">Device Details</string>

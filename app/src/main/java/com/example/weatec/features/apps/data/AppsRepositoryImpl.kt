@@ -5,10 +5,13 @@ import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.apps.data.api.AppsService
+import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
 import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppGroupsRequest
+import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
 import com.example.weatec.features.apps.data.api.GetAppsRequest
-import com.example.weatec.features.contacts.domain.repository.AppsRepository
+import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
+import com.example.weatec.features.apps.domain.repository.AppsRepository
 
 
 class AppsRepositoryImpl(
@@ -32,6 +35,62 @@ class AppsRepositoryImpl(
             })
     }
 
+    override suspend fun getAllAppGroups(): Result<List<AppGroup>> {
+        return getResult(
+            apiCall = { service.getAllAppGroups() },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getInstallerSources(params: GetInstallerSourcesRequest): Result<PaginationResponse<List<InstallerSource>>> {
+        return getResult(
+            apiCall = { service.getInstallerSources(/*params*/) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getAppInstallerSources(appId: Int): Result<List<InstallerSource>> {
+        return getResult(
+            apiCall = { service.getAppInstallerSources(appId) },
+            mapper = {
+                it.data.firstOrNull()?.sources ?: emptyList()
+            })
+    }
+
+    override suspend fun getAllGuidelineCategories(): Result<List<AppGuidelineCategory>> {
+        return getResult(
+            apiCall = { service.getAllGuidelineCategories() },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getGuidelineCategories(params: GetAppGuidelineCategoriesRequest): Result<PaginationResponse<List<AppGuidelineCategory>>> {
+        return getResult(
+            apiCall = { service.getGuidelineCategories(params) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getCategoryLevels(): Result<List<AppCategoryLevel>> {
+        return getResult(
+            apiCall = { service.getCategoryLevels() },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getCategoryTypes(): Result<List<String>> {
+        return getResult(
+            apiCall = { service.getCategoryTypes() },
+            mapper = {
+                it.data.values.toList()
+            })
+    }
+
     override suspend fun getAppDetails(appId: Int): Result<App> {
         return getResult(
             apiCall = { service.getAppDetails(appId) },
@@ -43,6 +102,20 @@ class AppsRepositoryImpl(
     override suspend fun createAppGroup(params: CreateAppGroupRequest): Result<NoData> {
         return getResult(
             apiCall = { service.createAppGroup(params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun createAppCategory(params: CreateAppCategoryRequest): Result<NoData> {
+        return getResult(
+            apiCall = { service.createAppCategory(params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getSameCategoryApps(appId: Int): Result<List<App>> {
+        return getResult(
+            apiCall = { service.getSameCategoryApps(appId) },
             mapper = { it.data }
         )
     }

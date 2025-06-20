@@ -4,10 +4,12 @@ import android.R.attr.text
 import android.R.attr.textColor
 import android.R.attr.textStyle
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -22,6 +26,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextFieldDefaults.contentPadding
 import androidx.compose.material3.Surface
@@ -155,6 +160,7 @@ fun TonalButton(
         Row(
             modifier = Modifier
                 .wrapContentWidth()
+                .fillMaxHeight()
                 .align(iconAlignment),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -252,9 +258,7 @@ fun AppOutlinedFilledButton(
     ),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
 //    textColor: Color = MaterialTheme.colorScheme.primary,
-    textStyle: TextStyle = MaterialTheme.typography.headlineLarge.merge(
-        color = MaterialTheme.colorScheme.primary
-    ),
+    textStyle: TextStyle? = null,
     border: BorderStroke? = BorderStroke(
         width = 2.dp,
         color = MaterialTheme.colorScheme.primary,
@@ -273,7 +277,9 @@ fun AppOutlinedFilledButton(
             Text(
                 modifier = textModifier,
                 text = text,
-                style = textStyle
+                style = MaterialTheme.typography.headlineLarge.merge(
+                    color = MaterialTheme.colorScheme.primary
+                ).merge(textStyle)
             )
         }
     )
@@ -328,6 +334,23 @@ private fun PreviewButtons() {
                 AppOutlinedFilledButton(
                     text = "Outline",
                     onClick = { /*TODO*/ }
+                )
+
+                TonalButton(
+                    text = stringResource(R.string.send_and_save),
+                    contentPadding = PaddingValues(4.dp),
+                    icon = {
+                        Icon(
+                            Icons.Default.ArrowDropDown,
+                            modifier = Modifier.size(24.dp),
+                            contentDescription = "drawable_icons",
+                            tint = Color.White
+                        )
+                    },
+                    iconAlignment = Alignment.CenterEnd,
+                    onClick = { },
+                    modifier = Modifier
+                        .height(dimensionResource(id = R.dimen.button_large_height)),
                 )
             }
         }

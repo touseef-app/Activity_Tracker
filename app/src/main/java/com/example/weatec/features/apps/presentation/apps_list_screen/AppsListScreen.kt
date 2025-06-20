@@ -56,7 +56,9 @@ fun AppsListScreen(
     onFilterClick: () -> Unit,
     onAddClick: () -> Unit,
     onAppGroupsClick: () -> Unit,
-    onAppClick: (App) -> Unit
+    onAppClick: (App) -> Unit,
+    onAppCategoriesClick: () -> Unit,
+    onUnacceptableIncidentSettingClick: () -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -94,7 +96,7 @@ fun AppsListScreen(
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
+    if (viewModel.showLoader.value && viewModel.apps.value.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -195,7 +197,12 @@ fun AppsListScreen(
                 modifier = Modifier.weight(1f),
                 options = list,
                 selectedOption = "App List Options",
-                onOptionSelected = { },
+                onOptionSelected = {
+                    when(it) {
+                        "Manage Categories" -> onAppCategoriesClick()
+                        "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
+                    }
+                },
                 getLabel = { it },
                 limitDropDownSize = false
             )
@@ -225,7 +232,7 @@ fun AppsListScreen(
             item {
                 Spacer(modifier = Modifier.padding(5.dp))
             }
-            if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+            if (viewModel.showLoader.value && viewModel.apps.value.isNotEmpty()) {
                 item {
                     Box(
                         modifier = Modifier

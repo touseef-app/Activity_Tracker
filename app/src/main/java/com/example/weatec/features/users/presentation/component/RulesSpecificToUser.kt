@@ -74,7 +74,7 @@ fun RulesSpecificToUser(
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.currentPage == 1) {
+    if (viewModel.showLoader.value && userRulesState.rulesList.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -101,7 +101,7 @@ fun RulesSpecificToUser(
             Spacer(modifier = Modifier.padding(5.dp))
         }
 
-        if (viewModel.showLoader.value && viewModel.currentPage > 1) {
+        if (viewModel.showLoader.value && userRulesState.rulesList.isNotEmpty()) {
             item {
                 Box(
                     modifier = Modifier

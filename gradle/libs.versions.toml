@@ -5,6 +5,7 @@ coilCompose = "2.4.0"
 coreSplashscreen = "1.0.1"
 hiltAndroid = "2.56.1"
 hiltNavigationCompose = "1.2.0"
+imageviewer = "1.0.3"
 kotlin = "2.0.21"
 coreKtx = "1.10.1"
 junit = "4.13.2"
@@ -25,11 +26,14 @@ gson = "2.10.1"
 coroutines = "1.10.1"
 loggingInterceptor = "5.0.0-alpha.12"
 datastore = "1.1.6"
+version = "1.1.0-alpha.5"
 #security_crypt = "1.1.0-alpha07"
 
 [libraries]
 accompanist-reorderable = { module = "com.google.accompanist:accompanist-reorderable", version.ref = "accompanistReorderable" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
+image-viewer = { module = "com.jvziyaoyao.scale:image-viewer", version.ref = "version" }
+imageviewer = { module = "com.github.0xZhangKe:ImageViewer", version.ref = "imageviewer" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization"}
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen"}
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -60,6 +64,7 @@ gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "loggingInterceptor" }
 datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+sampling-decoder = { module = "com.jvziyaoyao.scale:sampling-decoder", version.ref = "version" }
 #security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "security_crypt" }
 
 [plugins]

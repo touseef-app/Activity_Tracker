@@ -11,24 +11,33 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
 import com.example.weatec.features.apps.data.App
+import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
-import com.example.weatec.features.apps.data.CategoryLevel
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.domain.usecase.GetAppDetailsUseCase
+import com.example.weatec.features.apps.domain.usecase.GetAppInstallerSourcesUseCase
+import com.example.weatec.features.apps.domain.usecase.GetSameCategoryAppsUseCase
 import com.example.weatec.features.apps.navigation.EditApp
+import com.example.weatec.features.usage_record.data.api.GetEventsCountRequest
+import com.example.weatec.features.usage_record.domain.use_case.GetEventsCountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class EditAppViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle, val getAppDetailsUseCase: GetAppDetailsUseCase
+    savedStateHandle: SavedStateHandle,
+    val getAppDetailsUseCase: GetAppDetailsUseCase,
+    val getAppInstallerSourcesUseCase: GetAppInstallerSourcesUseCase,
+    val getEventsCountUseCase: GetEventsCountUseCase,
+    val getSameCategoryAppsUseCase: GetSameCategoryAppsUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
@@ -37,8 +46,8 @@ class EditAppViewModel @Inject constructor(
     private var _dataState = MutableStateFlow(DataState())
     val dataState = _dataState.asStateFlow()
 
-    private var _app = mutableStateOf<App>(App())
-    val appInfo = _app
+//    private var _app = mutableStateOf<App>(App())
+//    val appInfo = _app
 
     var selectedAppGroup = mutableStateOf<AppGroup?>(null)
 
@@ -56,14 +65,21 @@ class EditAppViewModel @Inject constructor(
     var reviewerNotes = mutableStateOf("")
 
     var selectedInstallerSources = mutableStateListOf<InstallerSource>()
-
+    var installerSourcesList: List<InstallerSource> = emptyList()
     val tempInstallerSourcesList: SnapshotStateList<InstallerSource> = mutableStateListOf()
 
     var selectedSameCategoryApps = mutableStateListOf<App>()
 
+    fun updateDataSelection(commonDataState: CommonDataState) {
+        selectedAppGroup.value =
+            commonDataState.appGroupsList.firstOrNull { it.id == _dataState.value.appInfo.appGroupId }
+        installerSourcesList = commonDataState.installerSourcesList
+        updateTempInstallerSourcesList()
+    }
+
     fun updateTempInstallerSourcesList() {
         tempInstallerSourcesList.clear()
-        tempInstallerSourcesList.addAll(_dataState.value.installerSourcesList.filterNot {
+        tempInstallerSourcesList.addAll(installerSourcesList.filterNot {
             selectedInstallerSources.contains(
                 it
             )
@@ -78,6 +94,8 @@ class EditAppViewModel @Inject constructor(
             details = savedStateHandle.toRoute<EditApp>()
         }
         getDetails(details.id)
+        getAppInstallerSourcesList(details.id)
+        getSameCategoryApps(details.id)
     }
 
     fun updateOtherDeviceState(deviceState: DeviceState?) {
@@ -133,46 +151,54 @@ class EditAppViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getAppDetailsUseCase.invoke(id).onSuccess {
-                _app.value = it
+                setAppDetailsState(it)
                 it.categorization?.let {
 //                    if (it.sameScoring == true && it.sameScoringMDM == null && it.sameScoringOtherMDM == null) {
-                    enableOtherMDMTraffic.value = it.sameScoringOtherMDM == true
-                    enablePhonesTraffic.value = it.sameScoring == true
-                    enablePhonesMDMTraffic.value = it.sameScoringMDM == true
+                    enableOtherMDMTraffic.value = it.sameScoringOtherMDM == false
+                    enablePhonesTraffic.value = it.sameScoring == false
+                    enablePhonesMDMTraffic.value = it.sameScoringMDM == false
 //                    }
-                    it.otherDevice?.let {
-                        otherDevicesState.value = DeviceState(
-                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
-                            selectedCategory = getAppDeviceCategoryState(it),
-                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
-                            manualScore = it.manualScoreNr
-                        )
-                    }
-                    it.phone?.let {
-                        phonesState.value = DeviceState(
-                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
-                            selectedCategory = getAppDeviceCategoryState(it),
-                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
-                            manualScore = it.manualScoreNr
-                        )
-                    }
-                    it.mdmDevice?.let {
-                        otherMDMState.value = DeviceState(
-                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
-                            selectedCategory = getAppDeviceCategoryState(it),
-                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
-                            manualScore = it.manualScoreNr
-                        )
-                    }
+
                     it.otherMdmDevice?.let {
                         phonesMDMState.value = DeviceState(
                             selectedGuideline = AppGuidelineCategory(name = it.categoryName),
                             selectedCategory = getAppDeviceCategoryState(it),
-                            selectedCategoryLevel = CategoryLevel(categoryLevelCD = it.categoryLevel),
+                            selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
                             manualScore = it.manualScoreNr
                         )
                     }
+
+                    it.mdmDevice?.let {
+                        val state = DeviceState(
+                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
+                            selectedCategory = getAppDeviceCategoryState(it),
+                            selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
+                            manualScore = it.manualScoreNr
+                        )
+                        updateOtherMDMState(state)
+                    }
+
+                    it.phone?.let {
+                        phonesState.value = DeviceState(
+                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
+                            selectedCategory = getAppDeviceCategoryState(it),
+                            selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
+                            manualScore = it.manualScoreNr
+                        )
+                    }
+
+                    it.otherDevice?.let {
+                        val state = DeviceState(
+                            selectedGuideline = AppGuidelineCategory(name = it.categoryName),
+                            selectedCategory = getAppDeviceCategoryState(it),
+                            selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
+                            manualScore = it.manualScoreNr
+                        )
+                        updateOtherDeviceState(state)
+                    }
                 }
+                getEventsCount(1)
+                getEventsCount(2)
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
@@ -180,7 +206,13 @@ class EditAppViewModel @Inject constructor(
         }
     }
 
-    fun getAppDeviceCategoryState(info: AppDeviceCategory): DeviceCategoryState? {
+    private fun setAppDetailsState(data: App) {
+        _dataState.update {
+            it.copy(appInfo = data)
+        }
+    }
+
+    private fun getAppDeviceCategoryState(info: AppDeviceCategory): DeviceCategoryState? {
         return when (info.appTypeName) {
             DeviceCategoryState.Private.label -> DeviceCategoryState.Private
 
@@ -197,21 +229,82 @@ class EditAppViewModel @Inject constructor(
             else -> null
         }
     }
+
+    fun getAppInstallerSourcesList(id: Int) {
+        viewModelScope.launch {
+            getAppInstallerSourcesUseCase.invoke(id).onSuccess { result ->
+                selectedInstallerSources.clear()
+                selectedInstallerSources.addAll(result)
+                setAppInstallerSourcesState(result)
+                updateTempInstallerSourcesList()
+            }.onFailure { error ->
+                setAppInstallerSourcesState(emptyList())
+            }
+        }
+    }
+
+    private fun setAppInstallerSourcesState(data: List<InstallerSource>) {
+        _dataState.update {
+            it.copy(appInstallerSourcesList = data)
+        }
+    }
+
+    fun getEventsCount(categoryId: Int) {
+        viewModelScope.launch {
+            getEventsCountUseCase.invoke(
+                GetEventsCountRequest(
+                    categoryTypeNr = categoryId,
+                    appPackageName = _dataState.value.appInfo.appPackageName ?: "",
+                    appPlatform = _dataState.value.appInfo.appPlatform ?: "",
+                )
+            ).onSuccess { result ->
+                if (categoryId == 2) setPhoneEventsCountState(result) else setOtherDeviceEventsCountState(
+                    result
+                )
+            }.onFailure { error ->
+                setPhoneEventsCountState(0)
+            }
+        }
+    }
+
+    private fun setPhoneEventsCountState(data: Int) {
+        _dataState.update {
+            it.copy(phoneEventsCount = data)
+        }
+    }
+
+    private fun setOtherDeviceEventsCountState(data: Int) {
+        _dataState.update {
+            it.copy(otherDeviceEventsCount = data)
+        }
+    }
+
+    private fun getSameCategoryApps(id: Int) {
+        viewModelScope.launch {
+            getSameCategoryAppsUseCase.invoke(id).onSuccess { result ->
+                val state = if (result.isEmpty()) DataState.NoDataFound else DataState.Success
+                setSameCategoryAppsState(state, result)
+            }.onFailure { error ->
+                setSameCategoryAppsState(DataState.Error(error.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private fun setSameCategoryAppsState(state: DataState, data: List<App>) {
+        _dataState.update {
+            it.copy(sameCategoryAppsListState = state, sameCategoryAppsList = data)
+        }
+    }
 }
 
 data class DataState(
 
-    val appGroupsState: DataState = DataState.Loading,
-    val appGroupsList: List<AppGroup> = emptyList(),
+    val appInfo: App = App(),
 
-    val guidelinesCategoriesState: DataState = DataState.Loading,
-    val guidelinesCategoriesList: List<AppGuidelineCategory> = emptyList(),
+    val appInstallerSourcesList: List<InstallerSource> = emptyList(),
 
-    val categoryLevelsState: DataState = DataState.Loading,
-    val categoryLevelsList: List<CategoryLevel> = emptyList(),
-
-    val installerSourcesListState: DataState = DataState.Loading,
-    val installerSourcesList: List<InstallerSource> = emptyList(),
+    val phoneEventsCount: Int = 0,
+    val otherDeviceEventsCount: Int = 0,
 
     val sameCategoryAppsListState: DataState = DataState.Loading,
     val sameCategoryAppsList: List<App> = listOf(
@@ -240,7 +333,7 @@ data class DataState(
 data class DeviceState(
     val selectedGuideline: AppGuidelineCategory? = null,
     val selectedCategory: DeviceCategoryState? = null,
-    val selectedCategoryLevel: CategoryLevel? = null,
+    val selectedCategoryLevel: AppCategoryLevel? = null,
     val manualScore: String? = null
 )
 

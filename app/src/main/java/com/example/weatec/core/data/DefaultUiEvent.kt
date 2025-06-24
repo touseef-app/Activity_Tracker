@@ -7,4 +7,5 @@ sealed class DefaultUiEvent: UiEvent {
     data object Success : DefaultUiEvent()
     data class Error(val message: String) : DefaultUiEvent()
     data class SuccessWithMessage(val message: String) : DefaultUiEvent()
+    data class RecordDeleted(val message: String) : DefaultUiEvent()
 }

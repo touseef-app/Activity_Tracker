@@ -16,7 +16,6 @@ import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseC
 import com.example.weatec.features.contacts.domain.usecase.GetContactLinkedUsersUseCase
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.contacts.navigation.ContactDetails
-import com.example.weatec.features.devices.presentation.device_details_screen.RecordDeleted
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,7 +95,7 @@ class ContactDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             deleteContactUseCase.invoke(contactId).onSuccess {
-                _uiEvent.emit(RecordDeleted("Contact deleted successfully"))
+                _uiEvent.emit(DefaultUiEvent.RecordDeleted("Contact deleted successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
             }

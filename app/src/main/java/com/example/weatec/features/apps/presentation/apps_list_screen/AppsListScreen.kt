@@ -45,6 +45,7 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.presentation.components.AppInfoCard
+import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.collections.lastIndex
@@ -53,6 +54,7 @@ import kotlin.collections.lastIndex
 @Composable
 fun AppsListScreen(
     viewModel: AppsListViewModel = hiltViewModel(),
+    commonDataViewModel: CommonDataViewModel,
     onFilterClick: () -> Unit,
     onAddClick: () -> Unit,
     onAppGroupsClick: () -> Unit,
@@ -224,7 +226,7 @@ fun AppsListScreen(
             val apps = viewModel.apps.value
 
             items(apps) { item ->
-                AppInfoCard(item) {
+                AppInfoCard(item, commonDataViewModel) {
                     onAppClick(item)
                 }
             }

@@ -13,10 +13,13 @@ import com.example.weatec.features.apps.domain.usecase.GetAppInstallerSourcesUse
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.apps.domain.repository.AppsRepository
 import com.example.weatec.features.apps.domain.usecase.CreateAppCategoryUseCase
+import com.example.weatec.features.apps.domain.usecase.DeleteAppUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
+import com.example.weatec.features.apps.domain.usecase.GetAppTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetSameCategoryAppsUseCase
+import com.example.weatec.features.apps.domain.usecase.UpdateAppDetailsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -113,6 +116,21 @@ object AppsModule {
     @Provides
     fun provideGetSameCategoryAppsUseCase(repository: AppsRepository): GetSameCategoryAppsUseCase {
         return GetSameCategoryAppsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateAppDetailsUseCase(repository: AppsRepository): UpdateAppDetailsUseCase {
+        return UpdateAppDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAppTypesUseCase(repository: AppsRepository): GetAppTypesUseCase {
+        return GetAppTypesUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideDeleteAppUseCase(repository: AppsRepository): DeleteAppUseCase {
+        return DeleteAppUseCase(repository = repository)
     }
 
 }

@@ -9,9 +9,9 @@ data class AppCategorization(
     @SerializedName("2")
     val phone: AppDeviceCategory? = null,
     @SerializedName("3")
-    val mdmDevice: AppDeviceCategory? = null,
-    @SerializedName("4")
     val otherMdmDevice: AppDeviceCategory? = null,
+    @SerializedName("4")
+    val otherPhoneMdmDevice: AppDeviceCategory? = null,
 
     @SerializedName("sameScoring")
     val sameScoring: Boolean? = null,

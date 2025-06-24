@@ -63,8 +63,6 @@ import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 
-data class RecordDeleted(val message: String) : UiEvent
-
 @Composable
 fun DeviceDetailsScreen(
     viewModel: DeviceDetailsScreenViewModel = hiltViewModel(),
@@ -98,7 +96,8 @@ fun DeviceDetailsScreen(
                     onDeviceUpdate()
                 }
 
-                is RecordDeleted -> {
+                is DefaultUiEvent.RecordDeleted -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onDeviceDelete(viewModel.device.value)
                 }
 

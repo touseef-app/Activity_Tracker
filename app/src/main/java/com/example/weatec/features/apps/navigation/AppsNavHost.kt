@@ -41,7 +41,7 @@ fun NavGraphBuilder.appsNavGraph(
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
 
-            AppsListScreen(viewModel = viewModel, onFilterClick = {
+            AppsListScreen(viewModel = viewModel, commonDataViewModel = commonDataViewModel, onFilterClick = {
                 navController.navigate(AppsFilter)
             }, onAddClick = {
 //                navController.navigate(NewContact)
@@ -134,9 +134,15 @@ fun NavGraphBuilder.appsNavGraph(
                 navController.getBackStackEntry(AppsGraph)
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
-            val viewModel: EditAppViewModel = hiltViewModel()
+            val listViewModel: AppsListViewModel = hiltViewModel(parentEntry)
 
-            EditAppScreen(viewModel = viewModel, commonDataViewModel, onBackClick = {
+            EditAppScreen(viewModel = hiltViewModel(), commonDataViewModel, onBackClick = {
+                navController.popBackStack()
+            }, onAppDelete = { app ->
+                navController.popBackStack()
+                listViewModel.appDeleted(app.id ?: -1)
+            }, onAppUpdate = {
+                listViewModel.presetFilters()
                 navController.popBackStack()
             })
         }

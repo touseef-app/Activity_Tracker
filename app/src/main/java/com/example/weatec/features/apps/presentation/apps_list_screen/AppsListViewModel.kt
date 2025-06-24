@@ -39,6 +39,10 @@ class AppsListViewModel @Inject constructor(
         getAppsList(currentPage)
     }
 
+    fun appDeleted(appId: Int) {
+        _apps.value = _apps.value.filterNot { it.id == appId }
+    }
+
     fun updateFilters(newFilters: AppsListFilters) {
         _selectedFilters.value = newFilters
         _apps.value = emptyList()

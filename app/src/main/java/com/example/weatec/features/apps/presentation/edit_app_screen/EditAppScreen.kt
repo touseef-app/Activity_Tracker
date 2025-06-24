@@ -1,5 +1,7 @@
 package com.example.weatec.features.apps.presentation.edit_app_screen
 
+import android.R.attr.enabled
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -30,9 +33,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppRadioButton
@@ -56,26 +62,33 @@ import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
+import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
+import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun EditAppScreen(
     viewModel: EditAppViewModel,
     commonDataViewModel: CommonDataViewModel,
     onBackClick: () -> Unit,
+    onAppDelete: (App) -> Unit,
+    onAppUpdate: () -> Unit
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
     val commonDataState by commonDataViewModel.dataState.collectAsState()
-
+    val context = LocalContext.current
+    var showLoader by remember { mutableStateOf(false) }
     var showAddDialog = remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
 
@@ -86,6 +99,36 @@ fun EditAppScreen(
     LaunchedEffect(dataState.appInfo) {
         if (dataState.appInfo.id != null) {
             viewModel.updateDataSelection(commonDataState)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collectLatest { event ->
+            when (event) {
+                is DefaultUiEvent.Loading -> showLoader = true
+
+                is DefaultUiEvent.Success -> {
+                    showLoader = false
+                }
+
+                is DefaultUiEvent.Error -> {
+                    showLoader = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                }
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    showLoader = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    onAppUpdate()
+                }
+
+                is DefaultUiEvent.RecordDeleted -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    onAppDelete(viewModel.dataState.value.appInfo)
+                }
+
+                else -> {}
+            }
         }
     }
 
@@ -134,15 +177,8 @@ fun EditAppScreen(
             item {
                 AppInfoCard(
                     dataState.appInfo,
-                    viewModel,
-                    commonDataState.appGroupsList,
-                    onAddClick = {
-                        showAddDialog.value = true
-                    })
-            }
-
-            item {
-                InstallerSourceForApp(viewModel)
+                    viewModel
+                )
             }
 
             item {
@@ -157,12 +193,17 @@ fun EditAppScreen(
                 CategorizationInfoCard(
                     viewModel,
                     commonDataState.guidelinesCategoriesList,
-                    commonDataState.categoryLevelsList
+                    commonDataState.categoryLevelsList,
+                    commonDataState.appTypesList
                 )
             }
 
             item {
-                SameCategoryApps(viewModel)
+                SameCategoryApps(
+                    viewModel, commonDataState.appGroupsList,
+                    onAddClick = {
+                        showAddDialog.value = true
+                    })
             }
 
             item {
@@ -173,6 +214,7 @@ fun EditAppScreen(
                 AppFilledButton(
                     modifier = Modifier.fillMaxWidth(), text = stringResource(R.string.save)
                 ) {
+                    viewModel.save()
                 }
             }
 
@@ -193,6 +235,10 @@ fun EditAppScreen(
         })
     }
 
+    if (showLoader) {
+        ProgressDialog()
+    }
+
     if (showDeleteDialog.value) {
         CustomAlertDialog(
             title = "Are you sure?",
@@ -202,7 +248,7 @@ fun EditAppScreen(
             actionColor = MaterialTheme.colorScheme.error,
             onAction = {
                 showDeleteDialog.value = false
-//                viewModel.deleteDevice()
+                viewModel.deleteApp()
             },
             onCancel = {
                 showDeleteDialog.value = false
@@ -215,9 +261,7 @@ fun EditAppScreen(
 @Composable
 private fun AppInfoCard(
     info: App,
-    viewModel: EditAppViewModel,
-    appGroupsList: List<AppGroup>,
-    onAddClick: () -> Unit
+    viewModel: EditAppViewModel
 ) {
 
     CustomElevatedCard(
@@ -286,36 +330,24 @@ private fun AppInfoCard(
                 )
             }
 
-            Row(
+            MultiSelectDropDown<InstallerSource>(
+                minHeight = 40.dp,
+                options = viewModel.tempInstallerSourcesList,
+                selectedOptions = viewModel.selectedInstallerSources,
+                onOptionSelected = { selectedItem ->
+                    viewModel.selectedInstallerSources.add(selectedItem)
+                    viewModel.updateTempInstallerSourcesList()
+                },
+                onOptionRemoved = { removedItem ->
+                    viewModel.selectedInstallerSources.remove(removedItem)
+                    viewModel.updateTempInstallerSourcesList()
+                },
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                FormDropdown<AppGroup>(
-                    modifier = Modifier.weight(1f),
-                    options = appGroupsList,
-                    selectedOption = viewModel.selectedAppGroup.value,
-                    onOptionSelected = { viewModel.selectedAppGroup.value = it },
-                    getLabel = { state -> state.name ?: "" },
-                    label = stringResource(R.string.app_group_name) + ":",
-                    placeholder = "Select...",
-                    showClearButton = viewModel.selectedAppGroup.value != null,
-                    onClearDropDown = { viewModel.selectedAppGroup.value = null },
-                    validator = null,
-                )
-                Box(
-                    modifier = Modifier.height(40.dp)
-                ) {
-                    IconButton(onClick = {
-                        onAddClick()
-                    }) {
-                        Icon(
-                            painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
+                getLabel = { it.packageName ?: "" },
+                label = "Enable/Disable Installer Source For App",
+//                isLoading = showCongregationGroupsLoading.value,
+                validator = null,
+            )
         }
     }
 }
@@ -404,6 +436,7 @@ private fun CategorizationInfoCard(
     viewModel: EditAppViewModel,
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
     appCategoryLevelsList: List<AppCategoryLevel>,
+    appTypesList: List<AppType>
 ) {
 
     CustomElevatedCard(
@@ -431,6 +464,7 @@ private fun CategorizationInfoCard(
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
                         appCategoryLevelsList = appCategoryLevelsList,
+                        appTypesList = appTypesList,
                         enabled = true
                     )
                 }
@@ -452,6 +486,7 @@ private fun CategorizationInfoCard(
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
                         appCategoryLevelsList = appCategoryLevelsList,
+                        appTypesList = appTypesList,
                         enabled = viewModel.enablePhonesTraffic.value,
                         checked = viewModel.enablePhonesTraffic.value,
                         checkboxLabel = "Phones Traffic",
@@ -484,6 +519,7 @@ private fun CategorizationInfoCard(
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
                         appCategoryLevelsList = appCategoryLevelsList,
+                        appTypesList = appTypesList,
                         enabled = viewModel.enableOtherMDMTraffic.value,
                         checked = viewModel.enableOtherMDMTraffic.value,
                         checkboxLabel = "Other MDM Traffic",
@@ -510,6 +546,7 @@ private fun CategorizationInfoCard(
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
                         appCategoryLevelsList = appCategoryLevelsList,
+                        appTypesList = appTypesList,
                         enabled = viewModel.enablePhonesMDMTraffic.value,
                         checked = viewModel.enablePhonesMDMTraffic.value,
                         checkboxLabel = "Phones MDM Traffic",
@@ -531,6 +568,7 @@ private fun DeviceCategorizationInfo(
     onDeviceStateChange: (DeviceState?) -> Unit,
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
     appCategoryLevelsList: List<AppCategoryLevel>,
+    appTypesList: List<AppType>,
     enabled: Boolean = false,
     checked: Boolean? = null,
     checkboxLabel: String = "",
@@ -579,92 +617,91 @@ private fun DeviceCategorizationInfo(
             },
             getLabel = { state -> state.name ?: "" },
             placeholder = "Select...",
-//            showClearButton = deviceState?.value?.selectedGuideline != null,
-//            onClearDropDown = {
-//                deviceState?.value = deviceState.value?.copy(selectedGuideline = null)
-//            },
             validator = null,
             isEnabled = enabled
         )
 
-        val selected = deviceState?.selectedCategory
-//        if (selected != null) {
+        val selected = deviceState?.selectedAppType
 
-        AppRadioButton(
-            checked = selected == DeviceCategoryState.Private,
-            onCheckedChange = {
-                onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.Private))
-            },
-            label = DeviceCategoryState.Private.label,
-            isEnabled = enabled
-        )
-
-        Column(
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-        ) {
+        val private = appTypesList.firstOrNull { it.appTypeId == 1 }
+        if (private != null) {
             AppRadioButton(
-                checked = selected == DeviceCategoryState.PrivateUnless,
+                checked = private.appTypeId == selected?.appTypeId,
                 onCheckedChange = {
-                    onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.PrivateUnless))
+                    onDeviceStateChange(deviceState?.copy(selectedAppType = private))
                 },
-                label = DeviceCategoryState.PrivateUnless.label,
-                isEnabled = enabled
-            )
-
-            FormTextField(
-                value = deviceState?.manualScore ?: "",
-                onValueChange = {
-                    val filtered = it.filterIndexed { index, c ->
-                        c.isDigit() ||
-                                (c == '.' && !it.take(index).contains('.')) ||
-                                (index == 0 && c == '-')
-                    }
-                    onDeviceStateChange(deviceState?.copy(manualScore = filtered))
-                },
-                keyboardType = KeyboardType.Number,
+                label = private.name ?: "Private",
                 isEnabled = enabled
             )
         }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-        ) {
-            AppRadioButton(
-                checked = selected == DeviceCategoryState.Monitored,
-                onCheckedChange = {
-                    onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.Monitored))
-                },
-                label = DeviceCategoryState.Monitored.label,
-                isEnabled = enabled
-            )
+        val privateUnless = appTypesList.firstOrNull { it.appTypeId == 4 }
+        if (privateUnless != null) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+            ) {
+                AppRadioButton(
+                    checked = privateUnless.appTypeId == selected?.appTypeId,
+                    onCheckedChange = {
+                        onDeviceStateChange(deviceState?.copy(selectedAppType = privateUnless))
+                    },
+                    label = privateUnless.name ?: "Private Unless",
+                    isEnabled = enabled
+                )
 
-            FormDropdown<AppCategoryLevel>(
-                options = appCategoryLevelsList,
-                selectedOption = deviceState?.selectedCategoryLevel,
-                onOptionSelected = {
-                    onDeviceStateChange(deviceState?.copy(selectedCategoryLevel = it))
+                FormTextField(
+                    value = deviceState?.manualScore ?: "",
+                    onValueChange = {
+                        val filtered = it.filterIndexed { index, c ->
+                            c.isDigit() ||
+                                    (c == '.' && !it.take(index).contains('.')) ||
+                                    (index == 0 && c == '-')
+                        }
+                        onDeviceStateChange(deviceState?.copy(manualScore = filtered))
+                    },
+                    keyboardType = KeyboardType.Number,
+                    isEnabled = enabled
+                )
+            }
+        }
+        val monitored = appTypesList.firstOrNull { it.appTypeId == 3 }
+        if (monitored != null) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+            ) {
+                AppRadioButton(
+                    checked = monitored.appTypeId == selected?.appTypeId,
+                    onCheckedChange = {
+                        onDeviceStateChange(deviceState?.copy(selectedAppType = monitored))
+                    },
+                    label = monitored.name ?: "Monitored",
+                    isEnabled = enabled
+                )
+
+                FormDropdown<AppCategoryLevel>(
+                    options = appCategoryLevelsList,
+                    selectedOption = deviceState?.selectedCategoryLevel,
+                    onOptionSelected = {
+                        onDeviceStateChange(deviceState?.copy(selectedCategoryLevel = it))
+                    },
+                    getLabel = { state -> state.categoryLevelCD ?: "" },
+                    placeholder = "Select...",
+                    validator = null,
+                    isEnabled = enabled
+                )
+            }
+        }
+        val unacceptable = appTypesList.firstOrNull { it.appTypeId == 2 }
+        if (unacceptable != null) {
+            AppRadioButton(
+                checked = unacceptable.appTypeId == selected?.appTypeId,
+                onCheckedChange = {
+                    onDeviceStateChange(deviceState?.copy(selectedAppType = unacceptable))
                 },
-                getLabel = { state -> state.categoryLevelCD ?: "" },
-                placeholder = "Select...",
-//                    showClearButton = deviceState.value?.selectedCategoryLevel != null,
-//                    onClearDropDown = {
-//                        deviceState.value = deviceState.value?.copy(selectedCategoryLevel = null)
-//                    },
-                validator = null,
+                label = unacceptable.name ?: "Unacceptable",
                 isEnabled = enabled
             )
         }
-
-        AppRadioButton(
-            checked = selected == DeviceCategoryState.Unacceptable,
-            onCheckedChange = {
-                onDeviceStateChange(deviceState?.copy(selectedCategory = DeviceCategoryState.Unacceptable))
-            },
-            label = DeviceCategoryState.Unacceptable.label,
-            isEnabled = enabled
-        )
-//        }
-
     }
 }
 
@@ -703,55 +740,10 @@ private fun ReviewerNotes(viewModel: EditAppViewModel) {
 }
 
 @Composable
-private fun InstallerSourceForApp(viewModel: EditAppViewModel) {
-    val dataState by viewModel.dataState.collectAsState()
-    CustomElevatedCard {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Enable/Disable Installer Source For App", style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                )
-
-            }
-
-            MultiSelectDropDown<InstallerSource>(
-                minHeight = 40.dp,
-                options = viewModel.tempInstallerSourcesList,
-                selectedOptions = viewModel.selectedInstallerSources,
-                onOptionSelected = { selectedItem ->
-                    viewModel.selectedInstallerSources.add(selectedItem)
-                    viewModel.updateTempInstallerSourcesList()
-                },
-                onOptionRemoved = { removedItem ->
-                    viewModel.selectedInstallerSources.remove(removedItem)
-                    viewModel.updateTempInstallerSourcesList()
-                },
-                modifier = Modifier.fillMaxWidth(),
-                getLabel = { it.packageName ?: "" },
-//                isLoading = showCongregationGroupsLoading.value,
-                validator = null,
-            )
-
-        }
-    }
-}
-
-@Composable
-private fun SameCategoryApps(viewModel: EditAppViewModel) {
+private fun SameCategoryApps(
+    viewModel: EditAppViewModel, appGroupsList: List<AppGroup>,
+    onAddClick: () -> Unit
+) {
     val dataState by viewModel.dataState.collectAsState()
     CustomElevatedCard(
         colors = CardDefaults.elevatedCardColors(
@@ -766,6 +758,38 @@ private fun SameCategoryApps(viewModel: EditAppViewModel) {
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                FormDropdown<AppGroup>(
+                    modifier = Modifier.weight(1f),
+                    options = appGroupsList,
+                    selectedOption = viewModel.selectedAppGroup.value,
+                    onOptionSelected = { viewModel.selectedAppGroup.value = it },
+                    getLabel = { state -> state.name ?: "" },
+                    label = stringResource(R.string.app_group_name),
+                    placeholder = "Select...",
+                    showClearButton = viewModel.selectedAppGroup.value != null,
+                    onClearDropDown = { viewModel.selectedAppGroup.value = null },
+                    validator = null,
+                )
+                Box(
+                    modifier = Modifier.size(40.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconButton(onClick = {
+                        onAddClick()
+                    }, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            painterResource(R.drawable.ic_add),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -773,8 +797,8 @@ private fun SameCategoryApps(viewModel: EditAppViewModel) {
                     "App Group List", style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        fontWeight = FontWeight.Medium,
+                        color = LocalColors.current.dialogColor
                     )
                 )
 
@@ -818,15 +842,15 @@ private fun SameCategoryAppInfo(app: App, checked: Boolean, onCheckedChange: ((B
     Row(
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppCheckbox(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            labelStyle = TextStyle(
-                fontSize = 8.sp,
-                color = MaterialTheme.colorScheme.onSurface
-            ),
-            size = 15.dp,
-        )
+//        AppCheckbox(
+//            checked = checked,
+//            onCheckedChange = onCheckedChange,
+//            labelStyle = TextStyle(
+//                fontSize = 8.sp,
+//                color = MaterialTheme.colorScheme.onSurface
+//            ),
+//            size = 15.dp,
+//        )
         CustomElevatedCard {
             Column(
                 modifier = Modifier

@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.weatec.features.usage_record.data.EventsRepositoryImpl
 import com.example.weatec.features.usage_record.data.api.EventsService
 import com.example.weatec.features.usage_record.domain.repository.EventsRepository
+import com.example.weatec.features.usage_record.domain.use_case.GetAppEventsUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventCategoriesUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventDetailsUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventLogsUseCase
@@ -81,5 +82,11 @@ object EventsModule {
     @Singleton
     fun provideGetEventsCountUseCase(repository: EventsRepository): GetEventsCountUseCase {
         return GetEventsCountUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetAppEventsUseCase(repository: EventsRepository): GetAppEventsUseCase {
+        return GetAppEventsUseCase(repository)
     }
 }

@@ -11,6 +11,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
@@ -30,12 +33,13 @@ import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppDeviceCategory
+import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 
 
 @Composable
-fun AppInfoCard(app: App, onClick: () -> Unit) {
+fun AppInfoCard(app: App, commonDataViewModel: CommonDataViewModel, onClick: () -> Unit) {
 
     CustomElevatedCard(
         onClick = onClick
@@ -95,11 +99,11 @@ fun AppInfoCard(app: App, onClick: () -> Unit) {
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
-            CategoryInfo(category = app.categorization?.otherDevice, title = "Other Device")
+            CategoryInfo(category = app.categorization?.otherDevice, title = "Other Device", commonDataViewModel = commonDataViewModel)
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
-            CategoryInfo(category = app.categorization?.phone, title = "Phone")
+            CategoryInfo(category = app.categorization?.phone, title = "Phone", commonDataViewModel = commonDataViewModel)
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
         }
@@ -107,7 +111,10 @@ fun AppInfoCard(app: App, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CategoryInfo(category: AppDeviceCategory?, title: String) {
+private fun CategoryInfo(category: AppDeviceCategory?, title: String, commonDataViewModel: CommonDataViewModel) {
+
+    val dataState by commonDataViewModel.dataState.collectAsState()
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -131,7 +138,7 @@ private fun CategoryInfo(category: AppDeviceCategory?, title: String) {
         HeadingWithText(
             modifier = Modifier.weight(1f),
             headingText = stringResource(R.string.type),
-            text = category?.appTypeName ?: "-",
+            text = dataState.appTypesList.firstOrNull { it.appTypeId == category?.appTypeNr }?.name ?: "-", //category?.appTypeName ?: "-",
             headingTextStyle = TextStyle(
                 textAlign = TextAlign.Center
             ),
@@ -142,7 +149,7 @@ private fun CategoryInfo(category: AppDeviceCategory?, title: String) {
         HeadingWithText(
             modifier = Modifier.weight(1f),
             headingText = stringResource(R.string.category),
-            text = category?.categoryName ?: "-",
+            text = dataState.guidelinesCategoriesList.values.flatten().firstOrNull { it.id == category?.categoryId }?.name ?: "-",
             headingTextStyle = TextStyle(
                 textAlign = TextAlign.Center
             ),
@@ -153,7 +160,7 @@ private fun CategoryInfo(category: AppDeviceCategory?, title: String) {
         HeadingWithText(
             modifier = Modifier.weight(1f),
             headingText = stringResource(R.string.score_level),
-            text = category?.categoryLevel ?: "-",
+            text = dataState.categoryLevelsList.firstOrNull { it.categoryLevelCD == category?.categoryLevel }?.categoryLevelCD ?: "-",//category?.categoryLevel ?: "-",
             headingTextStyle = TextStyle(
                 textAlign = TextAlign.Center
             ),
@@ -164,10 +171,10 @@ private fun CategoryInfo(category: AppDeviceCategory?, title: String) {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun GreetingPreview() {
-    WeatecTheme {
-        AppInfoCard(App()) {}
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//private fun GreetingPreview() {
+//    WeatecTheme {
+//        AppInfoCard(App()) {}
+//    }
+//}

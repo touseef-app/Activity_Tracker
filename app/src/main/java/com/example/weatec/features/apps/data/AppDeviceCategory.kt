@@ -4,11 +4,11 @@ import com.google.gson.annotations.SerializedName
 
 data class AppDeviceCategory(
     @SerializedName("device_type_nr")
-    val deviceTypeNr: String? = null,
+    val deviceTypeNr: Int? = null,
     @SerializedName("app_type_nr")
-    val appTypeNr: String? = null,
+    val appTypeNr: Int? = null,
     @SerializedName("old_app_type_nr")
-    val oldAppTypeNr: String? = null,
+    val oldAppTypeNr: Int? = null,
     @SerializedName("app_type_tx")
     val appTypeName: String? = null,
     @SerializedName("category_name_tx")
@@ -16,7 +16,7 @@ data class AppDeviceCategory(
     @SerializedName("old_category_id")
     val oldCategoryId: String? = null,
     @SerializedName("category_id")
-    val categoryId: String? = null,
+    val categoryId: Int? = null,
     @SerializedName("category_level_cd")
     val categoryLevel: String? = null,
     @SerializedName("manual_score_nr")

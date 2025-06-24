@@ -7,9 +7,9 @@ data class AppsListFilters(
     val appID: String? = null,
     val packageName: String? = null,
     val platform: DropdownItem? = null,
-    val otherDeviceCategory: AppDeviceCategory = AppDeviceCategory(categoryId = "1"),
+    val otherDeviceCategory: AppDeviceCategory = AppDeviceCategory(categoryId = 1),
 //    val otherDeviceScoreLevel: String? = null,
-    val phoneCategory: AppDeviceCategory = AppDeviceCategory(categoryId = "2"),
+    val phoneCategory: AppDeviceCategory = AppDeviceCategory(categoryId = 2),
 //    val phoneScoreLevel: String? = null,
 
     ) {

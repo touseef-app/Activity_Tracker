@@ -9,9 +9,11 @@ import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -41,6 +43,12 @@ interface AppsService {
     @GET(EndPoint.GET_APP_DETAILS)
     suspend fun getAppDetails(@Path("app_id") appId: Int): Response<ApiResponse<List<App>>>
 
+    @POST(EndPoint.UPDATE_APP_DETAILS)
+    suspend fun updateAppDetails(@Path("app_id") appId: Int, @Body body: App): Response<ApiResponse<NoData>>
+
+    @DELETE(EndPoint.DELETE_APP)
+    suspend fun deleteApp(@Path("app_id") appId: Int): Response<ApiResponse<NoData>>
+
     @POST(EndPoint.CREATE_APP_GROUP)
     suspend fun createAppGroup(@Body body: CreateAppGroupRequest): Response<ApiResponse<NoData>>
 
@@ -62,11 +70,17 @@ interface AppsService {
     @GET(EndPoint.GET_SAME_CATEGORY_APPS)
     suspend fun getSameCategoryApps(@Path("app_id") appId: Int): Response<ApiResponse<List<App>>>
 
+    @GET(EndPoint.GET_APP_TYPES)
+    suspend fun getAppTypes(): Response<ApiResponse<List<AppType>>>
+
     private object EndPoint {
+        const val GET_APP_TYPES = "app_types?pagination=false"
         const val GET_APPS = "app_list/filter"
         const val GET_APP_GROUPS = "app_groups/filter"
         const val GET_ALL_APP_GROUPS = "app_groups?order=desc&pagination=false"
         const val GET_APP_DETAILS = "app_list/get_app_data/{app_id}"
+        const val UPDATE_APP_DETAILS = "app_list/{app_id}"
+        const val DELETE_APP = "app_list/{app_id}"
         const val CREATE_APP_GROUP = "app_groups"
         const val GET_INSTALLER_SOURCES = "installer_source?per_page=100&page=1"
         const val GET_APP_INSTALLER_SOURCES = "app_list/get_app_installer_source/{app_id}"
@@ -158,6 +172,17 @@ class AppsServiceStub : AppsService {
         )
     }
 
+    override suspend fun updateAppDetails(
+        appId: Int,
+        body: App
+    ): Response<ApiResponse<NoData>> {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun deleteApp(appId: Int): Response<ApiResponse<NoData>> {
+        TODO("Not yet implemented")
+    }
+
     override suspend fun createAppGroup(body: CreateAppGroupRequest): Response<ApiResponse<NoData>> {
         TODO("Not yet implemented")
     }
@@ -183,6 +208,10 @@ class AppsServiceStub : AppsService {
     }
 
     override suspend fun getSameCategoryApps(appId: Int): Response<ApiResponse<List<App>>> {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getAppTypes(): Response<ApiResponse<List<AppType>>> {
         TODO("Not yet implemented")
     }
 

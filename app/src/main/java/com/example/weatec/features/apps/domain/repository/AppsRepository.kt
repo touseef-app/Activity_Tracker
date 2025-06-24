@@ -6,6 +6,7 @@ import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
+import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
 import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
@@ -19,6 +20,8 @@ interface AppsRepository {
     suspend fun getAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>>
 
     suspend fun getAppGroups(params: GetAppGroupsRequest): Result<PaginationResponse<List<AppGroup>>>
+
+    suspend fun getAppTypes(): Result<List<AppType>>
 
     suspend fun getAllAppGroups(): Result<List<AppGroup>>
 
@@ -35,6 +38,10 @@ interface AppsRepository {
     suspend fun getCategoryTypes(): Result<List<String>>
 
     suspend fun getAppDetails(appId: Int): Result<App>
+
+    suspend fun deleteApp(appId: Int): Result<NoData>
+
+    suspend fun updateAppDetails(app: App): Result<NoData>
 
     suspend fun createAppGroup(params: CreateAppGroupRequest): Result<NoData>
 

@@ -6,6 +6,7 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
+import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
@@ -13,6 +14,7 @@ import com.example.weatec.features.apps.domain.usecase.GetAllAppGroupsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppGuidelineCategoriesUseCase
+import com.example.weatec.features.apps.domain.usecase.GetAppTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetInstallerSourcesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,17 +28,35 @@ class CommonDataViewModel @Inject constructor(
     val getAppGroupsUseCase: GetAllAppGroupsUseCase,
     val getInstallerSourcesUseCase: GetInstallerSourcesUseCase,
     val getAppGuidelineCategoriesUseCase: GetAllAppGuidelineCategoriesUseCase,
-    val getCategoryLevelsUseCase: GetCategoryLevelsUseCase
+    val getCategoryLevelsUseCase: GetCategoryLevelsUseCase,
+    val getAppTypesUseCase: GetAppTypesUseCase
 ) : ViewModel() {
 
     private var _dataState = MutableStateFlow(CommonDataState())
     val dataState = _dataState.asStateFlow()
 
     init {
+        getAppTypes()
         getAppGroupsList()
         getInstallerSourcesList()
         getAppGuidelineCategories()
         getCategoryLevels()
+    }
+
+    fun getAppTypes() {
+        viewModelScope.launch {
+            getAppTypesUseCase.invoke().onSuccess { result ->
+                setAppTypesState(DataState.Success, result)
+            }.onFailure { error ->
+                setAppTypesState(DataState.Error(error.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private fun setAppTypesState(state: DataState, data: List<AppType>) {
+        _dataState.update {
+            it.copy(appTypesState = state, appTypesList = data)
+        }
     }
 
     fun getAppGroupsList() {
@@ -112,6 +132,9 @@ class CommonDataViewModel @Inject constructor(
 }
 
 data class CommonDataState(
+
+    val appTypesState: DataState = DataState.Loading,
+    val appTypesList: List<AppType> = emptyList(),
 
     val appGroupsState: DataState = DataState.Loading,
     val appGroupsList: List<AppGroup> = emptyList(),

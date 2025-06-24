@@ -140,7 +140,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             deleteDeviceUseCase.invoke(device.value.deviceId ?: -1)
                 .onSuccess {
-                    _uiEvent.emit(RecordDeleted("Device deleted successfully"))
+                    _uiEvent.emit(DefaultUiEvent.RecordDeleted("Device deleted successfully"))
                 }.onFailure {
                     _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
                 }

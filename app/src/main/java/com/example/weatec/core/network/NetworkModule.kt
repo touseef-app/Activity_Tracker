@@ -34,7 +34,9 @@ object NetworkModule {
     ): Retrofit {
         val gson = GsonBuilder()
             .registerTypeAdapter(Boolean::class.java, FlexibleBooleanDeserializer())
-            .registerTypeAdapter(Boolean::class.javaObjectType, FlexibleBooleanDeserializer()) // for Boolean?
+            .registerTypeAdapter(Boolean::class.javaObjectType, FlexibleBooleanDeserializer())
+            .registerTypeAdapter(Int::class.javaObjectType, StringOrIntAdapter())
+            .registerTypeAdapter(Int::class.javaPrimitiveType, StringOrIntAdapter())
             .create()
         return Retrofit.Builder()
             .baseUrl(BuildConfig.BASE_URL)
@@ -90,6 +92,31 @@ class FlexibleBooleanDeserializer : JsonDeserializer<Boolean> {
             }
 
             else -> false
+        }
+    }
+}
+
+class StringOrIntAdapter : JsonDeserializer<Int?> {
+    override fun deserialize(
+        json: JsonElement,
+        typeOfT: Type,
+        context: JsonDeserializationContext
+    ): Int? {
+        return try {
+            when {
+                json.isJsonNull -> null
+                json.isJsonPrimitive -> {
+                    val primitive = json.asJsonPrimitive
+                    when {
+                        primitive.isNumber -> primitive.asInt
+                        primitive.isString -> primitive.asString.toIntOrNull()
+                        else -> null
+                    }
+                }
+                else -> null
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 }

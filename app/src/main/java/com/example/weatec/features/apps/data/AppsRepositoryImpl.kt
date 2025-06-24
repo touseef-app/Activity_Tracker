@@ -35,6 +35,22 @@ class AppsRepositoryImpl(
             })
     }
 
+    override suspend fun getAppTypes(): Result<List<AppType>> {
+        return getResult(
+            apiCall = { service.getAppTypes() },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun deleteApp(appId: Int): Result<NoData> {
+        return getResult(
+            apiCall = { service.deleteApp(appId) },
+            mapper = {
+                it.data
+            })
+    }
+
     override suspend fun getAllAppGroups(): Result<List<AppGroup>> {
         return getResult(
             apiCall = { service.getAllAppGroups() },
@@ -96,6 +112,14 @@ class AppsRepositoryImpl(
             apiCall = { service.getAppDetails(appId) },
             mapper = {
                 it.data.firstOrNull() ?: App()
+            })
+    }
+
+    override suspend fun updateAppDetails(app: App): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateAppDetails(app.id ?: 0, app) },
+            mapper = {
+                it.data
             })
     }
 

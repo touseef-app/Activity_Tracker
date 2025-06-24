@@ -44,6 +44,14 @@ interface EventsService {
         @Query("app_platform_tx") appPlatform: String,
     ): Response<ApiResponse<GetEventsCountResponse>>
 
+    @GET(EndPoint.GET_APP_EVENTS)
+    suspend fun getAppEvents(
+        @Query("app_title") appTitle: String,
+        @Query("app_package_name") appPackageName: String,
+        @Query("app_platform_tx") appPlatform: String,
+        @Query("limit") limit: Int,
+    ): Response<ApiResponse<List<Event>>>
+
     companion object EndPoint {
         const val GET_FILTERED_EVENTS = "events/filter"
         const val GET_EVENT = "events/{event_id}"
@@ -52,5 +60,6 @@ interface EventsService {
         const val GET_EVENT_LOGS = "events/get_event_log/{event_id}"
         const val GET_FILTER_USERS = "users?pagination=false&role=true"
         const val GET_EVENTS_COUNT = "events/get_events_count"
+        const val GET_APP_EVENTS = "events/get_app_events"
     }
 }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -178,6 +179,11 @@ private fun ContactInfoCard(
                 ),
         ) {
             IconAndTextRow(
+                text = category.displayName,
+                icon = painterResource(R.drawable.ic_contact_type),
+            )
+
+            IconAndTextRow(
                 text = contact.name ?: "", icon = null,
                 border = SideBorder.BOTTOM
             )
@@ -187,10 +193,10 @@ private fun ContactInfoCard(
                 icon = painterResource(R.drawable.ic_email),
             )
 
-            IconAndTextRow(
+            /*IconAndTextRow(
                 text = category.displayName,
                 icon = painterResource(R.drawable.ic_contact_type),
-            )
+            )*/
 
             IconAndTextRow(
                 text = contact.phone ?: "",
@@ -224,9 +230,10 @@ private fun ContactInfoCard(
                     )
                 )
 
+                if(contact.contactId != 0){
                 AppOutlinedFilledButton(
                     modifier = Modifier.height(25.dp),
-                    enabled = contact.contactId != 0,
+//                    enabled = contact.contactId != 0,
                     text = "Edit",
                     contentPadding = PaddingValues(0.dp),
                     border = BorderStroke(
@@ -243,12 +250,12 @@ private fun ContactInfoCard(
                     )
                 ) {
                     onEditContactClick(category, contact)
-                }
+                }}
 
-                if (category != ContactCategory.PRIMARY){
+                if (category != ContactCategory.PRIMARY && contact.contactId != 0){
                     AppOutlinedFilledButton(
                         modifier = Modifier.height(25.dp),
-                        enabled = contact.contactId != 0,
+//                        enabled = contact.contactId != 0,
                         text = "Remove",
                         contentPadding = PaddingValues(0.dp),
                         border = BorderStroke(
@@ -258,6 +265,10 @@ private fun ContactInfoCard(
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = ColorType.Orange.fill
                         ),
+                        /*colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = ColorType.Orange.fill,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                        ),*/
                         textStyle = TextStyle(
                             fontFamily = primaryFontFamily,
                             fontSize = 12.sp,

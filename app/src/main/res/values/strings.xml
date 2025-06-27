@@ -16,6 +16,7 @@
     <string name="view_reports">View Reports</string>
     <string name="select_placeholder">Select...</string>
     <string name="comments_header">User Comments</string>
+    <string name="unreviewed_incident_report">Unreviewed Incident Report</string>
     <string name="comments">Comments</string>
     <string name="view_more">View More</string>
     <string name="read_more">Read more</string>

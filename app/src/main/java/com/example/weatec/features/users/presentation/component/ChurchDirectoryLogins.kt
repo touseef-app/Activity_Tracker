@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -138,24 +139,25 @@ fun ChurchDirectoryLogins(
                     })
             }
 
-            item {
-                if (churchDirectoryState.loginsList.isEmpty()){
-                    NoContentView(
-                        "No Record found",
-                        icon = painterResource(R.drawable.tab_devices),
-                    )
-                }
-            }
+            item {}
 
             item {}
+        }
+        if (!viewModel.showLoader.value && churchDirectoryState.loginsList.isEmpty()){
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                NoContentView(
+                    "No Record found",
+                    icon = painterResource(R.drawable.tab_devices),
+                )
+            }
         }
 
         // Loader overlay that blocks interaction
         if (viewModel.showLoader.value) {
             Box(
                 modifier = Modifier
-                    .matchParentSize()
-                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
+                    .matchParentSize(),
+//                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
                 contentAlignment = Alignment.Center
             ) {
                 Loader()

@@ -6,10 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
-import com.example.weatec.core.utils.AppConstants.PER_PAGE
+import com.example.weatec.core.utils.AppConstants.DASH_BOARD_PER_PAGE_COMMENT
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
+import com.example.weatec.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
+import com.example.weatec.features.dashboard.domain.use_case.GetUnreviewedIncidentsReportUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +27,7 @@ class DashboardViewModel @Inject constructor(
     private val getIncidentStatusWiseUseCase: GetIncidentStatusWiseUseCase,
     private val getUsersForUnreviewedFilterUseCase: GetUsersForUnreviewedFilterUseCase,
     private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
+    private val getUnreviewedIncidentsReportUseCase: GetUnreviewedIncidentsReportUseCase,
 ) : ViewModel() {
 
     private var _dashboardState = MutableStateFlow(DashboardState())
@@ -46,9 +49,9 @@ class DashboardViewModel @Inject constructor(
 
     }
 
-    fun onViewReportClick() {
-
-    }
+//    fun onViewReportClick() {
+//
+//    }
 
     private fun updateStatusWiseIncidentState(state: DataState, data: StatusWiseIncident?) {
         _dashboardState.update {
@@ -102,7 +105,7 @@ class DashboardViewModel @Inject constructor(
     private fun getIncidentComments() {
         updateCommentsState(DataState.Loading)
         viewModelScope.launch(Dispatchers.IO) {
-            getIncidentCommentsUseCase.invoke(page = 1, perPage = PER_PAGE)
+            getIncidentCommentsUseCase.invoke(page = 1, perPage = DASH_BOARD_PER_PAGE_COMMENT)
                 .onSuccess {
                     updateCommentsState(DataState.Success)
                     updateCommentsList(it.data ?: emptyList())
@@ -113,6 +116,25 @@ class DashboardViewModel @Inject constructor(
                     Log.d("MainClass", "getComments onFailure $it, ${it.message}")
                 }
         }
+    }
+
+    fun getUnreviewedIncidentsReport() {
+        updateIncidentsReportState(DataState.Loading, null)
+        viewModelScope.launch(Dispatchers.IO) {
+            getUnreviewedIncidentsReportUseCase.invoke(incidentReportSelectedUser.value?.userId ?: 0)
+                .onSuccess { it ->
+                    updateIncidentsReportState(DataState.Success, it)
+                    Log.d("MainClass", "getUnreviewedIncidentsReport onSuccess ${it.reportData?.last30DaysIncidents}")
+                }
+                .onFailure {
+                    updateIncidentsReportState(DataState.Error(it.message ?: ""), null)
+                    Log.d("MainClass", "getUnreviewedIncidentsReport onFailure $it, ${it.message}")
+                }
+        }
+    }
+
+    private fun updateIncidentsReportState(state: DataState, data: UnreviewedIncidentsReportResponse?) {
+        _dashboardState.update { it.copy(unreviewedIncidentsReportState = state, unreviewedIncidentsReport = data) }
     }
 
 }
@@ -126,4 +148,7 @@ data class DashboardState(
 
     val commentsState: DataState = DataState.Loading,
     val commentsList: List<CommentData> = emptyList(),
+
+    val unreviewedIncidentsReportState: DataState = DataState.Idle,
+    val unreviewedIncidentsReport: UnreviewedIncidentsReportResponse? = null,
 )

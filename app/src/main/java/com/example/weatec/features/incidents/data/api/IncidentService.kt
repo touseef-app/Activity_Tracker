@@ -9,7 +9,7 @@ import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.incidents.data.RefLevel
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
-import com.example.weatec.features.incidents.data.UnacceptableIncidentSetting
+import com.example.weatec.features.settings.data.UnacceptableIncidentSetting
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -71,9 +71,6 @@ interface IncidentService {
     @POST(EndPoint.UPDATE_INCIDENT_SCORE)
     suspend fun updateIncidentScore(@Path("incident_id") eventId: Int, @Body body: UpdateIncidentScoreRequest): Response<ApiResponse<NoData>>
 
-    @GET(EndPoint.GET_UNACCEPTABLE_INCIDENT_SETTING)
-    suspend fun getUnacceptableIncidentSetting(): Response<ApiResponse<List<UnacceptableIncidentSetting>>>
-
     companion object EndPoint {
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
         const val GET_REF_LEVELS = "ref_levels?pagination=false"
@@ -90,6 +87,5 @@ interface IncidentService {
         const val GET_SCORE_ADJUSTMENT_FLAGS = "score_adjustment_flags?pagination=false"
         const val GET_SCORE_ADJUSTMENT_REASONS = "score_adjustment_reason?pagination=false"
         const val UPDATE_INCIDENT_SCORE = "incidents/adjust_score/{incident_id}"
-        const val GET_UNACCEPTABLE_INCIDENT_SETTING = "settings/84"
     }
 }

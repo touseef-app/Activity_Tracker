@@ -98,6 +98,7 @@ import com.example.weatec.core.presentation.ImagePreview
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NextButton
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
@@ -286,32 +287,10 @@ fun IncidentDetailsScreen(
                 }
 
                 item {
-                    Row(
-                        modifier = Modifier,
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-                    ) {
-                        Spacer(modifier = Modifier.weight(1f))
-                        Row(
-                            modifier = Modifier.clickable(onClick = {
-                                val next = onNextIncidentClick(dataState.incident)
-                                if (next != null) {
-                                    viewModel.loadIncident(next)
-                                }
-                            }),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "Next Incident",
-                                style = MaterialTheme.typography.bodyMedium.merge(
-                                    color = LocalColors.current.textFieldHint
-                                ),
-                            )
-                            Icon(
-                                painterResource(R.drawable.ic_back),
-                                contentDescription = null,
-                                modifier = Modifier.scale(scaleX = -1.0f, scaleY = 1.0f),
-                                tint = LocalColors.current.textFieldHint
-                            )
+                    NextButton("Next Incident") {
+                        val next = onNextIncidentClick(dataState.incident)
+                        if (next != null) {
+                            viewModel.loadIncident(next)
                         }
                     }
                 }

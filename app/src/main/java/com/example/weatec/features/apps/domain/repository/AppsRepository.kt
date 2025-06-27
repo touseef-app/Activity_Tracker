@@ -17,6 +17,12 @@ import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
 
 interface AppsRepository {
 
+    suspend fun getUserAssignedAppDetails(appId: Int): Result<App>
+
+    suspend fun getUserAssignedAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>>
+
+    suspend fun assignAppToUser(app: App): Result<NoData>
+
     suspend fun getAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>>
 
     suspend fun getAppGroups(params: GetAppGroupsRequest): Result<PaginationResponse<List<AppGroup>>>
@@ -39,7 +45,15 @@ interface AppsRepository {
 
     suspend fun getAppDetails(appId: Int): Result<App>
 
+    suspend fun getUniqueNewApp(): Result<App>
+
+    suspend fun skipNewApp(appId: Int): Result<NoData>
+
+    suspend fun categorizeNewApp(app: App): Result<NoData>
+
     suspend fun deleteApp(appId: Int): Result<NoData>
+
+    suspend fun ungroupApp(appId: Int): Result<NoData>
 
     suspend fun updateAppDetails(app: App): Result<NoData>
 

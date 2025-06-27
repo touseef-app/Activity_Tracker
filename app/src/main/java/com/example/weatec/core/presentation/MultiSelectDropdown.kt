@@ -70,7 +70,7 @@ fun <T> MultiSelectDropDown(
     modifier: Modifier = Modifier,
     validator: Validator<List<T>>? = null,
     isFormSubmit: Boolean = false,
-){
+) {
 
     val size = minHeight.div(2f)
     var expanded by remember { mutableStateOf(false) }
@@ -103,13 +103,15 @@ fun <T> MultiSelectDropDown(
 
         Box(
             contentAlignment = Alignment.CenterEnd,
-            modifier = Modifier.heightIn(min = minHeight)
+            modifier = Modifier
+                .heightIn(min = minHeight)
                 .fillMaxWidth()
                 .background(backgroundColor, shape = cornerShape)
                 .border(
                     width = 1.dp,
                     color = if (!errorMessage.isNullOrEmpty()) MaterialTheme.colorScheme.error else borderColor,
-                    shape = cornerShape)
+                    shape = cornerShape
+                )
         ) {
             ExposedDropdownMenuBox(
                 expanded = expanded, onExpandedChange = { expanded = !expanded }) {
@@ -119,40 +121,49 @@ fun <T> MultiSelectDropDown(
                         .fillMaxWidth()
                         .menuAnchor(MenuAnchorType.PrimaryEditable, true)
                 ) {
-                FlowRow(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    selectedOptions.forEach { item ->
-                        Box(
-                            modifier = Modifier
+                    if (selectedOptions.isEmpty() && placeholder.isNotEmpty()) {
+                        Box (
+                            modifier = Modifier.weight(1f)
                                 .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                                    shape = RoundedCornerShape(16.dp)
-                                )
-                                .padding(horizontal = 8.dp)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = getLabel(item),
-                                    style = TextStyle(fontSize = 12.sp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_cross),
-                                    contentDescription = "Remove",
-                                    tint = LocalColors.current.textFieldHint,
+                            Placeholder(placeholder)
+                        }
+                    } else {
+                        FlowRow(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            selectedOptions.forEach { item ->
+                                Box(
                                     modifier = Modifier
-                                        .size(size)
-                                        .clickable {
-                                            expanded = false
-                                            onOptionRemoved(item)
-                                        }
-                                )
+                                        .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
+                                        .background(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                                            shape = RoundedCornerShape(16.dp)
+                                        )
+                                        .padding(horizontal = 8.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = getLabel(item),
+                                            style = TextStyle(fontSize = 12.sp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_cross),
+                                            contentDescription = "Remove",
+                                            tint = LocalColors.current.textFieldHint,
+                                            modifier = Modifier
+                                                .size(size)
+                                                .clickable {
+                                                    expanded = false
+                                                    onOptionRemoved(item)
+                                                }
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
-                }
                     Row(
                         modifier = Modifier.padding(4.dp)
                     ) {
@@ -167,7 +178,7 @@ fun <T> MultiSelectDropDown(
                             }*/
                         )
                     }
-            }
+                }
 
                 ExposedDropdownMenu(
                     expanded = expanded, onDismissRequest = {
@@ -223,4 +234,19 @@ fun <T> MultiSelectDropDown(
             )
         }
     }
+}
+
+@Composable
+private fun Placeholder(
+    placeholder: String = "",
+    placeholderTextStyle: TextStyle? = null,
+) {
+    Text(
+        text = placeholder,
+        style = TextStyle(
+            fontFamily = primaryFontFamily,
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+        ).merge(placeholderTextStyle),
+    )
 }

@@ -33,13 +33,14 @@ import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppDeviceCategory
+import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 
 
 @Composable
-fun AppInfoCard(app: App, commonDataViewModel: CommonDataViewModel, onClick: () -> Unit) {
+fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: CommonDataViewModel, onClick: () -> Unit) {
 
     CustomElevatedCard(
         onClick = onClick
@@ -94,6 +95,14 @@ fun AppInfoCard(app: App, commonDataViewModel: CommonDataViewModel, onClick: () 
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.app_package_name),
                     text = app.appPackageName ?: "N/A",
+                )
+            }
+
+            if (showUserName) {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.user_name),
+                    text = app.userName ?: "N/A",
                 )
             }
 

@@ -3,6 +3,7 @@ package com.example.weatec.features.apps.presentation.edit_app_screen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.api.User
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
@@ -16,12 +17,17 @@ import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppGuidelineCategoriesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetInstallerSourcesUseCase
+import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+import kotlin.invoke
 
 @HiltViewModel
 class CommonDataViewModel @Inject constructor(
@@ -29,9 +35,11 @@ class CommonDataViewModel @Inject constructor(
     val getInstallerSourcesUseCase: GetInstallerSourcesUseCase,
     val getAppGuidelineCategoriesUseCase: GetAllAppGuidelineCategoriesUseCase,
     val getCategoryLevelsUseCase: GetCategoryLevelsUseCase,
-    val getAppTypesUseCase: GetAppTypesUseCase
+    val getAppTypesUseCase: GetAppTypesUseCase,
+    private val getUsersForFilterUseCase: GetFilterUsersUseCase,
 ) : ViewModel() {
 
+    private val dataStateMutex = Mutex()
     private var _dataState = MutableStateFlow(CommonDataState())
     val dataState = _dataState.asStateFlow()
 
@@ -53,9 +61,11 @@ class CommonDataViewModel @Inject constructor(
         }
     }
 
-    private fun setAppTypesState(state: DataState, data: List<AppType>) {
-        _dataState.update {
-            it.copy(appTypesState = state, appTypesList = data)
+    private suspend fun setAppTypesState(state: DataState, data: List<AppType>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(appTypesState = state, appTypesList = data)
+            }
         }
     }
 
@@ -69,9 +79,11 @@ class CommonDataViewModel @Inject constructor(
         }
     }
 
-    private fun setAppGroupsState(state: DataState, data: List<AppGroup>) {
-        _dataState.update {
-            it.copy(appGroupsState = state, appGroupsList = data)
+    private suspend fun setAppGroupsState(state: DataState, data: List<AppGroup>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(appGroupsState = state, appGroupsList = data)
+            }
         }
     }
 
@@ -87,9 +99,11 @@ class CommonDataViewModel @Inject constructor(
         }
     }
 
-    private fun setInstallerSourcesState(state: DataState, data: List<InstallerSource>) {
-        _dataState.update {
-            it.copy(installerSourcesListState = state, installerSourcesList = data)
+    private suspend fun setInstallerSourcesState(state: DataState, data: List<InstallerSource>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(installerSourcesListState = state, installerSourcesList = data)
+            }
         }
     }
 
@@ -103,9 +117,11 @@ class CommonDataViewModel @Inject constructor(
         }
     }
 
-    private fun setCategoryLevelsState(state: DataState, data: List<AppCategoryLevel>) {
-        _dataState.update {
-            it.copy(categoryLevelsState = state, categoryLevelsList = data)
+    private suspend fun setCategoryLevelsState(state: DataState, data: List<AppCategoryLevel>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(categoryLevelsState = state, categoryLevelsList = data)
+            }
         }
     }
 
@@ -120,12 +136,35 @@ class CommonDataViewModel @Inject constructor(
         }
     }
 
-    private fun setAppGuidelineCategoriesState(
+    private suspend fun setAppGuidelineCategoriesState(
         state: DataState,
         data: Map<String, List<AppGuidelineCategory>>
     ) {
-        _dataState.update {
-            it.copy(guidelinesCategoriesState = state, guidelinesCategoriesList = data)
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(guidelinesCategoriesState = state, guidelinesCategoriesList = data)
+            }
+        }
+    }
+
+    fun getUsersForFilters() {
+        if (_dataState.value.usersListState == DataState.Idle) {
+            viewModelScope.launch(Dispatchers.IO) {
+                setFilterUsersState(DataState.Loading, emptyList())
+                getUsersForFilterUseCase.invoke().onSuccess { result ->
+                    setFilterUsersState(DataState.Success, result)
+                }.onFailure {
+                    setFilterUsersState(DataState.Error(it.message ?: ""), emptyList())
+                }
+            }
+        }
+    }
+
+    private suspend fun setFilterUsersState(state: DataState, data: List<User>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(usersListState = state, usersList = data)
+            }
         }
     }
 
@@ -146,6 +185,9 @@ data class CommonDataState(
     val categoryLevelsList: List<AppCategoryLevel> = emptyList(),
 
     val installerSourcesListState: DataState = DataState.Loading,
-    val installerSourcesList: List<InstallerSource> = emptyList()
+    val installerSourcesList: List<InstallerSource> = emptyList(),
+
+    val usersListState: DataState = DataState.Idle,
+    val usersList: List<User> = emptyList()
 
 )

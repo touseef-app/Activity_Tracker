@@ -1,22 +1,31 @@
 package com.example.weatec.features.apps.presentation.apps_filter_screen
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.api.User
 import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppsListFilters
+import com.example.weatec.features.apps.navigation.UserAppsList
 import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
+import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel
 class AppsFilterViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val getDevicePlatformsUseCase: GetDevicePlatformsUseCase,
 ) : ViewModel() {
 
@@ -26,6 +35,7 @@ class AppsFilterViewModel @Inject constructor(
     var appName = mutableStateOf<String?>(null)
     var appID = mutableStateOf<String?>(null)
     var packageName = mutableStateOf<String?>(null)
+    var userName = mutableStateOf<String?>(null)
     var platform = mutableStateOf<DropdownItem?>(null)
     var otherDeviceCategoryName = mutableStateOf<String?>(null)
     var otherDeviceScoreLevel = mutableStateOf<String?>(null)
@@ -33,7 +43,14 @@ class AppsFilterViewModel @Inject constructor(
     var phoneScoreLevel = mutableStateOf<String?>(null)
 
 
+    private var _isShowingUserAppList = false
+    val isShowingUserAppList: Boolean
+        get() = _isShowingUserAppList
+
     init {
+        if (savedStateHandle.toRoute<UserAppsList>().userAppList != null) {
+            _isShowingUserAppList = true
+        }
         getPlatformsList()
     }
 
@@ -46,6 +63,7 @@ class AppsFilterViewModel @Inject constructor(
         otherDeviceScoreLevel.value = filters.otherDeviceCategory.categoryLevel
         phoneCategoryName.value = filters.phoneCategory.categoryName
         phoneScoreLevel.value = filters.phoneCategory.categoryLevel
+        userName.value = filters.userName
     }
 
     fun onSave(): AppsListFilters? {
@@ -53,6 +71,7 @@ class AppsFilterViewModel @Inject constructor(
             appName.value,
             appID.value,
             packageName.value,
+            userName.value,
             platform.value,
             AppDeviceCategory(
                 categoryName = otherDeviceCategoryName.value,

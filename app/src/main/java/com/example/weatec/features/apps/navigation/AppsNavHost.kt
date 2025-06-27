@@ -1,6 +1,7 @@
 package com.example.weatec.features.apps.navigation
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -9,6 +10,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
+import com.example.weatec.R
+import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterScreen
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterViewModel
@@ -24,7 +28,7 @@ import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListSc
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
-import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppViewModel
+import com.example.weatec.features.apps.presentation.new_app_notification_email_setting.NewAppEmailSettingScreen
 import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
 
 fun NavGraphBuilder.appsNavGraph(
@@ -41,19 +45,43 @@ fun NavGraphBuilder.appsNavGraph(
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
 
-            AppsListScreen(viewModel = viewModel, commonDataViewModel = commonDataViewModel, onFilterClick = {
-                navController.navigate(AppsFilter)
-            }, onAddClick = {
-//                navController.navigate(NewContact)
-            }, onAppGroupsClick = {
-                navController.navigate(AppGroups)
-            }, onAppClick = {
-                navController.navigate(EditApp(it.id ?: 0))
-            }, onAppCategoriesClick = {
-                navController.navigate(AppCategories)
-            }, onUnacceptableIncidentSettingClick = {
-                navController.navigate(UnacceptableIncidentSetting)
-            })
+            AppsListScreen(
+                viewModel = viewModel,
+                commonDataViewModel = commonDataViewModel,
+                onFilterClick = {
+                    navController.navigate(AppsFilter)
+                },
+                onAddClick = {
+                    navController.navigate(EditApp(null))
+                },
+                onAppGroupsClick = {
+                    navController.navigate(AppGroups)
+                },
+                onAppClick = {
+                    navController.navigate(EditApp(it.id ?: 0))
+                },
+                onAppCategoriesClick = {
+                    navController.navigate(AppCategories)
+                },
+                onUnacceptableIncidentSettingClick = {
+                    navController.navigate(UnacceptableIncidentSetting)
+                },
+                onNewAppEmailSettingClick = {
+                    navController.navigate(NewAppSetting(
+                        126,
+                        R.string.new_app_email_setting
+                    ))
+                },
+                onEnableDisableNewAppEmailSettingClick = {
+                    navController.navigate(NewAppSetting(
+                        54,
+                        R.string.enable_disable_new_app_email_setting
+                    ))
+                },
+                onUserAssignedAppLisClick = {
+                    commonDataViewModel.getUsersForFilters()
+                    navController.navigate(UserAppsList(userAppList = true))
+                })
         }
 
         dialog<AppsFilter>(
@@ -223,6 +251,73 @@ fun NavGraphBuilder.appsNavGraph(
             UnacceptableIncidentSettingScreen(onBackClick = {
                 navController.popBackStack()
             })
+        }
+
+        composable<NewAppSetting> { backStackEntry ->
+            val args = backStackEntry.toRoute<NewAppSetting>()
+            NewAppEmailSettingScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                settingTitle = stringResource(args.settingTitle)
+            )
+        }
+
+        composable<UserAppsList> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppsGraph)
+            }
+            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+
+            val parentEntry2 = remember(backStackEntry) {
+                navController.getBackStackEntry(UserAppsList(userAppList = true))
+            }
+            val viewModel: AppsListViewModel = hiltViewModel(parentEntry2)
+
+            AppsListScreen(
+                viewModel = viewModel,
+                commonDataViewModel = commonDataViewModel,
+                onFilterClick = {
+                    navController.navigate(UserAppsFilter(userAppList = true))
+                },
+                onAppClick = {
+                    commonDataViewModel.getUsersForFilters()
+                    navController.navigate(EditApp(it.id ?: 0, userAppList = true))
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                })
+        }
+
+        dialog<UserAppsFilter>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(UserAppsList(userAppList = true))
+            }
+            val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: AppsFilterViewModel = hiltViewModel(parentEntry)
+
+            AppsFilterScreen(
+                viewModel = filterViewModel,
+                filters = viewModel.selectedFilters.value,
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onResetFiltersClick = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                },
+                onCloseClick = {
+                    navController.popBackStack()
+                })
         }
 
     }

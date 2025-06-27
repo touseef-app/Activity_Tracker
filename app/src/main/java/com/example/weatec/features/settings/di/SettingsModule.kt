@@ -1,0 +1,77 @@
+package com.example.weatec.features.settings.di
+
+import android.content.Context
+import com.example.weatec.features.settings.data.SettingsRepositoryImpl
+import com.example.weatec.features.settings.data.api.SettingsService
+import com.example.weatec.features.settings.domain.repository.SettingsRepository
+import com.example.weatec.features.settings.domain.usecase.GetModulesUseCase
+import com.example.weatec.features.settings.domain.usecase.GetNewAppEmailSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.GetTypesUseCase
+import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateNewAppEmailSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateUnacceptableIncidentSettingUseCase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
+import retrofit2.Retrofit
+import javax.inject.Named
+import kotlin.jvm.java
+
+
+@Module
+@InstallIn(ViewModelComponent::class)
+object SettingsModule {
+
+
+    @Provides
+    fun provideSettingsService(
+        @Named("Retrofit") retrofit: Retrofit
+    ): SettingsService {
+        return retrofit.create(SettingsService::class.java)
+    }
+
+
+    @Provides
+    fun provideSettingsRepository(
+        @ApplicationContext context: Context,
+        service: SettingsService
+    ): SettingsRepository {
+        return SettingsRepositoryImpl(
+            context = context,
+            service = service
+        )
+    }
+
+    @Provides
+    fun provideGetUnacceptableIncidentSettingUseCase(repository: SettingsRepository): GetUnacceptableIncidentSettingUseCase {
+        return GetUnacceptableIncidentSettingUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateUnacceptableIncidentSettingUseCase(repository: SettingsRepository): UpdateUnacceptableIncidentSettingUseCase {
+        return UpdateUnacceptableIncidentSettingUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetNewAppEmailSettingUseCase(repository: SettingsRepository): GetNewAppEmailSettingUseCase {
+        return GetNewAppEmailSettingUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateNewAppEmailSettingUseCase(repository: SettingsRepository): UpdateNewAppEmailSettingUseCase {
+        return UpdateNewAppEmailSettingUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetModulesUseCase(repository: SettingsRepository): GetModulesUseCase {
+        return GetModulesUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetTypesUseCase(repository: SettingsRepository): GetTypesUseCase {
+        return GetTypesUseCase(repository = repository)
+    }
+
+}

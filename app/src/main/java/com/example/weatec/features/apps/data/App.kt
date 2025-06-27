@@ -49,16 +49,22 @@ data class App(
     val modifiedBy: Int? = null,
     @SerializedName("track_view_url")
     val trackViewUrl: String? = null,
+    //TODO: this is needed enable when server is fixed. currently server sends empty array or object
 //    @SerializedName("modified_summary")
 //    val modifiedSummary: ModifiedSummary? = null,
     @SerializedName("device_internal_id")
     val deviceInternalId: Int? = null,
     @SerializedName("user_id")
     val userId: Int? = null,
+    @SerializedName("name_tx")
+    val userName: String? = null,
     @SerializedName("sources")
     val sources: List<Int?>? = null,
+
+    @SerializedName("app_id")
+    val appId: Int? = null,
     @SerializedName("_method")
-    private val _method: String = "PUT",
+    private val _method: String? = "PUT",
 )
 
 data class ModifiedSummary(

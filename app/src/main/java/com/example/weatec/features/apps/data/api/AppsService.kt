@@ -16,6 +16,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 
@@ -25,6 +26,17 @@ interface AppsService {
     suspend fun getApps(
         @Body body: GetAppsRequest
     ): Response<ApiResponse<PaginationResponse<List<App>>>>
+
+    @POST(EndPoint.GET_USER_ASSIGNED_APPS)
+    suspend fun getUserAssignedApps(
+        @Body body: GetAppsRequest
+    ): Response<ApiResponse<PaginationResponse<List<App>>>>
+
+    @GET(EndPoint.GET_USER_ASSIGNED_APP_DETAILS)
+    suspend fun getUserAssignedAppDetails(@Path("app_id") appId: Int): Response<ApiResponse<List<App>>>
+
+    @POST(EndPoint.ASSIGN_APP_TO_USER)
+    suspend fun assignAppToUser(@Body body: App): Response<ApiResponse<NoData>>
 
     @POST(EndPoint.GET_APP_GROUPS)
     suspend fun getAppGroups(
@@ -73,7 +85,25 @@ interface AppsService {
     @GET(EndPoint.GET_APP_TYPES)
     suspend fun getAppTypes(): Response<ApiResponse<List<AppType>>>
 
+    @PUT(EndPoint.UNGROUP_APP)
+    suspend fun ungroupApp(@Path("app_id") appId: Int): Response<ApiResponse<NoData>>
+
+    @GET(EndPoint.GET_UNIQUE_NEW_APP)
+    suspend fun getUniqueApp(): Response<ApiResponse<App>>
+
+    @POST(EndPoint.SKIP_NEW_APP)
+    suspend fun skipNewApp(@Path("app_id") appId: Int): Response<ApiResponse<NoData>>
+
+    @POST(EndPoint.CATEGORIZE_NEW_APP)
+    suspend fun categorizeNewApp(@Path("app_id") appId: Int, @Body body: App): Response<ApiResponse<NoData>>
+
     private object EndPoint {
+        const val ASSIGN_APP_TO_USER = "app_list_user"
+        const val GET_USER_ASSIGNED_APP_DETAILS = "app_list_user/{app_id}"
+        const val GET_USER_ASSIGNED_APPS = "app_list_user/filter"
+        const val CATEGORIZE_NEW_APP = "app_list/categorize_new_app/{app_id}"
+        const val SKIP_NEW_APP = "app_list/skip_new_app/{app_id}"
+        const val GET_UNIQUE_NEW_APP = "app_list/get_unique_new_app/0"
         const val GET_APP_TYPES = "app_types?pagination=false"
         const val GET_APPS = "app_list/filter"
         const val GET_APP_GROUPS = "app_groups/filter"
@@ -81,6 +111,7 @@ interface AppsService {
         const val GET_APP_DETAILS = "app_list/get_app_data/{app_id}"
         const val UPDATE_APP_DETAILS = "app_list/{app_id}"
         const val DELETE_APP = "app_list/{app_id}"
+        const val UNGROUP_APP = "app_list/remove_app/{app_id}"
         const val CREATE_APP_GROUP = "app_groups"
         const val GET_INSTALLER_SOURCES = "installer_source?per_page=100&page=1"
         const val GET_APP_INSTALLER_SOURCES = "app_list/get_app_installer_source/{app_id}"
@@ -91,128 +122,4 @@ interface AppsService {
         const val CREATE_APP_CATEGORY = "guidelines_category"
         const val GET_SAME_CATEGORY_APPS = "app_list/get_same_category_apps/{app_id}"
     }
-}
-
-class AppsServiceStub : AppsService {
-    override suspend fun getApps(body: GetAppsRequest): Response<ApiResponse<PaginationResponse<List<App>>>> {
-        return Response.success(
-            ApiResponse<PaginationResponse<List<App>>>(
-                data = PaginationResponse<List<App>>(
-                    data = listOf(
-                        App(),
-                    )
-                ),
-                status = "200",
-                message = "asdasda",
-            )
-        )
-    }
-
-    override suspend fun getAppGroups(body: GetAppGroupsRequest): Response<ApiResponse<PaginationResponse<List<AppGroup>>>> {
-        return Response.success(
-            ApiResponse<PaginationResponse<List<AppGroup>>>(
-                data = PaginationResponse<List<AppGroup>>(
-                    data = listOf(
-                        AppGroup(),
-                    )
-                ),
-                status = "200",
-                message = "asdasda",
-            )
-        )
-    }
-
-    override suspend fun getAllAppGroups(): Response<ApiResponse<List<AppGroup>>> {
-        return Response.success(
-            ApiResponse<List<AppGroup>>(
-                data = listOf(
-                    AppGroup(),
-                ),
-                status = "200",
-                message = "asdasda",
-            )
-        )
-    }
-
-    override suspend fun getInstallerSources(/*body: GetInstallerSourcesRequest*/): Response<ApiResponse<PaginationResponse<List<InstallerSource>>>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getAppInstallerSources(appId: Int): Response<ApiResponse<List<GetAppInstallerSourcesResponse>>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getAppDetails(appId: Int): Response<ApiResponse<List<App>>> {
-        return Response.success(
-            ApiResponse<List<App>>(
-                data = listOf(
-                    App(
-                        categorization = AppCategorization(
-                            otherDevice = AppDeviceCategory(
-                                appTypeName = "Private",
-                                categoryLevel = "Green",
-                                manualScoreNr = "12",
-                                categoryName = "Test"
-                            ),
-                            phone = AppDeviceCategory(
-                                appTypeName = "Private",
-                                categoryName = "Test"
-                            ),
-//                            mdmDevice = AppDeviceCategory(appTypeName = "Private"),
-//                            otherMdmDevice = AppDeviceCategory(appTypeName = "Private"),
-                            sameScoring = true,
-                            sameScoringMDM = true,
-                            sameScoringOtherMDM = true
-                        )
-                    )
-                ),
-                status = "200",
-                message = "asdasda",
-            )
-        )
-    }
-
-    override suspend fun updateAppDetails(
-        appId: Int,
-        body: App
-    ): Response<ApiResponse<NoData>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun deleteApp(appId: Int): Response<ApiResponse<NoData>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun createAppGroup(body: CreateAppGroupRequest): Response<ApiResponse<NoData>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getGuidelineCategories(body: GetAppGuidelineCategoriesRequest): Response<ApiResponse<PaginationResponse<List<AppGuidelineCategory>>>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getAllGuidelineCategories(): Response<ApiResponse<List<AppGuidelineCategory>>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getCategoryLevels(): Response<ApiResponse<List<AppCategoryLevel>>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getCategoryTypes(): Response<ApiResponse<Map<String, String>>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun createAppCategory(body: CreateAppCategoryRequest): Response<ApiResponse<NoData>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getSameCategoryApps(appId: Int): Response<ApiResponse<List<App>>> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getAppTypes(): Response<ApiResponse<List<AppType>>> {
-        TODO("Not yet implemented")
-    }
-
 }

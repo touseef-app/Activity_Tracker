@@ -17,7 +17,11 @@ data class GetAppsRequest(
     @SerializedName("order")
     val order: String? = "desc",
     @SerializedName("page")
-    val page: Int,
+    val page: Int? = null,
     @SerializedName("per_page")
-    val perPage: Int = PER_PAGE,
+    val perPage: Int? = PER_PAGE,
+    @SerializedName("app_group_id")
+    val appGroupId: Int? = null,
+    @SerializedName("name_tx")
+    val userName: String? = null,
 )

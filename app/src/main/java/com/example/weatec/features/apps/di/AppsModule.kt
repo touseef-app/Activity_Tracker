@@ -12,6 +12,8 @@ import com.example.weatec.features.apps.domain.usecase.GetAppGuidelineCategories
 import com.example.weatec.features.apps.domain.usecase.GetAppInstallerSourcesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.apps.domain.repository.AppsRepository
+import com.example.weatec.features.apps.domain.usecase.AssignAppToUserUseCase
+import com.example.weatec.features.apps.domain.usecase.CategorizeNewAppUseCase
 import com.example.weatec.features.apps.domain.usecase.CreateAppCategoryUseCase
 import com.example.weatec.features.apps.domain.usecase.DeleteAppUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
@@ -19,6 +21,11 @@ import com.example.weatec.features.apps.domain.usecase.GetAppTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetSameCategoryAppsUseCase
+import com.example.weatec.features.apps.domain.usecase.GetUniqueNewAppUseCase
+import com.example.weatec.features.apps.domain.usecase.GetUserAssignedAppDetailsUseCase
+import com.example.weatec.features.apps.domain.usecase.GetUserAssignedAppsUseCase
+import com.example.weatec.features.apps.domain.usecase.SkipNewAppUseCase
+import com.example.weatec.features.apps.domain.usecase.UnGroupAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UpdateAppDetailsUseCase
 import dagger.Module
 import dagger.Provides
@@ -51,6 +58,21 @@ object AppsModule {
             context = context,
             service = service
         )
+    }
+
+    @Provides
+    fun provideAssignAppToUserUseCase(repository: AppsRepository): AssignAppToUserUseCase {
+        return AssignAppToUserUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetUserAssignedAppDetailsUseCase(repository: AppsRepository): GetUserAssignedAppDetailsUseCase {
+        return GetUserAssignedAppDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetUserAssignedAppsUseCase(repository: AppsRepository): GetUserAssignedAppsUseCase {
+        return GetUserAssignedAppsUseCase(repository = repository)
     }
 
     @Provides
@@ -131,6 +153,26 @@ object AppsModule {
     @Provides
     fun provideDeleteAppUseCase(repository: AppsRepository): DeleteAppUseCase {
         return DeleteAppUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUnGroupAppUseCase(repository: AppsRepository): UnGroupAppUseCase {
+        return UnGroupAppUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetUniqueNewAppUseCase(repository: AppsRepository): GetUniqueNewAppUseCase {
+        return GetUniqueNewAppUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideSkipNewAppUseCase(repository: AppsRepository): SkipNewAppUseCase {
+        return SkipNewAppUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideCategorizeNewAppUseCase(repository: AppsRepository): CategorizeNewAppUseCase {
+        return CategorizeNewAppUseCase(repository = repository)
     }
 
 }

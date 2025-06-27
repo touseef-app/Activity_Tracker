@@ -15,7 +15,7 @@ import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUs
 import com.example.weatec.features.incidents.domain.use_case.GetRefLevelsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentFlagsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentReasonsUseCase
-import com.example.weatec.features.incidents.domain.use_case.GetUnacceptableIncidentSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentScoreUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdatePresetCommentUseCase
@@ -68,12 +68,6 @@ object IncidentModule {
     @Singleton
     fun provideGetRefLevelsUseCase(repository: IncidentRepository): GetRefLevelsUseCase {
         return GetRefLevelsUseCase(repository)
-    }
-
-    @Provides
-    @Singleton
-    fun provideGetUnacceptableIncidentSettingUseCase(repository: IncidentRepository): GetUnacceptableIncidentSettingUseCase {
-        return GetUnacceptableIncidentSettingUseCase(repository)
     }
 
     @Provides

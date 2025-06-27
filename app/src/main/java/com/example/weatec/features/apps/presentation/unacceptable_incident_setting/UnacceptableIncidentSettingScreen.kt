@@ -55,6 +55,12 @@ fun UnacceptableIncidentSettingScreen(
                     viewModel.showLoader.value = false
                 }
 
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    onBackClick()
+                }
+
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()

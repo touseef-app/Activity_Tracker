@@ -19,6 +19,30 @@ class AppsRepositoryImpl(
     private val service: AppsService
 ) : AppsRepository, BaseRepository(context = context) {
 
+    override suspend fun assignAppToUser(app: App): Result<NoData> {
+        return getResult(
+            apiCall = { service.assignAppToUser(app) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getUserAssignedAppDetails(appId: Int): Result<App> {
+        return getResult(
+            apiCall = { service.getUserAssignedAppDetails(appId) },
+            mapper = {
+                it.data.firstOrNull() ?: App()
+            })
+    }
+
+    override suspend fun getUserAssignedAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>> {
+        return getResult(
+            apiCall = { service.getUserAssignedApps(params) },
+            mapper = {
+                it.data
+            })
+    }
+
     override suspend fun getAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>> {
         return getResult(
             apiCall = { service.getApps(params) },
@@ -46,6 +70,38 @@ class AppsRepositoryImpl(
     override suspend fun deleteApp(appId: Int): Result<NoData> {
         return getResult(
             apiCall = { service.deleteApp(appId) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun ungroupApp(appId: Int): Result<NoData> {
+        return getResult(
+            apiCall = { service.ungroupApp(appId) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getUniqueNewApp(): Result<App> {
+        return getResult(
+            apiCall = { service.getUniqueApp() },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun categorizeNewApp(app: App): Result<NoData> {
+        return getResult(
+            apiCall = { service.categorizeNewApp(app.id ?: 0, app) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun skipNewApp(appId: Int): Result<NoData> {
+        return getResult(
+            apiCall = { service.skipNewApp(appId) },
             mapper = {
                 it.data
             })

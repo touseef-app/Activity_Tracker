@@ -56,11 +56,15 @@ fun AppsListScreen(
     viewModel: AppsListViewModel = hiltViewModel(),
     commonDataViewModel: CommonDataViewModel,
     onFilterClick: () -> Unit,
-    onAddClick: () -> Unit,
-    onAppGroupsClick: () -> Unit,
-    onAppClick: (App) -> Unit,
-    onAppCategoriesClick: () -> Unit,
-    onUnacceptableIncidentSettingClick: () -> Unit
+    onAddClick: () -> Unit = {},
+    onAppGroupsClick: () -> Unit = {},
+    onAppClick: (App) -> Unit = {},
+    onAppCategoriesClick: () -> Unit = {},
+    onUnacceptableIncidentSettingClick: () -> Unit = {},
+    onNewAppEmailSettingClick: () -> Unit = {},
+    onEnableDisableNewAppEmailSettingClick: () -> Unit = {},
+    onUserAssignedAppLisClick: () -> Unit = {},
+    onBackClick: () -> Unit = {},
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -130,11 +134,15 @@ fun AppsListScreen(
 
         NavBar(
             stringResource(
-                id = R.string.app_list
+                id = if (viewModel.isShowingUserAppList) R.string.user_assigned_app_list else R.string.app_list
             ),
-            leftIcon = painterResource(R.drawable.hamburger),
+            leftIcon = if (viewModel.isShowingUserAppList) painterResource(R.drawable.ic_back) else  painterResource(R.drawable.hamburger),
             onLeftClick = {
-                drawerController.open()
+                if (!viewModel.isShowingUserAppList) {
+                    drawerController.open()
+                } else {
+                    onBackClick()
+                }
             },
             rightView = {
                 Row(
@@ -166,50 +174,57 @@ fun AppsListScreen(
                             )
                         }
                     }
-                    IconButton(
-                        {
-                            onAddClick()
-                        },
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    if (!viewModel.isShowingUserAppList) {
+                        IconButton(
+                            {
+                                onAddClick()
+                            },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_add),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }
         )
 
-        val list = listOf(
-            "Manage Categories",
-            "Unacceptable App Incident Setting",
-            "New App Notification Email Setting",
-            "Enable/Disable New Ap Notification Email",
-            "App Usage Length Panel",
-            "Users Assigned App List",
-        )
-
-        Row(
-            modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-        ) {
-            AppDropdown<String>(
-                modifier = Modifier.weight(1f),
-                options = list,
-                selectedOption = "App List Options",
-                onOptionSelected = {
-                    when(it) {
-                        "Manage Categories" -> onAppCategoriesClick()
-                        "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
-                    }
-                },
-                getLabel = { it },
-                limitDropDownSize = false
+        if (!viewModel.isShowingUserAppList) {
+            val list = listOf(
+                "Manage Categories",
+                "Unacceptable App Incident Setting",
+                "New App Notification Email Setting",
+                "Enable/Disable New App Notification Email",
+//            "App Usage Length Panel",
+                "Users Assigned App List",
             )
-            AppFilledButton(text = "App Group List") {
-                onAppGroupsClick()
+
+            Row(
+                modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            ) {
+                AppDropdown<String>(
+                    modifier = Modifier.weight(1f),
+                    options = list,
+                    selectedOption = "App List Options",
+                    onOptionSelected = {
+                        when (it) {
+                            "Manage Categories" -> onAppCategoriesClick()
+                            "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
+                            "New App Notification Email Setting" -> onNewAppEmailSettingClick()
+                            "Enable/Disable New App Notification Email" -> onEnableDisableNewAppEmailSettingClick()
+                            "Users Assigned App List" -> onUserAssignedAppLisClick()
+                        }
+                    },
+                    getLabel = { it },
+                    limitDropDownSize = false
+                )
+                AppFilledButton(text = "App Group List") {
+                    onAppGroupsClick()
+                }
             }
         }
 
@@ -226,7 +241,7 @@ fun AppsListScreen(
             val apps = viewModel.apps.value
 
             items(apps) { item ->
-                AppInfoCard(item, commonDataViewModel) {
+                AppInfoCard(item, viewModel.isShowingUserAppList, commonDataViewModel) {
                     onAppClick(item)
                 }
             }

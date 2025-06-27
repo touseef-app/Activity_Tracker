@@ -7,20 +7,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
-import com.example.weatec.core.data.api.User
-import com.example.weatec.features.apps.data.AppCategoryLevel
-import com.example.weatec.features.contacts.data.ContactInfo
-import com.example.weatec.features.contacts.data.toContact
-import com.example.weatec.features.contacts.domain.usecase.AddNewContactUseCase
-import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.RefLevel
-import com.example.weatec.features.incidents.data.UnacceptableIncidentSetting
+import com.example.weatec.features.settings.data.UnacceptableIncidentSetting
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetRefLevelsUseCase
-import com.example.weatec.features.incidents.domain.use_case.GetUnacceptableIncidentSettingUseCase
-import com.example.weatec.features.incidents.presentation.incident_list_filters.IncidentFilterState
+import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateUnacceptableIncidentSettingUseCase
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,7 +25,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import kotlin.jvm.java
 
@@ -39,7 +32,8 @@ import kotlin.jvm.java
 class UnacceptableIncidentSettingViewModel @Inject constructor(
     private val getIncidentsStatusUseCase: GetIncidentsStatusUseCase,
     private val getRefLevelsUseCase: GetRefLevelsUseCase,
-    private val getUnacceptableIncidentSettingUseCase: GetUnacceptableIncidentSettingUseCase
+    private val getUnacceptableIncidentSettingUseCase: GetUnacceptableIncidentSettingUseCase,
+    private val updateUnacceptableIncidentSettingUseCase: UpdateUnacceptableIncidentSettingUseCase
 ) : ViewModel() {
 
     private val dataStateMutex = Mutex()
@@ -59,6 +53,7 @@ class UnacceptableIncidentSettingViewModel @Inject constructor(
     var score = mutableStateOf<String>("")
 
     private var settings: UnacceptableIncidentSetting? = null
+    private var incident: Incident? = null
 
     init {
         getSettings()
@@ -67,12 +62,14 @@ class UnacceptableIncidentSettingViewModel @Inject constructor(
     private fun populate() {
         if (settings?.value != null) {
             val gson = Gson()
-            val setting = gson.fromJson(settings?.value, Incident::class.java)
-            name.value = setting.name ?: ""
-            description.value = setting.description ?: ""
-            score.value = setting.score ?: ""
-            status.value = dataState.value.statusesList.firstOrNull { it.description == setting?.status }
-            level.value = dataState.value.levelsList.firstOrNull { it.levelDisplayCd == setting?.refLevelCd }
+            incident = gson.fromJson(settings?.value, Incident::class.java)
+            name.value = incident?.name ?: ""
+            description.value = incident?.description ?: ""
+            score.value = incident?.score ?: ""
+            status.value =
+                dataState.value.statusesList.firstOrNull { it.description == incident?.status }
+            level.value =
+                dataState.value.levelsList.firstOrNull { it.levelDisplayCd == incident?.refLevelCd }
         }
     }
 
@@ -131,15 +128,29 @@ class UnacceptableIncidentSettingViewModel @Inject constructor(
     }
 
     fun onSave() {
-        viewModelScope.launch {
-//            _uiEvent.emit(DefaultUiEvent.Loading)
-//            addNewContactUseCase.invoke(
-//                contactInfo.toContact()
-//            ).onSuccess {
-//                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Contact added successfully"))
-//            }.onFailure {
-//                _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
-//            }
+        if (settings != null) {
+            val gson = Gson()
+            val json = gson.toJson(
+                incident?.copy(
+                    name = name.value,
+                    _description = description.value,
+                    score = score.value,
+                    status = status.value?.description,
+                    refLevelCd = level.value?.levelDisplayCd
+                )
+            )
+            viewModelScope.launch {
+                _uiEvent.emit(DefaultUiEvent.Loading)
+                updateUnacceptableIncidentSettingUseCase.invoke(
+                    settings!!.copy(
+                        value = json
+                    )
+                ).onSuccess {
+                    _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Settings updated successfully"))
+                }.onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+                }
+            }
         }
     }
 

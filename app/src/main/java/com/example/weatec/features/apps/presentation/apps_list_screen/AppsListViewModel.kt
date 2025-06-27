@@ -1,15 +1,23 @@
 package com.example.weatec.features.apps.presentation.apps_list_screen
 
 import android.R.attr.name
+import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.apps.data.AppsListFilters
+import com.example.weatec.features.apps.domain.usecase.GetUserAssignedAppsUseCase
+import com.example.weatec.features.apps.navigation.AppsList
+import com.example.weatec.features.apps.navigation.EditApp
+import com.example.weatec.features.apps.navigation.NewAppSetting
+import com.example.weatec.features.apps.navigation.UserAppsList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -18,7 +26,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AppsListViewModel @Inject constructor(
-    val getAppsUseCase: GetAppsUseCase
+    savedStateHandle: SavedStateHandle,
+    val getAppsUseCase: GetAppsUseCase,
+    val getUserAssignedAppsUseCase: GetUserAssignedAppsUseCase
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -35,7 +45,14 @@ class AppsListViewModel @Inject constructor(
     private var _selectedFilters = mutableStateOf(AppsListFilters())
     val selectedFilters = _selectedFilters
 
+    private var _isShowingUserAppList = false
+    val isShowingUserAppList: Boolean
+        get() = _isShowingUserAppList
+
     init {
+        if (savedStateHandle.toRoute<UserAppsList>().userAppList != null) {
+            _isShowingUserAppList = true
+        }
         getAppsList(currentPage)
     }
 
@@ -83,15 +100,43 @@ class AppsListViewModel @Inject constructor(
             if (_selectedFilters.value.phoneCategory.categoryLevel != null) {
                 categorizationList.add("JSONLIKE:2:category_level_cd:" + _selectedFilters.value.phoneCategory.categoryLevel)
             }
+            val req = GetAppsRequest(
+                categorization = if (categorizationList.isNotEmpty()) categorizationList.joinToString("||") else null,
+                id = _selectedFilters.value.appID?.toIntOrNull(),
+                userName = if (_selectedFilters.value.userName != null) "like:" + _selectedFilters.value.userName else null,
+                appPlatform = if (_selectedFilters.value.platform != null) "like:" + _selectedFilters.value.platform?.value else null,
+                appName = if (_selectedFilters.value.appName != null) "like:" + _selectedFilters.value.appName else null,
+                appPackageName = if (_selectedFilters.value.packageName != null) "like:" + _selectedFilters.value.packageName else null,
+                page = page,
+            )
+            if (_isShowingUserAppList) {
+                getUserAssignedApps(req)
+            } else {
+                getApps(req)
+            }
+        }
+    }
+
+    private fun getApps(request: GetAppsRequest) {
+        viewModelScope.launch {
             getAppsUseCase.invoke(
-                GetAppsRequest(
-                    categorization = if (categorizationList.isNotEmpty()) categorizationList.joinToString("||") else null,
-                    id = _selectedFilters.value.appID?.toIntOrNull(),
-                    appPlatform = if (_selectedFilters.value.platform != null) "like:" + _selectedFilters.value.platform?.value else null,
-                    appName = if (_selectedFilters.value.appName != null) "like:" + _selectedFilters.value.appName else null,
-                    appPackageName = if (_selectedFilters.value.packageName != null) "like:" + _selectedFilters.value.packageName else null,
-                    page = page,
-                )
+                request
+            ).onSuccess { result ->
+                _apps.value += result.data ?: emptyList()
+                currentPage = result.currentPage
+                totalPages = result.totalPages
+                _uiEvent.emit(DefaultUiEvent.Success)
+
+            }.onFailure { error ->
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
+
+    private fun getUserAssignedApps(request: GetAppsRequest) {
+        viewModelScope.launch {
+            getUserAssignedAppsUseCase.invoke(
+                request
             ).onSuccess { result ->
                 _apps.value += result.data ?: emptyList()
                 currentPage = result.currentPage

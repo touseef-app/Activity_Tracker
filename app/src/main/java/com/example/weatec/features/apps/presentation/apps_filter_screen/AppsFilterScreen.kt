@@ -62,11 +62,20 @@ fun AppsFilterScreen(
                 keyboardType = KeyboardType.Number,
                 validator = IntValidator(fieldName = "ID")
             )
+
             FormTextField(
                 viewModel.appName.value ?: "",
                 { viewModel.appName.value = it.ifEmpty { null } },
                 label = stringResource(R.string.app_name_field_title) + ":",
             )
+
+            if (viewModel.isShowingUserAppList) {
+                FormTextField(
+                    viewModel.userName.value ?: "",
+                    { viewModel.userName.value = it.ifEmpty { null } },
+                    label = stringResource(R.string.user_name) + ":",
+                )
+            }
 
             FormDropdown<DropdownItem>(
                 options = filtersState.platformsList,

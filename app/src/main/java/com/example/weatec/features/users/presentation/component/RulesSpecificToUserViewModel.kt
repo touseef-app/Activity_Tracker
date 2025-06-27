@@ -29,17 +29,17 @@ class RulesSpecificToUserViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             delay(100)
-            getUserRulesList(userId = userId, page = currentPage)
+            getUserRulesList(page = currentPage)
         }
     }
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            getUserRulesList(userId = userId, page = currentPage + 1)
+            getUserRulesList(page = currentPage + 1)
         }
     }
 
-    private fun getUserRulesList(userId: Int, page: Int) {
+    private fun getUserRulesList(page: Int) {
         updateUseRulesState(DataState.Loading)
         viewModelScope.launch {
             getUserRulesUseCase.invoke(userId = userId, page = page, perPage = PER_PAGE)

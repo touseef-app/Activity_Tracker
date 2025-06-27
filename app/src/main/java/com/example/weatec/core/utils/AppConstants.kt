@@ -20,6 +20,7 @@ object AppConstants {
     const val AUTHORIZATION = "AUTHORIZATION"
     const val BEARER = "Bearer"
     const val PER_PAGE = 50
+    const val DASH_BOARD_PER_PAGE_COMMENT = 10
 
     const val DATE_DISPLAY_FORMAT = "MM-dd-yyyy hh:mm a"
 }

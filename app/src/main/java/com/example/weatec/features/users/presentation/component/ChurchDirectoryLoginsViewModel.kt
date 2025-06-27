@@ -28,11 +28,11 @@ class ChurchDirectoryLoginsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             delay(100)
-            getChurchDirectoryLoginsList(userId = userId)
+            getChurchDirectoryLoginsList()
         }
     }
 
-    private fun getChurchDirectoryLoginsList(userId: Int) {
+    private fun getChurchDirectoryLoginsList() {
         updateChurchDirectoryState(DataState.Loading, emptyList())
         viewModelScope.launch {
             getChurchDirectoryLoginsUseCase.invoke(userId = userId, order = "desc", pagination = "false")

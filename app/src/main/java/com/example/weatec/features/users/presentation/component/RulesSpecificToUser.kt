@@ -90,14 +90,7 @@ fun RulesSpecificToUser(
             )
         }
 
-        item {
-            if (userRulesState.rulesList.isEmpty()){
-                NoContentView(
-                    "No Record found",
-                    icon = painterResource(R.drawable.tab_devices),
-                )
-            }
-        }
+        item {}
 
         if (viewModel.showLoader.value && userRulesState.rulesList.isNotEmpty()) {
             item {
@@ -114,6 +107,16 @@ fun RulesSpecificToUser(
 
         item {}
     }
+
+    if (!viewModel.showLoader.value && userRulesState.rulesList.isEmpty()){
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            NoContentView(
+                "No Record found",
+                icon = painterResource(R.drawable.tab_devices),
+            )
+        }
+    }
+
     if (viewModel.showLoader.value && userRulesState.rulesList.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),

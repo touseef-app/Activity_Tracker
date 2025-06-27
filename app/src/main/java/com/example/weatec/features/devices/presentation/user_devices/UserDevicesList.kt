@@ -3,6 +3,7 @@ package com.example.weatec.features.devices.presentation.user_devices
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -29,8 +32,8 @@ import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.CustomAlertDialog
+import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
-import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -86,43 +89,47 @@ fun UserDevicesList(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-            ) {
-                item {
-                    if (viewModel.devices.value.isEmpty() && !viewModel.showLoader.value){
+            Box(modifier = Modifier.fillMaxWidth().weight(1f))
+            {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                ) {
+                    item {}
+
+                    items(viewModel.devices.value) { item ->
+                        Box(Modifier.clickable {
+                            onEditDeviceClick(item.deviceId ?: -1)
+                        }) {
+                            DeviceInfoCard(
+                                device = item,
+                                rightView = {
+                                    Image(
+                                        painterResource(R.drawable.ic_trash),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                        modifier = Modifier
+                                            .clickable(onClick = {
+                                                deviceToDelete.value = item
+                                                showDeleteDeviceDialog.value = true
+                                            }),
+                                    )
+                                })
+                        }
+                    }
+
+                    item {}
+                }
+
+                if (viewModel.devices.value.isEmpty() && !viewModel.showLoader.value) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         NoContentView(
                             "No Devices found",
                             icon = painterResource(R.drawable.tab_devices),
                         )
                     }
                 }
-
-                items(viewModel.devices.value) { item ->
-                    Box(Modifier.clickable {
-                        onEditDeviceClick(item.deviceId ?: -1)
-                    }) {
-                        DeviceInfoCard(
-                            device = item,
-                            rightView = {
-                                Image(
-                                    painterResource(R.drawable.ic_trash),
-                                    contentDescription = null,
-                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                                    modifier = Modifier
-                                        .clickable(onClick = {
-                                            deviceToDelete.value = item
-                                            showDeleteDeviceDialog.value = true
-                                        }),
-                                )
-                            })
-                    }
-                }
-
-                item {}
             }
 
             AppFilledButton(
@@ -134,7 +141,14 @@ fun UserDevicesList(
             }
         }
         if (viewModel.showLoader.value) {
-            ProgressDialog()
+            Box(
+                modifier = Modifier
+                    .matchParentSize().pointerInput(Unit) {}
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Loader()
+            }
         }
 
     }

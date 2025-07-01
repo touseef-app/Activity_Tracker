@@ -28,6 +28,8 @@
     <string name="cancel">Cancel</string>
     <string name="loading">Loading…</string>
 
+    <string name="roles_list">"Roles List"</string>
+
     <string name="user_assigned_app_list">"User Assigned App List"</string>
     <string name="app_list">"App List"</string>
     <string name="app_group_list">"App Groups"</string>

@@ -3,7 +3,7 @@ package com.example.weatec.features.users.domain.repository
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
-import com.example.weatec.core.data.api.Role
+import com.example.weatec.features.roles.data.Role
 import com.example.weatec.core.data.api.User
 import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.features.users.data.RuleData

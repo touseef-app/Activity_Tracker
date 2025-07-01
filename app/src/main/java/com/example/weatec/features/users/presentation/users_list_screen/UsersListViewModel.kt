@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.core.data.api.Role
+import com.example.weatec.features.roles.data.Role
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.utils.AppConstants.PER_PAGE
 import com.example.weatec.features.users.data.UsersListFilters

@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.api.Role
+import com.example.weatec.features.roles.data.Role
 import com.example.weatec.features.users.domain.UserLoginInfo
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import kotlinx.coroutines.delay

@@ -1,6 +1,6 @@
 package com.example.weatec.features.users.data.api
 
-import com.example.weatec.core.data.api.Role
+import com.example.weatec.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
 
 /**

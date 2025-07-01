@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
-import com.example.weatec.core.data.api.Role
+import com.example.weatec.features.roles.data.Role
 import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.features.users.data.UsersListFilters
 import com.example.weatec.core.presentation.FormDropdown

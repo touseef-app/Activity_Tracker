@@ -1,6 +1,6 @@
 package com.example.weatec.features.users.domain
 
-import com.example.weatec.core.data.api.Role
+import com.example.weatec.features.roles.data.Role
 import com.example.weatec.core.utils.ConfirmPasswordValidator
 
 data class UserLoginInfo(

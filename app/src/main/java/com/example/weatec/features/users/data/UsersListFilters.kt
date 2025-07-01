@@ -1,6 +1,6 @@
 package com.example.weatec.features.users.data
 
-import com.example.weatec.core.data.api.Role
+import com.example.weatec.features.roles.data.Role
 
 data class UsersListFilters(
     val userName: String? = null,

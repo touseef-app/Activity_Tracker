@@ -1,4 +1,4 @@
-package com.example.weatec.core.data.api
+package com.example.weatec.features.roles.data
 
 import com.google.gson.annotations.SerializedName
 
@@ -11,4 +11,6 @@ data class Role(
     val id: Int? = null,
     @SerializedName("name")
     val name: String? = null,
+    @SerializedName("users_count")
+    val usersCount: Int? = null
 )

@@ -1,5 +1,6 @@
 package com.example.weatec.core.data.api
 
+import com.example.weatec.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
 
 /**
@@ -73,7 +74,7 @@ data class User(
     @SerializedName("role_id")
     val roleId: Int? = null,
 
-)
+    )
 
 data class Pivot(
     @SerializedName("ref_contact_type_cd")

@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -131,7 +133,7 @@ fun AssignPermissionsScreen(
                 }
             }
 
-            if (roles.isNotEmpty()) {
+            if (roles.isNotEmpty() && PermissionsManager.canViewModule(Module.Roles.Update)) {
                 item {
                     AppFilledButton(
                         text = stringResource(R.string.save),

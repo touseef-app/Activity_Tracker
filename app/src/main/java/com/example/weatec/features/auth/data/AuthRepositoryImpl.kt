@@ -19,6 +19,18 @@ class AuthRepositoryImpl(
     private val authService: AuthService
 ) : AuthRepository, BaseRepository(context = context) {
 
+    override suspend fun getCurrentUser(): Result<SignInResponse> {
+        val result = getResult(
+            apiCall = { authService.getCurrentUser() },
+            mapper = { it.data }
+        )
+
+//        result.getOrNull()?.currentUser?.let { currentUser ->
+//            preferencesRepository.saveUser(currentUser)
+//        }
+
+        return result
+    }
 
     override suspend fun signIn(signInInfo: SignInInfo): Result<SignInResponse> {
         val result = getResult(
@@ -29,9 +41,9 @@ class AuthRepositoryImpl(
         result.getOrNull()?.accessToken?.let { token ->
             preferencesRepository.saveUserToken(token)
         }
-        result.getOrNull()?.currentUser?.let { currentUser ->
-            preferencesRepository.saveUser(currentUser)
-        }
+//        result.getOrNull()?.currentUser?.let { currentUser ->
+//            preferencesRepository.saveUser(currentUser)
+//        }
 
         return result
     }

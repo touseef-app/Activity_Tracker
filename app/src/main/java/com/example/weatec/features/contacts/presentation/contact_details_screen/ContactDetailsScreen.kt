@@ -45,6 +45,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomAlertDialog
@@ -140,15 +142,17 @@ fun ContactDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(modifier = Modifier.weight(1f))
-                Image(
-                    painterResource(R.drawable.ic_trash),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                    modifier = Modifier
-                        .clickable(onClick = {
-                            showDeleteDialog.value = true
-                        }),
-                )
+                if (PermissionsManager.canViewModule(Module.Contacts.Delete)) {
+                    Image(
+                        painterResource(R.drawable.ic_trash),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                        modifier = Modifier
+                            .clickable(onClick = {
+                                showDeleteDialog.value = true
+                            }),
+                    )
+                }
             }
         })
 
@@ -190,16 +194,18 @@ fun ContactDetailsScreen(
 
                             item {}
 
-                            item {
-                                AppFilledButton(
-                                    text = stringResource(id = R.string.save),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    contactFormViewModel.validateForm()?.let {
-                                        viewModel.onSave(it)
+                            if (PermissionsManager.canViewModule(Module.Contacts.Update)) {
+                                item {
+                                    AppFilledButton(
+                                        text = stringResource(id = R.string.save),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        contactFormViewModel.validateForm()?.let {
+                                            viewModel.onSave(it)
+                                        }
                                     }
-                                }
 
+                                }
                             }
 
                             item {}

@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
@@ -126,6 +128,7 @@ fun ChurchDirectoryLogins(
                 ChurchDirectoryLoginCard(
                     info = item,
                     rightView = {
+                        if (PermissionsManager.canViewModule(Module.Users.DeleteCdl))
                         Image(
                             painterResource(R.drawable.ic_trash),
                             contentDescription = null,
@@ -135,7 +138,7 @@ fun ChurchDirectoryLogins(
                                     itemToDelete = item
                                     showDialog = true
                                 }),
-                        )
+                        ) else null
                     })
             }
 

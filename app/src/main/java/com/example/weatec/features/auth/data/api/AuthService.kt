@@ -39,11 +39,15 @@ interface AuthService {
         @Body body: ResetPasswordRequest
     ): Response<ApiResponse<NoData>>
 
+    @GET(EndPoint.CURRENT_USER)
+    suspend fun getCurrentUser(): Response<ApiResponse<SignInResponse>>
+
     private object EndPoint {
         const val SIGN_IN = "login"
         const val FORGOT_PASSWORD = "forgot_password"
         const val GET_USER_INFO = "get_user_info_by_username_or_email"
         const val VERIFY_OTP = "verify_otp"
         const val RESET_PASSWORD = "reset_password"
+        const val CURRENT_USER = "users/current_user"
     }
 }

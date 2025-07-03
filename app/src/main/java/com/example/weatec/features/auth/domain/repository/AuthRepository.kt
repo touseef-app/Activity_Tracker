@@ -18,4 +18,5 @@ interface AuthRepository {
 
     suspend fun resetPassword(token: String, password: String): Result<NoData>
 
+    suspend fun getCurrentUser(): Result<SignInResponse>
 }

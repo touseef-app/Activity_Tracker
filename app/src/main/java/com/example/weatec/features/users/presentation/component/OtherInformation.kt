@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
@@ -116,7 +118,8 @@ fun OtherInformation(
                         },
                     modifier = Modifier.weight(1f),
                     validator = DropDownValidator(stringResource(R.string.congregation)),
-                    isFormSubmit = viewModel.validateForm.value
+                    isFormSubmit = viewModel.validateForm.value,
+                    isEnabled = PermissionsManager.canViewModule(Module.Users.AssignCongregation)
                 )
                 FormDropdown(
                     userOtherInfoState.wmrcGroupsList,
@@ -131,24 +134,30 @@ fun OtherInformation(
                 )
             }
 
-            MultiSelectDropDown(
-                minHeight = 40.dp,
-                options = viewModel.tempDivisionList,
-                selectedOptions = viewModel.otherInfo.temporaryDivisionAccess,
-                onOptionSelected = { selectedItem ->
-                    viewModel.otherInfo = viewModel.otherInfo.copy(temporaryDivisionAccess = viewModel.otherInfo.temporaryDivisionAccess + selectedItem)
-                    viewModel.updateTempDivisionList()
-                },
-                onOptionRemoved = { removedItem ->
-                    viewModel.otherInfo = viewModel.otherInfo.copy(temporaryDivisionAccess = viewModel.otherInfo.temporaryDivisionAccess - removedItem)
-                    viewModel.updateTempDivisionList()
-                },
-                modifier = Modifier.fillMaxWidth(),
-                getLabel = { it.name ?: "" },
-                label = stringResource(R.string.temp_division_access),
-                isLoading = showCongregationGroupsLoading.value,
-                validator = null,
-            )
+            if (PermissionsManager.canViewModule(Module.Users.Temporarydevisionaccessreadpermission)) {
+                MultiSelectDropDown(
+                    minHeight = 40.dp,
+                    options = viewModel.tempDivisionList,
+                    selectedOptions = viewModel.otherInfo.temporaryDivisionAccess,
+                    onOptionSelected = { selectedItem ->
+                        viewModel.otherInfo =
+                            viewModel.otherInfo.copy(temporaryDivisionAccess = viewModel.otherInfo.temporaryDivisionAccess + selectedItem)
+                        viewModel.updateTempDivisionList()
+                    },
+                    onOptionRemoved = { removedItem ->
+                        viewModel.otherInfo =
+                            viewModel.otherInfo.copy(temporaryDivisionAccess = viewModel.otherInfo.temporaryDivisionAccess - removedItem)
+                        viewModel.updateTempDivisionList()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    getLabel = { it.name ?: "" },
+                    label = stringResource(R.string.temp_division_access),
+                    placeholder = "Select multi division...",
+                    isLoading = showCongregationGroupsLoading.value,
+                    validator = null,
+                    isEnabled = PermissionsManager.canViewModule(Module.Users.Temporarydevisionaccesswritepermission)
+                )
+            }
 
             FormTextField(
                 isEnabled = isAddingUser && !viewModel.otherInfo.autoDeviceBilling,

@@ -1,6 +1,8 @@
 package com.example.weatec.features.apps.navigation
 
+import android.widget.Toast
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -12,6 +14,8 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.example.weatec.R
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterScreen
@@ -30,6 +34,7 @@ import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataV
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
 import com.example.weatec.features.apps.presentation.new_app_notification_email_setting.NewAppEmailSettingScreen
 import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
+import com.example.weatec.features.contacts.navigation.ContactDetails
 
 fun NavGraphBuilder.appsNavGraph(
     navController: NavHostController
@@ -38,7 +43,7 @@ fun NavGraphBuilder.appsNavGraph(
     navigation<AppsGraph>(startDestination = AppsList) {
 
         composable<AppsList> { backStackEntry ->
-
+            val context = LocalContext.current
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppsGraph)
             }
@@ -58,7 +63,11 @@ fun NavGraphBuilder.appsNavGraph(
                     navController.navigate(AppGroups)
                 },
                 onAppClick = {
-                    navController.navigate(EditApp(it.id ?: 0))
+                    if (PermissionsManager.canViewModule(Module.Apps.View)) {
+                        navController.navigate(EditApp(it.id ?: 0))
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                    }
                 },
                 onAppCategoriesClick = {
                     navController.navigate(AppCategories)

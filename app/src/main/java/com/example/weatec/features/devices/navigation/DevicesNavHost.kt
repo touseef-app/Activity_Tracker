@@ -1,6 +1,11 @@
 package com.example.weatec.features.devices.navigation
 
+import android.widget.Toast
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -8,13 +13,20 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import com.example.weatec.R
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoAccessView
 import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.features.devices.presentation.device_details_screen.DeviceDetailsScreen
 import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterScreen
 import com.example.weatec.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListScreen
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
+import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.usage_record.navigation.UsageRecordList
+import com.example.weatec.features.users.navigation.EditUser
 import com.example.weatec.navigation.TabsNav
 
 fun NavGraphBuilder.devicesTabNavGraph(
@@ -24,22 +36,37 @@ fun NavGraphBuilder.devicesTabNavGraph(
     navigation<DevicesGraph>(startDestination = DevicesList) {
 
         composable<DevicesList> { backStackEntry ->
+            val context = LocalContext.current
+            if (!PermissionsManager.canViewModule(Module.Devices.List)) {
+                val drawerController = LocalDrawerController.current
+                Column {
+                    NavBar(
+                        title = stringResource(R.string.devices),
+                        leftIcon = painterResource(R.drawable.hamburger),
+                        onLeftClick = { drawerController.open() })
+                    NoAccessView()
+                }
+            } else {
+                val parentEntry = remember(backStackEntry) {
+                    rootController.getBackStackEntry(TabsNav)
+                }
+                val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
+                val filterViewModel: DevicesFilterViewModel = hiltViewModel(parentEntry)
 
-            val parentEntry = remember(backStackEntry) {
-                rootController.getBackStackEntry(TabsNav)
+                DevicesListScreen(
+                    viewModel = viewModel,
+                    filtersViewModel = filterViewModel,
+                    onFilterClick = {
+                        navController.navigate(DevicesFilter)
+                    },
+                    onDeviceClick = { device ->
+                        if (PermissionsManager.canViewModule(Module.Devices.View)) {
+                            rootController.navigate(DeviceDetails(device.deviceId ?: -1))
+                        } else {
+                            Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                        }
+                    })
             }
-            val viewModel: DevicesListViewModel = hiltViewModel(parentEntry)
-            val filterViewModel: DevicesFilterViewModel = hiltViewModel(parentEntry)
-
-            DevicesListScreen(
-                viewModel = viewModel,
-                filtersViewModel = filterViewModel,
-                onFilterClick = {
-                    navController.navigate(DevicesFilter)
-                },
-                onDeviceClick = { device ->
-                    rootController.navigate(DeviceDetails(device.deviceId ?: -1))
-                })
         }
 
         dialog<DevicesFilter>(

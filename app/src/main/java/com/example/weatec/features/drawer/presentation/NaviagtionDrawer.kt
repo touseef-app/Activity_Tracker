@@ -41,6 +41,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.weatec.MainViewModel
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.AppState
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.contacts.navigation.ContactsList
@@ -49,6 +51,8 @@ import com.example.weatec.features.roles.navigation.RolesList
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.collections.forEachIndexed
+import kotlin.collections.indexOfFirst
 
 
 sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route: String) {
@@ -80,11 +84,16 @@ fun Drawer(
     }
 
     val drawerItems = listOf(
-        DrawerItem.Dashboard,
-        DrawerItem.MyIncidents,
-        DrawerItem.Contacts,
-        DrawerItem.Apps,
-        DrawerItem.Roles,
+        DrawerItem.Dashboard
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.MyIncidents.List)) DrawerItem.MyIncidents else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Contacts.List)) DrawerItem.Contacts else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
+    ) + listOf(
         DrawerItem.Logout
     )
 

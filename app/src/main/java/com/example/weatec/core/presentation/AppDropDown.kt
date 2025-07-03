@@ -114,7 +114,7 @@ fun <T> AppDropdown(
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = borderColor,
+                                tint = if (isEnabled) borderColor else borderColor.copy(alpha = 0.5f),
                                 modifier = Modifier.size(size)
                             )
                         }
@@ -191,10 +191,10 @@ fun <T> AppDropdown(
                     Icon(
                         painterResource(R.drawable.ic_cross),
                         contentDescription = "Clear selection",
-                        tint = borderColor,
+                        tint = if (isEnabled) borderColor else borderColor.copy(alpha = 0.5f),
                         modifier = Modifier
                             .size(size)
-                            .clickable {
+                            .clickable(enabled = isEnabled) {
                                 onClearDropDown()
                                 expanded = false
                                 focusManager.clearFocus()

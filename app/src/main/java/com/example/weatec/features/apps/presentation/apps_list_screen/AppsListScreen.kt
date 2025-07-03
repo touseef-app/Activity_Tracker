@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppDropdown
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.Loader
@@ -136,7 +138,9 @@ fun AppsListScreen(
             stringResource(
                 id = if (viewModel.isShowingUserAppList) R.string.user_assigned_app_list else R.string.app_list
             ),
-            leftIcon = if (viewModel.isShowingUserAppList) painterResource(R.drawable.ic_back) else  painterResource(R.drawable.hamburger),
+            leftIcon = if (viewModel.isShowingUserAppList) painterResource(R.drawable.ic_back) else painterResource(
+                R.drawable.hamburger
+            ),
             onLeftClick = {
                 if (!viewModel.isShowingUserAppList) {
                     drawerController.open()
@@ -174,7 +178,7 @@ fun AppsListScreen(
                             )
                         }
                     }
-                    if (!viewModel.isShowingUserAppList) {
+                    if (!viewModel.isShowingUserAppList && PermissionsManager.canViewModule(Module.Apps.CategorizeApp)) {
                         IconButton(
                             {
                                 onAddClick()
@@ -192,7 +196,11 @@ fun AppsListScreen(
             }
         )
 
-        if (!viewModel.isShowingUserAppList) {
+        if (!viewModel.isShowingUserAppList && (
+                    PermissionsManager.canViewModule(Module.Apps.AppListOptions)
+                            || PermissionsManager.canViewModule(Module.AppGroup.List)
+                    )
+        ) {
             val list = listOf(
                 "Manage Categories",
                 "Unacceptable App Incident Setting",
@@ -206,24 +214,33 @@ fun AppsListScreen(
                 modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
-                AppDropdown<String>(
-                    modifier = Modifier.weight(1f),
-                    options = list,
-                    selectedOption = "App List Options",
-                    onOptionSelected = {
-                        when (it) {
-                            "Manage Categories" -> onAppCategoriesClick()
-                            "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
-                            "New App Notification Email Setting" -> onNewAppEmailSettingClick()
-                            "Enable/Disable New App Notification Email" -> onEnableDisableNewAppEmailSettingClick()
-                            "Users Assigned App List" -> onUserAssignedAppLisClick()
-                        }
-                    },
-                    getLabel = { it },
-                    limitDropDownSize = false
-                )
-                AppFilledButton(text = "App Group List") {
-                    onAppGroupsClick()
+                if (PermissionsManager.canViewModule(Module.Apps.AppListOptions)) {
+                    AppDropdown<String>(
+                        modifier = Modifier.weight(1f),
+                        options = list,
+                        selectedOption = "App List Options",
+                        onOptionSelected = {
+                            when (it) {
+                                "Manage Categories" -> onAppCategoriesClick()
+                                "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
+                                "New App Notification Email Setting" -> onNewAppEmailSettingClick()
+                                "Enable/Disable New App Notification Email" -> onEnableDisableNewAppEmailSettingClick()
+                                "Users Assigned App List" -> onUserAssignedAppLisClick()
+                            }
+                        },
+                        getLabel = { it },
+                        limitDropDownSize = false
+                    )
+                }
+                if (PermissionsManager.canViewModule(Module.AppGroup.List)) {
+                    AppFilledButton(
+                        text = "App Group List",
+                        modifier = if (!PermissionsManager.canViewModule(Module.Apps.AppListOptions)) Modifier.weight(
+                            1f
+                        ) else Modifier
+                    ) {
+                        onAppGroupsClick()
+                    }
                 }
             }
         }

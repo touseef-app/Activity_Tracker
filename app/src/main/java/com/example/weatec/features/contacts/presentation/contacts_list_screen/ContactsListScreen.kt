@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.contacts.data.Contact
@@ -108,7 +110,7 @@ fun ContactsListScreen(
             "No Contacts found",
             icon = painterResource(R.drawable.drawer_contacts),
             actionTitle = "Reset Filters",
-            onRetry =  {
+            onRetry = {
                 viewModel.presetFilters()
             }
         )
@@ -158,17 +160,19 @@ fun ContactsListScreen(
                             )
                         }
                     }
-                    IconButton(
-                        {
-                            onAddClick()
-                        },
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    if (PermissionsManager.canViewModule(Module.Contacts.Store)) {
+                        IconButton(
+                            {
+                                onAddClick()
+                            },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_add),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }

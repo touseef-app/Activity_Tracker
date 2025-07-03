@@ -46,6 +46,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ColoredLabel
@@ -171,17 +173,19 @@ fun UsersListScreen(
                             )
                         }
                     }
-                    IconButton(
-                        {
-                            onAddClick()
-                        },
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    if (PermissionsManager.canViewModule(Module.Users.Create)) {
+                        IconButton(
+                            {
+                                onAddClick()
+                            },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_add),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }

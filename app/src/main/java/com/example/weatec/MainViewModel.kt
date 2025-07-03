@@ -3,53 +3,76 @@ package com.example.weatec
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.weatec.core.data.api.ApiResource
 import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.state.AppState
+import com.example.weatec.core.domain.state.AppState.userToken
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.domain.use_case.LogoutUseCase
+import com.example.weatec.features.auth.domain.use_case.GetCurrentUserUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val logoutUseCase: LogoutUseCase,
-    private val preferencesRepository: PreferencesRepository
-): ViewModel(){
+    private val preferencesRepository: PreferencesRepository,
+    private val getCurrentUserUseCase: GetCurrentUserUseCase
+) : ViewModel() {
     private val _scope: CoroutineScope = viewModelScope
-    private var _mainViewState: MutableStateFlow<MainViewState> = MutableStateFlow(MainViewState.Default)
+    private var _mainViewState: MutableStateFlow<MainViewState> =
+        MutableStateFlow(MainViewState.Default)
     var mainViewState: MutableStateFlow<MainViewState> = _mainViewState
 
     init {
-        Log.d("MainClass", "MainViewModel init")
-        preferencesRepository.run {
-            getUserToken()
-                .combine(getUser()) { userToken, currentUser ->
-                    Pair(userToken, currentUser)
-                }.onEach { (userToken, currentUser) ->
-                    AppState.userToken = userToken.orEmpty()
-                    AppState.setCurrentUser(currentUser)
-                    Log.d("MainClass", "MainViewModel userToken = $userToken User = ${currentUser.name} appState = ${AppState.currentUser.value?.name}")
+        println("MainViewModel init")
 
-                    val viewState = when {
-                        userToken.isNullOrEmpty() -> MainViewState.LoggedOut
-                        else -> MainViewState.LoggedIn
-                    }
-
-                    updateMainViewState(viewState)
+        preferencesRepository.getUserToken()
+            .distinctUntilChanged()
+            .onEach { userToken ->
+                AppState.userToken = userToken.orEmpty()
+                if (userToken.isNullOrEmpty()) {
+                    updateMainViewState(MainViewState.LoggedOut)
+                } else if (AppState.userToken.isNotEmpty()) {
+                    getCurrentUser()
+                } else {
+                    updateMainViewState(MainViewState.LoggedOut)
                 }
-                .launchIn(_scope)
-        }
+            }
+            .launchIn(_scope)
+
+//        preferencesRepository.run {
+//            getUserToken()
+////                .combine(getUser()) { userToken, currentUser ->
+////                    Pair(userToken, currentUser)
+////                }
+//                    .onEach { userToken /*(userToken, currentUser)*/ ->
+//                    AppState.userToken = userToken.orEmpty()
+////                    AppState.setCurrentUser(currentUser)
+//
+////                    val viewState = when {
+////                        userToken.isNullOrEmpty() -> MainViewState.LoggedOut
+////                        else -> MainViewState.Loading
+////                    }
+////                    updateMainViewState(viewState)
+//                    if (userToken.isNullOrEmpty()) {
+//                        updateMainViewState(MainViewState.LoggedOut)
+//                    } else if (AppState.userToken.isNotEmpty()) {
+//                        getCurrentUser()
+//                    } else {
+//                        updateMainViewState(MainViewState.LoggedOut)
+//                    }
+//                }
+//                .launchIn(_scope)
+//        }
 
         /*viewModelScope.launch(Dispatchers.IO) {
             preferencesRepository.getUserToken()
@@ -95,21 +118,43 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private fun getCurrentUser() {
+        viewModelScope.launch {
+            getCurrentUserUseCase.invoke()
+                .onSuccess {
+                    it.currentUser?.let {
+                        AppState.setCurrentUser(it)
+                    }
+                    it.permissions?.let {
+                        PermissionsManager.setCurrentUserPermissions(it)
+                    }
+                    updateMainViewState(MainViewState.LoggedIn)
+                }
+                .onFailure {
+                    println("Logout -> Failed: ${it.message}")
+                    updateMainViewState(MainViewState.LoggedOut)
+                }
+        }
+    }
+
     fun logOutUser() {
         viewModelScope.launch(Dispatchers.IO) {
             logoutUseCase.invoke()
                 .onSuccess {
                     println("Logout -> Success: $it")
+                    PermissionsManager.setCurrentUserPermissions(emptyList())
+                    updateMainViewState(MainViewState.LoggedOut)
                 }
                 .onFailure {
                     println("Logout -> Failed: ${it.message}")
+                    updateMainViewState(MainViewState.LoggedOut)
                 }
         }
     }
 
 
-
 }
+
 sealed class MainViewState {
     data object Default : MainViewState()
     data object LoggedIn : MainViewState()

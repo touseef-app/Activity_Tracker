@@ -1,6 +1,7 @@
 package com.example.weatec.features.apps.presentation.app_groups.app_groups_list
 
 import android.R.attr.category
+import android.R.attr.visible
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -42,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.Loader
@@ -159,15 +162,18 @@ fun AppGroupsListScreen(
                             )
                         }
                     }
-                    IconButton({
-                            showAddDialog.value = true
-                        }, modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    if(PermissionsManager.canViewModule(Module.AppGroup.Store)) {
+                        IconButton(
+                            {
+                                showAddDialog.value = true
+                            }, modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_add),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             })

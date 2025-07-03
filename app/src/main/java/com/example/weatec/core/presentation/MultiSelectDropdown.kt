@@ -63,6 +63,7 @@ fun <T> MultiSelectDropDown(
     label: String? = null,
     placeholder: String = "",
     isLoading: Boolean = false,
+    isEnabled: (Boolean) = true,
     minHeight: Dp = dimensionResource(R.dimen.button_large_height),
     cornerShape: Shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     borderColor: Color = LocalColors.current.textFieldHint,
@@ -109,7 +110,9 @@ fun <T> MultiSelectDropDown(
                 .background(backgroundColor, shape = cornerShape)
                 .border(
                     width = 1.dp,
-                    color = if (!errorMessage.isNullOrEmpty()) MaterialTheme.colorScheme.error else borderColor,
+                    color = if (!errorMessage.isNullOrEmpty()) MaterialTheme.colorScheme.error else {
+                        if (isEnabled) borderColor else borderColor.copy(alpha = 0.5f)
+                    },
                     shape = cornerShape
                 )
         ) {
@@ -119,11 +122,12 @@ fun <T> MultiSelectDropDown(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .menuAnchor(MenuAnchorType.PrimaryEditable, true)
+                        .menuAnchor(MenuAnchorType.PrimaryEditable, isEnabled)
                 ) {
                     if (selectedOptions.isEmpty() && placeholder.isNotEmpty()) {
                         Box (
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
                                 .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
                         ) {
                             Placeholder(placeholder)

@@ -1,6 +1,8 @@
 package com.example.weatec.features.contacts.navigation
 
+import android.widget.Toast
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -8,6 +10,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import com.example.weatec.R
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.contacts.presentation.contact_details_screen.ContactDetailsScreen
 import com.example.weatec.features.contacts.presentation.contacts_filter_screen.ContactsFilterScreen
 import com.example.weatec.features.contacts.presentation.contacts_filter_screen.ContactsFilterViewModel
@@ -22,7 +27,7 @@ fun NavGraphBuilder.contactsNavGraph(
     navigation<ContactsGraph>(startDestination = ContactsList) {
 
         composable<ContactsList> { backStackEntry ->
-
+            val context = LocalContext.current
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(ContactsGraph)
             }
@@ -33,7 +38,11 @@ fun NavGraphBuilder.contactsNavGraph(
             }, onAddClick = {
                 navController.navigate(NewContact)
             }, onContactClick = {
-                navController.navigate(ContactDetails(it.contactId))
+                if (PermissionsManager.canViewModule(Module.Contacts.View)) {
+                    navController.navigate(ContactDetails(it.contactId))
+                } else {
+                    Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                }
             })
         }
 

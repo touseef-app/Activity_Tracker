@@ -25,6 +25,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
 import androidx.compose.ui.text.TextStyle
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -138,7 +140,8 @@ fun LoginInformation(
                 label = stringResource(R.string.user_type)+ " *",
                 isLoading = showUserTypesListLoading.value,
                 validator = DropDownValidator(stringResource(R.string.user_type)),
-                isFormSubmit = viewModel.validateForm.value
+                isFormSubmit = viewModel.validateForm.value,
+                isEnabled = PermissionsManager.canViewModule(Module.Users.AssignRole)
             )
 
             if (!isAddingUser){

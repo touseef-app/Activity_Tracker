@@ -1,6 +1,9 @@
 package com.example.weatec.features.incidents.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -9,6 +12,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.R
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoAccessView
+import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.IncidentCommentsScreen
 import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
@@ -25,19 +34,36 @@ fun NavGraphBuilder.incidentsTabNavGraph(
     navigation<IncidentsGraph>(startDestination = IncidentsList()) {
 
         composable<IncidentsList> { backStackEntry ->
-            val args = backStackEntry.toRoute<IncidentsList>()
-            val parentEntry = remember(backStackEntry) {
-                rootController.getBackStackEntry(TabsNav)
-            }
-            val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
-            viewModel.filterForStatus = args.filterStatus
-            val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
+            if (!PermissionsManager.canViewModule(Module.LocalIncidents.List)) {
+                val drawerController = LocalDrawerController.current
+                Column {
+                    NavBar(
+                        title = stringResource(R.string.incidents),
+                        leftIcon = painterResource(R.drawable.hamburger),
+                        onLeftClick = { drawerController.open() })
+                    NoAccessView()
+                }
+            } else {
+                val args = backStackEntry.toRoute<IncidentsList>()
+                val parentEntry = remember(backStackEntry) {
+                    rootController.getBackStackEntry(TabsNav)
+                }
+                val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
+                viewModel.filterForStatus = args.filterStatus
+                val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
 
-            IncidentsListScreen(viewModel, filterViewModel, userId = args.userId, name = args.name,onFilterClick = {
-                navController.navigate(IncidentsFilter)
-            }, onIncidentClick = { obj ->
-                rootController.navigate(IncidentDetails(id = obj.incidentId ?: 0))
-            })
+                IncidentsListScreen(
+                    viewModel,
+                    filterViewModel,
+                    userId = args.userId,
+                    name = args.name,
+                    onFilterClick = {
+                        navController.navigate(IncidentsFilter)
+                    },
+                    onIncidentClick = { obj ->
+                        rootController.navigate(IncidentDetails(id = obj.incidentId ?: 0))
+                    })
+            }
         }
 
         dialog<IncidentsFilter>(

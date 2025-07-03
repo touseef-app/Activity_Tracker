@@ -43,6 +43,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
@@ -124,15 +126,17 @@ fun DeviceDetailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    Image(
-                        painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                        modifier = Modifier
-                            .clickable(onClick = {
-                                showDeleteDialog.value = true
-                            }),
-                    )
+                    if (PermissionsManager.canViewModule(Module.Devices.Delete)) {
+                        Image(
+                            painterResource(R.drawable.ic_trash),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                            modifier = Modifier
+                                .clickable(onClick = {
+                                    showDeleteDialog.value = true
+                                }),
+                        )
+                    }
                 }
             }
         })
@@ -248,13 +252,16 @@ fun DeviceDetailsScreen(
                             Text(
                                 "Note", style = MaterialTheme.typography.bodySmall.copy(
                                     color = LocalColors.current.textFieldHint
+                                ),
+                                modifier = Modifier.padding(vertical = 6.dp)
+                            )
+                            if (PermissionsManager.canViewModule(Module.Devices.Ignore)) {
+                                AppSwitch(
+                                    checked = viewModel.ignoreNotes.value,
+                                    onCheckedChange = { viewModel.ignoreNotes.value = it },
+                                    label = if (viewModel.ignoreNotes.value) "Active" else "Ignored"
                                 )
-                            )
-                            AppSwitch(
-                                checked = viewModel.ignoreNotes.value,
-                                onCheckedChange = { viewModel.ignoreNotes.value = it },
-                                label = if (viewModel.ignoreNotes.value) "Active" else "Ignored"
-                            )
+                            }
                         }
 
                         AppTextField(
@@ -275,25 +282,29 @@ fun DeviceDetailsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        AppOutlinedFilledButton(
-                            modifier = Modifier.weight(1f),
-                            text = stringResource(R.string.unassign),
-                            textStyle = MaterialTheme.typography.headlineLarge.merge(
-                                color = MaterialTheme.colorScheme.error
-                            ),
-                            border = BorderStroke(
-                                width = 2.dp,
-                                color = MaterialTheme.colorScheme.error,
-                            ),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error,
-                                containerColor = Color.Transparent,
-                            )
-                        ) { showUnAssignDialog.value = true }
-                        AppFilledButton(
-                            modifier = Modifier.weight(1f), text = stringResource(R.string.save)
-                        ) {
-                            viewModel.updateDevice()
+                        if (PermissionsManager.canViewModule(Module.Devices.DevicesUnassignedUpdate)) {
+                            AppOutlinedFilledButton(
+                                modifier = Modifier.weight(1f),
+                                text = stringResource(R.string.unassign),
+                                textStyle = MaterialTheme.typography.headlineLarge.merge(
+                                    color = MaterialTheme.colorScheme.error
+                                ),
+                                border = BorderStroke(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.error,
+                                ),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error,
+                                    containerColor = Color.Transparent,
+                                )
+                            ) { showUnAssignDialog.value = true }
+                        }
+                        if (PermissionsManager.canViewModule(Module.Devices.Update)) {
+                            AppFilledButton(
+                                modifier = Modifier.weight(1f), text = stringResource(R.string.save)
+                            ) {
+                                viewModel.updateDevice()
+                            }
                         }
                     }
                 }

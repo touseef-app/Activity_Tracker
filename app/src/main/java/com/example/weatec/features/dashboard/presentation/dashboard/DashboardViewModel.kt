@@ -6,6 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.domain.state.AppState
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.utils.AppConstants.DASH_BOARD_PER_PAGE_COMMENT
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
@@ -32,18 +35,25 @@ class DashboardViewModel @Inject constructor(
 
     private var _dashboardState = MutableStateFlow(DashboardState())
     val dashboardState = _dashboardState.asStateFlow()
-
-    init {
-        getIncidentStatusWise()
-        getFilterUsers()
-        getIncidentComments()
-        Log.d("ViewModel", "DashboardViewModel init")
-
-    }
-
     var userSearchQuery = mutableStateOf("")
 
     var incidentReportSelectedUser = mutableStateOf<User?>(null)
+
+    init {
+        if (PermissionsManager.canViewModule(Module.Dashboard.Statistics)) {
+            getIncidentStatusWise()
+        }
+        if (PermissionsManager.canViewModule(Module.Dashboard.ViewWmrcIncidentReport)) {
+            getFilterUsers()
+        } else {
+            incidentReportSelectedUser.value = User(
+                userId = AppState.currentUser.value?.userId,
+                name = AppState.currentUser.value?.name
+            )
+        }
+        getIncidentComments()
+    }
+
 
     fun onSearchClick() {
 
@@ -121,10 +131,15 @@ class DashboardViewModel @Inject constructor(
     fun getUnreviewedIncidentsReport() {
         updateIncidentsReportState(DataState.Loading, null)
         viewModelScope.launch(Dispatchers.IO) {
-            getUnreviewedIncidentsReportUseCase.invoke(incidentReportSelectedUser.value?.userId ?: 0)
+            getUnreviewedIncidentsReportUseCase.invoke(
+                incidentReportSelectedUser.value?.userId ?: 0
+            )
                 .onSuccess { it ->
                     updateIncidentsReportState(DataState.Success, it)
-                    Log.d("MainClass", "getUnreviewedIncidentsReport onSuccess ${it.reportData?.last30DaysIncidents}")
+                    Log.d(
+                        "MainClass",
+                        "getUnreviewedIncidentsReport onSuccess ${it.reportData?.last30DaysIncidents}"
+                    )
                 }
                 .onFailure {
                     updateIncidentsReportState(DataState.Error(it.message ?: ""), null)
@@ -133,8 +148,16 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    private fun updateIncidentsReportState(state: DataState, data: UnreviewedIncidentsReportResponse?) {
-        _dashboardState.update { it.copy(unreviewedIncidentsReportState = state, unreviewedIncidentsReport = data) }
+    private fun updateIncidentsReportState(
+        state: DataState,
+        data: UnreviewedIncidentsReportResponse?
+    ) {
+        _dashboardState.update {
+            it.copy(
+                unreviewedIncidentsReportState = state,
+                unreviewedIncidentsReport = data
+            )
+        }
     }
 
 }
@@ -143,7 +166,7 @@ data class DashboardState(
     val statusWiseIncidentState: DataState = DataState.Loading,
     val statusWiseIncidents: StatusWiseIncident? = null,
 
-    val unreviewedFilterUsersState: DataState = DataState.Loading,
+    val unreviewedFilterUsersState: DataState = DataState.Idle,
     val unreviewedFilterUsersList: List<User> = emptyList(),
 
     val commentsState: DataState = DataState.Loading,

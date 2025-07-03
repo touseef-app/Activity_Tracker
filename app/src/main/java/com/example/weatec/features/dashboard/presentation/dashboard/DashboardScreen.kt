@@ -81,9 +81,12 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.dashboard.data.api.ChartData
 import com.example.weatec.features.dashboard.data.api.DaySeries
 import com.example.weatec.features.dashboard.data.api.UnreviewedIncidentsReportResponse
+import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -156,9 +159,12 @@ fun DashboardScreen(
         ) {
             item {}
 
-            item {
-                IncidentOptions(state = dashboardState, onOpenLocalIncidents)
+            if (PermissionsManager.canViewModule(Module.Dashboard.Statistics)) {
+                item {
+                    IncidentOptions(state = dashboardState, onOpenLocalIncidents)
+                }
             }
+
             item {
                 UnreviewedIncidentReport(
                     viewModel, state = dashboardState,
@@ -173,12 +179,14 @@ fun DashboardScreen(
                     })
             }
 
-            item {
-                AppFilledButton(
-                    Modifier.fillMaxWidth(),
-                    stringResource(id = R.string.open_incidents),
-                ) {
-                    onOpenIncidentsClick()
+            if (PermissionsManager.canViewModule(Module.Dashboard.OpenIncidents)) {
+                item {
+                    AppFilledButton(
+                        Modifier.fillMaxWidth(),
+                        stringResource(id = R.string.open_incidents),
+                    ) {
+                        onOpenIncidentsClick()
+                    }
                 }
             }
 
@@ -222,15 +230,16 @@ fun DashboardScreen(
             if (dashboardState.unreviewedIncidentsReportState == DataState.Success) {
 
 
-            item {
-                IncidentsReportView(dashboardState.unreviewedIncidentsReport)
-                /*val exampleData = listOf(0.2f, 0.4f, 0.1f, 0.3f, 0.7f, 0.6f, 0.9f, 1.0f, 0.8f, 0.5f, 0.3f, 0.6f)
+                item {
+                    IncidentsReportView(dashboardState.unreviewedIncidentsReport)
+                    /*val exampleData = listOf(0.2f, 0.4f, 0.1f, 0.3f, 0.7f, 0.6f, 0.9f, 1.0f, 0.8f, 0.5f, 0.3f, 0.6f)
 
-                Column(Modifier.fillMaxWidth().height(400.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    MonthlyLineGraph(data = exampleData)
+                    Column(Modifier.fillMaxWidth().height(400.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        MonthlyLineGraph(data = exampleData)
+                    }
+                    Spacer(modifier = Modifier.padding(5.dp))*/
                 }
-                Spacer(modifier = Modifier.padding(5.dp))*/
-            }}
+            }
         }
     }
 
@@ -293,12 +302,24 @@ private fun IncidentsReportView(data: UnreviewedIncidentsReportResponse?) {
 
 //        val exampleData = listOf(0.2f, 0.4f, 0.1f, 0.3f, 0.7f, 0.6f, 0.9f, 1.0f, 0.8f, 0.5f, 0.3f, 0.6f)
 
-        Column(Modifier.fillMaxWidth().height(400.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            LineGraph(listData = data?.chartData?.monthSeries ?: emptyList(), /*data = exampleData*/)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .height(400.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            LineGraph(
+                listData = data?.chartData?.monthSeries ?: emptyList(), /*data = exampleData*/
+            )
         }
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_5)))
-        Column(Modifier.fillMaxWidth().height(410.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            LineGraph(listData = data?.chartData?.daySeries ?: emptyList(), /*data = exampleData*/)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .height(410.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            LineGraph(listData = data?.chartData?.daySeries ?: emptyList() /*data = exampleData*/)
         }
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_5)))
 
@@ -518,7 +539,11 @@ private fun IncidentOptions(state: DashboardState, onOpenIncidents: (String) -> 
 }
 
 @Composable
-private fun UnreviewedIncidentReport(viewModel: DashboardViewModel, state: DashboardState, onViewReportClick: () -> Unit) {
+private fun UnreviewedIncidentReport(
+    viewModel: DashboardViewModel,
+    state: DashboardState,
+    onViewReportClick: () -> Unit
+) {
     val isDarkTheme = isSystemInDarkTheme()
     val color =
         if (isDarkTheme) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
@@ -564,6 +589,7 @@ private fun UnreviewedIncidentReport(viewModel: DashboardViewModel, state: Dashb
                     ),
                     isLoading = state.unreviewedFilterUsersState == DataState.Loading,
                     onClearDropDown = {},
+                    isEnabled = PermissionsManager.canViewModule(Module.Dashboard.ViewWmrcIncidentReport)
                 )
 
                 ActionButton(
@@ -616,6 +642,7 @@ private fun ActionButton(
         )
     }
 }
+
 //8th
 @Composable
 fun LineGraph(
@@ -640,7 +667,8 @@ fun LineGraph(
     val graphHeight = 340.dp
     val yAxisLabelWidth = 40.dp
 
-    val canvasWidth = with(LocalDensity.current) { yAxisLabelWidth + (cellWidth * listData.size/*12*/) + 1.dp }
+    val canvasWidth =
+        with(LocalDensity.current) { yAxisLabelWidth + (cellWidth * listData.size/*12*/) + 1.dp }
 
     Box(
         modifier = modifier
@@ -712,7 +740,7 @@ fun LineGraph(
 
             // Data points centered between month lines
             val points = listData.mapIndexed { index, value ->
-                val data : Float = value.processedAverage?.toFloat() ?: 0.0f
+                val data: Float = value.processedAverage?.toFloat() ?: 0.0f
                 val x = xOffset + (index + 0.5f) * xStep
                 val y = graphBottom - (data / yRange * graphHeightPx)
                 Offset(x, y)
@@ -765,7 +793,6 @@ fun LineGraph(
         }
     }
 }
-
 
 
 @Preview(showBackground = true)

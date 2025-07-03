@@ -1,7 +1,12 @@
 package com.example.weatec.features.usage_record.navigation
 
+import android.widget.Toast
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -10,9 +15,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.R
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoAccessView
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.users.navigation.EditUser
 import com.example.weatec.features.devices.navigation.DeviceDetails
+import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterScreen
 import com.example.weatec.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterViewModel
@@ -28,35 +39,51 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
     navigation<UsageRecordGraph>(startDestination = UsageRecordList()) {
 
         composable<UsageRecordList> { backStackEntry ->
-            val args = backStackEntry.toRoute<UsageRecordList>()
+            val context = LocalContext.current
+            if (!PermissionsManager.canViewModule(Module.UsageRecord.List)) {
+                val drawerController = LocalDrawerController.current
+                Column {
+                    NavBar(
+                        title = stringResource(R.string.usage_records),
+                        leftIcon = painterResource(R.drawable.hamburger),
+                        onLeftClick = { drawerController.open() })
+                    NoAccessView()
+                }
+            } else {
+                val args = backStackEntry.toRoute<UsageRecordList>()
 
-            val parentEntry = remember(backStackEntry) {
-                rootController.getBackStackEntry(TabsNav)
-            }
-            val viewModel: UsageRecordListViewModel = hiltViewModel(parentEntry)
-            val filterViewModel: UsageRecordFilterViewModel = hiltViewModel(parentEntry)
+                val parentEntry = remember(backStackEntry) {
+                    rootController.getBackStackEntry(TabsNav)
+                }
+                val viewModel: UsageRecordListViewModel = hiltViewModel(parentEntry)
+                val filterViewModel: UsageRecordFilterViewModel = hiltViewModel(parentEntry)
 
-            LaunchedEffect(args.filterDeviceName) {
-                if (args.filterDeviceName != null) {
-                    viewModel.updateFilters(
-                        UsageRecordListFilters(
-                            device = Device(
-                                deviceId = args.filterDeviceId,
-                                name = args.filterDeviceName
+                LaunchedEffect(args.filterDeviceName) {
+                    if (args.filterDeviceName != null) {
+                        viewModel.updateFilters(
+                            UsageRecordListFilters(
+                                device = Device(
+                                    deviceId = args.filterDeviceId,
+                                    name = args.filterDeviceName
+                                )
                             )
                         )
-                    )
+                    }
                 }
-            }
 
-            UsageRecordListScreen(
-                viewModel = viewModel,
-                filtersViewModel = filterViewModel,
-                onFilterClick = {
-                    navController.navigate(UsageRecordFilter)
-                }, onRecordClick = { obj ->
-                    rootController.navigate(UsageRecordDetails(id = obj.eventId ?: 0))
-                })
+                UsageRecordListScreen(
+                    viewModel = viewModel,
+                    filtersViewModel = filterViewModel,
+                    onFilterClick = {
+                        navController.navigate(UsageRecordFilter)
+                    }, onRecordClick = { obj ->
+                        if (PermissionsManager.canViewModule(Module.UsageRecord.View)) {
+                            rootController.navigate(UsageRecordDetails(id = obj.eventId ?: 0))
+                        } else {
+                            Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                        }
+                    })
+            }
         }
 
         dialog<UsageRecordFilter>(

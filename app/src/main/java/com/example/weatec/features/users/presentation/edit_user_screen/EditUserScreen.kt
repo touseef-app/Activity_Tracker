@@ -62,6 +62,8 @@ import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -166,19 +168,21 @@ fun EditUserScreen(
             onLeftClick = { onBackClick() },
             rightView = {
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.weight(1f)) {
-                    IconButton(
-                        onClick = {
-                            showDeleteDialog.value = true
-                        },
-                        modifier = Modifier.size(30.dp),
-                        content = {
-                            Image(
-                                painterResource(R.drawable.ic_trash),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                            )
-                        }
-                    )
+                    if (PermissionsManager.canViewModule(Module.Users.Delete)) {
+                        IconButton(
+                            onClick = {
+                                showDeleteDialog.value = true
+                            },
+                            modifier = Modifier.size(30.dp),
+                            content = {
+                                Image(
+                                    painterResource(R.drawable.ic_trash),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                )
+                            }
+                        )
+                    }
                 }
             }
         )
@@ -193,9 +197,9 @@ fun EditUserScreen(
                     listOf(
                         TabInfo.UserProfile,
                         TabInfo.Devices,
-                        TabInfo.Contacts,
-                        TabInfo.DirectoryLogins,
-                        TabInfo.RulesForUser,
+                        TabInfo.Contacts
+                    ) + listOfNotNull(if (PermissionsManager.canViewModule(Module.Users.ViewCdl)) TabInfo.DirectoryLogins else null) + listOf(
+                        TabInfo.RulesForUser
                     ),
                     selectedIndex = selectedTab,
                     onTabSelected = { viewModel.updateSelectedTab(it) }
@@ -305,48 +309,32 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
             Row(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
-                AppOutlinedFilledButton(
-                    text = "Relocate",
+                if (PermissionsManager.canViewModule(Module.Users.UserRelocate)) {
+                    AppOutlinedFilledButton(
+                        text = "Relocate",
 //                    modifier = Modifier.weight(1f)
-                ) {
-                    showRelocateDialog.value = true
+                    ) {
+                        showRelocateDialog.value = true
+                    }
                 }
-
-                /*AppOutlinedFilledButton(
-                    text = "Delete",
-                    modifier = Modifier.weight(1f),
-                    textStyle = MaterialTheme.typography.headlineLarge.merge(
-                        color = MaterialTheme.colorScheme.error
-                    ),
-                    border = BorderStroke(
-                        width = 2.dp,
-                        color = MaterialTheme.colorScheme.error,
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                        containerColor = Color.Transparent,
-                    )
-                ) {
-                    showReasonDialog.value = true
-                }*/
-
                 AppOutlinedFilledButton(
                     text = "Go To Incident",
                     modifier = Modifier.weight(1f)
                 ) {
                     onGoToIncident(viewModel.userId, viewModel.personalInfoViewModel.userInfo.fullName)
                 }
-
             }
         }
 
-        item {
-            AppFilledButton(
-                text = stringResource(id = R.string.save),
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                viewModel.updateUser()
+        if (PermissionsManager.canViewModule(Module.Users.Update)) {
+            item {
+                AppFilledButton(
+                    text = stringResource(id = R.string.save),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {
+                    viewModel.updateUser()
+                }
             }
         }
     }

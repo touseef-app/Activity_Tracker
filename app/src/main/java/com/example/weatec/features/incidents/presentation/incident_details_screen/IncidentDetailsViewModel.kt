@@ -23,6 +23,7 @@ import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusU
 import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.navigation.IncidentDetails
+import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
@@ -62,8 +63,13 @@ class IncidentDetailsViewModel @Inject constructor(
     var includeAttachment = mutableStateOf(true)
     var newComment = mutableStateOf<String>("")
 
+    private var _userId: Int? = null
+    val userId: Int?
+        get() = _userId
+
     init {
         val details = savedStateHandle.toRoute<IncidentDetails>()
+        _userId = details.userId
         viewModelScope.launch {
             getDetails(details.id)
             getEvents(details.id)

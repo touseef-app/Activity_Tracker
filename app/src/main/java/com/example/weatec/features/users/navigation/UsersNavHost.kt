@@ -1,8 +1,13 @@
 package com.example.weatec.features.users.navigation
 
 import android.annotation.SuppressLint
+import android.widget.Toast
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -11,6 +16,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.R
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.NoAccessView
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.navigation.NewContact
 import com.example.weatec.features.contacts.presentation.assign_contact_screen.AssignContactScreen
@@ -18,6 +28,7 @@ import com.example.weatec.features.contacts.presentation.new_contact_screen.NewC
 import com.example.weatec.features.devices.navigation.AddDeviceToUser
 import com.example.weatec.features.devices.navigation.DeviceDetails
 import com.example.weatec.features.devices.presentation.add_device_to_user.AddDeviceToUserScreen
+import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.incidents.navigation.IncidentsList
 import com.example.weatec.features.users.presentation.add_user_screen.AddUserScreen
 import com.example.weatec.features.users.presentation.edit_user_screen.EditUserScreen
@@ -36,25 +47,41 @@ fun NavGraphBuilder.usersTabNavGraph(
     navigation<UsersGraph>(startDestination = UsersList()) {
 
         composable<UsersList> { backStackEntry ->
-            val args = backStackEntry.toRoute<UsersList>()
-
-            val parentEntry = remember(backStackEntry) {
-                rootController.getBackStackEntry(TabsNav)
-            }
-            val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
-            LaunchedEffect(args.fromDashboard) {
-                if (args.fromDashboard != "") {
-                    viewModel.updateFilters(userName = args.fromDashboard, null, null)
+            val context = LocalContext.current
+            if (!PermissionsManager.canViewModule(Module.Users.List)) {
+                val drawerController = LocalDrawerController.current
+                Column {
+                    NavBar(
+                        title = stringResource(R.string.users),
+                        leftIcon = painterResource(R.drawable.hamburger),
+                        onLeftClick = { drawerController.open() })
+                    NoAccessView()
                 }
-            }
+            } else {
+                val args = backStackEntry.toRoute<UsersList>()
 
-            UsersListScreen(viewModel, onFilterClick = {
-                navController.navigate(UsersFilter)
-            }, onAddClick = {
-                rootController.navigate(AddUser)
-            }, onUserClick = { user ->
-                rootController.navigate(EditUser(user.userId ?: 0))
-            })
+                val parentEntry = remember(backStackEntry) {
+                    rootController.getBackStackEntry(TabsNav)
+                }
+                val viewModel: UsersListViewModel = hiltViewModel(parentEntry)
+                LaunchedEffect(args.fromDashboard) {
+                    if (args.fromDashboard != "") {
+                        viewModel.updateFilters(userName = args.fromDashboard, null, null)
+                    }
+                }
+
+                UsersListScreen(viewModel, onFilterClick = {
+                    navController.navigate(UsersFilter)
+                }, onAddClick = {
+                    rootController.navigate(AddUser)
+                }, onUserClick = { user ->
+                    if (PermissionsManager.canViewModule(Module.Users.View)) {
+                        rootController.navigate(EditUser(user.userId ?: 0))
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                    }
+                })
+            }
         }
 
         dialog<UsersFilter>(

@@ -6,6 +6,7 @@ import com.example.weatec.features.auth.data.AuthRepositoryImpl
 import com.example.weatec.features.auth.data.api.AuthService
 import com.example.weatec.features.auth.domain.repository.AuthRepository
 import com.example.weatec.features.auth.domain.use_case.ForgotPasswordUseCase
+import com.example.weatec.features.auth.domain.use_case.GetCurrentUserUseCase
 import com.example.weatec.features.auth.domain.use_case.GetPhonesListUseCase
 import com.example.weatec.features.auth.domain.use_case.GetUsernamesUseCase
 import com.example.weatec.features.auth.domain.use_case.ResetPasswordUseCase
@@ -67,6 +68,11 @@ object AuthModule {
     @Provides
     fun provideResetPasswordUseCase(authRepository: AuthRepository): ResetPasswordUseCase {
         return ResetPasswordUseCase(authRepository)
+    }
+
+    @Provides
+    fun provideGetCurrentUserUseCase(authRepository: AuthRepository): GetCurrentUserUseCase {
+        return GetCurrentUserUseCase(authRepository)
     }
 
 }

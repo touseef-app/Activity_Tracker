@@ -4,6 +4,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
@@ -26,9 +28,11 @@ class ChurchDirectoryLoginsViewModel @Inject constructor(
     var showLoader =  mutableStateOf(false)
 
     init {
-        viewModelScope.launch {
-            delay(100)
-            getChurchDirectoryLoginsList()
+        if (PermissionsManager.canViewModule(Module.Users.ViewCdl)) {
+            viewModelScope.launch {
+                delay(100)
+                getChurchDirectoryLoginsList()
+            }
         }
     }
 

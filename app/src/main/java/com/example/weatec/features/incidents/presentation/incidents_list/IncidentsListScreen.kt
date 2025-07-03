@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.drawer.presentation.DrawerController
@@ -204,7 +206,11 @@ fun IncidentsListScreen(
             val list = viewModel.incidents.value
             items(list) { item ->
                 IncidentInfoCard(item) {
-                    onIncidentClick(item)
+                    if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.View)) || PermissionsManager.canViewModule(Module.LocalIncidents.View)) {
+                        onIncidentClick(item)
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
 

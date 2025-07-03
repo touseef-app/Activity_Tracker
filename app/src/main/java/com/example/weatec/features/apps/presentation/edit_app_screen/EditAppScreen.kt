@@ -55,6 +55,8 @@ import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
@@ -164,7 +166,7 @@ fun EditAppScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    if (!isShowingUserAppList) {
+                    if (!isShowingUserAppList && PermissionsManager.canViewModule(Module.Apps.AssignUserApp)) {
                         IconButton(
                             onClick = {
                                 commonDataViewModel.getUsersForFilters()
@@ -179,15 +181,17 @@ fun EditAppScreen(
                             )
                         }
                     }
-                    Image(
-                        painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                        modifier = Modifier
-                            .clickable(onClick = {
-                                showDeleteDialog.value = true
-                            }),
-                    )
+                    if (PermissionsManager.canViewModule(Module.Apps.Delete)) {
+                        Image(
+                            painterResource(R.drawable.ic_trash),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                            modifier = Modifier
+                                .clickable(onClick = {
+                                    showDeleteDialog.value = true
+                                }),
+                        )
+                    }
                 }
 
             }
@@ -262,10 +266,12 @@ fun EditAppScreen(
                             showUngroupDialog.value = true
                         }
                     }
-                    AppFilledButton(
-                        modifier = Modifier.weight(1f), text = stringResource(R.string.save)
-                    ) {
-                        viewModel.save()
+                    if (PermissionsManager.canViewModule(Module.Apps.Update)) {
+                        AppFilledButton(
+                            modifier = Modifier.weight(1f), text = stringResource(R.string.save)
+                        ) {
+                            viewModel.save()
+                        }
                     }
                 }
             }

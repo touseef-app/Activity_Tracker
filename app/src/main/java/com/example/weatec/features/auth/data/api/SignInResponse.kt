@@ -15,5 +15,5 @@ data class SignInResponse(
     @SerializedName("user")
     val currentUser: CurrentUser? = null,
     @SerializedName("permissions")
-    val permissions: List<Permission?>? = null,
+    val permissions: List<Permission>? = null,
 )

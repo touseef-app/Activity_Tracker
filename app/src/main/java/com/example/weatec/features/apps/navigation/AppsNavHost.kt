@@ -4,7 +4,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -12,7 +11,6 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.example.weatec.R
-import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterScreen
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterViewModel
@@ -21,6 +19,7 @@ import com.example.weatec.features.apps.presentation.app_categories.app_categori
 import com.example.weatec.features.apps.presentation.app_categories.add_app_categories_dialog.AddAppCategoryDialog
 import com.example.weatec.features.apps.presentation.app_groups.app_groups_list.AppGroupsListScreen
 import com.example.weatec.features.apps.presentation.app_groups.app_groups_list.AppGroupsListViewModel
+import com.example.weatec.features.apps.presentation.app_groups.edit_app_group.EditAppGroupScreen
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppGroupsFilterScreen
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterScreen
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterViewModel
@@ -116,12 +115,19 @@ fun NavGraphBuilder.appsNavGraph(
 
         composable<AppGroups> { backStackEntry ->
 
-            val parentEntry = remember(backStackEntry) {
+/*            val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppGroups)
+            }*/
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppsGraph)
             }
             val viewModel: AppGroupsListViewModel = hiltViewModel(parentEntry)
 
-            AppGroupsListScreen(viewModel = viewModel, onFilterClick = {
+            AppGroupsListScreen(viewModel = viewModel,
+                onAppGroupClick = {selectedAppGroupId ->
+                    navController.navigate(EditAppGroup(selectedAppGroupId))
+                },
+                onFilterClick = {
                 navController.navigate(AppGroupsFilter)
             }, onBackClick = {
                 navController.popBackStack()
@@ -318,6 +324,25 @@ fun NavGraphBuilder.appsNavGraph(
                 onCloseClick = {
                     navController.popBackStack()
                 })
+        }
+
+        composable<EditAppGroup> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppsGraph)
+            }
+            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            val viewModel: AppGroupsListViewModel = hiltViewModel(parentEntry)
+            EditAppGroupScreen(
+                viewModel = hiltViewModel(),
+                commonDataViewModel,
+                onGroupUpdate = {
+                    viewModel.resetList()
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
 
     }

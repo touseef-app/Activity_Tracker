@@ -1,6 +1,5 @@
 package com.example.weatec.features.apps.presentation.edit_app_screen
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -8,7 +7,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import coil.util.CoilUtils.result
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
@@ -19,6 +17,7 @@ import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
+import com.example.weatec.features.apps.data.DeviceState
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.domain.usecase.AssignAppToUserUseCase
@@ -34,16 +33,12 @@ import com.example.weatec.features.apps.domain.usecase.SkipNewAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UnGroupAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UpdateAppDetailsUseCase
 import com.example.weatec.features.apps.navigation.EditApp
-import com.example.weatec.features.apps.navigation.UserAppsList
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.api.GetAppEventsRequest
 import com.example.weatec.features.usage_record.data.api.GetEventsCountRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetAppEventsUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventsCountUseCase
-import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
-import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,10 +46,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
-import kotlin.collections.plus
 
 @HiltViewModel
 class EditAppViewModel @Inject constructor(
@@ -583,10 +575,3 @@ data class DataState(
     val appEventsList: List<Event> = emptyList(),
 
     )
-
-data class DeviceState(
-    val selectedGuideline: AppGuidelineCategory? = null,
-    val selectedAppType: AppType? = null,
-    val selectedCategoryLevel: AppCategoryLevel? = null,
-    val manualScore: String? = null
-)

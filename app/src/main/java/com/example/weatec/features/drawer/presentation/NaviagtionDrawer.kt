@@ -45,6 +45,7 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.contacts.navigation.ContactsList
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
+import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -60,6 +61,7 @@ sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route
     )
 
     object Apps : DrawerItem("Apps", R.drawable.drawer_apps, "Apps")
+    object UnreviewedFlags : DrawerItem("Unreviewed Flags", R.drawable.drawer_apps, com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString())
     object Logout : DrawerItem("Logout", R.drawable.drawer_logout, "Logout")
 }
 
@@ -80,6 +82,7 @@ fun Drawer(
     val drawerItems = listOf(
         DrawerItem.Dashboard,
         DrawerItem.MyIncidents,
+        DrawerItem.UnreviewedFlags,
         DrawerItem.Contacts,
         DrawerItem.Apps,
         DrawerItem.Logout
@@ -162,6 +165,16 @@ fun Drawer(
 
                                             DrawerItem.Apps -> {
                                                 navController.navigate(AppsList) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+
+                                            DrawerItem.UnreviewedFlags -> {
+                                                navController.navigate(UnreviewedFlags) {
                                                     popUpTo(navController.graph.startDestinationId) {
                                                         saveState = true
                                                     }

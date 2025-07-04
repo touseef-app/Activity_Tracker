@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.example.weatec.features.drawer.presentation.DrawerItem
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.IncidentCommentsScreen
 import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
@@ -16,6 +17,7 @@ import com.example.weatec.features.incidents.presentation.incident_list_filters.
 import com.example.weatec.features.incidents.presentation.incident_list_filters.IncidentListFiltersScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListScreen
 import com.example.weatec.features.incidents.presentation.incidents_list.IncidentsListViewModel
+import com.example.weatec.features.incidents.presentation.unreviewed_flags.UnreviewedFlagsScreen
 import com.example.weatec.navigation.TabsNav
 
 fun NavGraphBuilder.incidentsTabNavGraph(
@@ -153,6 +155,17 @@ fun NavGraphBuilder.incidentsNavGraph(
                 onCloseClick = {
                     navController.popBackStack()
                 })
+        }
+
+        composable<UnreviewedFlags> { backStackEntry ->
+//            val args = backStackEntry.toRoute<MyIncidentsList>()
+//            val parentEntry = remember(backStackEntry) {
+//                navController.getBackStackEntry(MyIncidentsList(args.userId))
+//            }
+//            val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
+//            val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
+
+            UnreviewedFlagsScreen()
         }
     }
 }

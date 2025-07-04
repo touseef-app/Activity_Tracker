@@ -1,6 +1,5 @@
 package com.example.weatec.features.apps.presentation.app_groups.app_groups_list
 
-import android.R.attr.category
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -21,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,22 +47,21 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
-import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
 
 
 @Composable
 fun AppGroupsListScreen(
     viewModel: AppGroupsListViewModel = hiltViewModel(),
+    onAppGroupClick: (id: Int) -> Unit,
     onFilterClick: () -> Unit,
     onBackClick: () -> Unit,
 ) {
 
-    val drawerController = LocalDrawerController.current
     val context = LocalContext.current
     val listState = rememberLazyListState()
 
-    var showAddDialog = remember { mutableStateOf(false) }
+    val showAddDialog = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -186,7 +183,7 @@ fun AppGroupsListScreen(
             val apps = viewModel.groups.value
             items(apps) { item ->
                 AppGroupCard(item) {
-
+                    onAppGroupClick(item.id ?: -1)
                 }
             }
 
@@ -222,7 +219,7 @@ fun AppGroupsListScreen(
 
 @Composable
 private fun AppGroupCard(group: AppGroup, onClick: () -> Unit) {
-    CustomElevatedCard {
+    CustomElevatedCard(onClick = onClick) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

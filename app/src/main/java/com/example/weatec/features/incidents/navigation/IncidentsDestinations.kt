@@ -20,3 +20,5 @@ data class IncidentComments(val openedFromDashboard: Boolean = false)
 @Serializable data class MyIncidentsList(val userId: Int? = null)
 
 @Serializable data class MyIncidentsFilter(val userId: Int? = null)
+
+@Serializable object UnreviewedFlags

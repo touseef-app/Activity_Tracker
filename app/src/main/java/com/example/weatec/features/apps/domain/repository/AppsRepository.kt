@@ -14,6 +14,8 @@ import com.example.weatec.features.apps.data.api.GetAppGroupsRequest
 import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
+import com.example.weatec.features.apps.data.api.UpdateAppGroupRequest
+import retrofit2.http.Body
 
 interface AppsRepository {
 
@@ -62,5 +64,11 @@ interface AppsRepository {
     suspend fun createAppCategory(params: CreateAppCategoryRequest): Result<NoData>
 
     suspend fun getSameCategoryApps(appId: Int): Result<List<App>>
+
+    suspend fun getAppsInGroup(groupId: String, order: String, page: Int, appName: String?): Result<PaginationResponse<List<App>>>
+
+    suspend fun getAppGroupDetail(groupId: Int): Result<List<AppGroup>>
+
+    suspend fun updateAppGroup(groupId: Int, body: UpdateAppGroupRequest): Result<String>
 
 }

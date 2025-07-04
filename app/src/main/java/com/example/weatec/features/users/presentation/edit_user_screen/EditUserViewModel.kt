@@ -10,6 +10,7 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.utils.formatPhoneNumber
+import com.example.weatec.core.utils.unformatPhoneNumber
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.example.weatec.features.users.data.api.GroupFilterRequest
 import com.example.weatec.features.users.data.api.UpdateUserRequest
@@ -183,8 +184,8 @@ class EditUserViewModel @Inject constructor(
                                 address = user.address ?: "",
                                 city = user.city ?: "",
                                 zipCode = user.zipCode ?: "",
-                                primaryPhone = user.phone ?: "",
-                                secondaryPhone = user.cell ?: "",
+                                primaryPhone = unformatPhoneNumber(user.phone ?: ""),
+                                secondaryPhone = unformatPhoneNumber(user.cell ?: ""),
                                 state = personalInfoViewModel.statesListState.value.statesList.find { it.abbreviation == user.state }
                             )
 

@@ -34,6 +34,7 @@ import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.PhoneNumberVisualTransformation
 import com.example.weatec.core.utils.PhoneValidator
 import com.example.weatec.core.utils.ZipCodeValidator
+import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -85,7 +86,7 @@ fun PersonalInformation(
             if(!isAddingUser) {
                 Row {
                     Text(
-                        "ID: 4354",
+                        "ID: ${viewModel.userInfo.userId}",
                         style = TextStyle(
                             fontSize = 10.sp,
                             fontFamily = primaryFontFamily,
@@ -95,7 +96,7 @@ fun PersonalInformation(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        "Creation Date: 22-03-2025",
+                        "Creation Date: ${formatDateString(input = viewModel.userInfo.createdDate ?: "", outputFormat = "dd-MM-yyyy")}",
                         style = TextStyle(
                             fontSize = 10.sp,
                             fontFamily = primaryFontFamily,

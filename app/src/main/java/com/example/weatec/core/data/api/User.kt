@@ -73,6 +73,8 @@ data class User(
     val deviceBillType: String? = null,
     @SerializedName("role_id")
     val roleId: Int? = null,
+    @SerializedName("manual_device_count")
+    val manualDeviceCount: Int? = null,
 
     )
 

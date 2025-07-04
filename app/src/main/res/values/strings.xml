@@ -31,6 +31,7 @@
     <string name="access_denied_message">"The page you're trying to view has restricted access"</string>
 
     <string name="roles_list">"Roles List"</string>
+    <string name="my_account">"My Account"</string>
 
     <string name="user_assigned_app_list">"User Assigned App List"</string>
     <string name="app_list">"App List"</string>
@@ -71,11 +72,13 @@
     <string name="congregation">"Congregation"</string>
     <string name="wmrc_group">"WMRC Group"</string>
     <string name="billable_device">"Billable Devices"</string>
+    <string name="no_of_billable_device">"Number of Billable Devices"</string>
     <string name="temp_division_access">"Temporary Division Access"</string>
     <string name="note">"Note"</string>
     <string name="insert_random_password">"Insert Random Password"</string>
     <string name="email_new_password">"Email New Password"</string>
     <string name="personal_info">"Personal Information"</string>
+    <string name="billing_info">"Biling Information"</string>
     <string name="login_info">"Login Information"</string>
     <string name="other_info">"Other Info"</string>
     <string name="contacts">"Contacts"</string>
@@ -122,6 +125,8 @@
     <string name="reset_password">Reset Password</string>
     <string name="reenter_password">Re-enter Password</string>
     <string name="password">Password</string>
+    <string name="change_password">Change Password</string>
+    <string name="verify_password">Verify Password</string>
     <string name="email">Email</string>
     <string name="alternate_email">Alternate Email</string>
     <string name="username">Username</string>

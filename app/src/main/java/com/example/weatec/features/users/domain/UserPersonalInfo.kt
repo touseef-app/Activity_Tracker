@@ -14,7 +14,9 @@ data class UserPersonalInfo(
     val zipCode: String = "",
     val primaryPhone: String = "",
     val secondaryPhone: String = "",
-    val state: StateData? = null
+    val state: StateData? = null,
+    val userId: Int? = null,
+    val createdDate: String? = null
 ){
 
     fun validateMe() : UserPersonalInfo?{

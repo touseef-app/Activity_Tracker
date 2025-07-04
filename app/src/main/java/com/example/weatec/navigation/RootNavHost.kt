@@ -13,6 +13,7 @@ import com.example.weatec.features.contacts.navigation.contactsNavGraph
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
 import com.example.weatec.features.devices.navigation.devicesNavGraph
 import com.example.weatec.features.incidents.navigation.incidentsNavGraph
+import com.example.weatec.features.my_account.navigation.myAccountNavGraph
 import com.example.weatec.features.usage_record.navigation.usageRecordNavGraph
 import com.example.weatec.features.users.navigation.usersNavGraph
 import com.example.weatec.navigation.tabs.BottomTabsNavigation
@@ -49,6 +50,8 @@ fun RootNavHost(
         appsNavGraph(navController)
 
         rolesNavGraph(navController)
+
+        myAccountNavGraph(navController)
 
     }
 

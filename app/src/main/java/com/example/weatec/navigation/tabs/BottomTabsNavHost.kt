@@ -1,5 +1,7 @@
 package com.example.weatec.navigation.tabs
 
+import android.net.http.SslCertificate.restoreState
+import android.net.http.SslCertificate.saveState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -37,12 +39,20 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.navigation
 import com.example.weatec.R
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.features.dashboard.navigation.Dashboard
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
 import com.example.weatec.features.dashboard.navigation.dashboardTabNavGraph
 import com.example.weatec.features.devices.navigation.devicesTabNavGraph
+import com.example.weatec.features.drawer.presentation.DrawerItem
 import com.example.weatec.features.incidents.navigation.incidentsTabNavGraph
+import com.example.weatec.features.my_account.navigation.MyAccountGraph
+import com.example.weatec.features.my_account.navigation.myAccountNavGraph
 import com.example.weatec.features.usage_record.navigation.usageRecordTabNavGraph
 import com.example.weatec.features.users.navigation.usersTabNavGraph
 import com.example.weatec.ui.theme.LocalColors
@@ -78,10 +88,13 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
 
     NavHost(
         navController = navController,
-        startDestination = DashboardGraph,
+        startDestination = if (PermissionsManager.canViewModule(Module.Dashboard.List)) DashboardGraph else MyAccountGraph,
     ) {
-
-        dashboardTabNavGraph(rootController, navController)
+        if (PermissionsManager.canViewModule(Module.Dashboard.List)) {
+            dashboardTabNavGraph(rootController, navController)
+        } else {
+            myAccountNavGraph(rootController)
+        }
 
         incidentsTabNavGraph(rootController, navController)
 
@@ -98,8 +111,12 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
 private fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         BottomScreens.Usage,
-        BottomScreens.LocalIncidents,
-        BottomScreens.Dashboard,
+        BottomScreens.LocalIncidents
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Dashboard.List)) BottomScreens.Dashboard else {
+            if (PermissionsManager.canViewModule(Module.MyAccount.List)) BottomScreens.MyAccount else null
+        }
+    ) + listOf(
         BottomScreens.Devices,
         BottomScreens.Users
     )
@@ -158,31 +175,39 @@ private fun BottomNavigationBar(navController: NavController) {
                     })
             }
         }
-
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .align(Alignment.TopCenter)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
-                .clickable {
-                    navController.navigate(DashboardGraph) {
-                        launchSingleTop = true
-                        restoreState = true
-                        navController.graph.startDestinationRoute?.let { route ->
-                            popUpTo(route) {
-                                saveState = true
+        val icon =
+            if (PermissionsManager.canViewModule(Module.Dashboard.List)) R.drawable.tab_home else R.drawable.tab_my_account
+        val nav =
+            if (PermissionsManager.canViewModule(Module.Dashboard.List)) DashboardGraph else if (PermissionsManager.canViewModule(
+                    Module.MyAccount.List
+                )
+            ) MyAccountGraph else null
+        if (nav != null) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .align(Alignment.TopCenter)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .clickable {
+                        navController.navigate(nav) {
+                            launchSingleTop = true
+                            restoreState = true
+                            navController.graph.startDestinationRoute?.let { route ->
+                                popUpTo(route) {
+                                    saveState = true
+                                }
                             }
                         }
-                    }
-                }, contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.tab_home),
-                contentDescription = "Home",
-                tint = Color.White,
-                modifier = Modifier.padding(16.dp)
-            )
+                    }, contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = icon),
+                    contentDescription = "Home",
+                    tint = Color.White,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
         }
     }
 }

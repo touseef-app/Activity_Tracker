@@ -68,6 +68,7 @@ import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.core.utils.MinimumCharacterValidator
 import com.example.weatec.features.users.presentation.component.ChurchDirectoryLogins
@@ -224,6 +225,8 @@ fun EditUserScreen(
                         TabInfo.DirectoryLogins -> ChurchDirectoryLogins(viewModel.churchDirectoryLoginsViewModel)
 
                         TabInfo.RulesForUser -> RulesSpecificToUser(viewModel.rulesSpecificToUserViewModel)
+
+                        else -> NoContentView("",painterResource(R.drawable.tab_incident))
                     }
                 }
             }
@@ -438,6 +441,21 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
 }
 
 sealed class TabInfo(val name: String, @DrawableRes val icon: Int) {
+    data object AccountInfo : TabInfo(
+        name = "Account Info",
+        icon = R.drawable.ic_name
+    )
+
+    data object MyAccounts : TabInfo(
+        name = "My Contacts",
+        icon = R.drawable.ic_user_contacts
+    )
+
+    data object MyDevices : TabInfo(
+        name = "My Devices",
+        icon = R.drawable.ic_user_devices
+    )
+
     data object UserProfile : TabInfo(
         name = "User Profile",
         icon = R.drawable.ic_name
@@ -465,7 +483,7 @@ sealed class TabInfo(val name: String, @DrawableRes val icon: Int) {
 }
 
 @Composable
-private fun TabView(
+fun TabView(
     tabs: List<TabInfo>,
     selectedIndex: TabInfo,
     onTabSelected: (TabInfo) -> Unit

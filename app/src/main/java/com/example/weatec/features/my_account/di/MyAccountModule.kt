@@ -5,6 +5,7 @@ import com.example.weatec.features.my_account.data.MyAccountRepositoryImpl
 import com.example.weatec.features.my_account.data.api.MyAccountService
 import com.example.weatec.features.my_account.domain.repository.MyAccountRepository
 import com.example.weatec.features.my_account.domain.use_case.GetBillTypesUseCase
+import com.example.weatec.features.my_account.domain.use_case.GetMyContactsUseCase
 import com.example.weatec.features.my_account.domain.use_case.GetUserDetailsUseCase
 import com.example.weatec.features.my_account.domain.use_case.UpdateUserDetailsUseCase
 import dagger.Module
@@ -51,5 +52,10 @@ object MyAccountModule {
     @Provides
     fun provideUpdateUserDetailsUseCase(repository: MyAccountRepository): UpdateUserDetailsUseCase {
         return UpdateUserDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetMyContactsUseCase(repository: MyAccountRepository): GetMyContactsUseCase {
+        return GetMyContactsUseCase(repository = repository)
     }
 }

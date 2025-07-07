@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
@@ -14,13 +13,19 @@ import com.example.weatec.core.utils.ConfirmPasswordValidator
 import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.formatPhoneNumber
 import com.example.weatec.core.utils.unformatPhoneNumber
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.features.my_account.data.api.UpdateUserDetailsRequest
+import com.example.weatec.features.devices.domain.use_case.GetUserDevicesUseCase
+import com.example.weatec.features.my_account.data.api.UpdateMyDetailsRequest
 import com.example.weatec.features.my_account.domain.use_case.GetBillTypesUseCase
+import com.example.weatec.features.my_account.domain.use_case.GetMyContactsUseCase
 import com.example.weatec.features.my_account.domain.use_case.GetUserDetailsUseCase
 import com.example.weatec.features.my_account.domain.use_case.UpdateUserDetailsUseCase
 import com.example.weatec.features.users.domain.UserLoginInfo
+import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
+import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
+import com.example.weatec.features.users.presentation.component.ChurchDirectoryLoginsViewModel
 import com.example.weatec.features.users.presentation.component.PersonalInformationViewModel
 import com.example.weatec.features.users.presentation.edit_user_screen.TabInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,9 +45,12 @@ class MyAccountViewModel @Inject constructor(
     private val getAllStatesUseCase: GetAllStatesUseCase,
     private val getUserDetailsUseCase: GetUserDetailsUseCase,
     private val getBillTypesUseCase: GetBillTypesUseCase,
-    private val updateUserDetailsUseCase: UpdateUserDetailsUseCase
+    private val updateUserDetailsUseCase: UpdateUserDetailsUseCase,
+    private val getMyContactsUseCase: GetMyContactsUseCase,
+    private val getChurchDirectoryLoginsUseCase: GetChurchDirectoryLoginsUseCase,
+    private val deleteChurchDirectoryLoginUseCase: DeleteChurchDirectoryLoginUseCase,
 
-) : ViewModel() {
+    ) : ViewModel() {
 
     val showLoader = mutableStateOf(true)
 
@@ -52,9 +60,10 @@ class MyAccountViewModel @Inject constructor(
     private val _selectedTab = MutableStateFlow<TabInfo>(TabInfo.AccountInfo)
     val selectedTab: StateFlow<TabInfo> = _selectedTab.asStateFlow()
 
-    private var _billTypesListState = MutableStateFlow(BillTypesState())
-    val billTypesListState = _billTypesListState.asStateFlow()
+    private var _myDataState = MutableStateFlow(MyDataState())
+    val myDataState = _myDataState.asStateFlow()
 
+    var churchDirectoryLoginsViewModel: ChurchDirectoryLoginsViewModel? = null
     val personalInfoViewModel = PersonalInformationViewModel(false, getAllStatesUseCase)
     var loginInfo by mutableStateOf(UserLoginInfo())
     var billingInfo by mutableStateOf(BillingInfo())
@@ -80,12 +89,20 @@ class MyAccountViewModel @Inject constructor(
     }
 
     fun setBillTypesListState(state: DataState, data: List<DropdownItem>) {
-        _billTypesListState.update {
+        _myDataState.update {
             it.copy(dataState = state, billTypesList = data)
         }
     }
 
     fun getDetails(id: Int) {
+        if (user.userId != null) {
+            return
+        }
+        churchDirectoryLoginsViewModel = ChurchDirectoryLoginsViewModel(
+            getChurchDirectoryLoginsUseCase,
+            deleteChurchDirectoryLoginUseCase,
+            userId = id
+        )
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getUserDetailsUseCase.invoke(id).onSuccess {
@@ -120,6 +137,25 @@ class MyAccountViewModel @Inject constructor(
         }
     }
 
+    fun getMyContacts(id: Int) {
+        if (_myDataState.value.contactsState == DataState.Idle) {
+            viewModelScope.launch {
+                setMyContactsState(DataState.Loading, emptyList())
+                getMyContactsUseCase.invoke(id).onSuccess {
+                    setMyContactsState(DataState.Success, it)
+                }.onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+                }
+            }
+        }
+    }
+
+    fun setMyContactsState(state: DataState, data: List<Contact>) {
+        _myDataState.update {
+            it.copy(contactsState = state, contactsList = data)
+        }
+    }
+
     fun validateForm(): Boolean {
         personalInfoViewModel.validateForm.value = true
         if (personalInfoViewModel.userInfo.validateMe() == null) {
@@ -146,7 +182,7 @@ class MyAccountViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             updateUserDetailsUseCase.invoke(
-                UpdateUserDetailsRequest(
+                UpdateMyDetailsRequest(
                     userId = user.userId,
                     name = personalInfoViewModel.userInfo.fullName,
                     userName = loginInfo.userName,
@@ -179,9 +215,12 @@ data class BillingInfo(
     val billType: DropdownItem? = null
 )
 
-data class BillTypesState(
+data class MyDataState(
 
     val dataState: DataState = DataState.Loading,
     val billTypesList: List<DropdownItem> = emptyList(),
+
+    val contactsState: DataState = DataState.Idle,
+    val contactsList: List<Contact> = emptyList(),
 
     )

@@ -1,16 +1,21 @@
 package com.example.weatec.features.my_account.presentation
 
-import android.R.attr.label
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,7 +30,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.text.isDigitsOnly
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
@@ -38,18 +42,23 @@ import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.ConfirmPasswordValidator
 import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.contacts.data.Contact
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.features.devices.presentation.user_devices.UserDevicesList
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
+import com.example.weatec.features.users.presentation.component.ChurchDirectoryLogins
 import com.example.weatec.features.users.presentation.component.PersonalInformation
 import com.example.weatec.features.users.presentation.edit_user_screen.TabInfo
 import com.example.weatec.features.users.presentation.edit_user_screen.TabView
+import com.example.weatec.features.users.presentation.users_list_screen.UserInfoCard
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 
@@ -63,7 +72,7 @@ fun MyAccountScreen(
     val context = LocalContext.current
     val statesListState by viewModel.personalInfoViewModel.statesListState.collectAsState()
 
-    val billTypesListState by viewModel.billTypesListState.collectAsState()
+    val myDataState by viewModel.myDataState.collectAsState()
 
     LaunchedEffect(statesListState) {
         if (statesListState.dataState == DataState.Success) {
@@ -71,8 +80,8 @@ fun MyAccountScreen(
         }
     }
 
-    LaunchedEffect(billTypesListState) {
-        if (billTypesListState.dataState == DataState.Success) {
+    LaunchedEffect(myDataState) {
+        if (myDataState.dataState == DataState.Success) {
             viewModel.getDetails(AppState.currentUser.value?.userId ?: -1)
         }
     }
@@ -123,7 +132,7 @@ fun MyAccountScreen(
             TabView(
                 listOf(
                     TabInfo.AccountInfo,
-                    TabInfo.MyAccounts,
+                    TabInfo.MyContacts,
                     TabInfo.MyDevices,
                 ) + listOfNotNull(if (PermissionsManager.canViewModule(Module.Users.ViewCdl)) TabInfo.DirectoryLogins else null),
                 selectedIndex = selectedTab,
@@ -171,6 +180,54 @@ fun MyAccountScreen(
                         item {}
                     }
 
+                    TabInfo.MyContacts ->
+                        when (myDataState.contactsState) {
+                            DataState.Idle -> LaunchedEffect(Unit) {
+                                viewModel.getMyContacts(
+                                    AppState.currentUser.value?.userId ?: -1
+                                )
+                            }
+
+                            DataState.Loading -> Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Loader()
+                                }
+                            }
+
+                            DataState.Success -> LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                            ) {
+                                item {}
+
+                                items(myDataState.contactsList) { item ->
+                                    UserInfoCard(user = item)
+                                }
+
+                                item {}
+                            }
+
+                            else -> NoContentView(
+                                "No Contacts found",
+                                painterResource(R.drawable.ic_congregation)
+                            )
+                        }
+
+                    TabInfo.MyDevices -> UserDevicesList(
+                        userId = AppState.currentUser.value?.userId ?: -1,
+                        onAddClick = null,
+                        onEditDeviceClick = null,
+                    )
+
+                    TabInfo.DirectoryLogins -> if (viewModel.churchDirectoryLoginsViewModel != null) ChurchDirectoryLogins(
+                        viewModel.churchDirectoryLoginsViewModel!!,
+                        showDelete = false
+                    ) else null
 
                     else -> NoContentView("", painterResource(R.drawable.tab_incident))
                 }
@@ -178,14 +235,14 @@ fun MyAccountScreen(
         }
     }
 
-    if ( viewModel.showLoader.value) {
+    if (viewModel.showLoader.value) {
         ProgressDialog()
     }
 }
 
 @Composable
 private fun BillingInfoView(viewModel: MyAccountViewModel) {
-    val billTypesListState by viewModel.billTypesListState.collectAsState()
+    val myDataState by viewModel.myDataState.collectAsState()
 
     CustomElevatedCard {
         Column(
@@ -216,14 +273,14 @@ private fun BillingInfoView(viewModel: MyAccountViewModel) {
             )
 
             FormDropdown(
-                billTypesListState.billTypesList,
+                myDataState.billTypesList,
                 selectedOption = viewModel.billingInfo.billType,
                 onOptionSelected = {
                     viewModel.billingInfo = viewModel.billingInfo.copy(billType = it)
                 },
                 getLabel = { it.label },
                 label = stringResource(R.string.state),
-                isLoading = billTypesListState.dataState == DataState.Loading,
+                isLoading = myDataState.dataState == DataState.Loading,
                 validator = DropDownValidator(stringResource(R.string.state)),
                 isFormSubmit = viewModel.validateForm.value
             )
@@ -285,6 +342,66 @@ private fun LoginInfoView(viewModel: MyAccountViewModel) {
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
             )
+        }
+    }
+}
+
+@Composable
+private fun UserInfoCard(user: Contact /*onClick: () -> Unit*/) {
+    CustomElevatedCard(
+//        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    vertical = 2.dp, horizontal = dimensionResource(R.dimen.padding_cards_content)
+                ),
+        ) {
+            IconAndTextRow(
+                text = user.name ?: "", icon = null, border = SideBorder.BOTTOM
+            )
+
+            IconAndTextRow(
+                text = user.email ?: "",
+                icon = painterResource(R.drawable.ic_email),
+            )
+
+            IconAndTextRow(
+                text = "Secondary",
+                icon = painterResource(R.drawable.ic_contact_type),
+                border = SideBorder.BOTTOM
+            )
+
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+                ) {
+                    IconAndTextRow(
+                        modifier = Modifier,
+                        text = user.phone ?: "N/A",
+                        icon = painterResource(R.drawable.ic_call),
+                    )
+                }
+                VerticalDivider(
+                    modifier = Modifier.height(20.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Box(
+                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+                ) {
+                    IconAndTextRow(
+                        modifier = Modifier,
+                        text = user.cell ?: "N/A",
+                        icon = painterResource(R.drawable.ic_call),
+                    )
+                }
+            }
         }
     }
 }

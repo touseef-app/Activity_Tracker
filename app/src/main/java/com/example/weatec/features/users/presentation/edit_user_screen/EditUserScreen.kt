@@ -446,7 +446,7 @@ sealed class TabInfo(val name: String, @DrawableRes val icon: Int) {
         icon = R.drawable.ic_name
     )
 
-    data object MyAccounts : TabInfo(
+    data object MyContacts : TabInfo(
         name = "My Contacts",
         icon = R.drawable.ic_user_contacts
     )

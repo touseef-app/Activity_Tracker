@@ -53,6 +53,7 @@ import com.example.weatec.ui.theme.WeatecTheme
 @Composable
 fun ChurchDirectoryLogins(
     viewModel: ChurchDirectoryLoginsViewModel,
+    showDelete : Boolean = true
 ) {
 
     val context = LocalContext.current
@@ -128,7 +129,7 @@ fun ChurchDirectoryLogins(
                 ChurchDirectoryLoginCard(
                     info = item,
                     rightView = {
-                        if (PermissionsManager.canViewModule(Module.Users.DeleteCdl))
+                        if (showDelete && PermissionsManager.canViewModule(Module.Users.DeleteCdl))
                         Image(
                             painterResource(R.drawable.ic_trash),
                             contentDescription = null,

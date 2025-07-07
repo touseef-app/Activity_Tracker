@@ -2,7 +2,7 @@ package com.example.weatec.features.my_account.data.api
 
 import com.google.gson.annotations.SerializedName
 
-data class UpdateUserDetailsRequest(
+data class UpdateMyDetailsRequest(
     @SerializedName("user_id") val userId: Int?,
     @SerializedName("name_tx") val name: String? = null,
     @SerializedName("username_tx") val userName: String? = null,

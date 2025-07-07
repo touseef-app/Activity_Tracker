@@ -28,12 +28,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -41,8 +41,8 @@ import kotlinx.coroutines.flow.collectLatest
 fun UserDevicesList(
     viewModel: UserDevicesListViewModel = hiltViewModel(),
     userId: Int,
-    onAddClick: (Int) -> Unit,
-    onEditDeviceClick: (Int) -> Unit = {},
+    onAddClick: ((Int) -> Unit)?,
+    onEditDeviceClick: ((Int) -> Unit)?,
 ) {
 
     val context = LocalContext.current
@@ -50,30 +50,25 @@ fun UserDevicesList(
     val deviceToDelete = remember { mutableStateOf<Device?>(null) }
 
     LaunchedEffect(Unit) {
-        Log.d("MainClass","Going to getUserDevices")
         viewModel.getUserDevices(userId)
     }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
                 is DefaultUiEvent.Loading -> {
-                    Log.d("MainClass","DefaultUiEvent.Loading")
                     viewModel.showLoader.value = true
                 }
 
                 is DefaultUiEvent.Success -> {
-                    Log.d("MainClass","DefaultUiEvent.Success")
                     viewModel.showLoader.value = false
                 }
 
                 is DefaultUiEvent.SuccessWithMessage -> {
-                    Log.d("MainClass","DefaultUiEvent.SuccessWithMessage")
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 is DefaultUiEvent.Error -> {
-                    Log.d("MainClass","DefaultUiEvent.Error")
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
@@ -89,7 +84,11 @@ fun UserDevicesList(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            Box(modifier = Modifier.fillMaxWidth().weight(1f))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
             {
                 LazyColumn(
                     modifier = Modifier
@@ -99,22 +98,24 @@ fun UserDevicesList(
                     item {}
 
                     items(viewModel.devices.value) { item ->
-                        Box(Modifier.clickable {
-                            onEditDeviceClick(item.deviceId ?: -1)
-                        }) {
+                        Box(Modifier.clickable(enabled = onEditDeviceClick != null, onClick = {
+                            onEditDeviceClick?.invoke(item.deviceId ?: -1)
+                        })) {
                             DeviceInfoCard(
                                 device = item,
                                 rightView = {
-                                    Image(
-                                        painterResource(R.drawable.ic_trash),
-                                        contentDescription = null,
-                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                                        modifier = Modifier
-                                            .clickable(onClick = {
-                                                deviceToDelete.value = item
-                                                showDeleteDeviceDialog.value = true
-                                            }),
-                                    )
+                                    if (onEditDeviceClick != null) {
+                                        Image(
+                                            painterResource(R.drawable.ic_trash),
+                                            contentDescription = null,
+                                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                            modifier = Modifier
+                                                .clickable(onClick = {
+                                                    deviceToDelete.value = item
+                                                    showDeleteDeviceDialog.value = true
+                                                }),
+                                        )
+                                    } else null
                                 })
                         }
                     }
@@ -132,18 +133,21 @@ fun UserDevicesList(
                 }
             }
 
-            AppFilledButton(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                text = "Add Devices"
-            ) {
-                onAddClick(userId)
+            if (onAddClick != null) {
+                AppFilledButton(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    text = "Add Devices"
+                ) {
+                    onAddClick(userId)
+                }
             }
         }
         if (viewModel.showLoader.value) {
             Box(
                 modifier = Modifier
-                    .matchParentSize().pointerInput(Unit) {}
+                    .matchParentSize()
+                    .pointerInput(Unit) {}
                     .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -163,7 +167,7 @@ fun UserDevicesList(
             actionColor = MaterialTheme.colorScheme.error,
             onAction = {
                 showDeleteDeviceDialog.value = false
-                deviceToDelete.value?.deviceId?.let{ deviceId ->
+                deviceToDelete.value?.deviceId?.let { deviceId ->
                     viewModel.deleteDevice(deviceId)
                 }
             },

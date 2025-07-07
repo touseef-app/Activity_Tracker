@@ -272,7 +272,7 @@ fun IncidentDetailsScreen(
                         onEventClick = { showInfoDialog.value = it })
                 }
 
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.ViewComments)) ||PermissionsManager.canViewModule(Module.LocalIncidents.ViewComments)) {
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.ViewComments)) ||PermissionsManager.canViewModule(Module.LocalIncidents.ViewComments)) {
                     item {
                         CommentsView(viewModel, tintColor = tintColor)
                     }
@@ -399,7 +399,7 @@ private fun ActionsView(
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.AddComments)) ||PermissionsManager.canViewModule(Module.LocalIncidents.AddComments)) {
+            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.AddComments)) ||PermissionsManager.canViewModule(Module.LocalIncidents.AddComments)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -581,14 +581,14 @@ private fun ActionsView(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.UpdateIncidentScore)) ||PermissionsManager.canViewModule(Module.LocalIncidents.UpdateIncidentScore)) {
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.UpdateIncidentScore)) ||PermissionsManager.canViewModule(Module.LocalIncidents.UpdateIncidentScore)) {
                     AppOutlinedFilledButton(
                         text = stringResource(R.string.adjust_Score), modifier = Modifier.weight(1f)
                     ) {
                         onAdjustScore()
                     }
                 }
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.Update)) ||PermissionsManager.canViewModule(Module.LocalIncidents.Update)) {
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.Update)) ||PermissionsManager.canViewModule(Module.LocalIncidents.Update)) {
                     Box(
                         modifier = Modifier.weight(1f)
                     ) {

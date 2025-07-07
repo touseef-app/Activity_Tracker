@@ -97,6 +97,15 @@ interface AppsService {
     @POST(EndPoint.CATEGORIZE_NEW_APP)
     suspend fun categorizeNewApp(@Path("app_id") appId: Int, @Body body: App): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.GET_APPS)
+    suspend fun getAppsInGroup(@Body body: GetAppsInGroupRequest): Response<ApiResponse<PaginationResponse<List<App>>>>
+
+    @GET(EndPoint.APP_GROUP)
+    suspend fun getAppGroupDetail(@Path("group_id") groupId: Int): Response<ApiResponse<List<AppGroup>>>
+
+    @POST(EndPoint.APP_GROUP)
+    suspend fun updateAppGroup(@Path("group_id") groupId: Int, @Body body: UpdateAppGroupRequest): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val ASSIGN_APP_TO_USER = "app_list_user"
         const val GET_USER_ASSIGNED_APP_DETAILS = "app_list_user/{app_id}"
@@ -121,5 +130,6 @@ interface AppsService {
         const val GET_APP_CATEGORY_TYPES = "app_category_types?pagination=false"
         const val CREATE_APP_CATEGORY = "guidelines_category"
         const val GET_SAME_CATEGORY_APPS = "app_list/get_same_category_apps/{app_id}"
+        const val APP_GROUP = "app_groups/{group_id}"
     }
 }

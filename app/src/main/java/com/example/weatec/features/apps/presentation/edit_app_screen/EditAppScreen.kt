@@ -1,19 +1,15 @@
 package com.example.weatec.features.apps.presentation.edit_app_screen
 
-import android.R.attr.enabled
-import android.R.attr.visible
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -23,13 +19,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -48,7 +42,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
@@ -60,14 +53,11 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
-import com.example.weatec.core.presentation.AppRadioButton
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
-import com.example.weatec.core.presentation.FormDropdownWithSections
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.HeadingWithText
-import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.presentation.NavBar
@@ -83,7 +73,7 @@ import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
-import com.example.weatec.features.apps.presentation.components.AppInfoCard
+import com.example.weatec.features.apps.presentation.components.DeviceCategorizationInfo
 import com.example.weatec.features.usage_record.presentation.components.UsageRecordCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -658,151 +648,6 @@ private fun CategorizationInfoCard(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DeviceCategorizationInfo(
-    modifier: Modifier,
-    title: String,
-    deviceState: DeviceState?,
-    onDeviceStateChange: (DeviceState?) -> Unit,
-    groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
-    appCategoryLevelsList: List<AppCategoryLevel>,
-    appTypesList: List<AppType>,
-    enabled: Boolean = false,
-    checked: Boolean? = null,
-    checkboxLabel: String = "",
-    onCheckedChange: ((Boolean) -> Unit)? = null
-) {
-
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(25.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                title, style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = primaryFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier.padding(end = 4.dp)
-            )
-            if (checked != null) {
-                AppCheckbox(
-                    checked = checked,
-                    onCheckedChange = onCheckedChange,
-                    label = checkboxLabel,
-                    labelStyle = TextStyle(
-                        fontSize = 8.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    size = 15.dp,
-                )
-            }
-        }
-
-        FormDropdownWithSections<AppGuidelineCategory>(
-            options = groupedAppGuidelineCategories,
-            selectedOption = deviceState?.selectedGuideline,
-            onOptionSelected = {
-                onDeviceStateChange(deviceState?.copy(selectedGuideline = it))
-            },
-            getLabel = { state -> state.name ?: "" },
-            placeholder = "Select...",
-            validator = null,
-            isEnabled = enabled
-        )
-
-        val selected = deviceState?.selectedAppType
-
-        val private = appTypesList.firstOrNull { it.appTypeId == 1 }
-        if (private != null) {
-            AppRadioButton(
-                checked = private.appTypeId == selected?.appTypeId,
-                onCheckedChange = {
-                    onDeviceStateChange(deviceState?.copy(selectedAppType = private))
-                },
-                label = private.name ?: "Private",
-                isEnabled = enabled
-            )
-        }
-
-        val privateUnless = appTypesList.firstOrNull { it.appTypeId == 4 }
-        if (privateUnless != null) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                AppRadioButton(
-                    checked = privateUnless.appTypeId == selected?.appTypeId,
-                    onCheckedChange = {
-                        onDeviceStateChange(deviceState?.copy(selectedAppType = privateUnless))
-                    },
-                    label = privateUnless.name ?: "Private Unless",
-                    isEnabled = enabled
-                )
-
-                FormTextField(
-                    value = deviceState?.manualScore ?: "",
-                    onValueChange = {
-                        val filtered = it.filterIndexed { index, c ->
-                            c.isDigit() ||
-                                    (c == '.' && !it.take(index).contains('.')) ||
-                                    (index == 0 && c == '-')
-                        }
-                        onDeviceStateChange(deviceState?.copy(manualScore = filtered))
-                    },
-                    keyboardType = KeyboardType.Number,
-                    isEnabled = enabled
-                )
-            }
-        }
-        val monitored = appTypesList.firstOrNull { it.appTypeId == 3 }
-        if (monitored != null) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                AppRadioButton(
-                    checked = monitored.appTypeId == selected?.appTypeId,
-                    onCheckedChange = {
-                        onDeviceStateChange(deviceState?.copy(selectedAppType = monitored))
-                    },
-                    label = monitored.name ?: "Monitored",
-                    isEnabled = enabled
-                )
-
-                FormDropdown<AppCategoryLevel>(
-                    options = appCategoryLevelsList,
-                    selectedOption = deviceState?.selectedCategoryLevel,
-                    onOptionSelected = {
-                        onDeviceStateChange(deviceState?.copy(selectedCategoryLevel = it))
-                    },
-                    getLabel = { state -> state.categoryLevelCD ?: "" },
-                    placeholder = "Select...",
-                    validator = null,
-                    isEnabled = enabled
-                )
-            }
-        }
-        val unacceptable = appTypesList.firstOrNull { it.appTypeId == 2 }
-        if (unacceptable != null) {
-            AppRadioButton(
-                checked = unacceptable.appTypeId == selected?.appTypeId,
-                onCheckedChange = {
-                    onDeviceStateChange(deviceState?.copy(selectedAppType = unacceptable))
-                },
-                label = unacceptable.name ?: "Unacceptable",
-                isEnabled = enabled
-            )
         }
     }
 }

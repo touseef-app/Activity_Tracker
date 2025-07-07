@@ -28,3 +28,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class UserAppsList(val userAppList: Boolean? = null)
 
 @Serializable data class UserAppsFilter(val userAppList: Boolean? = null)
+
+@Serializable data class EditAppGroup(val appGroupId: Int)

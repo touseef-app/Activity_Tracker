@@ -49,6 +49,7 @@ import com.example.weatec.features.contacts.navigation.ContactsList
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.roles.navigation.RolesList
+import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -68,6 +69,12 @@ sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route
     object Apps : DrawerItem("Apps", R.drawable.drawer_apps, "Apps")
     object Roles : DrawerItem("Roles", R.drawable.ic_role_setting, "Roles")
     object MyAccount : DrawerItem("My Account", R.drawable.tab_my_account, "MyAccount")
+    object UnreviewedFlags : DrawerItem(
+        "Unreviewed Flags",
+        R.drawable.drawer_apps,
+        com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
+    )
+
     object Logout : DrawerItem("Logout", R.drawable.drawer_logout, "Logout")
 }
 
@@ -86,7 +93,9 @@ fun Drawer(
     }
 
     val drawerItems = listOf(
-        DrawerItem.Dashboard
+        DrawerItem.Dashboard,
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.UnreviewedFlags.List)) DrawerItem.UnreviewedFlags else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.MyIncidents.List)) DrawerItem.MyIncidents else null
     ) + listOfNotNull(
@@ -96,7 +105,10 @@ fun Drawer(
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
     ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Dashboard.List) && PermissionsManager.canViewModule(Module.MyAccount.List)) DrawerItem.MyAccount else null
+        if (PermissionsManager.canViewModule(Module.Dashboard.List) && PermissionsManager.canViewModule(
+                Module.MyAccount.List
+            )
+        ) DrawerItem.MyAccount else null
     ) + listOf(
         DrawerItem.Logout
     )
@@ -198,6 +210,16 @@ fun Drawer(
 
                                             DrawerItem.MyAccount -> {
                                                 navController.navigate(MyAccount) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+
+                                            DrawerItem.UnreviewedFlags -> {
+                                                navController.navigate(UnreviewedFlags) {
                                                     popUpTo(navController.graph.startDestinationId) {
                                                         saveState = true
                                                     }

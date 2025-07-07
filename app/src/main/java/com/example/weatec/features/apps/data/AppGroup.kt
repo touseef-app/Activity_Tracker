@@ -5,6 +5,8 @@ import com.google.gson.annotations.SerializedName
 data class AppGroup(
     @SerializedName("id")
     val id: Int? = 0,
+    @SerializedName("activ_yn")
+    val activeYn: String? = null,
     @SerializedName("app_group_name_tx")
     val name: String? = null,
     @SerializedName("creat_dt")

@@ -17,7 +17,9 @@ import com.example.weatec.features.apps.domain.usecase.CategorizeNewAppUseCase
 import com.example.weatec.features.apps.domain.usecase.CreateAppCategoryUseCase
 import com.example.weatec.features.apps.domain.usecase.DeleteAppUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
+import com.example.weatec.features.apps.domain.usecase.GetAppGroupDetailUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppTypesUseCase
+import com.example.weatec.features.apps.domain.usecase.GetAppsInGroupUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetSameCategoryAppsUseCase
@@ -27,6 +29,7 @@ import com.example.weatec.features.apps.domain.usecase.GetUserAssignedAppsUseCas
 import com.example.weatec.features.apps.domain.usecase.SkipNewAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UnGroupAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UpdateAppDetailsUseCase
+import com.example.weatec.features.apps.domain.usecase.UpdateAppGroupUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -173,6 +176,21 @@ object AppsModule {
     @Provides
     fun provideCategorizeNewAppUseCase(repository: AppsRepository): CategorizeNewAppUseCase {
         return CategorizeNewAppUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAppsInGroupUseCase(repository: AppsRepository): GetAppsInGroupUseCase {
+        return GetAppsInGroupUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAppGroupDetailUseCase(repository: AppsRepository): GetAppGroupDetailUseCase {
+        return GetAppGroupDetailUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateAppGroupUseCase(repository: AppsRepository): UpdateAppGroupUseCase {
+        return UpdateAppGroupUseCase(repository = repository)
     }
 
 }

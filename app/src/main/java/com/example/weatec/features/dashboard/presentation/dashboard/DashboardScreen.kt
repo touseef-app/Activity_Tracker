@@ -633,7 +633,7 @@ private fun ActionButton(
             text, style = TextStyle(
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 8.sp,
+                fontSize = 10.sp,
                 textAlign = TextAlign.Center,
                 color = if (enabled) color else MaterialTheme.colorScheme.onSurface.copy(
                     0.3f

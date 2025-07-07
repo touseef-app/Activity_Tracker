@@ -1,7 +1,5 @@
 package com.example.weatec.features.apps.presentation.apps_list_screen
 
-import android.R.attr.name
-import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -14,9 +12,6 @@ import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.apps.data.AppsListFilters
 import com.example.weatec.features.apps.domain.usecase.GetUserAssignedAppsUseCase
-import com.example.weatec.features.apps.navigation.AppsList
-import com.example.weatec.features.apps.navigation.EditApp
-import com.example.weatec.features.apps.navigation.NewAppSetting
 import com.example.weatec.features.apps.navigation.UserAppsList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow

@@ -47,6 +47,9 @@
     <string name="enable_disable_new_app_email_setting">"Enable/Disable New App Notification Email"</string>
     <string name="module">"Module"</string>
     <string name="value">"Value"</string>
+    <string name="edit_app_group">"Edit App Group"</string>
+    <string name="all_available_apps">All Available Apps</string>
+    <string name="search_app_name">Search App Name</string>
 
     <string name="user_settings">User Settings</string>
     <string name="device_details">Device Details</string>
@@ -154,6 +157,7 @@
     <string name="phone_category_name">Phone Category Name</string>
     <string name="phone_score_level">Phone Score Level</string>
     <string name="app_platform">App Platform</string>
+    <string name="platform">Platform</string>
     <string name="last_modified_date">Last Modified Date</string>
     <string name="last_month_usage_count">Last Month Usage Count</string>
     <string name="date_modified">Date Modified</string>
@@ -203,6 +207,7 @@
     <string name="next_incident">"Next Incident"</string>
     <string name="adjust_Score">"Adjust Score"</string>
     <string name="view_comments">"View Comments"</string>
+    <string name="unreviewed_flag">Unreviewed Flags</string>
 
     <string name="bad_request_error">We are unable to fetch data based on your request</string>
     <string name="something_went_wrong_please_try_again">Something went wrong. Please try again</string>

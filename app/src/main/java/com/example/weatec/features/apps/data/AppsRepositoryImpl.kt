@@ -9,8 +9,10 @@ import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
 import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppGroupsRequest
 import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
+import com.example.weatec.features.apps.data.api.GetAppsInGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
+import com.example.weatec.features.apps.data.api.UpdateAppGroupRequest
 import com.example.weatec.features.apps.domain.repository.AppsRepository
 
 
@@ -197,6 +199,34 @@ class AppsRepositoryImpl(
         return getResult(
             apiCall = { service.getSameCategoryApps(appId) },
             mapper = { it.data }
+        )
+    }
+
+    override suspend fun getAppsInGroup(groupId: String, order: String, page: Int, appName: String?): Result<PaginationResponse<List<App>>> {
+        return getResult(
+            apiCall = { service.getAppsInGroup(
+                body = GetAppsInGroupRequest(
+                    appGroupId = groupId,
+                    order = order,
+                    page = page,
+                    appName = appName
+                )
+            ) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getAppGroupDetail(groupId: Int): Result<List<AppGroup>> {
+        return getResult(
+            apiCall = { service.getAppGroupDetail(groupId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateAppGroup(groupId: Int, body: UpdateAppGroupRequest): Result<String> {
+        return getResult(
+            apiCall = { service.updateAppGroup(groupId, body) },
+            mapper = { it.message }
         )
     }
 }

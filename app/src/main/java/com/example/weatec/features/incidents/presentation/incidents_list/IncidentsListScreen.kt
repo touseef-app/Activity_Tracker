@@ -75,8 +75,8 @@ fun IncidentsListScreen(
     val filtersState by filtersViewModel.filtersState.collectAsState()
 
     LaunchedEffect(filtersState) {
-        if (filtersState.statusesList.isNotEmpty() && viewModel.selectedFilters.value == null && userId == null) {
-            viewModel.presetFilters(filtersState.statusesList)
+        if (filtersState.statusesList.isNotEmpty() && viewModel.selectedFilters.value == null /*&& userId == null*/) {
+            viewModel.presetFilters(filtersState.statusesList, userId = userId, name = name)
         }
     }
 

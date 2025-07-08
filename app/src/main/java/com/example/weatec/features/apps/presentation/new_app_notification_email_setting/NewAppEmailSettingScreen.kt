@@ -27,6 +27,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.DateTimePickerTextField
@@ -276,16 +278,16 @@ fun NewAppEmailSettingScreen(
 
                     }
                 }
-
-                item {
-                    AppFilledButton(
-                        text = stringResource(id = R.string.save),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        viewModel.onSave()
+                if (PermissionsManager.canViewModule(Module.SystemSettings.Update)) {
+                    item {
+                        AppFilledButton(
+                            text = stringResource(id = R.string.save),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            viewModel.onSave()
+                        }
                     }
                 }
-
             }
         }
     }

@@ -66,7 +66,8 @@ fun NavGraphBuilder.appsNavGraph(
                     if (PermissionsManager.canViewModule(Module.Apps.View)) {
                         navController.navigate(EditApp(it.id ?: 0))
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
                     }
                 },
                 onAppCategoriesClick = {
@@ -76,16 +77,20 @@ fun NavGraphBuilder.appsNavGraph(
                     navController.navigate(UnacceptableIncidentSetting)
                 },
                 onNewAppEmailSettingClick = {
-                    navController.navigate(NewAppSetting(
-                        126,
-                        R.string.new_app_email_setting
-                    ))
+                    navController.navigate(
+                        NewAppSetting(
+                            126,
+                            R.string.new_app_email_setting
+                        )
+                    )
                 },
                 onEnableDisableNewAppEmailSettingClick = {
-                    navController.navigate(NewAppSetting(
-                        54,
-                        R.string.enable_disable_new_app_email_setting
-                    ))
+                    navController.navigate(
+                        NewAppSetting(
+                            54,
+                            R.string.enable_disable_new_app_email_setting
+                        )
+                    )
                 },
                 onUserAssignedAppLisClick = {
                     commonDataViewModel.getUsersForFilters()
@@ -134,19 +139,21 @@ fun NavGraphBuilder.appsNavGraph(
             }
             val viewModel: AppGroupsListViewModel = hiltViewModel(parentEntry)
 
-            AppGroupsListScreen(viewModel = viewModel,
-                onAppGroupClick = {selectedAppGroupId ->
+            AppGroupsListScreen(
+                viewModel = viewModel,
+                onAppGroupClick = { selectedAppGroupId ->
                     if (PermissionsManager.canViewModule(Module.AppGroup.View)) {
                         navController.navigate(EditAppGroup(selectedAppGroupId))
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
                     }
                 },
                 onFilterClick = {
-                navController.navigate(AppGroupsFilter)
-            }, onBackClick = {
-                navController.popBackStack()
-            })
+                    navController.navigate(AppGroupsFilter)
+                }, onBackClick = {
+                    navController.popBackStack()
+                })
         }
 
         dialog<AppGroupsFilter>(
@@ -197,19 +204,31 @@ fun NavGraphBuilder.appsNavGraph(
         }
 
         composable<AppCategories> { backStackEntry ->
-
+            val context = LocalContext.current
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppCategories)
             }
             val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
 
-            AppCategoriesListScreen(viewModel = viewModel, onFilterClick = {
-                navController.navigate(AppCategoriesFilter)
-            }, onBackClick = {
-                navController.popBackStack()
-            }, onAddClick = {
-                navController.navigate(AppNewCategory)
-            })
+            AppCategoriesListScreen(
+                viewModel = viewModel,
+                onFilterClick = {
+                    navController.navigate(AppCategoriesFilter)
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onAddClick = {
+                    navController.navigate(AppNewCategory)
+                },
+                onCategoryClick = {
+                    if (PermissionsManager.canViewModule(Module.AppCategory.View)) {
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                },
+            )
         }
 
         dialog<AppCategoriesFilter>(

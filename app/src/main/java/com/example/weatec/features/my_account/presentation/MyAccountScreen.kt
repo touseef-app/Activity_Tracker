@@ -279,9 +279,9 @@ private fun BillingInfoView(viewModel: MyAccountViewModel) {
                     viewModel.billingInfo = viewModel.billingInfo.copy(billType = it)
                 },
                 getLabel = { it.label },
-                label = stringResource(R.string.state),
+                label = stringResource(R.string.device_bill_type) + " *",
                 isLoading = myDataState.dataState == DataState.Loading,
-                validator = DropDownValidator(stringResource(R.string.state)),
+                validator = DropDownValidator(stringResource(R.string.device_bill_type)),
                 isFormSubmit = viewModel.validateForm.value
             )
         }

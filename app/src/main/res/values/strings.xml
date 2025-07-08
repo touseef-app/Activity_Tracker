@@ -114,6 +114,7 @@
     <string name="last_usage">"Last Usage"</string>
     <string name="subscription_reminder">"Subscription Reminder"</string>
     <string name="total_usage">"Total Usage"</string>
+    <string name="device_bill_type">"Device Bill Type"</string>
 
     <string name="login">Login</string>
     <string name="forgot_password_button">Forgot Password?</string>

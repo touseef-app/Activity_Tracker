@@ -48,6 +48,7 @@ import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.presentation.components.AppInfoCard
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.example.weatec.features.drawer.presentation.DrawerItem
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.collections.lastIndex
@@ -201,11 +202,13 @@ fun AppsListScreen(
                             || PermissionsManager.canViewModule(Module.AppGroup.List)
                     )
         ) {
-            val list = listOf(
-                "Manage Categories",
-                "Unacceptable App Incident Setting",
-                "New App Notification Email Setting",
-                "Enable/Disable New App Notification Email",
+            val list = listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.AppCategory.List)) "Manage Categories" else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Unacceptable App Incident Setting" else null,
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "New App Notification Email Setting" else null,
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List))  "Enable/Disable New App Notification Email" else null,
+            ) + listOf(
 //            "App Usage Length Panel",
                 "Users Assigned App List",
             )

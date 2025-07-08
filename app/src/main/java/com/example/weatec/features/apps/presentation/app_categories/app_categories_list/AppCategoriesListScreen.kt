@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.Loader
@@ -52,6 +54,7 @@ fun AppCategoriesListScreen(
     viewModel: AppCategoriesListViewModel = hiltViewModel(),
     onFilterClick: () -> Unit,
     onBackClick: () -> Unit,
+    onCategoryClick: (AppGuidelineCategory) -> Unit,
     onAddClick: () -> Unit,
 ) {
 
@@ -152,16 +155,18 @@ fun AppCategoriesListScreen(
                             )
                         }
                     }
-                    IconButton(
-                        {
-                            onAddClick()
-                        }, modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    if (PermissionsManager.canViewModule(Module.AppCategory.Store)) {
+                        IconButton(
+                            {
+                                onAddClick()
+                            }, modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_add),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             })
@@ -180,7 +185,7 @@ fun AppCategoriesListScreen(
             val apps = viewModel.categories.value
             items(apps) { item ->
                 AppGuidelineCategoryCard(item) {
-
+                    onCategoryClick(item)
                 }
             }
 

@@ -4,15 +4,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
+import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
 import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
+import com.example.weatec.features.incidents.data.api.RuleAndScoreAdjustmentRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
+import com.example.weatec.features.incidents.domain.use_case.GetGuidelineCategoriesUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentFlagsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentReasonsUseCase
+import com.example.weatec.features.incidents.domain.use_case.RequestRuleAndScoreAdjustmentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentScoreUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -24,10 +29,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AdjustScoreViewModel @Inject constructor(
+    private val requestRuleAndScoreAdjustmentUseCase: RequestRuleAndScoreAdjustmentUseCase,
+    private val getGuidelineCategoriesUseCase: GetGuidelineCategoriesUseCase,
     private val getIncidentsStatusUseCase: GetIncidentsStatusUseCase,
     private val getScoreAdjustmentFlagsUseCase: GetScoreAdjustmentFlagsUseCase,
     private val getScoreAdjustmentReasonsUseCase: GetScoreAdjustmentReasonsUseCase,
-    private val updateIncidentScoreUseCase: UpdateIncidentScoreUseCase
+    private val updateIncidentScoreUseCase: UpdateIncidentScoreUseCase,
 ) : ViewModel() {
 
     private var _dataState = MutableStateFlow(AdjustScoreState())
@@ -40,10 +47,12 @@ class AdjustScoreViewModel @Inject constructor(
     var selectedScoreAdjustmentFlag = mutableStateOf<ScoreAdjustmentFlag?>(null)
     var selectedScoreAdjustmentReason = mutableStateOf<ScoreAdjustmentReason?>(null)
     var status = mutableStateOf<IncidentStatus>(IncidentStatus())
+    var selectedGuideLineCategory = mutableStateOf<GuidelineCategory?>(null)
 
 
     init {
         viewModelScope.launch {
+            getGuidelineCategories()
             getStatuses()
             getReasons()
             getFlags()
@@ -70,6 +79,25 @@ class AdjustScoreViewModel @Inject constructor(
         dataStateMutex.withLock {
             _dataState.update {
                 it.copy(statusesState = state, statusesList = data)
+            }
+        }
+    }
+
+    private fun getGuidelineCategories() {
+        viewModelScope.launch {
+            setGuidelineCategoriesState(DataState.Loading, emptyList())
+            getGuidelineCategoriesUseCase.invoke().onSuccess {
+                setGuidelineCategoriesState(DataState.Success, it)
+            }.onFailure {
+                setGuidelineCategoriesState(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setGuidelineCategoriesState(state: DataState, data: List<GuidelineCategory>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(guidelineCategoryState = state, guidelineCategoriesList = data)
             }
         }
     }
@@ -153,6 +181,35 @@ class AdjustScoreViewModel @Inject constructor(
         }
     }
 
+    fun adjustUnreviewedRuleAndScore(incidentId: Int, adjustOnlyRule: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            setUnreviewedRuleAndScoreAdjState(DataState.Loading)
+            requestRuleAndScoreAdjustmentUseCase.invoke(
+                RuleAndScoreAdjustmentRequest(
+                    incidentId = incidentId,
+                    adjustScoreNr = newScore.value,
+                    comment = explanationText.value,
+                    reason = if (adjustOnlyRule) "NeedsRuleAdjustment" else selectedScoreAdjustmentReason.value?.reasonName,
+                    status = if (adjustOnlyRule) null else "OPEN",
+                    guidelinesCategory = if (adjustOnlyRule) null else "${selectedGuideLineCategory.value?.name}:${selectedGuideLineCategory.value?.categoryId}",
+                    flag = if (adjustOnlyRule) null else selectedScoreAdjustmentFlag.value?.flagScoreNr
+                )
+            ).onSuccess {
+                setUnreviewedRuleAndScoreAdjState(DataState.SuccessWithMessage(it))
+            }.onFailure {
+                setUnreviewedRuleAndScoreAdjState(DataState.Error(it.message ?: ""))
+            }
+        }
+    }
+
+    private suspend fun setUnreviewedRuleAndScoreAdjState(state: DataState) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(unreviewedRuleAndScoreAdjState = state)
+            }
+        }
+    }
+
 }
 
 data class AdjustScoreState(
@@ -166,5 +223,10 @@ data class AdjustScoreState(
     val statusesState: DataState = DataState.Loading,
     val statusesList: List<IncidentStatus> = emptyList(),
 
+    val guidelineCategoryState: DataState = DataState.Loading,
+    val guidelineCategoriesList: List<GuidelineCategory> = emptyList(),
+
     val updateScoreState: DataState = DataState.Idle,
+
+    val unreviewedRuleAndScoreAdjState: DataState = DataState.Idle,
 )

@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.apps.data.App
+import com.example.weatec.core.data.App
 import com.example.weatec.features.apps.domain.usecase.GetAppsInGroupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow

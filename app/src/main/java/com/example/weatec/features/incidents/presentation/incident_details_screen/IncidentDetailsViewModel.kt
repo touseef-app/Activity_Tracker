@@ -3,7 +3,6 @@ package com.example.weatec.features.incidents.presentation.incident_details_scre
 import android.graphics.Bitmap
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,16 +14,12 @@ import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
-import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
-import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
-import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.navigation.IncidentDetails
-import com.example.weatec.features.incidents.navigation.MyIncidentsList
-import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.core.data.Event
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase

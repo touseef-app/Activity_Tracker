@@ -137,6 +137,7 @@ fun AppTextButton(
 @Composable
 fun TonalButton(
     modifier: Modifier = Modifier.height(dimensionResource(id = R.dimen.button_large_height)),
+    textModifier: Modifier = Modifier,
     text: String,
     icon: @Composable (() -> Unit)? = null,
     iconAlignment: Alignment = Alignment.CenterStart,
@@ -145,6 +146,8 @@ fun TonalButton(
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = Color.White//MaterialTheme.colorScheme.surface
     ),
+    border: BorderStroke? = null,
+    contentAlignment: Alignment = Alignment.Center,
     onClick: () -> Unit
 ) = FilledTonalButton(
     modifier = modifier,
@@ -152,10 +155,11 @@ fun TonalButton(
     shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
     onClick = onClick,
     colors = colors,
+    border = border
 ) {
     Box(
         modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
+        contentAlignment = contentAlignment
     ) {
         Row(
             modifier = Modifier
@@ -167,8 +171,10 @@ fun TonalButton(
             icon?.invoke()
         }
         Text(
+            modifier = textModifier,
             text = text,
-            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700)
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700, textAlign = TextAlign.Center)
         )
     }
 }

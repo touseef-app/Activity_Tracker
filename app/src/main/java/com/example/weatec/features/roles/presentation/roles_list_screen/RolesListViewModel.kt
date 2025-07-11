@@ -5,13 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.roles.data.Role
-import com.example.weatec.features.apps.data.App
-import com.example.weatec.features.apps.data.api.GetAppsRequest
-import com.example.weatec.features.apps.data.AppsListFilters
-import com.example.weatec.features.apps.navigation.UserAppsList
 import com.example.weatec.features.roles.domain.usecase.GetRolesListUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow

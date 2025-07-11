@@ -1,7 +1,7 @@
 package com.example.weatec.features.apps.domain.usecase
 
 import com.example.weatec.core.data.api.NoData
-import com.example.weatec.features.apps.data.App
+import com.example.weatec.core.data.App
 import com.example.weatec.features.apps.domain.repository.AppsRepository
 
 class CategorizeNewAppUseCase(private val repository: AppsRepository) {

@@ -8,9 +8,10 @@ import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.IncidentService
+import com.example.weatec.features.incidents.data.api.RuleAndScoreAdjustmentRequest
+import com.example.weatec.features.incidents.data.api.UnreviewedFlagsResponse
 import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
-import com.example.weatec.features.settings.data.UnacceptableIncidentSetting
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 
@@ -132,5 +133,42 @@ class IncidentRepositoryImpl(
             mapper = {
                 it.data
             })
+    }
+
+    override suspend fun getUnreviewedFlags(): Result<UnreviewedFlagsResponse> {
+        return getResult(
+            apiCall = { service.getUnreviewedFlags() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun skipIncident(incidentId: Int): Result<String> {
+        return getResult(
+            apiCall = { service.skipIncident(incidentId) },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun requestRuleAndScoreAdjustment(
+        request: RuleAndScoreAdjustmentRequest
+    ): Result<String> {
+        return getResult(
+            apiCall = { service.requestRuleAndScoreAdjustment(request.incidentId, request) },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun getGuidelineCategories(): Result<List<GuidelineCategory>> {
+        return getResult(
+            apiCall = { service.getGuidelineCategories() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun clearIncident(incidentId: Int): Result<String> {
+        return getResult(
+            apiCall = { service.clearIncident(incidentId) },
+            mapper = { it.message }
+        )
     }
 }

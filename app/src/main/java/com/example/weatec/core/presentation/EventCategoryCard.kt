@@ -1,4 +1,4 @@
-package com.example.weatec.features.usage_record.presentation.components
+package com.example.weatec.core.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,8 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.weatec.R
 import androidx.compose.ui.res.dimensionResource
-import com.example.weatec.core.presentation.HeadingWithText
-import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.core.data.EventCategory
 
 @Composable
 fun EventCategoryCard(modifier: Modifier = Modifier, item: EventCategory) {

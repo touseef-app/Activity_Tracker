@@ -26,7 +26,7 @@ import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.core.data.Event
 import com.example.weatec.ui.theme.LocalColors
 
 @Composable

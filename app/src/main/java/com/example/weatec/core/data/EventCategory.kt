@@ -1,8 +1,10 @@
-package com.example.weatec.features.usage_record.data
+package com.example.weatec.core.data
 
 import com.google.gson.annotations.SerializedName
 
 data class EventCategory(
+    @SerializedName("event_id")
+    val eventId: Int? = null,
     @SerializedName("ref_category_name_tx")
     val name: String? = null,
     @SerializedName("category_level_cd")

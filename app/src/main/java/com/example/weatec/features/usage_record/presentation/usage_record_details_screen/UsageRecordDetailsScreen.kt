@@ -55,13 +55,11 @@ import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
-import com.example.weatec.core.utils.AppConstants
-import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
-import com.example.weatec.features.usage_record.data.Event
-import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.core.data.Event
+import com.example.weatec.features.usage_record.presentation.components.CategoryInfoCard
 import com.example.weatec.features.usage_record.data.EventLog
-import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
+import com.example.weatec.core.presentation.EventRulesCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import dagger.hilt.android.EntryPointAccessors
@@ -324,56 +322,6 @@ fun UsageRecordDetailsScreen(
     }
 }
 
-@Composable
-private fun CategoryInfoCard(
-    modifier: Modifier = Modifier,
-    info: EventCategory,
-) {
-    CustomElevatedCard(
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-        ) {
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.name),
-                    text = info.name ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.level),
-                    text = info.level ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.original_weight),
-                    text = info.originalWeight ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.created_date),
-                    text = if (info.createdAt != null) formatDateString(
-                        info.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
-            }
-
-        }
-    }
-}
 
 @Composable
 private fun EventLogCard(

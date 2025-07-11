@@ -61,7 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asImageBitmap
@@ -115,13 +114,12 @@ import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
-import com.example.weatec.features.incidents.presentation.components.IncidentInfoCard
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
 import com.example.weatec.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
 import com.example.weatec.features.incidents.presentation.preset_comments.PresetCommentsViewModel
-import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
+import com.example.weatec.core.presentation.EventCategoryCard
 import com.example.weatec.features.usage_record.presentation.components.EventLogsDialog
-import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
+import com.example.weatec.core.presentation.EventRulesCard
 import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoDialog
 import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoViewModel
 import com.example.weatec.ui.theme.LocalColors
@@ -352,6 +350,7 @@ fun IncidentDetailsScreen(
     ) {
         AdjustScoreDialog(
             viewModel = adjustScoreViewModel,
+            dialogLabel = stringResource(R.string.change_incident_score),
             incident = dataState.incident,
             onBackClick = {
                 showAdjustScoreDialog.value = false

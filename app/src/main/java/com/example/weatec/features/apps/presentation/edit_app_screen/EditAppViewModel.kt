@@ -11,7 +11,7 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
 import com.example.weatec.core.data.api.User
-import com.example.weatec.features.apps.data.App
+import com.example.weatec.core.data.App
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppGroup
@@ -33,7 +33,7 @@ import com.example.weatec.features.apps.domain.usecase.SkipNewAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UnGroupAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UpdateAppDetailsUseCase
 import com.example.weatec.features.apps.navigation.EditApp
-import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.core.data.Event
 import com.example.weatec.features.usage_record.data.api.GetAppEventsRequest
 import com.example.weatec.features.usage_record.data.api.GetEventsCountRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetAppEventsUseCase

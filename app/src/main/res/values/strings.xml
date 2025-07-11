@@ -209,6 +209,16 @@
     <string name="adjust_Score">"Adjust Score"</string>
     <string name="view_comments">"View Comments"</string>
     <string name="unreviewed_flag">Unreviewed Flags</string>
+    <string name="send_to_local_wmrc">Send to\nLocal WMRC</string>
+    <string name="request_rule_adj">Request\nRule Adj</string>
+    <string name="adj_score_comment">Adj. Score/\nComment</string>
+    <string name="adj_score_comments">Adj. Score/ Comment</string>
+    <string name="clear_incident">Clear\nIncident</string>
+    <string name="skipping_incident">*Skipping incidents is discouraged.\nThis feature is provided in the case of a technical glitch.</string>
+    <string name="request_rule_adjustment">"Request Rule Adj"</string>
+    <string name="guidelines_category">Guidelines Category</string>
+    <string name="usage_on_incident">Usage on Incident</string>
+    <string name="create_date">Create Date</string>
 
     <string name="bad_request_error">We are unable to fetch data based on your request</string>
     <string name="something_went_wrong_please_try_again">Something went wrong. Please try again</string>

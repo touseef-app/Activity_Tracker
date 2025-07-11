@@ -45,7 +45,7 @@ import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
-import com.example.weatec.features.apps.data.App
+import com.example.weatec.core.data.App
 import com.example.weatec.features.apps.presentation.components.AppInfoCard
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.drawer.presentation.DrawerItem

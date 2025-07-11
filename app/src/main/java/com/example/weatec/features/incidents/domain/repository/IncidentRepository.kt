@@ -3,15 +3,17 @@ package com.example.weatec.features.incidents.domain.repository
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.dashboard.data.api.CommentData
+import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.incidents.data.RefLevel
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
 import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
-import com.example.weatec.features.settings.data.UnacceptableIncidentSetting
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
+import com.example.weatec.features.incidents.data.api.RuleAndScoreAdjustmentRequest
+import com.example.weatec.features.incidents.data.api.UnreviewedFlagsResponse
 import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
@@ -47,5 +49,15 @@ interface IncidentRepository {
     suspend fun getScoreAdjustmentFlags():Result<List<ScoreAdjustmentFlag>>
 
     suspend fun updateIncidentScore(request: UpdateIncidentScoreRequest):Result<NoData>
+
+    suspend fun getUnreviewedFlags(): Result<UnreviewedFlagsResponse>
+
+    suspend fun skipIncident(incidentId: Int): Result<String>
+
+    suspend fun requestRuleAndScoreAdjustment(request: RuleAndScoreAdjustmentRequest): Result<String>
+
+    suspend fun getGuidelineCategories(): Result<List<GuidelineCategory>>
+
+    suspend fun clearIncident(incidentId: Int): Result<String>
 
 }

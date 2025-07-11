@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -41,21 +39,15 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
-import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.core.presentation.HeadingWithText
-import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.MinimumCharacterValidator
-import com.example.weatec.core.utils.NotEmptyValidator
-import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType

@@ -50,7 +50,6 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
-import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomAlertDialog
@@ -66,7 +65,7 @@ import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.features.apps.data.App
+import com.example.weatec.core.data.App
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory

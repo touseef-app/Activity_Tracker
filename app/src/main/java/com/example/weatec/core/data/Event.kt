@@ -1,6 +1,5 @@
-package com.example.weatec.features.usage_record.data
+package com.example.weatec.core.data
 
-import com.example.weatec.features.apps.data.App
 import com.google.gson.annotations.SerializedName
 
 
@@ -36,6 +35,10 @@ data class Event(
     val source: String? = null,
     @SerializedName("extra")
     val extra: App? = null,
+    @SerializedName("event_category_event_id")
+    val eventCategoryEventId: Int? = null,
+    @SerializedName("event_rules_event_id")
+    val eventRulesEventId: Int? = null,
 ) {
     val title: String?
         get() = _title?.replace("\n", " ")

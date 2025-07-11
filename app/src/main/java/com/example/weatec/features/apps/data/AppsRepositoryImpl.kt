@@ -1,6 +1,7 @@
 package com.example.weatec.features.apps.data
 
 import android.content.Context
+import com.example.weatec.core.data.App
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository

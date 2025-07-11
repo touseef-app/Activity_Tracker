@@ -29,6 +29,8 @@ data class Incident(
     val deviceName: String? = null,
     @SerializedName("wmrc_division")
     val wwmrcDivision: String? = null,
+    @SerializedName("activ_yn")
+    val activeYn: String? = null,
     @SerializedName("creat_dt")
     val createdAt: String? = null,
     @SerializedName("image")

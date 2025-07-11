@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.apps.data.App
+import com.example.weatec.core.data.App
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.apps.data.AppsListFilters

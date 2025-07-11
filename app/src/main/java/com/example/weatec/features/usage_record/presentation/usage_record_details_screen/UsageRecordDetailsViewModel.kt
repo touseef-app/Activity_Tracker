@@ -4,16 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.usage_record.data.EventCategory
-import com.example.weatec.features.usage_record.data.EventLog
-import com.example.weatec.features.usage_record.data.EventRule
-import com.example.weatec.features.usage_record.data.Event
-import com.example.weatec.features.usage_record.domain.use_case.GetEventCategoriesUseCase
+import com.example.weatec.core.data.Event
 import com.example.weatec.features.usage_record.domain.use_case.GetEventDetailsUseCase
-import com.example.weatec.features.usage_record.domain.use_case.GetEventLogsUseCase
-import com.example.weatec.features.usage_record.domain.use_case.GetEventRulesUseCase
 import com.example.weatec.features.usage_record.navigation.UsageRecordDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow

@@ -4,9 +4,11 @@ import android.content.Context
 import com.example.weatec.features.incidents.data.IncidentRepositoryImpl
 import com.example.weatec.features.incidents.data.api.IncidentService
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
+import com.example.weatec.features.incidents.domain.use_case.ClearIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.CreatePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.DeletePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetGuidelineCategoriesUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
@@ -15,7 +17,9 @@ import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUs
 import com.example.weatec.features.incidents.domain.use_case.GetRefLevelsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentFlagsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetScoreAdjustmentReasonsUseCase
-import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetUnreviewedFlagsUseCase
+import com.example.weatec.features.incidents.domain.use_case.RequestRuleAndScoreAdjustmentUseCase
+import com.example.weatec.features.incidents.domain.use_case.SkipIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentScoreUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdatePresetCommentUseCase
@@ -140,6 +144,36 @@ object IncidentModule {
     @Singleton
     fun provideUpdateIncidentScoreUseCase(repository: IncidentRepository): UpdateIncidentScoreUseCase {
         return UpdateIncidentScoreUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetUnreviewedFlagsUseCase(repository: IncidentRepository): GetUnreviewedFlagsUseCase {
+        return GetUnreviewedFlagsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSkipIncidentUseCase(repository: IncidentRepository): SkipIncidentUseCase {
+        return SkipIncidentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRequestRuleAndScoreAdjustmentUseCase(repository: IncidentRepository): RequestRuleAndScoreAdjustmentUseCase {
+        return RequestRuleAndScoreAdjustmentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetGuidelineCategoriesUseCase(repository: IncidentRepository): GetGuidelineCategoriesUseCase {
+        return GetGuidelineCategoriesUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideClearIncidentUseCase(repository: IncidentRepository): ClearIncidentUseCase {
+        return ClearIncidentUseCase(repository)
     }
 
 }

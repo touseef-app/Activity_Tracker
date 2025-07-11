@@ -1,15 +1,16 @@
 package com.example.weatec.features.incidents.data.api
 
+import com.example.weatec.core.data.Event
 import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.dashboard.data.api.CommentData
+import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.incidents.data.RefLevel
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
-import com.example.weatec.features.settings.data.UnacceptableIncidentSetting
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -71,6 +72,21 @@ interface IncidentService {
     @POST(EndPoint.UPDATE_INCIDENT_SCORE)
     suspend fun updateIncidentScore(@Path("incident_id") eventId: Int, @Body body: UpdateIncidentScoreRequest): Response<ApiResponse<NoData>>
 
+    @GET(EndPoint.GET_UNREVIEWED_FLAGS)
+    suspend fun getUnreviewedFlags(): Response<ApiResponse<UnreviewedFlagsResponse>>
+
+    @POST(EndPoint.SKIP_INCIDENT)
+    suspend fun skipIncident(@Path("incident_id") incidentId: Int): Response<ApiResponse<NoData>>
+
+    @POST(EndPoint.UNREVIEWED_FLAG_RULE_ADJUSTMENT)
+    suspend fun requestRuleAndScoreAdjustment(@Path("incident_id") incidentId: Int, body: RuleAndScoreAdjustmentRequest): Response<ApiResponse<NoData>>
+
+    @GET(EndPoint.GET_GUIDELINE_CATEGORIES)
+    suspend fun getGuidelineCategories(): Response<ApiResponse<List<GuidelineCategory>>>
+
+    @POST(EndPoint.CLEAR_INCIDENT)
+    suspend fun clearIncident(@Path("incident_id") incidentId: Int): Response<ApiResponse<NoData>>
+
     companion object EndPoint {
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
         const val GET_REF_LEVELS = "ref_levels?pagination=false"
@@ -87,5 +103,10 @@ interface IncidentService {
         const val GET_SCORE_ADJUSTMENT_FLAGS = "score_adjustment_flags?pagination=false"
         const val GET_SCORE_ADJUSTMENT_REASONS = "score_adjustment_reason?pagination=false"
         const val UPDATE_INCIDENT_SCORE = "incidents/adjust_score/{incident_id}"
+        const val GET_UNREVIEWED_FLAGS = "unreviewed_flags/get_incident"
+        const val SKIP_INCIDENT = "unreviewed_flags/skip_incident/{incident_id}"
+        const val UNREVIEWED_FLAG_RULE_ADJUSTMENT = "unreviewed_flags/score_adjustment/{incident_id}"
+        const val GET_GUIDELINE_CATEGORIES = "weatec_category?pagination=false"
+        const val CLEAR_INCIDENT = "unreviewed_flags/clear_incident/{incident_id}"
     }
 }

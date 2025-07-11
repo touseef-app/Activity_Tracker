@@ -8,13 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,11 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +51,7 @@ import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.ScoreValidator
 import com.example.weatec.core.utils.formatDateString
+import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
@@ -58,6 +61,9 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun AdjustScoreDialog(
     viewModel: AdjustScoreViewModel,
+    adjustingRuleForUnreviewedFlag: Boolean = false,
+    adjustingRuleAndScoreForUnreviewedFlag: Boolean = false,
+    dialogLabel: String,
     incident: Incident,
     onBackClick: () -> Unit = {},
     onUpdate: () -> Unit = {}
@@ -84,6 +90,33 @@ fun AdjustScoreDialog(
             }
         }
 
+        LaunchedEffect(Unit) {
+            snapshotFlow { dataState.unreviewedRuleAndScoreAdjState }
+                .collect { dataState ->
+                    when (dataState) {
+                        is DataState.Loading -> { }
+                        is DataState.SuccessWithMessage -> {
+                            Toast.makeText(context, dataState.message, Toast.LENGTH_LONG).show()
+                            onUpdate()
+                        }
+                        is DataState.Error -> {
+                            Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        }
+                        else -> {}
+                    }
+                }
+        }
+
+        LaunchedEffect(dataState.scoreAdjustmentList) {
+            if (adjustingRuleForUnreviewedFlag) {
+                viewModel.selectedScoreAdjustmentFlag.value = dataState.scoreAdjustmentList.firstOrNull()
+                viewModel.newScore.value = dataState.scoreAdjustmentList.firstOrNull()?.flagScoreNr ?: ""
+            } else{
+                viewModel.selectedScoreAdjustmentFlag.value = null
+                viewModel.newScore.value = ""
+            }
+        }
+
         CustomElevatedCard(
             modifier = Modifier
                 .fillMaxWidth()
@@ -98,7 +131,7 @@ fun AdjustScoreDialog(
                     .fillMaxWidth()
                     .padding(dimensionResource(R.dimen.padding_cards_content)),
 //                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+//                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
 
                 Row(
@@ -109,7 +142,8 @@ fun AdjustScoreDialog(
                     Spacer(modifier = Modifier.width(40.dp))
 
                     Text(
-                        stringResource(R.string.change_incident_score),
+                        dialogLabel,
+//                        stringResource(R.string.change_incident_score),
                         modifier = Modifier,
                         style = TextStyle(
                             fontFamily = primaryFontFamily,
@@ -131,157 +165,218 @@ fun AdjustScoreDialog(
                 }
 
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    TextWithLabel(
-                        modifier = Modifier,
-                        label = "Incident ID:",
-                        text = "${incident.incidentId}"
-                    )
-                    TextWithLabel(
-                        modifier = Modifier,
-                        label = "Incident Name:",
-                        text = incident.name ?: ""
-                    )
-                    TextWithLabel(
-                        modifier = Modifier,
-                        label = "Description:",
-                        text = incident.description ?: ""
-                    )
-                    TextWithLabel(
-                        modifier = Modifier,
-                        label = "Date:",
-                        text = if (incident.createdAt != null) formatDateString(
-                            incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                        ) else "N/A"
-                    )
-                }
+                    Modifier.weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                ){
 
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        "Current Score: ${incident.score}",
-                        modifier = Modifier,
-                        style = TextStyle(
-                            fontFamily = primaryFontFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    )
-                    TextWithLabel(
-                        modifier = Modifier,
-                        label = "Level:",
-                        text = "${incident.status}"
-                    )
-                }
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-                ) {
-
-                    Row(
-                        modifier = Modifier,
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    Column(
+//                        Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-
-                        FormDropdown<ScoreAdjustmentFlag>(
-                            modifier = Modifier.weight(1f),
-                            options = dataState.scoreAdjustmentList,
-                            selectedOption = viewModel.selectedScoreAdjustmentFlag.value,
-                            onOptionSelected = {
-                                viewModel.selectedScoreAdjustmentFlag.value = it
-                                viewModel.newScore.value = it.flagScoreNr ?: ""
-                            },
-                            getLabel = { it.flagName ?: "" },
-                            label = stringResource(R.string.quick_score_adjustment),
-                            isLoading = dataState.scoreAdjustmentState == DataState.Loading,
-                            showClearButton = viewModel.selectedScoreAdjustmentFlag.value != null,
-                            onClearDropDown = {
-                                viewModel.selectedScoreAdjustmentFlag.value = null
-                                viewModel.newScore.value = ""
-                            },
-                            placeholder = "Select...",
-                            validator = null,
+                        TextWithLabel(
+                            modifier = Modifier,
+                            label = "Incident ID:",
+                            text = "${incident.incidentId}"
+                        )
+                        TextWithLabel(
+                            modifier = Modifier,
+                            label = "Incident Name:",
+                            text = incident.name ?: ""
+                        )
+                        TextWithLabel(
+                            modifier = Modifier,
+                            label = "Description:",
+                            text = incident.description ?: ""
+                        )
+                        TextWithLabel(
+                            modifier = Modifier,
+                            label = "Date:",
+                            text = if (incident.createdAt != null) formatDateString(
+                                incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                            ) else "N/A"
                         )
 
-                        FormDropdown<IncidentStatus>(
-                            modifier = Modifier.weight(1f),
-                            options = dataState.statusesList,
-                            selectedOption = viewModel.status.value,
-                            onOptionSelected = { viewModel.status.value = it },
-                            getLabel = { it.description ?: "" },
-                            label = stringResource(R.string.status),
-                            isLoading = dataState.statusesState == DataState.Loading,
-                            placeholder = "Select...",
-                            validator = null,
-                        )
+
                     }
 
-                    Row(
-                        modifier = Modifier,
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        FormTextField(
-                            modifier = Modifier.weight(1f),
-                            value = viewModel.newScore.value,
-                            onValueChange = {
-                                val filtered = it.filterIndexed { index, c ->
-                                    c.isDigit() ||
-                                            (c == '.' && !it.take(index).contains('.')) ||
-                                            (index == 0 && c == '-')
+                        Text(
+                            "Current Score: ${incident.score}",
+                            modifier = Modifier,
+                            style = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        )
+                        if (!adjustingRuleForUnreviewedFlag){
+                            TextWithLabel(
+                                modifier = Modifier,
+                                label = "Level:",
+                                text = "${incident.status}"
+                            )}
+                    }
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    ) {
+
+                        if (adjustingRuleForUnreviewedFlag){
+                            FormDropdown<ScoreAdjustmentFlag>(
+                                modifier = Modifier.fillMaxWidth(),
+                                options = dataState.scoreAdjustmentList,
+                                selectedOption = viewModel.selectedScoreAdjustmentFlag.value,
+                                onOptionSelected = {
+                                    viewModel.selectedScoreAdjustmentFlag.value = it
+                                    viewModel.newScore.value = it.flagScoreNr ?: ""
+                                },
+                                getLabel = { it.flagName ?: "" },
+                                label = stringResource(R.string.quick_score_adjustment),
+                                isLoading = dataState.scoreAdjustmentState == DataState.Loading,
+                                showClearButton = viewModel.selectedScoreAdjustmentFlag.value != null,
+                                onClearDropDown = {
+                                    viewModel.selectedScoreAdjustmentFlag.value = null
+                                    viewModel.newScore.value = ""
+                                },
+                                placeholder = "Select...",
+                                validator = null,
+                            )
+                        } else{
+                            Row(
+                                modifier = Modifier,
+                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                            ) {
+
+                                FormDropdown<ScoreAdjustmentFlag>(
+                                    modifier = Modifier.weight(1f),
+                                    options = dataState.scoreAdjustmentList,
+                                    selectedOption = viewModel.selectedScoreAdjustmentFlag.value,
+                                    onOptionSelected = {
+                                        viewModel.selectedScoreAdjustmentFlag.value = it
+                                        viewModel.newScore.value = it.flagScoreNr ?: ""
+                                    },
+                                    getLabel = { it.flagName ?: "" },
+                                    label = stringResource(R.string.quick_score_adjustment),
+                                    isLoading = dataState.scoreAdjustmentState == DataState.Loading,
+                                    showClearButton = viewModel.selectedScoreAdjustmentFlag.value != null,
+                                    onClearDropDown = {
+                                        viewModel.selectedScoreAdjustmentFlag.value = null
+                                        viewModel.newScore.value = ""
+                                    },
+                                    placeholder = "Select...",
+                                    validator = null,
+                                )
+
+                                if (adjustingRuleAndScoreForUnreviewedFlag){
+                                    FormDropdown<GuidelineCategory>(
+                                        modifier = Modifier.weight(1f),
+                                        options = dataState.guidelineCategoriesList,
+                                        selectedOption = viewModel.selectedGuideLineCategory.value,
+                                        onOptionSelected = { viewModel.selectedGuideLineCategory.value = it },
+                                        getLabel = { it.name ?: "" },
+                                        label = stringResource(R.string.guidelines_category),
+                                        isLoading = dataState.guidelineCategoryState == DataState.Loading,
+                                        placeholder = "Select...",
+                                        validator = null,
+                                    )
+                                }else{
+                                    FormDropdown<IncidentStatus>(
+                                        modifier = Modifier.weight(1f),
+                                        options = dataState.statusesList,
+                                        selectedOption = viewModel.status.value,
+                                        onOptionSelected = { viewModel.status.value = it },
+                                        getLabel = { it.description ?: "" },
+                                        label = stringResource(R.string.status),
+                                        isLoading = dataState.statusesState == DataState.Loading,
+                                        placeholder = "Select...",
+                                        validator = null,
+                                    )
                                 }
-                                viewModel.newScore.value = filtered
-                            },
-                            label = stringResource(R.string.new_score),
-                            keyboardType = KeyboardType.Number,
-                            validator = ScoreValidator(),
+                            }
+
+                            Row(
+                                modifier = Modifier,
+                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                            ) {
+                                FormTextField(
+                                    modifier = Modifier.weight(1f),
+                                    value = viewModel.newScore.value,
+                                    onValueChange = {
+                                        val filtered = it.filterIndexed { index, c ->
+                                            c.isDigit() ||
+                                                    (c == '.' && !it.take(index).contains('.')) ||
+                                                    (index == 0 && c == '-')
+                                        }
+                                        viewModel.newScore.value = filtered
+                                    },
+                                    label = stringResource(R.string.new_score),
+                                    keyboardType = KeyboardType.Number,
+                                    validator = ScoreValidator(),
+                                    isFormSubmit = viewModel.validateForm.value,
+                                )
+
+                                FormDropdown<ScoreAdjustmentReason>(
+                                    modifier = Modifier.weight(1f),
+                                    options = dataState.scoreAdjustmentReasonList,
+                                    selectedOption = viewModel.selectedScoreAdjustmentReason.value,
+                                    onOptionSelected = {
+                                        viewModel.selectedScoreAdjustmentReason.value = it
+                                        viewModel.explanationText.value = it.reasonName ?: ""
+                                    },
+                                    getLabel = { it.reasonName ?: "" },
+                                    label = stringResource(R.string.adjustment_reason),
+                                    isLoading = dataState.adjustmentReasonState == DataState.Loading,
+                                    placeholder = "Select...",
+                                    validator = null,
+                                    showClearButton = viewModel.selectedScoreAdjustmentReason.value != null,
+                                    onClearDropDown = {
+                                        viewModel.selectedScoreAdjustmentReason.value = null
+                                    }
+                                )
+                            }
+                        }
+
+
+                        FormTextField(
+                            height = 120.dp,
+                            value = viewModel.explanationText.value,
+                            onValueChange = { viewModel.explanationText.value = it },
+                            label = stringResource(R.string.score_adjustment_explanation),
+                            multiLine = true,
+                            validator = NotEmptyValidator("Comment"),
                             isFormSubmit = viewModel.validateForm.value,
                         )
-
-                        FormDropdown<ScoreAdjustmentReason>(
-                            modifier = Modifier.weight(1f),
-                            options = dataState.scoreAdjustmentReasonList,
-                            selectedOption = viewModel.selectedScoreAdjustmentReason.value,
-                            onOptionSelected = {
-                                viewModel.selectedScoreAdjustmentReason.value = it
-                                viewModel.explanationText.value = it.reasonName ?: ""
-                            },
-                            getLabel = { it.reasonName ?: "" },
-                            label = stringResource(R.string.adjustment_reason),
-                            isLoading = dataState.adjustmentReasonState == DataState.Loading,
-                            placeholder = "Select...",
-                            validator = null,
-                            showClearButton = viewModel.selectedScoreAdjustmentReason.value != null,
-                            onClearDropDown = {
-                                viewModel.selectedScoreAdjustmentReason.value = null
-                            }
-                        )
                     }
 
-                    FormTextField(
-                        height = 120.dp,
-                        value = viewModel.explanationText.value,
-                        onValueChange = { viewModel.explanationText.value = it },
-                        label = stringResource(R.string.score_adjustment_explanation),
-                        multiLine = true,
-                        validator = NotEmptyValidator("Comment"),
-                        isFormSubmit = viewModel.validateForm.value,
-                    )
                 }
+
+                Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_content)))
 
                 TonalButton(
                     text = stringResource(R.string.save), icon = {
-                        if (dataState.updateScoreState == DataState.Loading) {
+                        if (dataState.updateScoreState == DataState.Loading || dataState.unreviewedRuleAndScoreAdjState == DataState.Loading ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp), color = Color.White
                             )
                         }
                     }, iconAlignment = Alignment.CenterEnd
                 ) {
-                    if (viewModel.validateForm()) {
-                        viewModel.updateScore(incident.incidentId ?: 0)
+                    when {
+                        adjustingRuleForUnreviewedFlag -> {
+                            viewModel.adjustUnreviewedRuleAndScore(incident.incidentId ?: -1, true)
+                        }
+
+                        viewModel.validateForm() && adjustingRuleAndScoreForUnreviewedFlag -> {
+                            viewModel.adjustUnreviewedRuleAndScore(incident.incidentId ?: -1, false)
+                        }
+
+                        viewModel.validateForm() -> {
+                            viewModel.updateScore(incident.incidentId ?: 0)
+                        }
                     }
                 }
 

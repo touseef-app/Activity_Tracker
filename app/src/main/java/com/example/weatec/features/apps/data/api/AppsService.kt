@@ -3,9 +3,7 @@ package com.example.weatec.features.apps.data.api
 import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
-import com.example.weatec.features.apps.data.App
-import com.example.weatec.features.apps.data.AppCategorization
-import com.example.weatec.features.apps.data.AppDeviceCategory
+import com.example.weatec.core.data.App
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppCategoryLevel

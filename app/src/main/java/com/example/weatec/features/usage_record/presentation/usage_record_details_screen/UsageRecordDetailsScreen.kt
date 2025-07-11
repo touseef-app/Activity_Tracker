@@ -56,10 +56,10 @@ import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
-import com.example.weatec.core.data.Event
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.presentation.components.CategoryInfoCard
 import com.example.weatec.features.usage_record.data.EventLog
-import com.example.weatec.core.presentation.EventRulesCard
+import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import dagger.hilt.android.EntryPointAccessors

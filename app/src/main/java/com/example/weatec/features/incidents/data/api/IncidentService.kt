@@ -1,6 +1,6 @@
 package com.example.weatec.features.incidents.data.api
 
-import com.example.weatec.core.data.Event
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse

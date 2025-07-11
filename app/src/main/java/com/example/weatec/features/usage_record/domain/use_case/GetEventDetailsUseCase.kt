@@ -1,6 +1,6 @@
 package com.example.weatec.features.usage_record.domain.use_case
 
-import com.example.weatec.core.data.Event
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.domain.repository.EventsRepository
 
 

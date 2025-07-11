@@ -1,4 +1,4 @@
-package com.example.weatec.core.data
+package com.example.weatec.features.usage_record.data
 
 import com.google.gson.annotations.SerializedName
 

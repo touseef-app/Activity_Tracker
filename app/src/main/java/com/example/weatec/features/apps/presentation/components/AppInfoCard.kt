@@ -29,7 +29,7 @@ import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
-import com.example.weatec.core.data.App
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.ui.theme.LocalColors

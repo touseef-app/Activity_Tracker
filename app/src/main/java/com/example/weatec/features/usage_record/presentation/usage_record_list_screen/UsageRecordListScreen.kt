@@ -42,7 +42,7 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
-import com.example.weatec.core.data.Event
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterViewModel
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader

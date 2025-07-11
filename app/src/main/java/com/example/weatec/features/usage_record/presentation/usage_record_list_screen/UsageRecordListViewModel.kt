@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.core.data.Event
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase

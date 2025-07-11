@@ -4,9 +4,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.Event
-import com.example.weatec.core.data.EventCategory
-import com.example.weatec.core.data.EventRule
+import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.example.weatec.features.incidents.data.Incident

@@ -1,6 +1,5 @@
-package com.example.weatec.core.data
+package com.example.weatec.features.apps.data
 
-import com.example.weatec.features.apps.data.AppCategorization
 import com.google.gson.annotations.SerializedName
 
 data class App(

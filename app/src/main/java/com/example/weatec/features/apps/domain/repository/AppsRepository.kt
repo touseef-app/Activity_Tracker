@@ -3,7 +3,7 @@ package com.example.weatec.features.apps.domain.repository
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.apps.data.AppGroup
-import com.example.weatec.core.data.App
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType

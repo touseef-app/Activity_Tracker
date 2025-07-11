@@ -37,15 +37,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.Event
-import com.example.weatec.core.data.EventCategory
-import com.example.weatec.core.data.EventRule
+import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.EmptyRecordsView
-import com.example.weatec.core.presentation.EventCategoryCard
+import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.LoadingRecordsView
-import com.example.weatec.core.presentation.EventRulesCard
+import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable

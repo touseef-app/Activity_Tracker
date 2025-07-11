@@ -19,7 +19,7 @@ import com.example.weatec.features.incidents.domain.use_case.GetIncidentComments
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.navigation.IncidentDetails
-import com.example.weatec.core.data.Event
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase

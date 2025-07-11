@@ -1,4 +1,4 @@
-package com.example.weatec.core.presentation
+package com.example.weatec.features.usage_record.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,9 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.weatec.R
+import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.core.data.EventRule
+import com.example.weatec.features.usage_record.data.EventRule
 
 @Composable
 fun EventRulesCard(

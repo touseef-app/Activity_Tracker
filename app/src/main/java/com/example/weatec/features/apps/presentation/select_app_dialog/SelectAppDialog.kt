@@ -52,7 +52,7 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.TonalButton
-import com.example.weatec.core.data.App
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.presentation.components.SelectableAppCard
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest

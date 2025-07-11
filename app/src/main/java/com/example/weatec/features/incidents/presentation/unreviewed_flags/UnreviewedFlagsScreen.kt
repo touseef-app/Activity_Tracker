@@ -75,12 +75,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.data.Event
-import com.example.weatec.core.data.EventCategory
-import com.example.weatec.core.data.EventRule
+import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.EmptyRecordsView
-import com.example.weatec.core.presentation.EventCategoryCard
+import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
@@ -99,7 +99,7 @@ import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.presentation.UsageInfoDialog
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
-import com.example.weatec.core.presentation.EventRulesCard
+import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily

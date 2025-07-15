@@ -52,7 +52,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
 
     init {
         getIncidentStatusWise()
-        getUnreviewedIncidents()
+//        getUnreviewedIncidents()
     }
 
     private suspend fun setStatusWiseIncidentState(state: DataState, data: StatusWiseIncident?) {
@@ -69,7 +69,12 @@ class UnreviewedFlagsViewModel @Inject constructor(
             setStatusWiseIncidentState(DataState.Loading, null)
             getIncidentStatusWiseUseCase.invoke()
                 .onSuccess {
-                    setStatusWiseIncidentState(DataState.Success, it.first())
+                    setStatusWiseIncidentState(DataState.Success, it.firstOrNull())
+                    it.firstOrNull()?.openCount?.let { openCount ->
+                        if (openCount > 0){
+                            getUnreviewedIncidents()
+                        }
+                    }
                 }
                 .onFailure {
                     setStatusWiseIncidentState(DataState.Error(it.message ?: ""), null)

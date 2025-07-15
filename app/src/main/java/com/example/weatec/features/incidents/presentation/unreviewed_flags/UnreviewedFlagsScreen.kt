@@ -125,6 +125,24 @@ fun UnreviewedFlagsScreen(
 
     LaunchedEffect(Unit) {
 
+        snapshotFlow { viewState.statusWiseIncidentState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> { viewModel.showLoader.value = false }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+
         snapshotFlow { viewState.unreviewedIncidentState }
             .collect { dataState ->
                 when (dataState) {
@@ -210,6 +228,25 @@ fun UnreviewedFlagsScreen(
         content = { paddingValues ->
 
             Box(modifier = Modifier.fillMaxSize()) {
+                if ((viewState.statusWiseIncidentCount == null || viewState.statusWiseIncidentCount?.openCount == 0 ) && viewState.statusWiseIncidentState != DataState.Loading){
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center){
+                        AnimatedVisibility(
+                            visible = true,
+                            enter = fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            NoContentView(
+                                "All Un-Reviewed Flags are processed!",
+                                modifier = Modifier.fillMaxWidth(),
+                                icon = painterResource(R.drawable.tab_incident),
+                            )
+                        }
+                    }
+
+                }
+                if (viewState.unreviewedIncident != null) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
@@ -421,7 +458,7 @@ fun UnreviewedFlagsScreen(
                     item {
                         Spacer(modifier = Modifier.padding(5.dp))
                     }
-                }
+                }}
 
                 if (viewModel.showLoader.value) {
                     Box(

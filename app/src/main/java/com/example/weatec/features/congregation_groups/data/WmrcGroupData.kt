@@ -1,4 +1,4 @@
-package com.example.weatec.features.users.data.api
+package com.example.weatec.features.congregation_groups.data
 
 import com.google.gson.annotations.SerializedName
 
@@ -23,4 +23,6 @@ data class LinkDetail(
     val groupLinkId: Int? = null,
     @SerializedName("type")
     val type: String? = null,
+    @SerializedName("selected_type")
+    val selectedType: String? = null,
 )

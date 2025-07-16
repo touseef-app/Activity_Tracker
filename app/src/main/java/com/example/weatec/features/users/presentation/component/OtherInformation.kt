@@ -31,7 +31,7 @@ import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.utils.DropDownValidator
-import com.example.weatec.features.users.data.api.GroupFilterData
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
@@ -99,7 +99,7 @@ fun OtherInformation(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FormDropdown<GroupFilterData>(
+                FormDropdown<CongregationGroup>(
                     userOtherInfoState.congregationGroupsList,
                     selectedOption = viewModel.otherInfo.congregationGroup,
                     onOptionSelected =
@@ -113,7 +113,7 @@ fun OtherInformation(
                     showClearButton = true,
                     onClearDropDown =
                         {
-                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = GroupFilterData(), wmrcGroup = null)
+                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = CongregationGroup(), wmrcGroup = null)
                             viewModel.getWmrcGroupList(-1, false)
                         },
                     modifier = Modifier.weight(1f),

@@ -1,11 +1,11 @@
-package com.example.weatec.features.users.data.api
+package com.example.weatec.features.congregation_groups.data
 
 import com.google.gson.annotations.SerializedName
 
 /**
  * Created by Touseef Zia on 21/05/2025
  */
-data class GroupFilterData(
+data class CongregationGroup(
     @SerializedName("group_id")
     val groupId: Int? = null,
     @SerializedName("name_tx")
@@ -14,4 +14,6 @@ data class GroupFilterData(
     val refGroupTypeCd: String? = null,
     @SerializedName("activ_yn")
     val activeYN: String? = null,
+    @SerializedName("users")
+    val users: List<GroupUser>? = null,
 )

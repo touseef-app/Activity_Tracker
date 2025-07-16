@@ -1,0 +1,13 @@
+package com.example.weatec.features.congregation_groups.data.api
+
+import com.google.gson.annotations.SerializedName
+
+
+data class CreateGroupRequest(
+    @SerializedName("activ_yn")
+    val activeYN: String?,
+    @SerializedName("name_tx")
+    val name: String?,
+    @SerializedName("ref_group_type_cd")
+    val refGroupTypeCd: String?,
+)

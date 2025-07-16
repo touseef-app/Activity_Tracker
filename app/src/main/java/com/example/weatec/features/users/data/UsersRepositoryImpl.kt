@@ -11,14 +11,12 @@ import com.example.weatec.features.users.data.api.AddUserRequest
 import com.example.weatec.features.users.data.api.ChurchLoginDirectoryRequest
 import com.example.weatec.features.users.data.api.GetUserRulesRequest
 import com.example.weatec.features.users.data.api.GetUsersRequest
-import com.example.weatec.features.users.data.api.GroupFilterData
-import com.example.weatec.features.users.data.api.GroupFilterRequest
 import com.example.weatec.core.data.StateData
 import com.example.weatec.features.users.data.api.RemoveContactRequest
 import com.example.weatec.features.users.data.api.UpdateContactRequest
 import com.example.weatec.features.users.data.api.UserContactData
 import com.example.weatec.features.users.data.api.UsersService
-import com.example.weatec.features.users.data.api.WmrcGroupData
+import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.features.users.data.api.LoginHistoryRequest
 import com.example.weatec.features.users.data.api.LoginHistoryResponse
@@ -53,20 +51,6 @@ class UsersRepositoryImpl(
         return getResult(
             apiCall = { usersService.getAllStates() },
             mapper = { it.data }
-        )
-    }
-
-    override suspend fun getGroupsFilter(body: GroupFilterRequest): Result<List<GroupFilterData>> {
-        return getResult(
-            apiCall = {usersService.getGroupsFilter(body)},
-            mapper = {it.data}
-        )
-    }
-
-    override suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>> {
-        return getResult(
-            apiCall = {usersService.getWmrcGroup(id)},
-            mapper = {it.data}
         )
     }
 

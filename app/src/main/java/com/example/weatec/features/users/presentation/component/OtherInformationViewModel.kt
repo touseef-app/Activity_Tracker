@@ -9,12 +9,12 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.users.data.api.GroupFilterData
-import com.example.weatec.features.users.data.api.GroupFilterRequest
-import com.example.weatec.features.users.data.api.WmrcGroupData
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
+import com.example.weatec.features.congregation_groups.data.api.GetCongregationGroupsRequest
+import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.features.users.domain.OtherInfo
-import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
-import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +24,7 @@ import javax.inject.Inject
 
 class OtherInformationViewModel @Inject constructor(
     val isUpdatingUser: Boolean,
-    private val getGroupFilterUseCase: GetGroupFilterUseCase,
+    private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
 ) : ViewModel() {
 
@@ -41,13 +41,13 @@ class OtherInformationViewModel @Inject constructor(
     val validateForm = mutableStateOf(false)
     var otherInfo by mutableStateOf(OtherInfo())
 
-    var selectedCongregation by mutableStateOf<GroupFilterData?>(null)
+    var selectedCongregation by mutableStateOf<CongregationGroup?>(null)
     var selectedWmrcGroup by mutableStateOf<WmrcGroupData?>(null)
 
     private var _otherInfoState = MutableStateFlow(OtherInfoState())
     val otherInfoState = _otherInfoState.asStateFlow()
 
-    val tempDivisionList: SnapshotStateList<GroupFilterData> = mutableStateListOf()
+    val tempDivisionList: SnapshotStateList<CongregationGroup> = mutableStateListOf()
 
     fun updateTempDivisionList() {
         tempDivisionList.clear()
@@ -58,8 +58,8 @@ class OtherInformationViewModel @Inject constructor(
     private fun getCongregationGroupsList() {
         setCongregationGroupsState(DataState.Loading, emptyList())
         viewModelScope.launch {
-            getGroupFilterUseCase.invoke(
-                GroupFilterRequest(activeYN = "Y","false","CONGREGATION")
+            getCongregationGroupsUseCase.invoke(
+                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION")
             ).onSuccess {
                 tempDivisionList.addAll(it)
                 setCongregationGroupsState(DataState.Success, it)
@@ -68,7 +68,7 @@ class OtherInformationViewModel @Inject constructor(
             }
         }
     }
-    fun setCongregationGroupsState(state: DataState, data: List<GroupFilterData>) {
+    fun setCongregationGroupsState(state: DataState, data: List<CongregationGroup>) {
         _otherInfoState.update {
             it.copy(congregationGroupsState = state, congregationGroupsList = data)
         }
@@ -104,7 +104,7 @@ class OtherInformationViewModel @Inject constructor(
 
 data class OtherInfoState(
     val congregationGroupsState: DataState = DataState.Loading,
-    val congregationGroupsList: List<GroupFilterData> = emptyList(),
+    val congregationGroupsList: List<CongregationGroup> = emptyList(),
 
     val wmrcGroupState: DataState = DataState.Loading,
     val wmrcGroupsList: List<WmrcGroupData> = emptyList(),

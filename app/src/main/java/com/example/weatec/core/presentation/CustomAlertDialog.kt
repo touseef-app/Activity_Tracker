@@ -36,9 +36,9 @@ import com.example.weatec.ui.theme.WeatecTheme
 fun CustomAlertDialog(
     title: String = "",
     message: String = "",
-    actionTitle: String = "OK",
+    actionTitle: String? = "OK",
     actionColor: Color = MaterialTheme.colorScheme.primary,
-    cancelTitle: String = "Cancel",
+    cancelTitle: String? = "Cancel",
     onAction: () -> Unit = {},
     onCancel: () -> Unit = {},
     onDismissRequest: () -> Unit = {}
@@ -94,25 +94,29 @@ fun CustomAlertDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
-                AppOutlinedFilledButton(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(40.dp),
-                    text = cancelTitle,
-                    contentPadding = PaddingValues(0.dp),
-                    onClick = { onCancel() }
-                )
-                AppFilledButton(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(40.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = actionColor
-                    ),
-                    contentPadding = PaddingValues(0.dp),
-                    text = actionTitle,
-                    onClick = { onAction() }
-                )
+                if (cancelTitle != null) {
+                    AppOutlinedFilledButton(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp),
+                        text = cancelTitle,
+                        contentPadding = PaddingValues(0.dp),
+                        onClick = { onCancel() }
+                    )
+                }
+                if (actionTitle != null) {
+                    AppFilledButton(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = actionColor
+                        ),
+                        contentPadding = PaddingValues(0.dp),
+                        text = actionTitle,
+                        onClick = { onAction() }
+                    )
+                }
             }
         }
     }

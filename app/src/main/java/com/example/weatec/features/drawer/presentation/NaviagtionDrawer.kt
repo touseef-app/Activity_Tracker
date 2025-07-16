@@ -45,11 +45,12 @@ import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.apps.navigation.AppsList
+import com.example.weatec.features.congregation_groups.navigation.CongregationDefaults
 import com.example.weatec.features.contacts.navigation.ContactsList
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
-import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.roles.navigation.RolesList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
+import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -74,7 +75,7 @@ sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route
         R.drawable.drawer_apps,
         com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
     )
-
+    object CongregationDefaults : DrawerItem("Congregation Defaults", R.drawable.ic_congregation, "CongregationDefaults")
     object Logout : DrawerItem("Logout", R.drawable.drawer_logout, "Logout")
 }
 
@@ -109,6 +110,8 @@ fun Drawer(
                 Module.MyAccount.List
             )
         ) DrawerItem.MyAccount else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
     ) + listOf(
         DrawerItem.Logout
     )
@@ -220,6 +223,16 @@ fun Drawer(
 
                                             DrawerItem.UnreviewedFlags -> {
                                                 navController.navigate(UnreviewedFlags) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+
+                                            DrawerItem.CongregationDefaults -> {
+                                                navController.navigate(CongregationDefaults) {
                                                     popUpTo(navController.graph.startDestinationId) {
                                                         saveState = true
                                                     }

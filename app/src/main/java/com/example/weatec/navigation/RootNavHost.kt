@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.weatec.features.apps.navigation.appsNavGraph
 import com.example.weatec.features.roles.navigation.rolesNavGraph
 import com.example.weatec.features.auth.navigation.authNavGraph
+import com.example.weatec.features.congregation_groups.navigation.congregationNavGraph
 import com.example.weatec.features.contacts.navigation.contactsNavGraph
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
 import com.example.weatec.features.devices.navigation.devicesNavGraph
@@ -52,6 +53,8 @@ fun RootNavHost(
         rolesNavGraph(navController)
 
         myAccountNavGraph(navController)
+
+        congregationNavGraph(navController)
 
     }
 

@@ -12,9 +12,9 @@ import com.example.weatec.features.users.data.api.AddUserRequest
 import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.features.users.domain.use_case.AddUserUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
-import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
-import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import com.example.weatec.features.users.presentation.component.LoginInformationViewModel
 import com.example.weatec.features.users.presentation.component.OtherInformationViewModel
 import com.example.weatec.features.users.presentation.component.PersonalInformationViewModel
@@ -30,7 +30,7 @@ import javax.inject.Inject
 class AddUserViewModel @Inject constructor(
     private val addUserUseCase: AddUserUseCase,
     private val getRolesUseCase: GetRolesUseCase,
-    private val getGroupFilterUseCase: GetGroupFilterUseCase,
+    private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
 ) : ViewModel() {
@@ -41,7 +41,7 @@ class AddUserViewModel @Inject constructor(
 
     val personalInfoViewModel = PersonalInformationViewModel(false, getAllStatesUseCase)
     val loginInfoViewModel = LoginInformationViewModel(false, getRolesUseCase)
-    val otherInfoViewModel = OtherInformationViewModel(false, getGroupFilterUseCase,getWmrcGroupUseCase)
+    val otherInfoViewModel = OtherInformationViewModel(false, getCongregationGroupsUseCase,getWmrcGroupUseCase)
 
     private val _primaryContactError = MutableStateFlow(false)
     val primaryContactError: StateFlow<Boolean> = _primaryContactError

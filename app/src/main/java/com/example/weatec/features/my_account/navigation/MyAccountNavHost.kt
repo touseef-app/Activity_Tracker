@@ -1,10 +1,6 @@
 package com.example.weatec.features.my_account.navigation
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraphBuilder
@@ -16,7 +12,8 @@ import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoAccessView
-import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.features.my_account.navigation.MyAccount
+import com.example.weatec.features.my_account.navigation.MyAccountGraph
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.my_account.presentation.MyAccountScreen
 

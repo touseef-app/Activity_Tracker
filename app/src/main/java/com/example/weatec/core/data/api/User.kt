@@ -1,5 +1,8 @@
 package com.example.weatec.core.data.api
 
+import com.example.weatec.features.congregation_groups.data.DevicesInfo
+import com.example.weatec.features.congregation_groups.data.GroupLink
+import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
 

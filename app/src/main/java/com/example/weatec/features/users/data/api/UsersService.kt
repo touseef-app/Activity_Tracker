@@ -6,6 +6,7 @@ import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.roles.data.Role
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.features.users.data.RuleData
 import retrofit2.Response
@@ -30,16 +31,6 @@ interface UsersService {
 
     @GET(EndPoint.GET_ALL_STATES)
     suspend fun getAllStates(): Response<ApiResponse<List<StateData>>>
-
-    @POST(EndPoint.GROUPS_FILTER)
-    suspend fun getGroupsFilter(
-        @Body body: GroupFilterRequest
-    ): Response<ApiResponse<List<GroupFilterData>>>
-
-    @GET("${EndPoint.WMRC_GROUP}/{id}")
-    suspend fun getWmrcGroup(
-        @Path("id") id: Int
-    ): Response<ApiResponse<List<WmrcGroupData>>>
 
     @POST(EndPoint.USERS)
     suspend fun addUser(
@@ -120,8 +111,6 @@ interface UsersService {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"
         const val GET_ALL_STATES = "get_all_states"
-        const val GROUPS_FILTER = "groups/filter"
-        const val WMRC_GROUP = "groups/get_congregation_type"
         const val USERS = "users"
         const val RULES = "rules/filter"
         const val USER_DEVICE_TOKEN_FILTER = "user_device_tokens/filter"

@@ -33,6 +33,13 @@
     <string name="roles_list">"Roles List"</string>
     <string name="my_account">"My Account"</string>
 
+    <string name="congregation_defaults">"Congregation Defaults"</string>
+    <string name="wmrc_division">"WMRC Division"</string>
+    <string name="create_new_wmrc_division">"Create new WMRC division"</string>
+    <string name="contacts_of_wmrc_division">"Contacts of selected wmrc division"</string>
+    <string name="users_of_wmrc_division">"Users of selected wmrc division"</string>
+    <string name="add_wmrc_contact_title">"Add new contact for selected WMRC division"</string>
+
     <string name="user_assigned_app_list">"User Assigned App List"</string>
     <string name="app_list">"App List"</string>
     <string name="app_group_list">"App Groups"</string>

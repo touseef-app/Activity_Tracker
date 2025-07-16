@@ -1,7 +1,5 @@
 package com.example.weatec.navigation.tabs
 
-import android.net.http.SslCertificate.restoreState
-import android.net.http.SslCertificate.saveState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -39,17 +37,13 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.navigation
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
-import com.example.weatec.features.dashboard.navigation.Dashboard
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
 import com.example.weatec.features.dashboard.navigation.dashboardTabNavGraph
 import com.example.weatec.features.devices.navigation.devicesTabNavGraph
-import com.example.weatec.features.drawer.presentation.DrawerItem
 import com.example.weatec.features.incidents.navigation.incidentsTabNavGraph
 import com.example.weatec.features.my_account.navigation.MyAccountGraph
 import com.example.weatec.features.my_account.navigation.myAccountNavGraph

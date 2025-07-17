@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
@@ -22,7 +23,8 @@ fun HeadingWithText(
     headingText: String,
     text: String,
     headingTextStyle: TextStyle? = null,
-    textStyle: TextStyle? = null
+    textStyle: TextStyle? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     Column(
         modifier = modifier
@@ -38,7 +40,9 @@ fun HeadingWithText(
         Text(
             text, style = MaterialTheme.typography.labelSmall
                 .merge(textStyle),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

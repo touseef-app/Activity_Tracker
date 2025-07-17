@@ -2,14 +2,18 @@ package com.example.weatec.features.drawer.presentation
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +30,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -35,7 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.weatec.MainViewModel
@@ -44,39 +51,101 @@ import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.congregation_groups.navigation.CongregationDefaults
 import com.example.weatec.features.contacts.navigation.ContactsList
+import com.example.weatec.features.drawer.presentation.parseNavDestination
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
-import com.example.weatec.features.roles.navigation.RolesList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.features.my_account.navigation.MyAccount
+import com.example.weatec.features.roles.navigation.RolesList
+import com.example.weatec.features.settings.navigation.SettingsList
 import com.example.weatec.navigation.TabsNav
+import com.example.weatec.ui.theme.Primary40
+import com.example.weatec.ui.theme.Primary50
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import kotlin.collections.forEachIndexed
-import kotlin.collections.indexOfFirst
+import java.nio.file.WatchEvent
+import kotlin.collections.plus
+import kotlin.text.split
 
+fun String.parseNavDestination(): String {
+    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
+}
 
-sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route: String) {
-    object Dashboard : DrawerItem("Home", R.drawable.drawer_dshboard, TabsNav.toString())
-    object MyIncidents : DrawerItem("My Incidents", R.drawable.drawer_incidents, "Incidents")
-    object Contacts : DrawerItem(
-        "Contacts",
-        R.drawable.drawer_contacts,
-        ContactsList.toString()
+sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: String) {
+    object Dashboard : DrawerItem(
+        R.string.home,
+        R.drawable.drawer_dshboard,
+        TabsNav.toString().parseNavDestination()
     )
 
-    object Apps : DrawerItem("Apps", R.drawable.drawer_apps, "Apps")
-    object Roles : DrawerItem("Roles", R.drawable.ic_role_setting, "Roles")
-    object MyAccount : DrawerItem("My Account", R.drawable.tab_my_account, "MyAccount")
+    object MyIncidents : DrawerItem(
+        R.string.my_incidents, R.drawable.drawer_incidents,
+        MyIncidentsList.toString().parseNavDestination()
+    )
+
+    object Contacts : DrawerItem(
+        R.string.contacts,
+        R.drawable.drawer_contacts,
+        ContactsList.toString().parseNavDestination()
+    )
+
+    object Apps : DrawerItem(
+        R.string.apps,
+        R.drawable.drawer_apps,
+        AppsList.toString().parseNavDestination()
+    )
+
+    object Roles : DrawerItem(
+        R.string.roles,
+        R.drawable.ic_role_setting,
+        RolesList.toString().parseNavDestination()
+    )
+
+    object MyAccount : DrawerItem(
+        R.string.my_account,
+        R.drawable.tab_my_account,
+        com.example.weatec.features.my_account.navigation.MyAccount.toString().parseNavDestination()
+    )
+
     object UnreviewedFlags : DrawerItem(
-        "Unreviewed Flags",
+        R.string.unreviewed_flags_drawer,
         R.drawable.drawer_apps,
         com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
+            .parseNavDestination()
     )
-    object CongregationDefaults : DrawerItem("Congregation Defaults", R.drawable.ic_congregation, "CongregationDefaults")
-    object Logout : DrawerItem("Logout", R.drawable.drawer_logout, "Logout")
+
+    object AdminPanel : DrawerItem(
+        R.string.admin_panel,
+        R.drawable.ic_admin_panel,
+        "AdminPanel",
+    )
+
+    object CongregationDefaults :
+        DrawerItem(
+            R.string.congregation_defaults,
+            R.drawable.ic_congregation,
+            com.example.weatec.features.congregation_groups.navigation.CongregationDefaults.toString()
+                .parseNavDestination()
+        )
+
+    object Settings : DrawerItem(
+        R.string.settings,
+        R.drawable.ic_settings,
+        "Settings",
+    )
+
+    object SystemSettings : DrawerItem(
+        R.string.system_settings,
+        R.drawable.ic_system_settings,
+        SettingsList.toString().parseNavDestination(),
+    )
+
+    object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
 @Composable
@@ -110,19 +179,28 @@ fun Drawer(
                 Module.MyAccount.List
             )
         ) DrawerItem.MyAccount else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
     ) + listOf(
         DrawerItem.Logout
     )
 
+    val adminPanelItems = listOf<DrawerItem>(
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
+    )
+
+    val settingsItems = listOf<DrawerItem>(
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.SystemSettings.List)) DrawerItem.SystemSettings else null
+    )
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: ""
-    val selectedItemIndex = drawerItems.indexOfFirst {
-        currentRoute.contains(
-            it.route.substringAfterLast('$').substringBefore('@')
-        )
-    }
+    val selectedItemIndex = currentRoute.toString().split(".").last().substringBeforeLast('?')
+//        drawerItems.indexOfFirst {
+//        currentRoute.contains(
+//            it.route.substringAfterLast('$').substringBefore('@')
+//        )
+//    }
 
     CompositionLocalProvider(LocalDrawerController provides drawerController) {
         ModalNavigationDrawer(
@@ -159,99 +237,58 @@ fun Drawer(
                                 )
 
                                 drawerItems.forEachIndexed { index, item ->
-                                    NavigationDrawerItem(item, index == selectedItemIndex) {
-                                        when (drawerItems[index]) {
-                                            DrawerItem.Dashboard -> {
-                                                navController.navigate(TabsNav) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.Contacts -> {
-                                                navController.navigate(ContactsList) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.MyIncidents -> {
-                                                navController.navigate(MyIncidentsList(AppState.currentUser.value?.userId)) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.Apps -> {
-                                                navController.navigate(AppsList) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.Roles -> {
-                                                navController.navigate(RolesList) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.MyAccount -> {
-                                                navController.navigate(MyAccount) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.UnreviewedFlags -> {
-                                                navController.navigate(UnreviewedFlags) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.CongregationDefaults -> {
-                                                navController.navigate(CongregationDefaults) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-
-                                            DrawerItem.Logout -> {
-                                                mainViewModel.logOutUser()
-                                            }
-
-                                            else -> { // Note the block
-                                                print("x is neither 1 nor 2")
-                                            }
-                                        }
-                                        scope.launch { drawerState.close() }
+                                    NavigationDrawerItem(
+                                        item,
+                                        item.route == selectedItemIndex
+                                    ) {
+                                        onDrawerItemSelection(
+                                            drawerItems[index],
+                                            navController,
+                                            mainViewModel,
+                                            drawerState,
+                                            scope
+                                        )
                                     }
                                 }
+                                if (PermissionsManager.canViewModule(Module.AdminPanel.List)) {
+
+                                    NavigationDrawerSectionItem(DrawerItem.AdminPanel)
+
+                                    adminPanelItems.forEachIndexed { subIndex, subItem ->
+                                        NavigationDrawerItem(
+                                            subItem,
+                                            subItem.route == selectedItemIndex,
+                                        ) {
+                                            onDrawerItemSelection(
+                                                adminPanelItems[subIndex],
+                                                navController,
+                                                mainViewModel,
+                                                drawerState,
+                                                scope
+                                            )
+                                        }
+                                    }
+                                }
+
+                                if (PermissionsManager.canViewModule(Module.Settings.List)) {
+                                    NavigationDrawerSectionItem(DrawerItem.Settings)
+                                    settingsItems.forEachIndexed { subIndex, subItem ->
+                                        NavigationDrawerItem(
+                                            subItem,
+                                            subItem.route == selectedItemIndex,
+                                        ) {
+                                            onDrawerItemSelection(
+                                                settingsItems[subIndex],
+                                                navController,
+                                                mainViewModel,
+                                                drawerState,
+                                                scope
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(Modifier.height(20.dp))
                             }
                         }
                     }
@@ -263,6 +300,119 @@ fun Drawer(
     }
 }
 
+private fun onDrawerItemSelection(
+    item: DrawerItem,
+    navController: NavHostController,
+    mainViewModel: MainViewModel,
+    drawerState: DrawerState,
+    scope: CoroutineScope
+) {
+    when (item) {
+        DrawerItem.Dashboard -> {
+            navController.navigate(TabsNav) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.Contacts -> {
+            navController.navigate(ContactsList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.MyIncidents -> {
+            navController.navigate(MyIncidentsList(AppState.currentUser.value?.userId)) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.Apps -> {
+            navController.navigate(AppsList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.Roles -> {
+            navController.navigate(RolesList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.MyAccount -> {
+            navController.navigate(MyAccount) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.UnreviewedFlags -> {
+            navController.navigate(UnreviewedFlags) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.CongregationDefaults -> {
+            navController.navigate(
+                CongregationDefaults
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.SystemSettings -> {
+            navController.navigate(
+                SettingsList
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.Logout -> {
+            mainViewModel.logOutUser()
+        }
+
+        else -> {
+            return
+        }
+    }
+    scope.launch { drawerState.close() }
+}
+
 @Composable
 private fun NavigationDrawerItem(
     item: DrawerItem, selected: Boolean,
@@ -272,7 +422,7 @@ private fun NavigationDrawerItem(
         modifier = Modifier.padding(horizontal = 20.dp)
     ) {
         NavigationDrawerItem(
-            label = { Text(item.title) },
+            label = { Text(stringResource(item.title)) },
             selected = selected,
             icon = {
                 Icon(
@@ -293,6 +443,36 @@ private fun NavigationDrawerItem(
             ),
             onClick = { onItemSelected() },
         )
+    }
+}
+
+@Composable
+private fun NavigationDrawerSectionItem(item: DrawerItem) {
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 20.dp)
+            .padding(top = 20.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painterResource(item.icon),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                stringResource(item.title),
+                fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.surfaceVariant
+            )
+        }
     }
 }
 

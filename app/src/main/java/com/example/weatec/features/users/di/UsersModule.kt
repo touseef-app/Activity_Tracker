@@ -9,7 +9,6 @@ import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLo
 import com.example.weatec.features.users.domain.use_case.DeleteUserUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
-import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
 import com.example.weatec.features.users.domain.use_case.GetLoginHistoryUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import com.example.weatec.features.users.domain.use_case.GetTempDivisionUseCase
@@ -18,7 +17,6 @@ import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import com.example.weatec.features.users.domain.use_case.GetUsersUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
-import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
 import com.example.weatec.features.users.domain.use_case.RelocateUserUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
@@ -66,16 +64,6 @@ object UsersModule {
     @Provides
     fun provideGetAllStatesUseCase(usersRepository: UsersRepository): GetAllStatesUseCase {
         return GetAllStatesUseCase(usersRepository = usersRepository)
-    }
-
-    @Provides
-    fun provideGetGroupFilterUseCase(usersRepository: UsersRepository): GetGroupFilterUseCase {
-        return GetGroupFilterUseCase(usersRepository = usersRepository)
-    }
-
-    @Provides
-    fun provideGetWmrcGroupUseCase(usersRepository: UsersRepository): GetWmrcGroupUseCase {
-        return GetWmrcGroupUseCase(usersRepository = usersRepository)
     }
 
     @Provides

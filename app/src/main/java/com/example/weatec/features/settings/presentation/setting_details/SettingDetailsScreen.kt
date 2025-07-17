@@ -1,4 +1,4 @@
-package com.example.weatec.features.apps.presentation.new_app_notification_email_setting
+package com.example.weatec.features.settings.presentation.setting_details
 
 import android.icu.util.TimeZone
 import android.widget.Toast
@@ -38,22 +38,20 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.NotEmptyValidator
-import com.example.weatec.core.utils.ScoreValidator
-import com.example.weatec.features.incidents.data.IncidentListFilters
-import com.example.weatec.features.incidents.data.IncidentStatus
-import com.example.weatec.features.incidents.data.RefLevel
+import com.example.weatec.features.settings.presentation.CommonDataViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun NewAppEmailSettingScreen(
-    viewModel: NewAppEmailSettingViewModel = hiltViewModel(),
+fun SettingDetailsScreen(
+    viewModel: SettingDetailsViewModel = hiltViewModel(),
+    commonDataViewModel: CommonDataViewModel = hiltViewModel(),
     settingTitle: String,
     onBackClick: () -> Unit = {},
 ) {
 
     val context = LocalContext.current
 
-    val dataState by viewModel.dataState.collectAsState()
+    val dataState by commonDataViewModel.dataState.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -162,6 +160,7 @@ fun NewAppEmailSettingScreen(
                                 label = stringResource(R.string.name) + " *",
                                 validator = NotEmptyValidator(stringResource(R.string.name)),
                                 isFormSubmit = viewModel.validateForm.value,
+                                isEnabled = false
                             )
                             when (viewModel.type.value) {
                                 "boolean" -> {

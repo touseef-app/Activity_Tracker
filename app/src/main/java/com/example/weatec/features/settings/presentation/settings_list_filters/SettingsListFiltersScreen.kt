@@ -1,0 +1,96 @@
+package com.example.weatec.features.settings.presentation.settings_list_filters
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.weatec.R
+import com.example.weatec.core.presentation.AppTextField
+import com.example.weatec.core.presentation.CustomDialog
+import com.example.weatec.core.presentation.FormDropdown
+import com.example.weatec.features.settings.data.SettingsListFilter
+import com.example.weatec.features.settings.presentation.CommonDataViewModel
+import com.example.weatec.ui.theme.LocalColors
+
+@Composable
+fun SettingsListFiltersScreen(
+    viewModel: CommonDataViewModel = hiltViewModel(),
+    filters: SettingsListFilter,
+    onActionClick: (SettingsListFilter) -> Unit,
+    onResetFiltersClick: () -> Unit,
+    onCloseClick: () -> Unit
+) {
+
+    val filtersState by viewModel.dataState.collectAsState()
+
+    var module = remember { mutableStateOf<String?>(filters.module) }
+    var type = remember { mutableStateOf<String?>(filters.type) }
+    var description = remember { mutableStateOf<String?>(filters.description) }
+
+    CustomDialog(
+        primaryButtonTitle = stringResource(R.string.search), onPrimaryClick = {
+            onActionClick(
+                SettingsListFilter(
+                    module.value,
+                    type.value,
+                    description.value,
+                )
+            )
+        }, secondaryButtonTitle = "Reset", onSecondaryClick = {
+            onResetFiltersClick()
+        }, onCloseClick = onCloseClick
+    ) {
+        Column(
+//            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+
+            FormDropdown<String>(
+                options = filtersState.modulesList,
+                selectedOption = module.value,
+                onOptionSelected = { module.value = it },
+                getLabel = { state -> state },
+                label = stringResource(R.string.module),
+                placeholder = "Select...",
+                showClearButton = module.value != null,
+                onClearDropDown = { module.value = null },
+                validator = null,
+            )
+
+            FormDropdown<String>(
+                options = filtersState.typesList,
+                selectedOption = type.value,
+                onOptionSelected = { type.value = it },
+                getLabel = { state -> state },
+                label = stringResource(R.string.type),
+                placeholder = "Select...",
+                showClearButton = type.value != null,
+                onClearDropDown = { type.value = null },
+                validator = null,
+            )
+
+            AppTextField(
+                description.value ?: "",
+                { description.value = if (it.isEmpty()) null else it },
+                height = 80.dp,
+                multiLine = true,
+                borderColor = LocalColors.current.textFieldHint,
+                textStyle = TextStyle(
+                    fontSize = 12.sp, color = LocalColors.current.textFieldHint
+                ),
+                label = stringResource(R.string.description)
+            )
+
+        }
+    }
+
+}

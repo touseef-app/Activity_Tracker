@@ -1,6 +1,7 @@
 package com.example.weatec.features.users.data.api
 
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.google.gson.annotations.SerializedName
 
 /**
@@ -20,7 +21,7 @@ data class UserDetails(
     @SerializedName("user_id")
     val userId: Int?,
     @SerializedName("group")
-    val group: GroupFilterData?,
+    val group: CongregationGroup?,
     @SerializedName("user")
     val user: User?,
 )

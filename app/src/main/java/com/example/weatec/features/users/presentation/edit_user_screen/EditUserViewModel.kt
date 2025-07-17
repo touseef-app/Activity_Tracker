@@ -12,13 +12,13 @@ import com.example.weatec.core.data.api.User
 import com.example.weatec.core.utils.formatPhoneNumber
 import com.example.weatec.core.utils.unformatPhoneNumber
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
-import com.example.weatec.features.users.data.api.GroupFilterRequest
+import com.example.weatec.features.congregation_groups.data.api.GetCongregationGroupsRequest
 import com.example.weatec.features.users.data.api.UpdateUserRequest
 import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.example.weatec.features.users.domain.use_case.DeleteUserUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
-import com.example.weatec.features.users.domain.use_case.GetGroupFilterUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.users.domain.use_case.GetLoginHistoryUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import com.example.weatec.features.users.domain.use_case.GetTempDivisionUseCase
@@ -26,7 +26,7 @@ import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
-import com.example.weatec.features.users.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import com.example.weatec.features.users.domain.use_case.RelocateUserUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
@@ -51,7 +51,7 @@ import javax.inject.Inject
 class EditUserViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getRolesUseCase: GetRolesUseCase,
-    private val getGroupFilterUseCase: GetGroupFilterUseCase,
+    private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
     private val getChurchDirectoryLoginsUseCase: GetChurchDirectoryLoginsUseCase,
@@ -93,7 +93,7 @@ class EditUserViewModel @Inject constructor(
     val personalInfoViewModel = PersonalInformationViewModel(true, getAllStatesUseCase)
     val loginInfoViewModel = LoginInformationViewModel(true, getRolesUseCase)
     val otherInfoViewModel =
-        OtherInformationViewModel(true, getGroupFilterUseCase, getWmrcGroupUseCase)
+        OtherInformationViewModel(true, getCongregationGroupsUseCase, getWmrcGroupUseCase)
     val churchDirectoryLoginsViewModel = ChurchDirectoryLoginsViewModel(
         getChurchDirectoryLoginsUseCase,
         deleteChurchDirectoryLoginUseCase,
@@ -230,8 +230,8 @@ class EditUserViewModel @Inject constructor(
     private fun getCongregationGroupsList() {
         otherInfoViewModel.setCongregationGroupsState(DataState.Loading, emptyList())
         viewModelScope.launch {
-            getGroupFilterUseCase.invoke(
-                GroupFilterRequest(activeYN = "Y", "false", "CONGREGATION")
+            getCongregationGroupsUseCase.invoke(
+                GetCongregationGroupsRequest(activeYN = "Y", "false", "CONGREGATION")
             ).onSuccess {
                 otherInfoViewModel.tempDivisionList.addAll(it)
                 otherInfoViewModel.setCongregationGroupsState(DataState.Success, it)

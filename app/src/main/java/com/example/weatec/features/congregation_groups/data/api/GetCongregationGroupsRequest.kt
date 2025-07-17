@@ -1,15 +1,15 @@
-package com.example.weatec.features.users.data.api
+package com.example.weatec.features.congregation_groups.data.api
 
 import com.google.gson.annotations.SerializedName
 
 /**
  * Created by Touseef Zia on 21/05/2025
  */
-data class GroupFilterRequest(
+data class GetCongregationGroupsRequest(
     @SerializedName("activ_yn")
-    val activeYN: String,
+    val activeYN: String?,
     @SerializedName("pagination")
-    val pagination: String = "false",
+    val pagination: String? = "false",
     @SerializedName("ref_group_type_cd")
-    val refGroupTypeCd: String = "CONGREGATION",
+    val refGroupTypeCd: String?,
 )

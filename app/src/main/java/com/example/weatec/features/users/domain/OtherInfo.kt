@@ -1,11 +1,11 @@
 package com.example.weatec.features.users.domain
 
-import com.example.weatec.features.users.data.api.GroupFilterData
-import com.example.weatec.features.users.data.api.WmrcGroupData
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
+import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 
 data class OtherInfo(
-    val congregationGroup: GroupFilterData? = null,
-    val temporaryDivisionAccess: List<GroupFilterData> = emptyList(),
+    val congregationGroup: CongregationGroup? = null,
+    val temporaryDivisionAccess: List<CongregationGroup> = emptyList(),
     val wmrcGroup: WmrcGroupData? = null,
     val billableDevice: String = "",
     val autoDeviceBilling: Boolean = false,

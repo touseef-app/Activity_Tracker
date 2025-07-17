@@ -22,10 +22,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,16 +45,22 @@ import com.example.weatec.features.contacts.data.ContactsListFilters
 import com.example.weatec.features.contacts.presentation.components.ContactInfoCard
 import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.utils.EmailValidator
+import com.example.weatec.core.utils.PhoneNumberVisualTransformation
+import com.example.weatec.core.utils.PhoneValidator
 
 @Composable
 fun AssignContactScreen(
     navController: NavHostController,
     viewModel: ContactsListViewModel = hiltViewModel(),
+    title: String = stringResource(id = R.string.add_contact),
+    showWMRCFilters: Boolean = false,
     contactLabel: ContactCategory,
     onBackClick: () -> Unit = {},
     onAddNewClick: () -> Unit = {},
@@ -61,18 +69,21 @@ fun AssignContactScreen(
     val selectedUser = remember { mutableStateOf<Contact?>(null) }
     val listState = rememberLazyListState()
 
-    val searchQuery = remember { mutableStateOf("") }
+    val name = remember { mutableStateOf<String?>(null) }
+    val company = remember { mutableStateOf<String?>(null) }
+    val email = remember { mutableStateOf<String?>(null) }
+    val phone = remember { mutableStateOf<String?>(null) }
     val performSearch = remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        performSearch.value = true
-    }
+//    LaunchedEffect(Unit) {
+//        performSearch.value = true
+//    }
 
     LaunchedEffect(performSearch.value) {
         if (performSearch.value) {
             viewModel.updateFilters(
                 ContactsListFilters(
-                    userName = searchQuery.value
+                    userName = name.value
                 )
             )
         }
@@ -121,12 +132,11 @@ fun AssignContactScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxHeight()
-            ,
+            .fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-        NavBar(stringResource(id = R.string.add_contact), onLeftClick = {
+        NavBar(title, onLeftClick = {
             onBackClick()
         })
 
@@ -138,24 +148,96 @@ fun AssignContactScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            Text(
-                "Select a ${contactLabel.displayName} contact or Click New",
-                style = TextStyle(
-                    fontFamily = primaryFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp,
-                ),
-            )
+            if (showWMRCFilters) {
+                var validateForm = remember { mutableStateOf(false) }
+                val focusManager = LocalFocusManager.current
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    ) {
+                        FormTextField(
+                            value = name.value ?: "",
+                            onValueChange = { name.value = if (it.isEmpty()) null else it },
+                            label = stringResource(R.string.full_name),
+                            modifier = Modifier.weight(1f),
+                            isFormSubmit = validateForm.value
+                        )
+                        FormTextField(
+                            value = company.value ?: "",
+                            onValueChange = { company.value = if (it.isEmpty()) null else it },
+                            label = stringResource(R.string.company_name),
+                            modifier = Modifier.weight(1f),
+                            isFormSubmit = validateForm.value
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    ) {
+                        FormTextField(
+                            value = email.value ?: "",
+                            onValueChange = { email.value = if (it.isEmpty()) null else it },
+                            label = stringResource(R.string.email),
+                            modifier = Modifier.weight(1f),
+                            validator = EmailValidator(isNullable = true),
+                            isFormSubmit = validateForm.value
+                        )
+                        FormTextField(
+                            value = phone.value ?: "",
+                            onValueChange = { phone.value = if (it.isEmpty()) null else it },
+                            label = stringResource(R.string.phone),
+                            modifier = Modifier.weight(1f),
+                            validator = PhoneValidator(isNullable = true),
+                            keyboardType = KeyboardType.Phone,
+                            visualTransformation = PhoneNumberVisualTransformation(),
+                            isFormSubmit = validateForm.value,
+                        )
+                    }
 
-            SearchTextField(
-                value = searchQuery.value,
-                onValueChange = { searchQuery.value = it },
-                placeholder = stringResource(id = R.string.search_device),
-                color = LocalColors.current.textFieldHint,
-                onActionClicked = {
-                    performSearch.value = true
+                    AppFilledButton(
+                        text = stringResource(R.string.search),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        validateForm.value = true
+                        if (email.value != null && !EmailValidator(isNullable = true).validate(email.value!!).isValid) {
+                            return@AppFilledButton
+                        }
+                        focusManager.clearFocus()
+                        validateForm.value = false
+                        viewModel.updateFilters(
+                            ContactsListFilters(
+                                userName = name.value,
+                                companyName = company.value,
+                                email = email.value,
+                                phone = phone.value
+                            )
+                        )
+                    }
                 }
-            )
+            } else {
+                Text(
+                    "Select a ${contactLabel.displayName} contact or Click New",
+                    style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 12.sp,
+                    ),
+                )
+
+                SearchTextField(
+                    value = name.value ?: "",
+                    onValueChange = { name.value = if (it.isEmpty()) null else it },
+                    placeholder = stringResource(id = R.string.search_user),
+                    color = LocalColors.current.textFieldHint,
+                    onActionClicked = {
+                        performSearch.value = true
+                    }
+                )
+            }
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
@@ -214,7 +296,7 @@ fun AssignContactScreen(
                 AppFilledButton(
                     text = "OK", modifier = Modifier.weight(1f)
                 ) {
-                    if (selectedUser.value ==  null) {
+                    if (selectedUser.value == null) {
                         Toast.makeText(context, "Please select a contact first", Toast.LENGTH_SHORT)
                             .show()
                         return@AppFilledButton
@@ -238,6 +320,9 @@ fun AssignContactScreen(
 private fun GreetingPreview() {
 
     WeatecTheme {
-        AssignContactScreen(navController = NavHostController(context = LocalContext.current), contactLabel = ContactCategory.PRIMARY)
+        AssignContactScreen(
+            navController = NavHostController(context = LocalContext.current),
+            contactLabel = ContactCategory.PRIMARY
+        )
     }
 }

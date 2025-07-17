@@ -5,10 +5,11 @@ import com.example.weatec.features.settings.data.SettingsRepositoryImpl
 import com.example.weatec.features.settings.data.api.SettingsService
 import com.example.weatec.features.settings.domain.repository.SettingsRepository
 import com.example.weatec.features.settings.domain.usecase.GetModulesUseCase
-import com.example.weatec.features.settings.domain.usecase.GetNewAppEmailSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.GetSettingDetailsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetSettingsListUseCase
 import com.example.weatec.features.settings.domain.usecase.GetTypesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
-import com.example.weatec.features.settings.domain.usecase.UpdateNewAppEmailSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateUnacceptableIncidentSettingUseCase
 import dagger.Module
 import dagger.Provides
@@ -55,13 +56,13 @@ object SettingsModule {
     }
 
     @Provides
-    fun provideGetNewAppEmailSettingUseCase(repository: SettingsRepository): GetNewAppEmailSettingUseCase {
-        return GetNewAppEmailSettingUseCase(repository = repository)
+    fun provideGetNewAppEmailSettingUseCase(repository: SettingsRepository): GetSettingDetailsUseCase {
+        return GetSettingDetailsUseCase(repository = repository)
     }
 
     @Provides
-    fun provideUpdateNewAppEmailSettingUseCase(repository: SettingsRepository): UpdateNewAppEmailSettingUseCase {
-        return UpdateNewAppEmailSettingUseCase(repository = repository)
+    fun provideUpdateNewAppEmailSettingUseCase(repository: SettingsRepository): UpdateSettingDetailsUseCase {
+        return UpdateSettingDetailsUseCase(repository = repository)
     }
 
     @Provides
@@ -72,6 +73,11 @@ object SettingsModule {
     @Provides
     fun provideGetTypesUseCase(repository: SettingsRepository): GetTypesUseCase {
         return GetTypesUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetSettingsListUseCase(repository: SettingsRepository): GetSettingsListUseCase {
+        return GetSettingsListUseCase(repository = repository)
     }
 
 }

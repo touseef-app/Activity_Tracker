@@ -9,10 +9,8 @@ import com.example.weatec.features.users.data.ChurchDirectoryLogin
 import com.example.weatec.features.users.data.RuleData
 import com.example.weatec.features.users.data.api.AddUserRequest
 import com.example.weatec.features.users.data.api.GetUsersRequest
-import com.example.weatec.features.users.data.api.GroupFilterData
-import com.example.weatec.features.users.data.api.GroupFilterRequest
 import com.example.weatec.core.data.StateData
-import com.example.weatec.features.users.data.api.WmrcGroupData
+import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.features.users.data.api.LoginHistoryResponse
 import com.example.weatec.features.users.data.api.TempDivisionAccessResponse
@@ -26,10 +24,6 @@ interface UsersRepository {
     suspend fun getRoles(pagination: Boolean): Result<List<Role>>
 
     suspend fun getAllStates(): Result<List<StateData>>
-
-    suspend fun getGroupsFilter(body: GroupFilterRequest): Result<List<GroupFilterData>>
-
-    suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>>
 
     suspend fun addUser(request: AddUserRequest): Result<NoData>
 

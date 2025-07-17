@@ -3,7 +3,6 @@ package com.example.weatec.features.apps.navigation
 import android.widget.Toast
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -11,11 +10,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
-import androidx.navigation.toRoute
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
-import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterScreen
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterViewModel
@@ -32,9 +29,8 @@ import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListSc
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
-import com.example.weatec.features.apps.presentation.new_app_notification_email_setting.NewAppEmailSettingScreen
 import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
-import com.example.weatec.features.contacts.navigation.ContactDetails
+import com.example.weatec.features.settings.navigation.SettingDetails
 
 fun NavGraphBuilder.appsNavGraph(
     navController: NavHostController
@@ -78,7 +74,7 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onNewAppEmailSettingClick = {
                     navController.navigate(
-                        NewAppSetting(
+                        SettingDetails(
                             126,
                             R.string.new_app_email_setting
                         )
@@ -86,7 +82,7 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onEnableDisableNewAppEmailSettingClick = {
                     navController.navigate(
-                        NewAppSetting(
+                        SettingDetails(
                             54,
                             R.string.enable_disable_new_app_email_setting
                         )
@@ -291,16 +287,6 @@ fun NavGraphBuilder.appsNavGraph(
             UnacceptableIncidentSettingScreen(onBackClick = {
                 navController.popBackStack()
             })
-        }
-
-        composable<NewAppSetting> { backStackEntry ->
-            val args = backStackEntry.toRoute<NewAppSetting>()
-            NewAppEmailSettingScreen(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                settingTitle = stringResource(args.settingTitle)
-            )
         }
 
         composable<UserAppsList> { backStackEntry ->

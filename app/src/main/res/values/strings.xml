@@ -10,6 +10,7 @@
     <string name="waiting_deacon">Waiting for\nDeacon</string>
     <string name="waiting_admin">Waiting for\nAdmin</string>
     <string name="unreviewed_flags">Unreviewed\nFlags</string>
+    <string name="unreviewed_flags_drawer">Unreviewed Flags</string>
     <string name="awaiting_comments">Awaiting\nComments</string>
     <string name="search_user">Search User...</string>
     <string name="search_device">Search Device...</string>
@@ -31,10 +32,21 @@
     <string name="access_denied_message">"The page you're trying to view has restricted access"</string>
 
     <string name="roles_list">"Roles List"</string>
+    <string name="roles">"Roles"</string>
     <string name="my_account">"My Account"</string>
+    <string name="admin_panel">"Admin Panel"</string>
+
+    <string name="congregation_defaults">"Congregation Defaults"</string>
+    <string name="wmrc_division">"WMRC Division"</string>
+    <string name="create_new_wmrc_division">"Create new WMRC division"</string>
+    <string name="contacts_of_wmrc_division">"Contacts of selected wmrc division"</string>
+    <string name="users_of_wmrc_division">"Users of selected wmrc division"</string>
+    <string name="add_wmrc_contact_title">"Add new contact for selected WMRC division"</string>
 
     <string name="user_assigned_app_list">"User Assigned App List"</string>
     <string name="app_list">"App List"</string>
+    <string name="apps">"Apps"</string>
+    <string name="home">"Home"</string>
     <string name="app_group_list">"App Groups"</string>
     <string name="add_app_group">"Add App Group"</string>
     <string name="create_an_app_category">"Create An App Category"</string>
@@ -51,6 +63,9 @@
     <string name="all_available_apps">All Available Apps</string>
     <string name="search_app_name">Search App Name</string>
 
+    <string name="settings">Settings</string>
+    <string name="system_settings">System Settings</string>
+    <string name="system_setting">System Setting</string>
     <string name="user_settings">User Settings</string>
     <string name="device_details">Device Details</string>
     <string name="event_details">Event Details</string>
@@ -117,6 +132,7 @@
     <string name="device_bill_type">"Device Bill Type"</string>
 
     <string name="login">Login</string>
+    <string name="logout">Logout</string>
     <string name="forgot_password_button">Forgot Password?</string>
     <string name="forgot_password">Forgot Password</string>
     <string name="forgot_your_password">Forgot your password?</string>

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 
 @Serializable
-data class NewAppEmailSetting(
+data class ModuleSetting(
     val id: Int? = null,
     @SerializedName("user_id") val userId: Int? = null,
     val name: String? = null,

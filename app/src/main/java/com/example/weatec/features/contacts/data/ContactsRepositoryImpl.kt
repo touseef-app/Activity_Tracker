@@ -22,6 +22,16 @@ class ContactsRepositoryImpl(
             })
     }
 
+    override suspend fun getAllContacts(
+        order: String,
+        pagination: Boolean
+    ): Result<List<Contact>> {
+        return getResult(
+            apiCall = { service.getAllContacts(order = order, pagination = pagination) },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun addNewContact(contact: Contact): Result<Contact> {
         return getResult(
             apiCall = { service.addNewContact(contact) },

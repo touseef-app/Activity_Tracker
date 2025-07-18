@@ -21,7 +21,7 @@ import com.example.weatec.features.users.data.api.UserDetails
 
 interface UsersRepository {
 
-    suspend fun getUsersList(params: GetUsersRequest): Result<PaginationResponse<List<User>>>
+    suspend fun getUsers(params: GetUsersRequest): Result<PaginationResponse<List<User>>>
 
     suspend fun getRoles(pagination: Boolean): Result<List<Role>>
 
@@ -58,5 +58,7 @@ interface UsersRepository {
     suspend fun deleteUser(userId: Int): Result<String>
 
     suspend fun relocateUser(userId: Int, congregation: Int?, type: String?): Result<String>
+
+    suspend fun getUserList(request: GetUsersRequest): Result<List<User>>
 
 }

@@ -50,6 +50,7 @@ import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.roles.navigation.RolesList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
+import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.navigation.TabsNav
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -73,6 +74,11 @@ sealed class DrawerItem(val title: String, @DrawableRes val icon: Int, val route
         "Unreviewed Flags",
         R.drawable.drawer_apps,
         com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
+    )
+    object Reports : DrawerItem(
+        "Reports",
+        R.drawable.drawer_apps,
+        ReportTypesList.toString()
     )
 
     object Logout : DrawerItem("Logout", R.drawable.drawer_logout, "Logout")
@@ -102,6 +108,8 @@ fun Drawer(
         if (PermissionsManager.canViewModule(Module.Contacts.List)) DrawerItem.Contacts else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
+    )  + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Reports.List)) DrawerItem.Reports else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
     ) + listOfNotNull(
@@ -220,6 +228,16 @@ fun Drawer(
 
                                             DrawerItem.UnreviewedFlags -> {
                                                 navController.navigate(UnreviewedFlags) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+
+                                            DrawerItem.Reports -> {
+                                                navController.navigate(ReportTypesList) {
                                                     popUpTo(navController.graph.startDestinationId) {
                                                         saveState = true
                                                     }

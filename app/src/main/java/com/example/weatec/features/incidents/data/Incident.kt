@@ -13,6 +13,8 @@ data class Incident(
     private val _description: String? = null,
     @SerializedName("score_nr")
     val score: String? = null,
+    @SerializedName("score_change_total")
+    val scoreChangeTotal: String? = null,
     @SerializedName("ref_status_description_tx")
     val statusDescription: String? = null,
     @SerializedName("ref_level_cd")

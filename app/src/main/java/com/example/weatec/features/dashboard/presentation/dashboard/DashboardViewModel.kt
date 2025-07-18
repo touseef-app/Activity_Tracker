@@ -15,8 +15,9 @@ import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
 import com.example.weatec.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetUnreviewedIncidentsReportUseCase
-import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
+import com.example.weatec.features.users.data.api.GetUsersRequest
+import com.example.weatec.features.users.domain.use_case.GetUsersListUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val getIncidentStatusWiseUseCase: GetIncidentStatusWiseUseCase,
-    private val getUsersForUnreviewedFilterUseCase: GetUsersForUnreviewedFilterUseCase,
+    private val getUsersListUseCase: GetUsersListUseCase,
     private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
     private val getUnreviewedIncidentsReportUseCase: GetUnreviewedIncidentsReportUseCase,
 ) : ViewModel() {
@@ -100,7 +101,8 @@ class DashboardViewModel @Inject constructor(
     private fun getFilterUsers() {
         updateUnreviewedFilterUsersState(DataState.Loading, emptyList())
         viewModelScope.launch(Dispatchers.IO) {
-            getUsersForUnreviewedFilterUseCase.invoke(roleId = 7)
+            getUsersListUseCase.invoke(
+                GetUsersRequest(roleId = 7, pagination = "false"))
                 .onSuccess {
                     Log.d("MainClass", "getFilterUsers onSuccess ${it.size}")
                     updateUnreviewedFilterUsersState(DataState.Success, it)

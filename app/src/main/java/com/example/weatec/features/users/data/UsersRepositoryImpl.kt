@@ -33,7 +33,7 @@ class UsersRepositoryImpl(
     private val usersService: UsersService
 ) : UsersRepository, BaseRepository(context = context) {
 
-    override suspend fun getUsersList(params: GetUsersRequest): Result<PaginationResponse<List<User>>> {
+    override suspend fun getUsers(params: GetUsersRequest): Result<PaginationResponse<List<User>>> {
         return getResult(
             apiCall =  { usersService.getUsers(params) },
             mapper = {
@@ -222,6 +222,13 @@ class UsersRepositoryImpl(
                 )
             )},
             mapper = { it.message }
+        )
+    }
+
+    override suspend fun getUserList(request: GetUsersRequest): Result<List<User>> {
+        return getResult(
+            apiCall = { usersService.getUsersList(request) },
+            mapper = { it.data }
         )
     }
 

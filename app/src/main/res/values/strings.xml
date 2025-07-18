@@ -225,4 +225,17 @@
     <string name="no_internet_connection">It seems you are not connected to the internet. Please try again, or contact Weatec</string>
     <string name="server_error">We are facing trouble connecting to the server. Please try again.</string>
     <string name="login_failed">Login Failed!</string>
+
+
+    <string name="report_type">Report Type</string>
+    <string name="wmrc">"WMRC"</string>
+    <string name="select_contacts_to_turn_on_incidents_report">"Select Contacts to turn on incidents report"</string>
+    <string name="month">Month</string>
+    <string name="year">Year</string>
+    <string name="select_app_package">Select App Package</string>
+    <string name="select_app_group">Select App Group</string>
+    <string name="select_device_type">Select Device Type</string>
+    <string name="incident_analysis">Incident Analysis</string>
+    <string name="score_adjustment_analysis">Score Adjustment Analysis</string>
+
 </resources>

@@ -13,7 +13,9 @@ data class GetUsersRequest(
     @SerializedName("role_id")
     val roleId: Int? = null,
     @SerializedName("page")
-    val page: Int,
+    val page: Int? =  null,
     @SerializedName("per_page")
-    val perPage: Int,
+    val perPage: Int? = null,
+    @SerializedName("pagination")
+    val pagination: String? = null,
 )

@@ -9,6 +9,7 @@ import com.example.weatec.features.contacts.domain.usecase.DeleteContactUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactDetailsUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactLinkedUsersUseCase
 import com.example.weatec.features.contacts.domain.usecase.GetContactsUseCase
+import com.example.weatec.features.contacts.domain.usecase.GetAllContactsUseCase
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import dagger.Module
 import dagger.Provides
@@ -71,6 +72,11 @@ object ContactsModule {
     @Provides
     fun provideGetContactLinkedUsersUseCase(repository: ContactsRepository): GetContactLinkedUsersUseCase {
         return GetContactLinkedUsersUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAllContactsUseCase(repository: ContactsRepository): GetAllContactsUseCase {
+        return GetAllContactsUseCase(repository = repository)
     }
 
 }

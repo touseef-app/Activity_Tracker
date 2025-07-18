@@ -62,6 +62,8 @@ import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.roles.navigation.RolesList
+import com.example.weatec.features.settings.navigation.RefCategoryLevelsList
+import com.example.weatec.features.settings.navigation.RefLevelsList
 import com.example.weatec.features.settings.navigation.SettingsList
 import com.example.weatec.navigation.TabsNav
 import com.example.weatec.ui.theme.Primary40
@@ -145,6 +147,18 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         SettingsList.toString().parseNavDestination(),
     )
 
+    object RefLevels : DrawerItem(
+        R.string.ref_levels,
+        R.drawable.ic_flag,
+        RefLevelsList.toString().parseNavDestination(),
+    )
+
+    object RefCategoryLevels : DrawerItem(
+        R.string.ref_category_levels,
+        R.drawable.ic_category_levels,
+        RefCategoryLevelsList.toString().parseNavDestination(),
+    )
+
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
@@ -191,6 +205,10 @@ fun Drawer(
     val settingsItems = listOf<DrawerItem>(
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.SystemSettings.List)) DrawerItem.SystemSettings else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.RefLevels.List)) DrawerItem.RefLevels else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.RefCategoryLevels.List)) DrawerItem.RefCategoryLevels else null
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -393,6 +411,30 @@ private fun onDrawerItemSelection(
         DrawerItem.SystemSettings -> {
             navController.navigate(
                 SettingsList
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.RefLevels -> {
+            navController.navigate(
+                RefLevelsList
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.RefCategoryLevels -> {
+            navController.navigate(
+                RefCategoryLevelsList
             ) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true

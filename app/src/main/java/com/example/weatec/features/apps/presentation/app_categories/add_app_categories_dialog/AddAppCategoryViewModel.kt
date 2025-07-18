@@ -1,15 +1,12 @@
 package com.example.weatec.features.apps.presentation.app_categories.add_app_categories_dialog
 
-import android.R.attr.name
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
-import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
 import com.example.weatec.features.apps.domain.usecase.CreateAppCategoryUseCase
-import com.example.weatec.features.apps.domain.usecase.CreateAppGroupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -26,7 +23,7 @@ class AddAppCategoryViewModel @Inject constructor(
 
     var categoryName = mutableStateOf<String>("")
     var categoryType = mutableStateOf<String?>(null)
-    var categoryLevel = mutableStateOf<AppCategoryLevel?>(null)
+    var categoryLevel = mutableStateOf<RefCategoryLevel?>(null)
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()

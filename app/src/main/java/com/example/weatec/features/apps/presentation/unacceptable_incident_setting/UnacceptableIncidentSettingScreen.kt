@@ -35,7 +35,7 @@ import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.ScoreValidator
 import com.example.weatec.features.incidents.data.IncidentStatus
-import com.example.weatec.features.incidents.data.RefLevel
+import com.example.weatec.features.settings.data.RefLevel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable

@@ -1,15 +1,12 @@
 package com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen
 
 
-import android.R.attr.label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -21,12 +18,10 @@ import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.utils.IntValidator
 import com.example.weatec.features.apps.data.AppCategoriesFilters
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppGroupFilters
 import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppGroupsFilterScreen
-import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
-import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -87,7 +82,7 @@ fun AppCategoriesFilterScreen(
                 validator = null,
             )
 
-            FormDropdown<AppCategoryLevel>(
+            FormDropdown<RefCategoryLevel>(
                 options = filtersState.levelsList,
                 selectedOption = viewModel.categoryLevel.value,
                 onOptionSelected = { viewModel.categoryLevel.value = it },

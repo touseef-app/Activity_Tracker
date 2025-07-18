@@ -1,10 +1,8 @@
-package com.example.weatec.features.settings.presentation
+package com.example.weatec.features.settings.presentation.system_settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.roles.data.PermissionGroup
-import com.example.weatec.features.roles.domain.usecase.GetPermissionGroupsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetModulesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetTypesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel

@@ -1,4 +1,4 @@
-package com.example.weatec.features.settings.presentation.setting_details
+package com.example.weatec.features.settings.presentation.system_settings.edit_setting
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -10,7 +10,7 @@ import com.example.weatec.core.data.UiEvent
 import com.example.weatec.features.settings.data.ModuleSetting
 import com.example.weatec.features.settings.domain.usecase.GetSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateSettingDetailsUseCase
-import com.example.weatec.features.settings.navigation.SettingDetails
+import com.example.weatec.features.settings.navigation.EditSettingDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingDetailsViewModel @Inject constructor(
+class EditSettingViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getSettingDetailsUseCase: GetSettingDetailsUseCase,
     private val updateSettingDetailsUseCase: UpdateSettingDetailsUseCase
@@ -38,7 +38,7 @@ class SettingDetailsViewModel @Inject constructor(
     private var settings: ModuleSetting? = null
 
     init {
-        val settingId: Int = savedStateHandle.toRoute<SettingDetails>().settingId
+        val settingId: Int = savedStateHandle.toRoute<EditSettingDetails>().settingId
         getSettings(settingId)
     }
 

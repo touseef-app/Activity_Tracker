@@ -15,12 +15,15 @@ import androidx.navigation.toRoute
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
-import com.example.weatec.features.apps.navigation.EditApp
-import com.example.weatec.features.settings.presentation.CommonDataViewModel
-import com.example.weatec.features.settings.presentation.setting_details.SettingDetailsScreen
-import com.example.weatec.features.settings.presentation.settings_list.SettingsListScreen
-import com.example.weatec.features.settings.presentation.settings_list.SettingsListViewModel
-import com.example.weatec.features.settings.presentation.settings_list_filters.SettingsListFiltersScreen
+import com.example.weatec.features.settings.presentation.ref_category_levels.edit_ref_category_level.EditRefCategoryLevelScreen
+import com.example.weatec.features.settings.presentation.ref_category_levels.ref_category_levels_list.RefCategoryLevelsListScreen
+import com.example.weatec.features.settings.presentation.system_settings.CommonDataViewModel
+import com.example.weatec.features.settings.presentation.ref_levels.ref_levels_list.RefLevelsListScreen
+import com.example.weatec.features.settings.presentation.system_settings.edit_setting.EditSettingScreen
+import com.example.weatec.features.settings.presentation.ref_levels.edit_ref_level.EditRefLevelScreen
+import com.example.weatec.features.settings.presentation.system_settings.settings_list.SettingsListScreen
+import com.example.weatec.features.settings.presentation.system_settings.settings_list.SettingsListViewModel
+import com.example.weatec.features.settings.presentation.system_settings.settings_list_filters.SettingsListFiltersScreen
 
 
 fun NavGraphBuilder.settingsNavGraph(
@@ -41,7 +44,7 @@ fun NavGraphBuilder.settingsNavGraph(
             }, onSettingClick = {
                 if (PermissionsManager.canViewModule(Module.SystemSettings.View)) {
                     navController.navigate(
-                        SettingDetails(
+                        EditSettingDetails(
                             it.id ?: 0,
                             R.string.system_setting
                         )
@@ -83,18 +86,70 @@ fun NavGraphBuilder.settingsNavGraph(
                 })
         }
 
-        composable<SettingDetails> { backStackEntry ->
-            val args = backStackEntry.toRoute<SettingDetails>()
+        composable<EditSettingDetails> { backStackEntry ->
+            val args = backStackEntry.toRoute<EditSettingDetails>()
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(SettingsGraph)
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
-            SettingDetailsScreen(
+            EditSettingScreen(
                 commonDataViewModel = commonDataViewModel,
                 onBackClick = {
                     navController.popBackStack()
                 },
                 settingTitle = stringResource(args.settingTitle)
+            )
+        }
+
+        composable<RefLevelsList> { backStackEntry ->
+            val context = LocalContext.current
+            RefLevelsListScreen(
+                onItemClick = {
+                    if (PermissionsManager.canViewModule(Module.RefLevels.View)) {
+                        navController.navigate(
+                            EditRefLevelDetails(
+                                it.levelCd ?: ""
+                            )
+                        )
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                }
+            )
+        }
+
+        composable<EditRefLevelDetails> { backStackEntry ->
+            EditRefLevelScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable<RefCategoryLevelsList> { backStackEntry ->
+            val context = LocalContext.current
+            RefCategoryLevelsListScreen(
+                onItemClick = {
+                    if (PermissionsManager.canViewModule(Module.RefCategoryLevels.View)) {
+                        navController.navigate(
+                            EditRefCategoryLevelDetails(
+                                it.categoryLevelCD ?: ""
+                            )
+                        )
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                }
+            )
+        }
+
+        composable<EditRefCategoryLevelDetails> { backStackEntry ->
+            EditRefCategoryLevelScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
             )
         }
     }

@@ -20,7 +20,7 @@ import com.example.weatec.features.apps.domain.usecase.GetAllAppGuidelineCategor
 import com.example.weatec.features.apps.domain.usecase.GetAppGroupDetailUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppsInGroupUseCase
-import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetSameCategoryAppsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetUniqueNewAppUseCase
@@ -111,11 +111,6 @@ object AppsModule {
     @Provides
     fun provideGetAllAppGuidelineCategoriesUseCase(repository: AppsRepository): GetAllAppGuidelineCategoriesUseCase {
         return GetAllAppGuidelineCategoriesUseCase(repository = repository)
-    }
-
-    @Provides
-    fun provideGetCategoryLevelsUseCase(repository: AppsRepository): GetCategoryLevelsUseCase {
-        return GetCategoryLevelsUseCase(repository = repository)
     }
 
     @Provides

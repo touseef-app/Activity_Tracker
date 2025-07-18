@@ -1,14 +1,22 @@
 package com.example.weatec.features.settings.di
 
 import android.content.Context
+import com.example.weatec.features.apps.domain.repository.AppsRepository
+import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 import com.example.weatec.features.settings.data.SettingsRepositoryImpl
 import com.example.weatec.features.settings.data.api.SettingsService
 import com.example.weatec.features.settings.domain.repository.SettingsRepository
+import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetModulesUseCase
+import com.example.weatec.features.settings.domain.usecase.GetRefCategoryLevelDetailsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetRefLevelDetailsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetRefLevelsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetSettingsListUseCase
 import com.example.weatec.features.settings.domain.usecase.GetTypesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateRefCategoryLevelDetailsUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateRefLevelDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateUnacceptableIncidentSettingUseCase
 import dagger.Module
@@ -18,6 +26,7 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import retrofit2.Retrofit
 import javax.inject.Named
+import javax.inject.Singleton
 import kotlin.jvm.java
 
 
@@ -78,6 +87,36 @@ object SettingsModule {
     @Provides
     fun provideGetSettingsListUseCase(repository: SettingsRepository): GetSettingsListUseCase {
         return GetSettingsListUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetRefLevelsUseCase(repository: SettingsRepository): GetRefLevelsUseCase {
+        return GetRefLevelsUseCase(repository)
+    }
+
+    @Provides
+    fun provideUpdateRefLevelDetailsUseCase(repository: SettingsRepository): UpdateRefLevelDetailsUseCase {
+        return UpdateRefLevelDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetRefLevelDetailsUseCase(repository: SettingsRepository): GetRefLevelDetailsUseCase {
+        return GetRefLevelDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateRefCategoryLevelDetailsUseCase(repository: SettingsRepository): UpdateRefCategoryLevelDetailsUseCase {
+        return UpdateRefCategoryLevelDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetRefCategoryLevelDetailsUseCase(repository: SettingsRepository): GetRefCategoryLevelDetailsUseCase {
+        return GetRefCategoryLevelDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetCategoryLevelsUseCase(repository: SettingsRepository): GetCategoryLevelsUseCase {
+        return GetCategoryLevelsUseCase(repository = repository)
     }
 
 }

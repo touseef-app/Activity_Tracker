@@ -66,7 +66,7 @@ import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.apps.data.App
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
@@ -526,7 +526,7 @@ private fun UsageCountInfoCard(viewModel: EditAppViewModel) {
 private fun CategorizationInfoCard(
     viewModel: EditAppViewModel,
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
-    appCategoryLevelsList: List<AppCategoryLevel>,
+    refCategoryLevelsList: List<RefCategoryLevel>,
     appTypesList: List<AppType>
 ) {
 
@@ -554,7 +554,7 @@ private fun CategorizationInfoCard(
                             viewModel.updateOtherDeviceState(it)
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        appCategoryLevelsList = appCategoryLevelsList,
+                        refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
                         enabled = true
                     )
@@ -576,7 +576,7 @@ private fun CategorizationInfoCard(
                             viewModel.updatePhoneState(it)
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        appCategoryLevelsList = appCategoryLevelsList,
+                        refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
                         enabled = viewModel.enablePhonesTraffic.value,
                         checked = viewModel.enablePhonesTraffic.value,
@@ -609,7 +609,7 @@ private fun CategorizationInfoCard(
                             viewModel.updateOtherMDMState(it)
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        appCategoryLevelsList = appCategoryLevelsList,
+                        refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
                         enabled = viewModel.enableOtherMDMTraffic.value,
                         checked = viewModel.enableOtherMDMTraffic.value,
@@ -636,7 +636,7 @@ private fun CategorizationInfoCard(
                             viewModel.updatePhonesMDMState(it)
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        appCategoryLevelsList = appCategoryLevelsList,
+                        refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
                         enabled = viewModel.enablePhonesMDMTraffic.value,
                         checked = viewModel.enablePhonesMDMTraffic.value,

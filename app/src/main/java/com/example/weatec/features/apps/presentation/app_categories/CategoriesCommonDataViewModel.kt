@@ -3,8 +3,8 @@ package com.example.weatec.features.apps.presentation.app_categories
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.apps.data.AppCategoryLevel
-import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
+import com.example.weatec.features.settings.data.RefCategoryLevel
+import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetCategoryTypesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +53,7 @@ class CategoriesCommonDataViewModel @Inject constructor(
         }
     }
 
-    private fun setLevelsState(state: DataState, data: List<AppCategoryLevel>) {
+    private fun setLevelsState(state: DataState, data: List<RefCategoryLevel>) {
         _filtersState.update {
             it.copy(levelsState = state, levelsList = data)
         }
@@ -67,5 +67,5 @@ data class CategoriesDataState(
     val typesList: List<String> = emptyList(),
 
     val levelsState: DataState = DataState.Loading,
-    val levelsList: List<AppCategoryLevel> = emptyList()
+    val levelsList: List<RefCategoryLevel> = emptyList()
 )

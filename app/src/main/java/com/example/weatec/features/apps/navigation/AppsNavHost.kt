@@ -30,7 +30,7 @@ import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListVi
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
 import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
-import com.example.weatec.features.settings.navigation.SettingDetails
+import com.example.weatec.features.settings.navigation.EditSettingDetails
 
 fun NavGraphBuilder.appsNavGraph(
     navController: NavHostController
@@ -74,7 +74,7 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onNewAppEmailSettingClick = {
                     navController.navigate(
-                        SettingDetails(
+                        EditSettingDetails(
                             126,
                             R.string.new_app_email_setting
                         )
@@ -82,7 +82,7 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onEnableDisableNewAppEmailSettingClick = {
                     navController.navigate(
-                        SettingDetails(
+                        EditSettingDetails(
                             54,
                             R.string.enable_disable_new_app_email_setting
                         )

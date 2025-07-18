@@ -9,10 +9,10 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
-import com.example.weatec.features.incidents.data.RefLevel
+import com.example.weatec.features.settings.data.RefLevel
 import com.example.weatec.features.settings.data.UnacceptableIncidentSetting
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
-import com.example.weatec.features.incidents.domain.use_case.GetRefLevelsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetRefLevelsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateUnacceptableIncidentSettingUseCase
 import com.google.gson.Gson

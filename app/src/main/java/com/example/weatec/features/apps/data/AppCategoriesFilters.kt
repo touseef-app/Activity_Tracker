@@ -1,11 +1,13 @@
 package com.example.weatec.features.apps.data
 
+import com.example.weatec.features.settings.data.RefCategoryLevel
+
 
 data class AppCategoriesFilters(
     val categoryName: String? = null,
     val categoryID: String? = null,
     val categoryType: String? = null,
-    val categoryLevel: AppCategoryLevel? = null,
+    val categoryLevel: RefCategoryLevel? = null,
 
     ) {
     fun appliedFiltersCount(): Int {

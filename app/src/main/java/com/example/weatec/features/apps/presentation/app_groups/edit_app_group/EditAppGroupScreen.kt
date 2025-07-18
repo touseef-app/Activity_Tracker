@@ -48,7 +48,7 @@ import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.MinimumCharacterValidator
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.presentation.components.DeviceCategorizationInfo
@@ -267,7 +267,7 @@ fun EditAppGroupScreen(
 private fun CategorizationInfoCard(
     viewModel: EditAppGroupViewModel,
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
-    appCategoryLevelsList: List<AppCategoryLevel>,
+    refCategoryLevelsList: List<RefCategoryLevel>,
     appTypesList: List<AppType>
 ) {
 
@@ -295,7 +295,7 @@ private fun CategorizationInfoCard(
                             viewModel.updateOtherDeviceState(it)
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        appCategoryLevelsList = appCategoryLevelsList,
+                        refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
                         enabled = true
                     )
@@ -317,7 +317,7 @@ private fun CategorizationInfoCard(
                             viewModel.updatePhoneState(it)
                         },
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        appCategoryLevelsList = appCategoryLevelsList,
+                        refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
                         enabled = viewModel.enablePhonesTraffic.value,
                         checked = viewModel.enablePhonesTraffic.value,

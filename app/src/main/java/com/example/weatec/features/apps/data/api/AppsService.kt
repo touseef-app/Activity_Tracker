@@ -6,7 +6,7 @@ import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import retrofit2.Response
@@ -68,9 +68,6 @@ interface AppsService {
     @GET(EndPoint.GET_ALL_GUIDELINE_CATEGORIES)
     suspend fun getAllGuidelineCategories(): Response<ApiResponse<List<AppGuidelineCategory>>>
 
-    @GET(EndPoint.GET_CATEGORY_LEVELS)
-    suspend fun getCategoryLevels(): Response<ApiResponse<List<AppCategoryLevel>>>
-
     @GET(EndPoint.GET_APP_CATEGORY_TYPES)
     suspend fun getCategoryTypes(): Response<ApiResponse<Map<String,String>>>
 
@@ -124,7 +121,6 @@ interface AppsService {
         const val GET_APP_INSTALLER_SOURCES = "app_list/get_app_installer_source/{app_id}"
         const val GET_GUIDELINE_CATEGORIES = "guidelines_category/filter"
         const val GET_ALL_GUIDELINE_CATEGORIES = "guidelines_category?pagination=false"
-        const val GET_CATEGORY_LEVELS = "category_levels?pagination=false"
         const val GET_APP_CATEGORY_TYPES = "app_category_types?pagination=false"
         const val CREATE_APP_CATEGORY = "guidelines_category"
         const val GET_SAME_CATEGORY_APPS = "app_list/get_same_category_apps/{app_id}"

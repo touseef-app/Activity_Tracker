@@ -23,7 +23,7 @@ import com.example.weatec.core.presentation.AppRadioButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormDropdownWithSections
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.DeviceState
@@ -36,7 +36,7 @@ fun DeviceCategorizationInfo(
     deviceState: DeviceState?,
     onDeviceStateChange: (DeviceState?) -> Unit,
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
-    appCategoryLevelsList: List<AppCategoryLevel>,
+    refCategoryLevelsList: List<RefCategoryLevel>,
     appTypesList: List<AppType>,
     enabled: Boolean = false,
     checked: Boolean? = null,
@@ -147,8 +147,8 @@ fun DeviceCategorizationInfo(
                     isEnabled = enabled
                 )
 
-                FormDropdown<AppCategoryLevel>(
-                    options = appCategoryLevelsList,
+                FormDropdown<RefCategoryLevel>(
+                    options = refCategoryLevelsList,
                     selectedOption = deviceState?.selectedCategoryLevel,
                     onOptionSelected = {
                         onDeviceStateChange(deviceState?.copy(selectedCategoryLevel = it))

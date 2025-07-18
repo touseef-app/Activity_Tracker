@@ -45,7 +45,7 @@ import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.core.utils.NotEmptyValidator
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
@@ -153,7 +153,7 @@ fun AddAppCategoryDialog(
                 isFormSubmit = validateForm.value
             )
 
-            FormDropdown<AppCategoryLevel>(
+            FormDropdown<RefCategoryLevel>(
                 options = filtersState.levelsList,
                 selectedOption = viewModel.categoryLevel.value,
                 onOptionSelected = { viewModel.categoryLevel.value = it },

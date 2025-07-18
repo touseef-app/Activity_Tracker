@@ -1,4 +1,4 @@
-package com.example.weatec.features.settings.presentation.settings_list
+package com.example.weatec.features.settings.presentation.ref_levels.ref_levels_list
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +32,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
@@ -42,15 +41,15 @@ import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.utils.FlagColor
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
-import com.example.weatec.features.settings.data.ModuleSetting
+import com.example.weatec.features.settings.data.RefLevel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun SettingsListScreen(
-    viewModel: SettingsListViewModel = hiltViewModel(),
-    onFilterClick: () -> Unit,
-    onSettingClick: (ModuleSetting) -> Unit
+fun RefLevelsListScreen(
+    viewModel: RefLevelsListViewModel = hiltViewModel(),
+    onItemClick: (RefLevel) -> Unit
 ) {
     val drawerController = LocalDrawerController.current
     val context = LocalContext.current
@@ -81,13 +80,13 @@ fun SettingsListScreen(
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
-            if (index == viewModel.settings.value.lastIndex) {
+            if (index == viewModel.listData.value.lastIndex) {
                 viewModel.loadNextPage()
             }
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.settings.value.isEmpty()) {
+    if (viewModel.showLoader.value && viewModel.listData.value.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -97,13 +96,13 @@ fun SettingsListScreen(
     }
 
     AnimatedVisibility(
-        visible = (!viewModel.showLoader.value && viewModel.settings.value.isEmpty()),
+        visible = (!viewModel.showLoader.value && viewModel.listData.value.isEmpty()),
         enter = fadeIn(),
         exit = fadeOut()
     ) {
         NoContentView(
-            "No Settings found",
-            icon = painterResource(R.drawable.ic_system_settings),
+            "No Ref Levels found",
+            icon = painterResource(R.drawable.ic_flag),
             actionTitle = "Reset Filters",
             onRetry = {
                 viewModel.presetFilters()
@@ -119,44 +118,12 @@ fun SettingsListScreen(
 
         NavBar(
             stringResource(
-                id = R.string.system_settings
+                id = R.string.ref_levels
             ),
             leftIcon = painterResource(R.drawable.hamburger),
             onLeftClick = {
                 drawerController.open()
             },
-            rightView = {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(40.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    val badge = viewModel.selectedFilters.value.appliedFiltersCount()
-                    BadgedBox(
-                        badge = {
-                            if (badge > 0) {
-                                Badge(
-                                    containerColor = Color.Red, contentColor = Color.White
-                                ) {
-                                    Text("$badge")
-                                }
-                            }
-                        }) {
-                        IconButton(
-                            {
-                                onFilterClick()
-                            }, modifier = Modifier.size(30.dp)
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.ic_filter), contentDescription = null
-                            )
-                        }
-                    }
-                }
-            }
         )
 
         LazyColumn(
@@ -169,16 +136,16 @@ fun SettingsListScreen(
             item {
                 Spacer(modifier = Modifier.padding(0.dp))
             }
-            val settings = viewModel.settings.value
-            items(settings) { item ->
-                SettingCard(item) {
-                    onSettingClick(item)
+            val listData = viewModel.listData.value
+            items(listData) { item ->
+                RefLevelCard(item) {
+                    onItemClick(item)
                 }
             }
             item {
                 Spacer(modifier = Modifier.padding(5.dp))
             }
-            if (viewModel.showLoader.value && viewModel.settings.value.isNotEmpty()) {
+            if (viewModel.showLoader.value && viewModel.listData.value.isNotEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -195,7 +162,7 @@ fun SettingsListScreen(
 }
 
 @Composable
-private fun SettingCard(setting: ModuleSetting, onClick: () -> Unit) {
+private fun RefLevelCard(refLevel: RefLevel, onClick: () -> Unit) {
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -209,14 +176,29 @@ private fun SettingCard(setting: ModuleSetting, onClick: () -> Unit) {
             ) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
-                    headingText = "Module",
-                    text = setting.module ?: "N/A",
+                    headingText = "Ref Level",
+                    text = refLevel.levelDisplayCd ?: "N/A",
                 )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Type",
-                    text = setting.type ?: "N/A",
-                )
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        "Flag",
+                        style = MaterialTheme.typography.labelSmall
+                            .copy(color = MaterialTheme.colorScheme.surfaceVariant, fontSize = 10.sp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(dimensionResource(R.dimen.heading_text_spacer_size)))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_flag),
+                        contentDescription = "Drawer",
+                        tint = FlagColor.fromString(refLevel.levelDisplayCd)?.color ?: Color.Red,
+                        modifier = Modifier
+                            .width(15.dp)
+                            .height(15.dp)
+
+                    )
+                }
             }
 
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
@@ -226,13 +208,13 @@ private fun SettingCard(setting: ModuleSetting, onClick: () -> Unit) {
             ) {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
-                    headingText = "Name",
-                    text = setting.name ?: "N/A",
+                    headingText = "Start Number",
+                    text = refLevel.startValue ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
-                    headingText = "Value",
-                    text = setting.value ?: "N/A",
+                    headingText = "End Number",
+                    text = refLevel.endValue ?: "N/A",
                     maxLines = 5
                 )
             }
@@ -241,8 +223,8 @@ private fun SettingCard(setting: ModuleSetting, onClick: () -> Unit) {
 
             HeadingWithText(
                 modifier = Modifier,
-                headingText = "Description",
-                text = setting.description ?: "N/A",
+                headingText = "Create Incident YN",
+                text = refLevel.createIncidentYN ?: "N/A",
             )
         }
     }

@@ -5,16 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
 import com.example.weatec.features.apps.data.AppGroup
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
-import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
 import com.example.weatec.features.apps.domain.usecase.GetAllAppGroupsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
-import com.example.weatec.features.apps.domain.usecase.GetCategoryLevelsUseCase
-import com.example.weatec.features.apps.domain.usecase.GetAppGuidelineCategoriesUseCase
+import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppTypesUseCase
 import com.example.weatec.features.apps.domain.usecase.GetInstallerSourcesUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
@@ -27,7 +25,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
-import kotlin.invoke
 
 @HiltViewModel
 class CommonDataViewModel @Inject constructor(
@@ -117,7 +114,7 @@ class CommonDataViewModel @Inject constructor(
         }
     }
 
-    private suspend fun setCategoryLevelsState(state: DataState, data: List<AppCategoryLevel>) {
+    private suspend fun setCategoryLevelsState(state: DataState, data: List<RefCategoryLevel>) {
         dataStateMutex.withLock {
             _dataState.update {
                 it.copy(categoryLevelsState = state, categoryLevelsList = data)
@@ -182,7 +179,7 @@ data class CommonDataState(
     val guidelinesCategoriesList: Map<String, List<AppGuidelineCategory>> = emptyMap(),
 
     val categoryLevelsState: DataState = DataState.Loading,
-    val categoryLevelsList: List<AppCategoryLevel> = emptyList(),
+    val categoryLevelsList: List<RefCategoryLevel> = emptyList(),
 
     val installerSourcesListState: DataState = DataState.Loading,
     val installerSourcesList: List<InstallerSource> = emptyList(),

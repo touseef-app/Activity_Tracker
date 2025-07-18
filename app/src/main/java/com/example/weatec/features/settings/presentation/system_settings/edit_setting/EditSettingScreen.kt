@@ -1,4 +1,4 @@
-package com.example.weatec.features.settings.presentation.setting_details
+package com.example.weatec.features.settings.presentation.system_settings.edit_setting
 
 import android.icu.util.TimeZone
 import android.widget.Toast
@@ -38,12 +38,12 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.NotEmptyValidator
-import com.example.weatec.features.settings.presentation.CommonDataViewModel
+import com.example.weatec.features.settings.presentation.system_settings.CommonDataViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun SettingDetailsScreen(
-    viewModel: SettingDetailsViewModel = hiltViewModel(),
+fun EditSettingScreen(
+    viewModel: EditSettingViewModel = hiltViewModel(),
     commonDataViewModel: CommonDataViewModel = hiltViewModel(),
     settingTitle: String,
     onBackClick: () -> Unit = {},

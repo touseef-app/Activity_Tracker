@@ -1,4 +1,4 @@
-package com.example.weatec.features.settings.presentation.settings_list_filters
+package com.example.weatec.features.settings.presentation.system_settings.settings_list_filters
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,7 @@ import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.features.settings.data.SettingsListFilter
-import com.example.weatec.features.settings.presentation.CommonDataViewModel
+import com.example.weatec.features.settings.presentation.system_settings.CommonDataViewModel
 import com.example.weatec.ui.theme.LocalColors
 
 @Composable

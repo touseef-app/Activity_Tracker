@@ -1,4 +1,4 @@
-package com.example.weatec.features.incidents.data
+package com.example.weatec.features.settings.data
 
 import com.google.gson.annotations.SerializedName
 
@@ -15,8 +15,13 @@ data class RefLevel(
     val createIncidentYN: String? = null,
     @SerializedName("description_tx")
     val description: String? = null,
+    @SerializedName("ref_level_flag_url")
+    val levelFlag: String? = null,
     @SerializedName("creat_dt")
     val createdDate: String? = null,
     @SerializedName("activ_yn")
     val activeYN: String? = null,
+
+    @SerializedName("_method")
+    private val _method: String? = "PUT",
 )

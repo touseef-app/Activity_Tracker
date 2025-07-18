@@ -13,4 +13,16 @@ object SettingsList
 object SettingsFilter
 
 @Serializable
-data class SettingDetails(val settingId: Int, val settingTitle: Int)
+data class EditSettingDetails(val settingId: Int, val settingTitle: Int)
+
+@Serializable
+object RefLevelsList
+
+@Serializable
+data class EditRefLevelDetails(val refLevelCd: String)
+
+@Serializable
+object RefCategoryLevelsList
+
+@Serializable
+data class EditRefCategoryLevelDetails(val refCategoryLevelCd: String)

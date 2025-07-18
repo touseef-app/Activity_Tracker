@@ -1,24 +1,23 @@
-package com.example.weatec.features.settings.presentation.settings_list
+package com.example.weatec.features.settings.presentation.ref_levels.ref_levels_list
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.settings.data.ModuleSetting
+import com.example.weatec.features.settings.data.RefLevel
+import com.example.weatec.features.settings.domain.usecase.GetRefLevelsUseCase
 import com.example.weatec.features.settings.data.SettingsListFilter
-import com.example.weatec.features.settings.data.api.GetSettingsRequest
-import com.example.weatec.features.settings.domain.usecase.GetSettingsListUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+import kotlin.collections.plus
 
 @HiltViewModel
-class SettingsListViewModel @Inject constructor(
-    private val getSettingsListUseCase: GetSettingsListUseCase
+class RefLevelsListViewModel @Inject constructor(
+    private val getRefLevelsUseCase: GetRefLevelsUseCase
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -32,16 +31,16 @@ class SettingsListViewModel @Inject constructor(
     var currentPage: Int = 1
     var totalPages: Int = 1
 
-    private var _settings = mutableStateOf<List<ModuleSetting>>(emptyList())
-    val settings: State<List<ModuleSetting>> = _settings
+    private var _listData = mutableStateOf<List<RefLevel>>(emptyList())
+    val listData: State<List<RefLevel>> = _listData
 
     init {
-        getSettingsList(currentPage)
+        getList(currentPage)
     }
 
     fun updateFilters(newFilters: SettingsListFilter) {
         _selectedFilters.value = newFilters
-        _settings.value = emptyList()
+        _listData.value = emptyList()
         resetList()
     }
 
@@ -53,30 +52,23 @@ class SettingsListViewModel @Inject constructor(
 
     fun loadNextPage() {
         if (currentPage < totalPages) {
-            getSettingsList(currentPage + 1)
+            getList(currentPage + 1)
         }
     }
 
     fun resetList() {
         currentPage = 1
         totalPages = 1
-        getSettingsList(currentPage)
+        getList(currentPage)
     }
 
-    fun getSettingsList(page: Int) {
+    fun getList(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-            getSettingsListUseCase.invoke(
-                GetSettingsRequest(
-                    module = if (_selectedFilters.value.module != null) _selectedFilters.value.module else null,
-                    type = if (_selectedFilters.value.type != null) _selectedFilters.value.type else null,
-                    description = if (_selectedFilters.value.description != null) "like:" +_selectedFilters.value.description else null,
-                    page = page,
-                )
-            ).onSuccess { result ->
-                _settings.value += result.data ?: emptyList()
-                currentPage = result.currentPage
-                totalPages = result.totalPages
+            getRefLevelsUseCase.invoke().onSuccess { result ->
+                _listData.value += result//.data ?: emptyList()
+//                currentPage = result.currentPage
+//                totalPages = result.totalPages
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->

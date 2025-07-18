@@ -9,7 +9,7 @@ import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
-import com.example.weatec.features.incidents.data.RefLevel
+import com.example.weatec.features.settings.data.RefLevel
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
 import retrofit2.Response
 import retrofit2.http.Body
@@ -29,9 +29,6 @@ interface IncidentService {
 
     @GET(EndPoint.GET_INCIDENTS_STATUS)
     suspend fun getIncidentsStatus(): Response<ApiResponse<List<IncidentStatus>>>
-
-    @GET(EndPoint.GET_REF_LEVELS)
-    suspend fun getRefLevels(): Response<ApiResponse<List<RefLevel>>>
 
     @GET(EndPoint.GET_INCIDENT)
     suspend fun getIncidentDetails(@Path("incident_id") eventId: Int): Response<ApiResponse<GetIncidentsResponse>>
@@ -89,7 +86,6 @@ interface IncidentService {
 
     companion object EndPoint {
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
-        const val GET_REF_LEVELS = "ref_levels?pagination=false"
         const val GET_INCIDENTS_STATUS = "ref_status?pagination=false"
         const val GET_INCIDENT = "incidents/{incident_id}"
         const val UPDATE_INCIDENT = "incidents/{incident_id}"

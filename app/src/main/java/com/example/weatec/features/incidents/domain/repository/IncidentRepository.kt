@@ -7,7 +7,7 @@ import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
-import com.example.weatec.features.incidents.data.RefLevel
+import com.example.weatec.features.settings.data.RefLevel
 import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
 import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
@@ -23,8 +23,6 @@ interface IncidentRepository {
     suspend fun getFilteredIncidents(params: GetIncidentsRequest):Result<GetIncidentsResponse>
 
     suspend fun getIncidentsStatus():Result<List<IncidentStatus>>
-
-    suspend fun getRefLevels():Result<List<RefLevel>>
 
     suspend fun getIncidentDetails(incidentId: Int):Result<Incident>
 

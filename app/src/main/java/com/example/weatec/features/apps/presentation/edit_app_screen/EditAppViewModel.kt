@@ -12,7 +12,7 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
 import com.example.weatec.core.data.api.User
 import com.example.weatec.features.apps.data.App
-import com.example.weatec.features.apps.data.AppCategoryLevel
+import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
@@ -347,7 +347,7 @@ class EditAppViewModel @Inject constructor(
                 phonesMDMState.value = DeviceState(
                     selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
                     selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-                    selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
+                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
                     manualScore = it.manualScoreNr
                 )
             }
@@ -356,7 +356,7 @@ class EditAppViewModel @Inject constructor(
                 val state = DeviceState(
                     selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
                     selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-                    selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
+                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
                     manualScore = it.manualScoreNr
                 )
                 updateOtherMDMState(state)
@@ -366,7 +366,7 @@ class EditAppViewModel @Inject constructor(
                 phonesState.value = DeviceState(
                     selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
                     selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-                    selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
+                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
                     manualScore = it.manualScoreNr
                 )
             }
@@ -375,7 +375,7 @@ class EditAppViewModel @Inject constructor(
                 val state = DeviceState(
                     selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
                     selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-                    selectedCategoryLevel = AppCategoryLevel(categoryLevelCD = it.categoryLevel),
+                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
                     manualScore = it.manualScoreNr
                 )
                 updateOtherDeviceState(state)

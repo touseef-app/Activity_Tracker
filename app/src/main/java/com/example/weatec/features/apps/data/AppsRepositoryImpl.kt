@@ -14,6 +14,7 @@ import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
 import com.example.weatec.features.apps.data.api.UpdateAppGroupRequest
 import com.example.weatec.features.apps.domain.repository.AppsRepository
+import com.example.weatec.features.settings.data.RefCategoryLevel
 
 
 class AppsRepositoryImpl(
@@ -144,14 +145,6 @@ class AppsRepositoryImpl(
     override suspend fun getGuidelineCategories(params: GetAppGuidelineCategoriesRequest): Result<PaginationResponse<List<AppGuidelineCategory>>> {
         return getResult(
             apiCall = { service.getGuidelineCategories(params) },
-            mapper = {
-                it.data
-            })
-    }
-
-    override suspend fun getCategoryLevels(): Result<List<AppCategoryLevel>> {
-        return getResult(
-            apiCall = { service.getCategoryLevels() },
             mapper = {
                 it.data
             })

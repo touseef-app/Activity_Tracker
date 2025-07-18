@@ -4,6 +4,8 @@ import android.content.Context
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
+import com.example.weatec.features.settings.data.RefCategoryLevel
+import com.example.weatec.features.settings.data.RefLevel
 import com.example.weatec.features.settings.data.api.GetSettingsRequest
 import com.example.weatec.features.settings.data.api.SettingsService
 import com.example.weatec.features.settings.domain.repository.SettingsRepository
@@ -61,5 +63,48 @@ class SettingsRepositoryImpl(
             apiCall = { service.getTypes() },
             mapper = { it.data }
         )
+    }
+
+    override suspend fun getRefLevel(level: String): Result<RefLevel> {
+        return getResult(
+            apiCall = { service.getRefLevel(level) },
+            mapper = { it.data.firstOrNull() ?: RefLevel() }
+        )
+    }
+
+    override suspend fun getRefLevels():Result<List<RefLevel>> {
+        return getResult(
+            apiCall = { service.getRefLevels() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateRefLevelDetails(params: RefLevel): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateRefLevel(params.levelCd ?: "", params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getRefCategoryLevel(level: String): Result<RefCategoryLevel> {
+        return getResult(
+            apiCall = { service.getRefCategoryLevel(level) },
+            mapper = { it.data.firstOrNull() ?: RefCategoryLevel() }
+        )
+    }
+
+    override suspend fun updateRefCategoryLevelDetails(params: RefCategoryLevel): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateRefCategoryLevel(params.categoryLevelCD ?: "", params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getCategoryLevels(): Result<List<RefCategoryLevel>> {
+        return getResult(
+            apiCall = { service.getCategoryLevels() },
+            mapper = {
+                it.data
+            })
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,10 +36,11 @@ import kotlinx.coroutines.flow.collectLatest
 fun EditRefLevelScreen(
     viewModel: EditRefLevelViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
+    onUpdate: () -> Unit
 ) {
 
     val context = LocalContext.current
-
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -52,7 +54,7 @@ fun EditRefLevelScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
-                    onBackClick()
+                    onUpdate()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -164,6 +166,7 @@ fun EditRefLevelScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             viewModel.onSave()
+                            focusManager.clearFocus()
                         }
                     }
                 }

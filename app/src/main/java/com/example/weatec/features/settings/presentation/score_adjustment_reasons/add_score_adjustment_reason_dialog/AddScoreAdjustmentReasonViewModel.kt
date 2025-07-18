@@ -39,6 +39,7 @@ class AddScoreAdjustmentReasonViewModel @Inject constructor(
             createScoreAdjustmentReasonUseCase.invoke(
                 ScoreAdjustmentReason(
                     reasonName = reasonName.value, activeYN = "Y",
+                    _method = null
                 )
             ).onSuccess { result ->
                 _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Reason created successfully"))

@@ -36,7 +36,7 @@ class RefCategoryLevelsListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getCategoryLevelsUseCase.invoke().onSuccess { result ->
-                _listData.value += result
+                _listData.value = result
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->

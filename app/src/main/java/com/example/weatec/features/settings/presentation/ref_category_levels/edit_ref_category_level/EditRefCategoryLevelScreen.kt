@@ -16,10 +16,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.state.Module
@@ -37,10 +39,11 @@ import kotlinx.coroutines.flow.collectLatest
 fun EditRefCategoryLevelScreen(
     viewModel: EditRefCategoryLevelViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
+    onUpdate: () -> Unit
 ) {
 
     val context = LocalContext.current
-
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -54,7 +57,7 @@ fun EditRefCategoryLevelScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
-                    onBackClick()
+                    onUpdate()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -126,6 +129,7 @@ fun EditRefCategoryLevelScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             viewModel.onSave()
+                            focusManager.clearFocus()
                         }
                     }
                 }

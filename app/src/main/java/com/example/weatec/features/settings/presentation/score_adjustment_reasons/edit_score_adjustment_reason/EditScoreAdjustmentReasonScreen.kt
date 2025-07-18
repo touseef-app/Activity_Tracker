@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,11 +47,12 @@ import kotlinx.coroutines.flow.collectLatest
 fun EditScoreAdjustmentReasonScreen(
     viewModel: EditScoreAdjustmentReasonViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onReasonDeleteorUpdate: () -> Unit = {},
+    onReasonUpdate: () -> Unit,
+    onReasonDelete: () -> Unit,
 ) {
 
     val context = LocalContext.current
-
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -64,12 +66,12 @@ fun EditScoreAdjustmentReasonScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
-                    onReasonDeleteorUpdate()
+                    onReasonUpdate()
                 }
 
                 is DefaultUiEvent.RecordDeleted -> {
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
-                    onReasonDeleteorUpdate()
+                    onReasonDelete()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -146,6 +148,7 @@ fun EditScoreAdjustmentReasonScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             viewModel.onSave()
+                            focusManager.clearFocus()
                         }
                     }
                 }

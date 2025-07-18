@@ -19,10 +19,12 @@ import com.example.weatec.features.contacts.navigation.ContactsGraph
 import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
 import com.example.weatec.features.settings.presentation.ref_category_levels.edit_ref_category_level.EditRefCategoryLevelScreen
 import com.example.weatec.features.settings.presentation.ref_category_levels.ref_category_levels_list.RefCategoryLevelsListScreen
+import com.example.weatec.features.settings.presentation.ref_category_levels.ref_category_levels_list.RefCategoryLevelsListViewModel
 import com.example.weatec.features.settings.presentation.system_settings.CommonDataViewModel
 import com.example.weatec.features.settings.presentation.ref_levels.ref_levels_list.RefLevelsListScreen
 import com.example.weatec.features.settings.presentation.system_settings.edit_setting.EditSettingScreen
 import com.example.weatec.features.settings.presentation.ref_levels.edit_ref_level.EditRefLevelScreen
+import com.example.weatec.features.settings.presentation.ref_levels.ref_levels_list.RefLevelsListViewModel
 import com.example.weatec.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list.ScoreAdjustmentReasonsListScreen
 import com.example.weatec.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list.ScoreAdjustmentReasonsListViewModel
 import com.example.weatec.features.settings.presentation.score_adjustment_reasons.edit_score_adjustment_reason.EditScoreAdjustmentReasonScreen
@@ -108,7 +110,12 @@ fun NavGraphBuilder.settingsNavGraph(
 
         composable<RefLevelsList> { backStackEntry ->
             val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(RefLevelsList)
+            }
+            val viewModel: RefLevelsListViewModel = hiltViewModel(parentEntry)
             RefLevelsListScreen(
+                viewModel = viewModel,
                 onItemClick = {
                     if (PermissionsManager.canViewModule(Module.RefLevels.View)) {
                         navController.navigate(
@@ -125,16 +132,28 @@ fun NavGraphBuilder.settingsNavGraph(
         }
 
         composable<EditRefLevelDetails> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(RefLevelsList)
+            }
+            val viewModel: RefLevelsListViewModel = hiltViewModel(parentEntry)
             EditRefLevelScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
+                onUpdate = {
+                    viewModel.getList()
+                }
             )
         }
 
         composable<RefCategoryLevelsList> { backStackEntry ->
             val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(RefCategoryLevelsList)
+            }
+            val viewModel: RefCategoryLevelsListViewModel = hiltViewModel(parentEntry)
             RefCategoryLevelsListScreen(
+                viewModel = viewModel,
                 onItemClick = {
                     if (PermissionsManager.canViewModule(Module.RefCategoryLevels.View)) {
                         navController.navigate(
@@ -151,10 +170,17 @@ fun NavGraphBuilder.settingsNavGraph(
         }
 
         composable<EditRefCategoryLevelDetails> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(RefCategoryLevelsList)
+            }
+            val viewModel: RefCategoryLevelsListViewModel = hiltViewModel(parentEntry)
             EditRefCategoryLevelScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
+                onUpdate = {
+                    viewModel.getList()
+                }
             )
         }
 
@@ -190,7 +216,10 @@ fun NavGraphBuilder.settingsNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onReasonDeleteorUpdate = {
+                onReasonUpdate = {
+                    viewModel.getList()
+                },
+                onReasonDelete = {
                     navController.popBackStack()
                     viewModel.getList()
                 }

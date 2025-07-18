@@ -26,3 +26,9 @@ object RefCategoryLevelsList
 
 @Serializable
 data class EditRefCategoryLevelDetails(val refCategoryLevelCd: String)
+
+@Serializable
+object ScoreAdjustmentReasonsList
+
+@Serializable
+data class EditScoreAdjustmentReason(val reasonId: Int)

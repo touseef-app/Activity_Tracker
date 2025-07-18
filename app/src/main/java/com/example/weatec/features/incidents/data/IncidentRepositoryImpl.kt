@@ -14,7 +14,8 @@ import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
-import com.example.weatec.features.settings.data.RefLevel
+import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
+import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 
 
 class IncidentRepositoryImpl(
@@ -54,20 +55,6 @@ class IncidentRepositoryImpl(
     override suspend fun updateIncidentScore(request: UpdateIncidentScoreRequest):Result<NoData> {
         return getResult(
             apiCall = { service.updateIncidentScore(request.id, request) },
-            mapper = { it.data }
-        )
-    }
-
-    override suspend fun getScoreAdjustmentReasons(): Result<List<ScoreAdjustmentReason>> {
-        return getResult(
-            apiCall = { service.getScoreAdjustmentReasons() },
-            mapper = { it.data }
-        )
-    }
-
-    override suspend fun getScoreAdjustmentFlags(): Result<List<ScoreAdjustmentFlag>> {
-        return getResult(
-            apiCall = { service.getScoreAdjustmentFlags() },
             mapper = { it.data }
         )
     }

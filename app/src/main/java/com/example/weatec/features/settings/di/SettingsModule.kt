@@ -6,17 +6,23 @@ import com.example.weatec.features.incidents.domain.repository.IncidentRepositor
 import com.example.weatec.features.settings.data.SettingsRepositoryImpl
 import com.example.weatec.features.settings.data.api.SettingsService
 import com.example.weatec.features.settings.domain.repository.SettingsRepository
+import com.example.weatec.features.settings.domain.usecase.CreateScoreAdjustmentReasonUseCase
+import com.example.weatec.features.settings.domain.usecase.DeleteScoreAdjustmentReasonUseCase
 import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetModulesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetRefCategoryLevelDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetRefLevelDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetRefLevelsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentFlagsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentReasonUseCase
+import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentReasonsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetSettingsListUseCase
 import com.example.weatec.features.settings.domain.usecase.GetTypesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateRefCategoryLevelDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateRefLevelDetailsUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateScoreAdjustmentReasonUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateUnacceptableIncidentSettingUseCase
 import dagger.Module
@@ -117,6 +123,36 @@ object SettingsModule {
     @Provides
     fun provideGetCategoryLevelsUseCase(repository: SettingsRepository): GetCategoryLevelsUseCase {
         return GetCategoryLevelsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetScoreAdjustmentFlagsUseCase(repository: SettingsRepository): GetScoreAdjustmentFlagsUseCase {
+        return GetScoreAdjustmentFlagsUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetScoreAdjustmentReasonsUseCase(repository: SettingsRepository): GetScoreAdjustmentReasonsUseCase {
+        return GetScoreAdjustmentReasonsUseCase(repository)
+    }
+
+    @Provides
+    fun provideCreateScoreAdjustmentReasonUseCase(repository: SettingsRepository): CreateScoreAdjustmentReasonUseCase {
+        return CreateScoreAdjustmentReasonUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetScoreAdjustmentReasonUseCase(repository: SettingsRepository): GetScoreAdjustmentReasonUseCase {
+        return GetScoreAdjustmentReasonUseCase(repository)
+    }
+
+    @Provides
+    fun provideDeleteScoreAdjustmentReasonUseCase(repository: SettingsRepository): DeleteScoreAdjustmentReasonUseCase {
+        return DeleteScoreAdjustmentReasonUseCase(repository)
+    }
+
+    @Provides
+    fun provideUpdateScoreAdjustmentReasonUseCase(repository: SettingsRepository): UpdateScoreAdjustmentReasonUseCase {
+        return UpdateScoreAdjustmentReasonUseCase(repository)
     }
 
 }

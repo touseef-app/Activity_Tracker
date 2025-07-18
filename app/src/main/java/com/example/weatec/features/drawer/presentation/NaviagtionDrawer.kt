@@ -65,6 +65,7 @@ import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
 import com.example.weatec.features.settings.navigation.RefCategoryLevelsList
 import com.example.weatec.features.settings.navigation.RefLevelsList
+import com.example.weatec.features.settings.navigation.ScoreAdjustmentReasonsList
 import com.example.weatec.features.settings.navigation.SettingsList
 import com.example.weatec.navigation.TabsNav
 import com.example.weatec.ui.theme.Primary40
@@ -166,6 +167,12 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         RefCategoryLevelsList.toString().parseNavDestination(),
     )
 
+    object ScoreAdjustmentReasons : DrawerItem(
+        R.string.score_adjustment_reasons,
+        R.drawable.ic_score_adjustment_reasons,
+        ScoreAdjustmentReasonsList.toString().parseNavDestination(),
+    )
+
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
@@ -218,6 +225,8 @@ fun Drawer(
         if (PermissionsManager.canViewModule(Module.RefLevels.List)) DrawerItem.RefLevels else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.RefCategoryLevels.List)) DrawerItem.RefCategoryLevels else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.List)) DrawerItem.ScoreAdjustmentReasons else null
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -463,6 +472,15 @@ private fun onDrawerItemSelection(
             }
         }
 
+        DrawerItem.ScoreAdjustmentReasons -> {
+            navController.navigate(ScoreAdjustmentReasonsList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
 
         DrawerItem.Logout -> {
             mainViewModel.logOutUser()

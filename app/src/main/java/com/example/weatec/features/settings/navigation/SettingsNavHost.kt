@@ -15,12 +15,17 @@ import androidx.navigation.toRoute
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.features.contacts.navigation.ContactsGraph
+import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
 import com.example.weatec.features.settings.presentation.ref_category_levels.edit_ref_category_level.EditRefCategoryLevelScreen
 import com.example.weatec.features.settings.presentation.ref_category_levels.ref_category_levels_list.RefCategoryLevelsListScreen
 import com.example.weatec.features.settings.presentation.system_settings.CommonDataViewModel
 import com.example.weatec.features.settings.presentation.ref_levels.ref_levels_list.RefLevelsListScreen
 import com.example.weatec.features.settings.presentation.system_settings.edit_setting.EditSettingScreen
 import com.example.weatec.features.settings.presentation.ref_levels.edit_ref_level.EditRefLevelScreen
+import com.example.weatec.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list.ScoreAdjustmentReasonsListScreen
+import com.example.weatec.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list.ScoreAdjustmentReasonsListViewModel
+import com.example.weatec.features.settings.presentation.score_adjustment_reasons.edit_score_adjustment_reason.EditScoreAdjustmentReasonScreen
 import com.example.weatec.features.settings.presentation.system_settings.settings_list.SettingsListScreen
 import com.example.weatec.features.settings.presentation.system_settings.settings_list.SettingsListViewModel
 import com.example.weatec.features.settings.presentation.system_settings.settings_list_filters.SettingsListFiltersScreen
@@ -150,6 +155,45 @@ fun NavGraphBuilder.settingsNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
+            )
+        }
+
+        composable<ScoreAdjustmentReasonsList> { backStackEntry ->
+            val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(ScoreAdjustmentReasonsList)
+            }
+            val viewModel: ScoreAdjustmentReasonsListViewModel = hiltViewModel(parentEntry)
+            ScoreAdjustmentReasonsListScreen(
+                viewModel = viewModel,
+                onItemClick = {
+                    if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.View)) {
+                        navController.navigate(
+                            EditScoreAdjustmentReason(
+                                it.reasonId ?: 0
+                            )
+                        )
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                }
+            )
+        }
+
+        composable<EditScoreAdjustmentReason> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(ScoreAdjustmentReasonsList)
+            }
+            val viewModel: ScoreAdjustmentReasonsListViewModel = hiltViewModel(parentEntry)
+            EditScoreAdjustmentReasonScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onReasonDeleteorUpdate = {
+                    navController.popBackStack()
+                    viewModel.getList()
+                }
             )
         }
     }

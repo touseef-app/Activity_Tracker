@@ -1,4 +1,4 @@
-package com.example.weatec.features.incidents.data
+package com.example.weatec.features.settings.data
 
 import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable

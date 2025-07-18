@@ -7,9 +7,8 @@ import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
-import com.example.weatec.features.settings.data.RefLevel
-import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
-import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
+import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
+import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.RuleAndScoreAdjustmentRequest
@@ -41,10 +40,6 @@ interface IncidentRepository {
     suspend fun createPresetComment(comment: PresetComment):Result<NoData>
 
     suspend fun updatePresetCommentsOrder(params: UpdatePresetCommentsOrderRequest):Result<NoData>
-
-    suspend fun getScoreAdjustmentReasons():Result<List<ScoreAdjustmentReason>>
-
-    suspend fun getScoreAdjustmentFlags():Result<List<ScoreAdjustmentFlag>>
 
     suspend fun updateIncidentScore(request: UpdateIncidentScoreRequest):Result<NoData>
 

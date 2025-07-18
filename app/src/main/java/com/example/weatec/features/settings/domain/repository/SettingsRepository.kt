@@ -5,6 +5,8 @@ import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.settings.data.RefLevel
 import com.example.weatec.features.settings.data.ModuleSetting
+import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
+import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 import com.example.weatec.features.settings.data.UnacceptableIncidentSetting
 import com.example.weatec.features.settings.data.api.GetSettingsRequest
 
@@ -35,4 +37,16 @@ interface SettingsRepository {
     suspend fun updateRefCategoryLevelDetails(params: RefCategoryLevel): Result<NoData>
 
     suspend fun getCategoryLevels(): Result<List<RefCategoryLevel>>
+
+    suspend fun getScoreAdjustmentReasons():Result<List<ScoreAdjustmentReason>>
+
+    suspend fun createScoreAdjustmentReason(params: ScoreAdjustmentReason):Result<NoData>
+
+    suspend fun getScoreAdjustmentFlags():Result<List<ScoreAdjustmentFlag>>
+
+    suspend fun getScoreAdjustmentReason(reasonId: Int): Result<ScoreAdjustmentReason>
+
+    suspend fun deleteScoreAdjustmentReason(reasonId: Int): Result<NoData>
+
+    suspend fun updateScoreAdjustmentReason(params: ScoreAdjustmentReason): Result<NoData>
 }

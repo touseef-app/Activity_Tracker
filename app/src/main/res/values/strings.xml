@@ -68,6 +68,9 @@
     <string name="system_settings">System Settings</string>
     <string name="ref_levels">Ref Levels</string>
     <string name="ref_category_levels">Ref Category Levels</string>
+    <string name="score_adjustment_reasons">Score Adjustment Reasons</string>
+    <string name="create_score_adjustment_reason">Create Score Adjustment Reason</string>
+    <string name="incident_score_adjustment_reasons">Incident Score Adjustment Reasons</string>
     <string name="edit_ref_level">Edit Ref Level</string>
     <string name="system_setting">System Setting</string>
     <string name="user_settings">User Settings</string>

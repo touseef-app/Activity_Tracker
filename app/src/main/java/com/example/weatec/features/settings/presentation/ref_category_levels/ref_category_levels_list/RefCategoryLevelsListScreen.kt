@@ -69,16 +69,6 @@ fun RefCategoryLevelsListScreen(
         }
     }
 
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-        }.collect { index ->
-            if (index == viewModel.listData.value.lastIndex) {
-                viewModel.loadNextPage()
-            }
-        }
-    }
-
     if (viewModel.showLoader.value && viewModel.listData.value.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -96,10 +86,6 @@ fun RefCategoryLevelsListScreen(
         NoContentView(
             "No Ref Levels found",
             icon = painterResource(R.drawable.ic_flag),
-            actionTitle = "Reset Filters",
-            onRetry = {
-                viewModel.presetFilters()
-            }
         )
     }
 

@@ -54,8 +54,8 @@ import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
-import com.example.weatec.features.incidents.data.ScoreAdjustmentFlag
-import com.example.weatec.features.incidents.data.ScoreAdjustmentReason
+import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
+import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable

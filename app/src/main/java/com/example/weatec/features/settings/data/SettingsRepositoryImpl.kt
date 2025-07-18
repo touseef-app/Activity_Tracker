@@ -72,7 +72,7 @@ class SettingsRepositoryImpl(
         )
     }
 
-    override suspend fun getRefLevels():Result<List<RefLevel>> {
+    override suspend fun getRefLevels(): Result<List<RefLevel>> {
         return getResult(
             apiCall = { service.getRefLevels() },
             mapper = { it.data }
@@ -106,5 +106,47 @@ class SettingsRepositoryImpl(
             mapper = {
                 it.data
             })
+    }
+
+    override suspend fun getScoreAdjustmentReasons(): Result<List<ScoreAdjustmentReason>> {
+        return getResult(
+            apiCall = { service.getScoreAdjustmentReasons() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getScoreAdjustmentFlags(): Result<List<ScoreAdjustmentFlag>> {
+        return getResult(
+            apiCall = { service.getScoreAdjustmentFlags() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun createScoreAdjustmentReason(params: ScoreAdjustmentReason): Result<NoData> {
+        return getResult(
+            apiCall = { service.createScoreAdjustmentReason(params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getScoreAdjustmentReason(reasonId: Int): Result<ScoreAdjustmentReason> {
+        return getResult(
+            apiCall = { service.getScoreAdjustmentReason(reasonId) },
+            mapper = { it.data.firstOrNull() ?: ScoreAdjustmentReason() }
+        )
+    }
+
+    override suspend fun deleteScoreAdjustmentReason(reasonId: Int): Result<NoData> {
+        return getResult(
+            apiCall = { service.deleteScoreAdjustmentReason(reasonId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateScoreAdjustmentReason(params: ScoreAdjustmentReason): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateRScoreAdjustmentReason(params.reasonId ?: 0, params) },
+            mapper = { it.data }
+        )
     }
 }

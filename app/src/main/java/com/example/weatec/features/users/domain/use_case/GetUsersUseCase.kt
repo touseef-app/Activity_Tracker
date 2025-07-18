@@ -7,6 +7,6 @@ import com.example.weatec.features.users.domain.repository.UsersRepository
 
 class GetUsersUseCase(private val usersRepository: UsersRepository) {
     suspend operator fun invoke(params: GetUsersRequest): Result<PaginationResponse<List<User>>> {
-        return usersRepository.getUsersList(params)
+        return usersRepository.getUsers(params)
     }
 }

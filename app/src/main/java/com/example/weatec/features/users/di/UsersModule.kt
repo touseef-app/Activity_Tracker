@@ -15,6 +15,7 @@ import com.example.weatec.features.users.domain.use_case.GetTempDivisionUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
+import com.example.weatec.features.users.domain.use_case.GetUsersListUseCase
 import com.example.weatec.features.users.domain.use_case.GetUsersUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
 import com.example.weatec.features.users.domain.use_case.RelocateUserUseCase
@@ -134,6 +135,11 @@ object UsersModule {
     @Provides
     fun provideRelocateUserUseCase(usersRepository: UsersRepository): RelocateUserUseCase {
         return RelocateUserUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideGetUsersListUseCase(usersRepository: UsersRepository): GetUsersListUseCase {
+        return GetUsersListUseCase(usersRepository = usersRepository)
     }
 
 }

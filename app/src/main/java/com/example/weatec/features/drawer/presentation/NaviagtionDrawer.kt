@@ -61,6 +61,7 @@ import com.example.weatec.features.drawer.presentation.parseNavDestination
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.features.my_account.navigation.MyAccount
+import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
 import com.example.weatec.features.settings.navigation.RefCategoryLevelsList
 import com.example.weatec.features.settings.navigation.RefLevelsList
@@ -119,6 +120,12 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         R.drawable.drawer_apps,
         com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
             .parseNavDestination()
+    )
+
+    object Reports : DrawerItem(
+        R.string.reports,
+        R.drawable.drawer_apps,
+        ReportTypesList.toString().parseNavDestination()
     )
 
     object AdminPanel : DrawerItem(
@@ -188,6 +195,8 @@ fun Drawer(
         if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Reports.List)) DrawerItem.Reports else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Dashboard.List) && PermissionsManager.canViewModule(
                 Module.MyAccount.List
@@ -443,6 +452,17 @@ private fun onDrawerItemSelection(
                 restoreState = true
             }
         }
+
+        DrawerItem.Reports -> {
+            navController.navigate(ReportTypesList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
 
         DrawerItem.Logout -> {
             mainViewModel.logOutUser()

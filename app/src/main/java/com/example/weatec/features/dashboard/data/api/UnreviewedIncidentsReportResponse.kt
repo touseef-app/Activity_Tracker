@@ -9,7 +9,7 @@ data class UnreviewedIncidentsReportResponse(
     @SerializedName("chartData")
     val chartData: ChartData? = null,
     @SerializedName("reportData")
-    val reportData: ReportData? = null,
+    val reportData: IncidentCount? = null,
 )
 
 
@@ -32,7 +32,7 @@ data class DaySeries(
 )
 
 
-data class ReportData(
+data class IncidentCount(
     @SerializedName("todayIncidents")
     val todayIncidents: Int? = null,
     @SerializedName("yesterdayIncidents")

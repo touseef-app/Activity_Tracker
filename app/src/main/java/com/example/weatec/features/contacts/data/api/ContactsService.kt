@@ -11,6 +11,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
 interface ContactsService {
@@ -18,6 +19,12 @@ interface ContactsService {
     suspend fun getContacts(
         @Body body: GetContactsRequest
     ): Response<ApiResponse<PaginationResponse<List<Contact>>>>
+
+    @GET(EndPoint.GET_CONTACTS)
+    suspend fun getAllContacts(
+        @Query("order") order: String,
+        @Query("pagination") pagination: Boolean,
+    ): Response<ApiResponse<List<Contact>>>
 
     @POST(EndPoint.CONTACTS)
     suspend fun addNewContact(

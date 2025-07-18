@@ -10,6 +10,8 @@ interface ContactsRepository {
 
     suspend fun getContactsList(params: GetContactsRequest): Result<PaginationResponse<List<Contact>>>
 
+    suspend fun getAllContacts(order: String, pagination: Boolean): Result<List<Contact>>
+
     suspend fun addNewContact(contact: Contact): Result<Contact>
 
     suspend fun getContactDetails(contactId: Int): Result<Contact>

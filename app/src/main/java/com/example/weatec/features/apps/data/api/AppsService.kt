@@ -59,7 +59,7 @@ interface AppsService {
     @DELETE(EndPoint.DELETE_APP)
     suspend fun deleteApp(@Path("app_id") appId: Int): Response<ApiResponse<NoData>>
 
-    @POST(EndPoint.CREATE_APP_GROUP)
+    @POST(EndPoint.APP_GROUPS)
     suspend fun createAppGroup(@Body body: CreateAppGroupRequest): Response<ApiResponse<NoData>>
 
     @POST(EndPoint.GET_GUIDELINE_CATEGORIES)
@@ -116,7 +116,7 @@ interface AppsService {
         const val UPDATE_APP_DETAILS = "app_list/{app_id}"
         const val DELETE_APP = "app_list/{app_id}"
         const val UNGROUP_APP = "app_list/remove_app/{app_id}"
-        const val CREATE_APP_GROUP = "app_groups"
+        const val APP_GROUPS = "app_groups"
         const val GET_INSTALLER_SOURCES = "installer_source?per_page=100&page=1"
         const val GET_APP_INSTALLER_SOURCES = "app_list/get_app_installer_source/{app_id}"
         const val GET_GUIDELINE_CATEGORIES = "guidelines_category/filter"

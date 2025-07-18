@@ -7,7 +7,6 @@ import com.example.weatec.features.dashboard.domain.repository.DashboardReposito
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetOpenIncidentsUseCase
 import com.example.weatec.features.dashboard.domain.use_case.GetUnreviewedIncidentsReportUseCase
-import com.example.weatec.features.dashboard.domain.use_case.GetUsersForUnreviewedFilterUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,11 +42,6 @@ object DashboardModule {
     @Provides
     fun provideGetIncidentStatusWiseUseCase(dashboardRepository: DashboardRepository): GetIncidentStatusWiseUseCase {
         return GetIncidentStatusWiseUseCase(dashboardRepository = dashboardRepository)
-    }
-
-    @Provides
-    fun provideGetUsersForUnreviewedFilterUseCase(dashboardRepository: DashboardRepository): GetUsersForUnreviewedFilterUseCase {
-        return GetUsersForUnreviewedFilterUseCase(dashboardRepository = dashboardRepository)
     }
 
     @Provides

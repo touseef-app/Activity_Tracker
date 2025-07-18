@@ -21,7 +21,7 @@ object AppState {
 object PermissionsManager {
 
     private val _currentUserPermissions = MutableStateFlow<List<Permission>>(emptyList())
-//    val permissions: StateFlow<List<Permission>> = _currentUserPermissions
+    val permissions: StateFlow<List<Permission>> = _currentUserPermissions
 
     fun setCurrentUserPermissions(permissions: List<Permission>) {
         _currentUserPermissions.value = permissions

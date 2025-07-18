@@ -107,6 +107,9 @@ interface UsersService {
         @Body body: RelocateUserRequest
     ): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.USERS_FILTER)
+    suspend fun getUsersList(@Body body: GetUsersRequest): Response<ApiResponse<List<User>>>
+
     private object EndPoint {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"

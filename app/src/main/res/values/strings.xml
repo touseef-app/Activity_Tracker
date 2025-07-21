@@ -48,6 +48,7 @@
     <string name="app_list">"App List"</string>
     <string name="apps">"Apps"</string>
     <string name="home">"Home"</string>
+    <string name="group">"Group"</string>
     <string name="app_group_list">"App Groups"</string>
     <string name="add_app_group">"Add App Group"</string>
     <string name="create_an_app_category">"Create An App Category"</string>
@@ -67,6 +68,7 @@
     <string name="settings">Settings</string>
     <string name="system_settings">System Settings</string>
     <string name="ref_levels">Ref Levels</string>
+    <string name="system_rules">System Rules</string>
     <string name="ref_category_levels">Ref Category Levels</string>
     <string name="score_adjustment_reasons">Score Adjustment Reasons</string>
     <string name="create_score_adjustment_reason">Create Score Adjustment Reason</string>
@@ -78,6 +80,7 @@
     <string name="event_details">Event Details</string>
     <string name="usage_info">Usage Info</string>
     <string name="users">Users</string>
+    <string name="user">User</string>
     <string name="full_name">"Full Name"</string>
     <string name="user_name">"User Name"</string>
     <string name="company_name">"Company Name"</string>
@@ -131,6 +134,7 @@
     <string name="subscription_name">"Subscription Name"</string>
     <string name="subscription_email">"Subscription Email"</string>
     <string name="created_date">"Created Date"</string>
+    <string name="modified_date">"Modified Date"</string>
     <string name="assigned_date">"Assigned Date"</string>
     <string name="last_incident">"Last Incident"</string>
     <string name="last_usage">"Last Usage"</string>
@@ -168,6 +172,7 @@
     <string name="page_title">Page Title</string>
     <string name="title">Title</string>
     <string name="score_from">Score From</string>
+    <string name="points_from">Points From</string>
     <string name="score_level">Score Level</string>
     <string name="app">App</string>
     <string name="to">To</string>
@@ -208,6 +213,12 @@
     <string name="total_points">Total Points</string>
     <string name="times_seen">Times Seen</string>
     <string name="points_type">Points Type</string>
+    <string name="points_rule">Points Rule</string>
+    <string name="url_points">URL Points</string>
+    <string name="final_yn">Final YN</string>
+    <string name="phone_url">Phone URL</string>
+    <string name="phone_app">Phone APP</string>
+    <string name="app_points">APP Points</string>
     <string name="url_keyword">URL/Keyword</string>
     <string name="category">Category</string>
 

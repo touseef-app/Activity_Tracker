@@ -4,9 +4,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.usage_record.data.Event
-import com.example.weatec.features.usage_record.data.EventCategory
-import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.dashboard.data.api.StatusWiseIncident
 import com.example.weatec.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.example.weatec.features.incidents.data.Incident
@@ -15,6 +12,9 @@ import com.example.weatec.features.incidents.domain.use_case.ClearIncidentUseCas
 import com.example.weatec.features.incidents.domain.use_case.GetUnreviewedFlagsUseCase
 import com.example.weatec.features.incidents.domain.use_case.SkipIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
+import com.example.weatec.features.system_rules.data.Rule
+import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetEventCategoriesUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetEventRulesUseCase
@@ -58,8 +58,10 @@ class UnreviewedFlagsViewModel @Inject constructor(
     private suspend fun setStatusWiseIncidentState(state: DataState, data: StatusWiseIncident?) {
         dataStateMutex.withLock {
             _unreviewedIncidentStateState.update {
-                it.copy(statusWiseIncidentState = state, statusWiseIncidentCount = data
-                    ?: _unreviewedIncidentStateState.value.statusWiseIncidentCount)
+                it.copy(
+                    statusWiseIncidentState = state, statusWiseIncidentCount = data
+                        ?: _unreviewedIncidentStateState.value.statusWiseIncidentCount
+                )
             }
         }
     }
@@ -71,7 +73,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
                 .onSuccess {
                     setStatusWiseIncidentState(DataState.Success, it.firstOrNull())
                     it.firstOrNull()?.openCount?.let { openCount ->
-                        if (openCount > 0){
+                        if (openCount > 0) {
                             getUnreviewedIncidents()
                         }
                     }
@@ -179,7 +181,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
         }
     }
 
-    private suspend fun setUsageRulesState(state: DataState, data: List<EventRule>) {
+    private suspend fun setUsageRulesState(state: DataState, data: List<Rule>) {
         dataStateMutex.withLock {
             _unreviewedIncidentStateState.update {
                 it.copy(usageRulesState = state, usageRulesList = data)
@@ -262,11 +264,11 @@ data class UnreviewedIncidentState(
     val usageOnIncidentList: List<Event> = emptyList(),
 
     val usageRulesState: DataState = DataState.Idle,
-    val usageRulesList: List<EventRule> = emptyList(),
+    val usageRulesList: List<Rule> = emptyList(),
 
     val usageCategoriesState: DataState = DataState.Idle,
     val usageCategoriesList: List<EventCategory> = emptyList(),
 
     val clearIncidentState: DataState = DataState.Idle,
 
-)
+    )

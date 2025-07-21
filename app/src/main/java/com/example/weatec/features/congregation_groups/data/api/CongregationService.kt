@@ -13,6 +13,9 @@ import retrofit2.http.Path
 
 interface CongregationService {
 
+    @GET(EndPoint.GET_ALL_GROUPS)
+    suspend fun getAllGroups(): Response<ApiResponse<List<CongregationGroup>>>
+
     @POST(EndPoint.GROUPS_FILTER)
     suspend fun getGroupsFilter(
         @Body body: GetCongregationGroupsRequest
@@ -50,6 +53,7 @@ interface CongregationService {
     ): Response<ApiResponse<NoData>>
 
     private object EndPoint {
+        const val GET_ALL_GROUPS = "groups?pagination=false"
         const val GROUPS_FILTER = "groups/filter"
         const val WMRC_GROUP = "groups/get_congregation_type/{id}"
         const val CREATE_GROUP = "groups"

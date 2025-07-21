@@ -137,7 +137,7 @@ fun AppTextField(
                 },
                 value = value,
                 onValueChange = onValueChange,
-                enabled = isEnabled,
+                enabled = if (readOnly) false else isEnabled,
                 readOnly = readOnly,
                 textStyle = TextStyle(
                     color = if (isEnabled) MaterialTheme.colorScheme.onSurface else borderColor.copy(alpha = 0.5f),

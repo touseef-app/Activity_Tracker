@@ -3,10 +3,10 @@ package com.example.weatec.features.usage_record.data.api
 import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.system_rules.data.Rule
+import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
-import com.example.weatec.features.usage_record.data.EventRule
-import com.example.weatec.features.usage_record.data.Event
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -32,7 +32,7 @@ interface EventsService {
     suspend fun getEventCategories(@Path("event_id") eventId: Int): Response<ApiResponse<List<EventCategory>>>
 
     @GET(EndPoint.GET_EVENT_RULES)
-    suspend fun getEventRules(@Path("event_id") eventId: Int): Response<ApiResponse<List<EventRule>>>
+    suspend fun getEventRules(@Path("event_id") eventId: Int): Response<ApiResponse<List<Rule>>>
 
     @GET(EndPoint.GET_EVENT_LOGS)
     suspend fun getEventLogs(@Path("event_id") eventId: Int): Response<ApiResponse<List<EventLog>>>

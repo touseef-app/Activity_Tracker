@@ -67,6 +67,7 @@ import com.example.weatec.features.settings.navigation.RefCategoryLevelsList
 import com.example.weatec.features.settings.navigation.RefLevelsList
 import com.example.weatec.features.settings.navigation.ScoreAdjustmentReasonsList
 import com.example.weatec.features.settings.navigation.SettingsList
+import com.example.weatec.features.system_rules.navigation.RulesList
 import com.example.weatec.navigation.TabsNav
 import com.example.weatec.ui.theme.Primary40
 import com.example.weatec.ui.theme.Primary50
@@ -173,6 +174,12 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         ScoreAdjustmentReasonsList.toString().parseNavDestination(),
     )
 
+    object SystemRules : DrawerItem(
+        R.string.system_rules,
+        R.drawable.ic_system_rules,
+        RulesList.toString().parseNavDestination(),
+    )
+
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
@@ -216,6 +223,8 @@ fun Drawer(
     val adminPanelItems = listOf<DrawerItem>(
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
     )
 
     val settingsItems = listOf<DrawerItem>(
@@ -474,6 +483,16 @@ private fun onDrawerItemSelection(
 
         DrawerItem.ScoreAdjustmentReasons -> {
             navController.navigate(ScoreAdjustmentReasonsList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.SystemRules -> {
+            navController.navigate(RulesList) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

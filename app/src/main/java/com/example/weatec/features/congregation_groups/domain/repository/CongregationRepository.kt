@@ -12,6 +12,8 @@ import com.example.weatec.features.congregation_groups.data.api.UpdateGroupUsers
 
 interface CongregationRepository {
 
+    suspend fun getAllGroups(): Result<List<CongregationGroup>>
+
     suspend fun getGroupsFilter(body: GetCongregationGroupsRequest): Result<List<CongregationGroup>>
 
     suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>>

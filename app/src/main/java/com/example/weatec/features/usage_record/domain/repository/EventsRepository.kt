@@ -2,9 +2,9 @@ package com.example.weatec.features.usage_record.domain.repository
 
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.system_rules.data.Rule
 import com.example.weatec.features.usage_record.data.EventCategory
 import com.example.weatec.features.usage_record.data.EventLog
-import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.api.GetAppEventsRequest
 import com.example.weatec.features.usage_record.data.api.GetEventsCountRequest
@@ -21,7 +21,7 @@ interface EventsRepository {
 
     suspend fun getEventCategories(eventId: Int): Result<List<EventCategory>>
 
-    suspend fun getEventRules(eventId: Int): Result<List<EventRule>>
+    suspend fun getEventRules(eventId: Int): Result<List<Rule>>
 
     suspend fun getEventLogs(eventId: Int): Result<List<EventLog>>
 

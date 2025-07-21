@@ -75,12 +75,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.usage_record.data.Event
-import com.example.weatec.features.usage_record.data.EventCategory
-import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.EmptyRecordsView
-import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
@@ -99,10 +95,15 @@ import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.presentation.UsageInfoDialog
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
+import com.example.weatec.features.system_rules.data.Rule
+import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
 import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import kotlin.collections.firstOrNull
 
 @Composable
 fun UnreviewedFlagsScreen(
@@ -131,11 +132,16 @@ fun UnreviewedFlagsScreen(
                     is DataState.Loading -> {
                         viewModel.showLoader.value = true
                     }
-                    is DataState.Success -> { viewModel.showLoader.value = false }
+
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     else -> {}
                 }
             }
@@ -149,11 +155,16 @@ fun UnreviewedFlagsScreen(
                     is DataState.Loading -> {
                         viewModel.showLoader.value = true
                     }
-                    is DataState.Success -> { viewModel.showLoader.value = false }
+
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     else -> {}
                 }
             }
@@ -166,14 +177,17 @@ fun UnreviewedFlagsScreen(
                     is DataState.Loading -> {
                         viewModel.showLoader.value = true
                     }
+
                     is DataState.SuccessWithMessage -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     else -> {}
                 }
             }
@@ -186,14 +200,17 @@ fun UnreviewedFlagsScreen(
                     is DataState.Loading -> {
                         viewModel.showLoader.value = true
                     }
+
                     is DataState.SuccessWithMessage -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     else -> {}
                 }
             }
@@ -228,10 +245,11 @@ fun UnreviewedFlagsScreen(
         content = { paddingValues ->
 
             Box(modifier = Modifier.fillMaxSize()) {
-                if ((viewState.statusWiseIncidentCount == null || viewState.statusWiseIncidentCount?.openCount == 0 ) && viewState.statusWiseIncidentState != DataState.Loading){
+                if ((viewState.statusWiseIncidentCount == null || viewState.statusWiseIncidentCount?.openCount == 0) && viewState.statusWiseIncidentState != DataState.Loading) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center){
+                        contentAlignment = Alignment.Center
+                    ) {
                         AnimatedVisibility(
                             visible = true,
                             enter = fadeIn(),
@@ -247,218 +265,225 @@ fun UnreviewedFlagsScreen(
 
                 }
                 if (viewState.unreviewedIncident != null) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .padding(paddingValues)
-                        .fillMaxWidth()
-                        .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-                ) {
-                    item {}
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .padding(paddingValues)
+                            .fillMaxWidth()
+                            .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                    ) {
+                        item {}
 
-                    item {
-                        IncidentInfoCard(incident = viewState.unreviewedIncident, onClick = {})
-                    }
-
-                    item {
-                        CustomElevatedCard {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(dimensionResource(R.dimen.padding_cards_content)),
-                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-                            ) {
-                                Row {
-                                    IconTonalButton(
-                                        text = stringResource(R.string.send_to_local_wmrc),
-                                        modifier = Modifier
-                                            .height(dimensionResource(id = R.dimen.button_large_height))
-                                            .weight(1f),
-                                        textModifier = Modifier.padding(start = 5.dp),
-                                        icon = {
-                                            Icon(
-                                                Icons.AutoMirrored.Filled.Send,
-                                                modifier = Modifier.size(24.dp),
-                                                contentDescription = "drawable_icons",
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        },
-                                        onClick = {
-                                            viewModel.updateIncident("WaitingForWMRC")
-                                        }
-                                    )
-
-                                    Spacer(modifier = Modifier.width(8.dp))
-
-                                    IconTonalButton(
-                                        text = stringResource(R.string.request_rule_adj),
-                                        modifier = Modifier
-                                            .height(dimensionResource(id = R.dimen.button_large_height))
-                                            .weight(1f),
-                                        textModifier = Modifier.padding(start = 5.dp),
-                                        icon = {
-                                            Icon(
-                                                painter = painterResource(id = R.drawable.ic_switch),
-                                                modifier = Modifier.size(24.dp),
-                                                contentDescription = "drawable_icons",
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        },
-                                        onClick = {
-                                            showAdjustRuleDialog.value = true
-                                        }
-                                    )
-
-                                }
-                                Row {
-                                    IconTonalButton(
-                                        text = stringResource(R.string.adj_score_comment),
-                                        modifier = Modifier
-                                            .height(dimensionResource(id = R.dimen.button_large_height))
-                                            .weight(1f),
-                                        textModifier = Modifier.padding(start = 5.dp),
-                                        icon = {
-                                            Icon(
-                                                painter = painterResource(id = R.drawable.ic_speedometer),
-                                                modifier = Modifier.size(24.dp),
-                                                contentDescription = "drawable_icons",
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        },
-                                        onClick = {
-                                            showAdjustScoreDialog.value = true
-                                        }
-                                    )
-
-                                    Spacer(modifier = Modifier.width(8.dp))
-
-                                    IconTonalButton(
-                                        text = stringResource(R.string.clear_incident),
-                                        modifier = Modifier
-                                            .height(dimensionResource(id = R.dimen.button_large_height))
-                                            .weight(1f),
-                                        textModifier = Modifier.padding(start = 5.dp),
-                                        icon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_green_dot),
-                                                modifier = Modifier.size(24.dp),
-                                                contentDescription = "drawable_icons",
-                                            )
-                                        },
-                                        onClick = {
-                                            viewModel.clearIncident(viewState.unreviewedIncident?.incidentId ?: -1)
-                                        }
-                                    )
-
-                                }
-
-                                FormTextField(
-                                    value = viewModel.comment.value,
-                                    onValueChange = { viewModel.comment.value = it },
-                                    label = stringResource(R.string.comments),
-                                )
-                            }
-                        }
-                    }
-
-                    item {
-                        Text(
-                            stringResource(id = R.string.usage_on_incident), style = TextStyle(
-                                fontFamily = primaryFontFamily,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 16.sp,
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        )
-                    }
-                    if (viewState.usageOnIncidentList.isEmpty() && viewState.usageState == DataState.Success){
                         item {
-                            AnimatedVisibility(
-                                visible = true,
-                                enter = fadeIn(),
-                                exit = fadeOut()
-                            ) {
-                                NoContentView(
-                                    "No data found",
-                                    modifier = Modifier.fillMaxWidth(),
-                                    icon = painterResource(R.drawable.tab_incident),
-                                )
+                            IncidentInfoCard(incident = viewState.unreviewedIncident, onClick = {})
+                        }
+
+                        item {
+                            CustomElevatedCard {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(dimensionResource(R.dimen.padding_cards_content)),
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                                ) {
+                                    Row {
+                                        IconTonalButton(
+                                            text = stringResource(R.string.send_to_local_wmrc),
+                                            modifier = Modifier
+                                                .height(dimensionResource(id = R.dimen.button_large_height))
+                                                .weight(1f),
+                                            textModifier = Modifier.padding(start = 5.dp),
+                                            icon = {
+                                                Icon(
+                                                    Icons.AutoMirrored.Filled.Send,
+                                                    modifier = Modifier.size(24.dp),
+                                                    contentDescription = "drawable_icons",
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            },
+                                            onClick = {
+                                                viewModel.updateIncident("WaitingForWMRC")
+                                            }
+                                        )
+
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        IconTonalButton(
+                                            text = stringResource(R.string.request_rule_adj),
+                                            modifier = Modifier
+                                                .height(dimensionResource(id = R.dimen.button_large_height))
+                                                .weight(1f),
+                                            textModifier = Modifier.padding(start = 5.dp),
+                                            icon = {
+                                                Icon(
+                                                    painter = painterResource(id = R.drawable.ic_switch),
+                                                    modifier = Modifier.size(24.dp),
+                                                    contentDescription = "drawable_icons",
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            },
+                                            onClick = {
+                                                showAdjustRuleDialog.value = true
+                                            }
+                                        )
+
+                                    }
+                                    Row {
+                                        IconTonalButton(
+                                            text = stringResource(R.string.adj_score_comment),
+                                            modifier = Modifier
+                                                .height(dimensionResource(id = R.dimen.button_large_height))
+                                                .weight(1f),
+                                            textModifier = Modifier.padding(start = 5.dp),
+                                            icon = {
+                                                Icon(
+                                                    painter = painterResource(id = R.drawable.ic_speedometer),
+                                                    modifier = Modifier.size(24.dp),
+                                                    contentDescription = "drawable_icons",
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            },
+                                            onClick = {
+                                                showAdjustScoreDialog.value = true
+                                            }
+                                        )
+
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        IconTonalButton(
+                                            text = stringResource(R.string.clear_incident),
+                                            modifier = Modifier
+                                                .height(dimensionResource(id = R.dimen.button_large_height))
+                                                .weight(1f),
+                                            textModifier = Modifier.padding(start = 5.dp),
+                                            icon = {
+                                                Image(
+                                                    painter = painterResource(id = R.drawable.ic_green_dot),
+                                                    modifier = Modifier.size(24.dp),
+                                                    contentDescription = "drawable_icons",
+                                                )
+                                            },
+                                            onClick = {
+                                                viewModel.clearIncident(
+                                                    viewState.unreviewedIncident?.incidentId ?: -1
+                                                )
+                                            }
+                                        )
+
+                                    }
+
+                                    FormTextField(
+                                        value = viewModel.comment.value,
+                                        onValueChange = { viewModel.comment.value = it },
+                                        label = stringResource(R.string.comments),
+                                    )
+                                }
                             }
                         }
-                    }
-                    items(viewState.usageOnIncidentList){ item ->
-                        UsageOnIncidentCard(
-                            titles = titles,
-                            item.eventId == viewModel.selectedEventIdToExpandCard.value,
-                            tabIndex = tabIndex,
-                            rulesState = viewState.usageRulesState,
-                            rulesList = viewState.usageRulesList,
-                            categoryState = viewState.usageCategoriesState,
-                            categoriesList = viewState.usageCategoriesList,
-                            event = item,
-                            onSearchClick = {
-                                viewModel.selectedEventForDialogue.value = item
-                                showUsageInfoDialog.value = true
 
-                                // call api only if we already have no data for the selected eventId
-                                if ( item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId){
-                                    viewModel.getUsageRules(item.eventRulesEventId ?: -1)
-                                    viewModel.getUsageCategories(item.eventCategoryEventId ?: -1)
-                                }
-                                            },
-                            onExpandClick = { isExpanding ->
-                                if (isExpanding){
-                                    viewModel.selectedEventIdToExpandCard.value = item.eventId
-                                }else{
-                                    viewModel.selectedEventIdToExpandCard.value = null
-                                }
-
-                                // call api only if we already have no data for the selected eventId
-                                if ( item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId){
-                                    viewModel.getUsageRules(item.eventRulesEventId ?: -1)
-                                    viewModel.getUsageCategories(item.eventCategoryEventId ?: -1)
-                                }
-                            },
-                            onClick = {}
-                        )
-                    }
-
-                    item {
-                        Column {
+                        item {
                             Text(
-                                stringResource(R.string.skipping_incident),
-                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)/*.merge(textStyle)*/,
-                                modifier = Modifier.fillMaxWidth()
+                                stringResource(id = R.string.usage_on_incident), style = TextStyle(
+                                    fontFamily = primaryFontFamily,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 16.sp,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                             )
-                            Spacer(Modifier.height(10.dp))
-                            TonalButton(
-                                text = "Next incident",
-                                contentPadding = PaddingValues(4.dp),
-                                iconAlignment = Alignment.CenterEnd,
-                                onClick = {
-                                    viewModel.skipIncident(
-                                        viewState.unreviewedIncident?.incidentId ?: -1
+                        }
+                        if (viewState.usageOnIncidentList.isEmpty() && viewState.usageState == DataState.Success) {
+                            item {
+                                AnimatedVisibility(
+                                    visible = true,
+                                    enter = fadeIn(),
+                                    exit = fadeOut()
+                                ) {
+                                    NoContentView(
+                                        "No data found",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        icon = painterResource(R.drawable.tab_incident),
                                     )
-                                },
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    contentColor = MaterialTheme.colorScheme.primary
-                                ),
-                                border = BorderStroke(
-                                    width = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                ),
-                            )
+                                }
+                            }
+                        }
+                        items(viewState.usageOnIncidentList) { item ->
+                            UsageOnIncidentCard(
+                                titles = titles,
+                                item.eventId == viewModel.selectedEventIdToExpandCard.value,
+                                tabIndex = tabIndex,
+                                rulesState = viewState.usageRulesState,
+                                rulesList = viewState.usageRulesList,
+                                categoryState = viewState.usageCategoriesState,
+                                categoriesList = viewState.usageCategoriesList,
+                                event = item,
+                                onSearchClick = {
+                                    viewModel.selectedEventForDialogue.value = item
+                                    showUsageInfoDialog.value = true
 
+                                    // call api only if we already have no data for the selected eventId
+                                    if (item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId) {
+                                        viewModel.getUsageRules(item.eventRulesEventId ?: -1)
+                                        viewModel.getUsageCategories(
+                                            item.eventCategoryEventId ?: -1
+                                        )
+                                    }
+                                },
+                                onExpandClick = { isExpanding ->
+                                    if (isExpanding) {
+                                        viewModel.selectedEventIdToExpandCard.value = item.eventId
+                                    } else {
+                                        viewModel.selectedEventIdToExpandCard.value = null
+                                    }
+
+                                    // call api only if we already have no data for the selected eventId
+                                    if (item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId) {
+                                        viewModel.getUsageRules(item.eventRulesEventId ?: -1)
+                                        viewModel.getUsageCategories(
+                                            item.eventCategoryEventId ?: -1
+                                        )
+                                    }
+                                },
+                                onClick = {}
+                            )
+                        }
+
+                        item {
+                            Column {
+                                Text(
+                                    stringResource(R.string.skipping_incident),
+                                    style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)/*.merge(textStyle)*/,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                TonalButton(
+                                    text = "Next incident",
+                                    contentPadding = PaddingValues(4.dp),
+                                    iconAlignment = Alignment.CenterEnd,
+                                    onClick = {
+                                        viewModel.skipIncident(
+                                            viewState.unreviewedIncident?.incidentId ?: -1
+                                        )
+                                    },
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.surface,
+                                        contentColor = MaterialTheme.colorScheme.primary
+                                    ),
+                                    border = BorderStroke(
+                                        width = 2.dp,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    ),
+                                )
+
+                            }
+                        }
+
+                        item {
+                            Spacer(modifier = Modifier.padding(5.dp))
                         }
                     }
-
-                    item {
-                        Spacer(modifier = Modifier.padding(5.dp))
-                    }
-                }}
+                }
 
                 if (viewModel.showLoader.value) {
                     Box(
@@ -538,7 +563,7 @@ fun IconTonalButton(
     textModifier: Modifier,
     icon: @Composable() (() -> Unit),
     onClick: () -> Unit
-    ){
+) {
     TonalButton(
         text = text,
         contentPadding = PaddingValues(4.dp),
@@ -634,13 +659,13 @@ fun UsageOnIncidentCard(
 
     tabIndex: MutableIntState,
     rulesState: DataState,
-    rulesList: List<EventRule>,
+    rulesList: List<Rule>,
     categoryState: DataState,
     categoriesList: List<EventCategory>,
     event: Event,
     onClick: () -> Unit,
-    onSearchClick: ()-> Unit,
-    onExpandClick: (Boolean)-> Unit,
+    onSearchClick: () -> Unit,
+    onExpandClick: (Boolean) -> Unit,
 ) {
     val showMore = remember { mutableStateOf(false) }
     val maxLine = if (showMore.value) Int.MAX_VALUE else 2
@@ -683,7 +708,8 @@ fun UsageOnIncidentCard(
 
                 Row(
                     Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically)
+                    verticalAlignment = Alignment.CenterVertically
+                )
                 {
                     Text(
                         event.title ?: "",
@@ -703,7 +729,7 @@ fun UsageOnIncidentCard(
                             showMore.value = !showMore.value
                         }) {
                         Icon(
-                            imageVector = if(showMore.value)Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
+                            imageVector = if (showMore.value) Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -768,7 +794,7 @@ fun UsageOnIncidentCard(
                             IconButton(
                                 onClick = { onExpandClick(!isExpanded) }) {
                                 Icon(
-                                    imageVector = if(isExpanded) Icons.Default.Add else Icons.Default.Add,
+                                    imageVector = if (isExpanded) Icons.Default.Add else Icons.Default.Add,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -1172,7 +1198,7 @@ private fun GreetingPreview() {
     }
     WeatecTheme {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
-            UnreviewedFlagsScreen( )
+            UnreviewedFlagsScreen()
         }
     }
 }

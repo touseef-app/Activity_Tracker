@@ -17,12 +17,12 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.features.usage_record.data.EventRule
+import com.example.weatec.features.system_rules.data.Rule
 
 @Composable
 fun EventRulesCard(
     modifier: Modifier = Modifier,
-    info: EventRule,
+    info: Rule,
     colors: CardColors = CardDefaults.elevatedCardColors(),
     elevation: CardElevation = CardDefaults.elevatedCardElevation(),
     addShadow: Boolean = true,
@@ -46,13 +46,13 @@ fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.url_keyword),
-                    text = info.url ?: "N/A",
+                    text = info.valueTx ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.created_date),
-                    text = if (info.createdDate != null) formatDateString(
-                        info.createdDate, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    text = if (info.creatDt != null) formatDateString(
+                        info.creatDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
                     ) else "N/A",
                 )
             }
@@ -63,12 +63,12 @@ fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.rule_type),
-                    text = info.ruleType ?: "N/A",
+                    text = info.refRuleTypeCd ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.each_rule_points),
-                    text = info.eachRulePoints ?: "N/A",
+                    text = info.pointsAdjustNr ?: "N/A",
                 )
             }
 
@@ -78,7 +78,7 @@ fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.max_points),
-                    text = info.maxPoints ?: "N/A",
+                    text = info.maxScoreNr ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
@@ -98,7 +98,7 @@ fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.points_type),
-                    text = info.pointsType ?: "N/A",
+                    text = info.adjustTypeCd ?: "N/A",
                 )
             }
 
@@ -108,15 +108,15 @@ fun EventRulesCard(
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.start_time),
-                    text = if (info.startTime != null) formatDateString(
-                        info.startTime, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    text = if (info.startTimeDt != null) formatDateString(
+                        info.startTimeDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
                     ) else "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.end_time),
-                    text = if (info.endTime != null) formatDateString(
-                        info.endTime, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    text = if (info.endTimeDt != null) formatDateString(
+                        info.endTimeDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
                     ) else "N/A",
                 )
             }

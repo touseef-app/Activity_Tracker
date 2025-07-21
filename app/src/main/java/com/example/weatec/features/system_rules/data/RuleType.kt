@@ -1,0 +1,12 @@
+package com.example.weatec.features.system_rules.data
+
+import com.google.gson.annotations.SerializedName
+
+data class RuleType(
+    @SerializedName("name_tx")
+    val name: String? = null,
+    @SerializedName("rule_type_cd")
+    val ruleTypeCd: String? = null,
+    @SerializedName("activ_yn")
+    val activeYN: String? = null,
+)

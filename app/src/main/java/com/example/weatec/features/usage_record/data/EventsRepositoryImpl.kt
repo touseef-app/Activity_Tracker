@@ -1,16 +1,14 @@
 package com.example.weatec.features.usage_record.data
 
 import android.content.Context
-import com.example.weatec.features.usage_record.data.Event
-import com.example.weatec.features.usage_record.data.EventCategory
-import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
-import com.example.weatec.features.usage_record.data.api.GetEventsRequest
+import com.example.weatec.features.system_rules.data.Rule
 import com.example.weatec.features.usage_record.data.api.EventsService
 import com.example.weatec.features.usage_record.data.api.GetAppEventsRequest
 import com.example.weatec.features.usage_record.data.api.GetEventsCountRequest
+import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.repository.EventsRepository
 
 
@@ -47,7 +45,7 @@ class EventsRepositoryImpl(
         )
     }
 
-    override suspend fun getEventRules(eventId: Int): Result<List<EventRule>> {
+    override suspend fun getEventRules(eventId: Int): Result<List<Rule>> {
         return getResult(
             apiCall = { service.getEventRules(eventId) },
             mapper = { it.data }
@@ -61,25 +59,29 @@ class EventsRepositoryImpl(
         )
     }
 
-    override suspend fun getEventsCount(params: GetEventsCountRequest):Result<Int> {
+    override suspend fun getEventsCount(params: GetEventsCountRequest): Result<Int> {
         return getResult(
-            apiCall = { service.getEventsCount(
-                categoryType = params.categoryTypeNr,
-                appPackageName = params.appPackageName,
-                appPlatform = params.appPlatform
-            ) },
+            apiCall = {
+                service.getEventsCount(
+                    categoryType = params.categoryTypeNr,
+                    appPackageName = params.appPackageName,
+                    appPlatform = params.appPlatform
+                )
+            },
             mapper = { it.data.count }
         )
     }
 
     override suspend fun getAppEvents(params: GetAppEventsRequest): Result<List<Event>> {
         return getResult(
-            apiCall = { service.getAppEvents(
-                appTitle = params.appTitle,
-                appPackageName = params.appPackageName,
-                appPlatform = params.appPlatform,
-                limit = params.limit
-            ) },
+            apiCall = {
+                service.getAppEvents(
+                    appTitle = params.appTitle,
+                    appPackageName = params.appPackageName,
+                    appPlatform = params.appPlatform,
+                    limit = params.limit
+                )
+            },
             mapper = { it.data }
         )
     }

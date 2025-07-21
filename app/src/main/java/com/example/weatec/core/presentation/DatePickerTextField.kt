@@ -100,7 +100,7 @@ fun DatePickerTextField(
                 fontSize = 12.sp
             ),
             readOnly = true,
-            isEnabled = false,
+//            isEnabled = false,
             trailingIcon = {
                 Icon(
                     painterResource(R.drawable.ic_calender),

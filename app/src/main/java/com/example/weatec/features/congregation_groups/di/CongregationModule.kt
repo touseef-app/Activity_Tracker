@@ -5,6 +5,7 @@ import com.example.weatec.features.congregation_groups.data.CongregationReposito
 import com.example.weatec.features.congregation_groups.data.api.CongregationService
 import com.example.weatec.features.congregation_groups.domain.repository.CongregationRepository
 import com.example.weatec.features.congregation_groups.domain.use_case.CreateGroupRequestUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetAllCongregationGroupsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupContactsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupUsersUseCase
@@ -75,5 +76,10 @@ object CongregationModule {
     @Provides
     fun provideUpdateGroupUsersUseCase(repository: CongregationRepository): UpdateGroupUsersUseCase {
         return UpdateGroupUsersUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAllCongregationGroupsUseCase(repository: CongregationRepository): GetAllCongregationGroupsUseCase {
+        return GetAllCongregationGroupsUseCase(repository = repository)
     }
 }

@@ -37,14 +37,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.usage_record.data.Event
-import com.example.weatec.features.usage_record.data.EventCategory
-import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.EmptyRecordsView
-import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.LoadingRecordsView
+import com.example.weatec.features.system_rules.data.Rule
+import com.example.weatec.features.usage_record.data.Event
+import com.example.weatec.features.usage_record.data.EventCategory
+import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
 import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -54,7 +54,7 @@ fun UsageInfoDialog(
     titles: List<String>,
     tabIndex: MutableIntState,
     rulesState: DataState,
-    rulesList: List<EventRule>,
+    rulesList: List<Rule>,
     categoryState: DataState,
     categoriesList: List<EventCategory>,
     event: Event?,
@@ -84,7 +84,7 @@ fun UsageInfoDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(dimensionResource(R.dimen.padding_cards_content)),
-                ) {
+            ) {
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -116,31 +116,32 @@ fun UsageInfoDialog(
                 }
 
                 Column(
-                    Modifier.weight(1f)
+                    Modifier
+                        .weight(1f)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-                ){
+                ) {
 
-                        FormTextField(
-                            value = event?.createdAt ?: "",
-                            isEnabled = false,
-                            onValueChange = {},
-                            label = stringResource(R.string.create_date),
-                        )
+                    FormTextField(
+                        value = event?.createdAt ?: "",
+                        isEnabled = false,
+                        onValueChange = {},
+                        label = stringResource(R.string.create_date),
+                    )
 
-                        FormTextField(
-                            value = event?.extra?.appTitle ?: "",
-                            isEnabled = false,
-                            onValueChange = {},
-                            label = stringResource(R.string.incident_name),
-                        )
+                    FormTextField(
+                        value = event?.extra?.appTitle ?: "",
+                        isEnabled = false,
+                        onValueChange = {},
+                        label = stringResource(R.string.incident_name),
+                    )
 
-                        FormTextField(
-                            value = event?.extra?.appPlatform ?: "",
-                            isEnabled = false,
-                            onValueChange = {},
-                            label = stringResource(R.string.description),
-                        )
+                    FormTextField(
+                        value = event?.extra?.appPlatform ?: "",
+                        isEnabled = false,
+                        onValueChange = {},
+                        label = stringResource(R.string.description),
+                    )
 
                     TabRow(
                         selectedTabIndex = tabIndex.intValue,
@@ -165,7 +166,7 @@ fun UsageInfoDialog(
                                         LoadingRecordsView()
                                     }
 
-                                    is DataState.Idle -> { }
+                                    is DataState.Idle -> {}
 
                                     DataState.Success -> {
                                         if (rulesList.isEmpty()) {
@@ -188,7 +189,7 @@ fun UsageInfoDialog(
                                         LoadingRecordsView()
                                     }
 
-                                    is DataState.Idle -> { }
+                                    is DataState.Idle -> {}
 
                                     DataState.Success -> {
                                         if (categoriesList.isEmpty()) {

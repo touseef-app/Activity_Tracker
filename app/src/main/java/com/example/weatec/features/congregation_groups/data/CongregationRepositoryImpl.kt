@@ -17,6 +17,13 @@ class CongregationRepositoryImpl(
     private val service: CongregationService
 ) : CongregationRepository, BaseRepository(context = context) {
 
+    override suspend fun getAllGroups(): Result<List<CongregationGroup>> {
+        return getResult(
+            apiCall = { service.getAllGroups() },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun getGroupsFilter(body: GetCongregationGroupsRequest): Result<List<CongregationGroup>> {
         return getResult(
             apiCall = { service.getGroupsFilter(body) },

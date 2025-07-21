@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.features.system_rules.data.Rule
 import com.example.weatec.features.usage_record.data.EventCategory
-import com.example.weatec.features.usage_record.data.EventRule
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.domain.use_case.GetEventCategoriesUseCase
@@ -94,7 +94,7 @@ class EventUsageInfoViewModel @AssistedInject constructor(
         }
     }
 
-    private suspend fun setRulesState(state: DataState, data: List<EventRule>) {
+    private suspend fun setRulesState(state: DataState, data: List<Rule>) {
         dataStateMutex.withLock {
             _dataState.update {
                 it.copy(eventRulesState = state, eventRules = data)
@@ -135,7 +135,7 @@ data class UsageRecordInfoState(
     val eventCategories: List<EventCategory> = emptyList(),
 
     val eventRulesState: DataState = DataState.Idle,
-    val eventRules: List<EventRule> = emptyList(),
+    val eventRules: List<Rule> = emptyList(),
 
     val eventLogsState: DataState = DataState.Idle,
     val eventLogs: List<EventLog> = emptyList(),

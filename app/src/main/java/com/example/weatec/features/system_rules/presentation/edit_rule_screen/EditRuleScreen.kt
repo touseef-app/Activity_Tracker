@@ -1081,8 +1081,8 @@ private fun MoreCriteriaCard(
                     showClearButton = viewModel.specificApp.value != null,
                     onClearDropDown = { viewModel.specificApp.value = null },
                     validator = null,
-                    isLoadingMore = isLoadingMoreApps.value,
-                    onListEnd = {
+                    isLoadNextPage = isLoadingMoreApps.value,
+                    loadNextPage = {
                         appsListViewModel.loadNextPage()
                     }
                 )

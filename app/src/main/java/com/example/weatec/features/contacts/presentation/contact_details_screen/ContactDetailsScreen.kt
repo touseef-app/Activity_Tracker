@@ -62,7 +62,6 @@ import com.example.weatec.features.contacts.presentation.components.ContactForm
 import com.example.weatec.features.contacts.presentation.components.ContactFormViewModel
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader
-import com.example.weatec.features.users.presentation.users_list_screen.UserInfoCard
 
 @Composable
 fun ContactDetailsScreen(

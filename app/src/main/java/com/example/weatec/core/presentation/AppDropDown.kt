@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -70,8 +72,8 @@ fun <T> AppDropdown(
     onClearDropDown: () -> Unit = {},
     limitDropDownSize: Boolean = true,
     isEnabled: (Boolean) = true,
-    isLoadingMore: Boolean = false,
-    onListEnd: (() -> Unit)? = null
+    isLoadNextPage: Boolean = false,
+    loadNextPage: () -> Unit = {},
 ) {
 
 
@@ -84,6 +86,18 @@ fun <T> AppDropdown(
         if (expanded) {
             val index = options.indexOf(selectedOption).coerceAtLeast(0)
             listState.scrollToItem(index)
+        }
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            index?.let {
+                if (index == options.lastIndex) {
+                    loadNextPage()
+                }
+            }
         }
     }
 
@@ -168,18 +182,6 @@ fun <T> AppDropdown(
                                 )
                             )
                         ) {
-                            LaunchedEffect(listState, options) {
-                                snapshotFlow {
-                                    listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-                                }
-                                    .distinctUntilChanged()
-                                    .collect { index ->
-                                        if (index == options.lastIndex && !isLoadingMore) {
-                                            onListEnd?.invoke()
-                                        }
-                                    }
-                            }
-
                             LazyColumn(state = listState) {
                                 items(options.size) { index ->
                                     val isSelected = options[index] == selectedOption
@@ -196,6 +198,18 @@ fun <T> AppDropdown(
                                             focusManager.clearFocus()
                                         })
                                 }
+                                if (isLoadNextPage){
+                                    item {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = dimensionResource(R.dimen.padding_between_content)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Loader()
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -204,12 +218,6 @@ fun <T> AppDropdown(
 
             if (showClearButton) {
                 Row {
-                    if (isLoadingMore) {
-                        Loader(
-                            modifier = Modifier.size(size)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                    }
                     Icon(
                         painterResource(R.drawable.ic_cross),
                         contentDescription = "Clear selection",

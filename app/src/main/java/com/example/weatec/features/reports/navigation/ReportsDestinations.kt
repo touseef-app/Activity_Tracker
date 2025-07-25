@@ -11,3 +11,17 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class ScoreAdjustmentAnalysis(val requestData: String)
 
+@Serializable data class WmrcResponseTime(val requestData: String)
+
+@Serializable data class UserListReport(val requestData: String)
+
+@Serializable data class ReviewsByCongregation(val requestData: String)
+
+@Serializable data class ProcessedIncidents(val requestData: String)
+
+@Serializable data class CurrentOrNewUserReport(val requestData: String)
+
+@Serializable data class SystemReport(val requestData: String)
+
+@Serializable object AlternateIncident
+

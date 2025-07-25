@@ -1,5 +1,7 @@
 package com.example.weatec.features.reports.presentation.incident_analysis_report
 
+import android.app.Activity
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,10 +34,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.utils.checkAndRequestStoragePermission
+import com.example.weatec.core.utils.generatePdfFromHtml
 import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -47,6 +52,7 @@ fun IncidentAnalysisScreen(
 ) {
 
     val context = LocalContext.current
+    val activity = LocalContext.current as? Activity
     val viewState by viewModel.incidentAnalysisState.collectAsState()
 
 
@@ -93,6 +99,61 @@ fun IncidentAnalysisScreen(
                 }
                 items(viewState.incidentAnalysisData) { item ->
                     ReportCard(item)
+                }
+
+                item{
+                    AppOutlinedFilledButton(
+                        text = "Pdf",
+                    ) {
+                        activity?.let {
+                            if (checkAndRequestStoragePermission(activity)) {
+
+                                val htmlContent = """
+                                        <html>
+                                        <head>
+                                        <style>
+                                            table { width: 100%; border-collapse: collapse; }
+                                            th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+                                            th { background-color: #f2f2f2; }
+                                        </style>
+                                        </head>
+                                        <body>
+                                        <h2>Report</h2>
+                                        <br/>
+                                        <p>Incident Analysis Report</p>
+                                        <br/>
+                                        <table>
+                                            <tr><th>Name</th><th>Count</th></tr>
+                                            ${viewState.incidentAnalysisData.joinToString("") {
+                                                                    "<tr><td>${it.name}</td><td>${it.count}</td></tr>"
+                                                                }}
+                                        </table>
+                                        </body>
+                                        </html>
+                                                """.trimIndent()
+
+                                generatePdfFromHtml(
+                                    context,
+                                    htmlContent,
+                                    "incident_analysis_report",
+//                                    "Incident Analysis Report",
+//                                    "Report Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
+//                                    tableData = viewState.incidentAnalysisData
+                                )
+
+//                                generatePdfFromHtmlToFile(
+//                                    context,
+//                                    "incident_analysis_report",
+//                                    htmlContent = generateHtmlContent(
+//                                        "Incident Analysis Report",
+//                                        "Report Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
+//                                        viewState.incidentAnalysisData
+//                                        )
+//                                )
+
+                            }
+                        }
+                    }
                 }
 
             }

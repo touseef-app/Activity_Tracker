@@ -4,9 +4,9 @@ import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.api.GetReportRequest
 import com.example.weatec.features.reports.domain.repository.ReportsRepository
 
-class GetReportsUseCase(private val repository: ReportsRepository) {
+class GetIncidentAnalysisReportUseCase(private val repository: ReportsRepository) {
 
     suspend operator fun invoke(request: GetReportRequest): Result<List<ReportData>> {
-        return repository.getReports(request)
+        return repository.getIncidentAnalysisReport(request)
     }
 }

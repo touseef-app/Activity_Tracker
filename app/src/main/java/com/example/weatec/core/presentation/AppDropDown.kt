@@ -89,18 +89,6 @@ fun <T> AppDropdown(
         }
     }
 
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-        }.collect { index ->
-            index?.let {
-                if (index == options.lastIndex) {
-                    loadNextPage()
-                }
-            }
-        }
-    }
-
     Column(
         modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -182,6 +170,18 @@ fun <T> AppDropdown(
                                 )
                             )
                         ) {
+                            LaunchedEffect(listState, options) {
+                                snapshotFlow {
+                                    listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                                }
+                                    .distinctUntilChanged()
+                                    .collect { index ->
+                                        if (index == options.lastIndex && !isLoadNextPage) {
+                                            loadNextPage.invoke()
+                                        }
+                                    }
+                            }
+
                             LazyColumn(state = listState) {
                                 items(options.size) { index ->
                                     val isSelected = options[index] == selectedOption
@@ -198,18 +198,6 @@ fun <T> AppDropdown(
                                             focusManager.clearFocus()
                                         })
                                 }
-                                if (isLoadNextPage){
-                                    item {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = dimensionResource(R.dimen.padding_between_content)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Loader()
-                                        }
-                                    }
-                                }
                             }
                         }
                     }
@@ -218,6 +206,12 @@ fun <T> AppDropdown(
 
             if (showClearButton) {
                 Row {
+                    if (isLoadNextPage) {
+                        Loader(
+                            modifier = Modifier.size(size)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
                     Icon(
                         painterResource(R.drawable.ic_cross),
                         contentDescription = "Clear selection",

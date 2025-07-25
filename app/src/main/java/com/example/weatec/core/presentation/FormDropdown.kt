@@ -29,6 +29,8 @@ fun <T> FormDropdown(
     validator: Validator<T?>? = null,
     isFormSubmit: Boolean = false,
     isEnabled: (Boolean) = true,
+    isLoadingMore: Boolean = false,
+    onListEnd: (() -> Unit) ? = null
 ) {
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -64,7 +66,9 @@ fun <T> FormDropdown(
         onClearDropDown = onClearDropDown,
         isLoading = isLoading,
         errorMessage = errorMessage,
-        isEnabled = isEnabled
+        isEnabled = isEnabled,
+        isLoadingMore = isLoadingMore,
+        onListEnd = onListEnd
     )
 
 }

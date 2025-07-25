@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -36,9 +37,12 @@ fun FormTextField(
     validator: Validator<String>? = null,
     isFormSubmit: Boolean = false,
     keyboardAction: ImeAction = ImeAction.Done,
+    textColor: Color? = null
 ) {
 
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val color = textColor ?: LocalColors.current.textFieldHint
 
     LaunchedEffect(isFormSubmit) {
         if (isFormSubmit) {
@@ -66,7 +70,9 @@ fun FormTextField(
         borderColor = LocalColors.current.textFieldHint,
         textStyle = TextStyle(
             fontSize = 12.sp,
-            color = if (isEnabled) LocalColors.current.textFieldHint else LocalColors.current.textFieldHint.copy(alpha = 0.5f)
+            color = if (isEnabled) color else color.copy(
+                alpha = 0.5f
+            )
         ),
         placeholderTextStyle = TextStyle(
             fontSize = 12.sp

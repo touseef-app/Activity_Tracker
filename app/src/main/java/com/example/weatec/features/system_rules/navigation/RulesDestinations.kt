@@ -9,4 +9,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object RulesFilter
 
+@Serializable
+data class EditRuleDetails(val ruleId: Int?)
+
 

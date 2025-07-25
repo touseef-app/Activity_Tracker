@@ -164,7 +164,7 @@ fun RulesListScreen(
                             )
                         }
                     }
-                    if (PermissionsManager.canViewModule(Module.Contacts.Store)) {
+                    if (PermissionsManager.canViewModule(Module.Rules.Store)) {
                         IconButton(
                             {
                                 onAddClick()

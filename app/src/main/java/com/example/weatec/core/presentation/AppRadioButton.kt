@@ -1,14 +1,10 @@
 package com.example.weatec.core.presentation
 
-import android.R.attr.text
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxColors
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonColors
@@ -51,6 +47,7 @@ fun AppRadioButton(
             )
         }
         Text(
+            modifier = if (isEnabled) Modifier.clickable(onClick = { onCheckedChange?.invoke(!checked) }) else Modifier,
             text = label,
             style = TextStyle(
                 fontFamily = primaryFontFamily,

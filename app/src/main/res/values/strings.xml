@@ -159,6 +159,7 @@
     <string name="change_password">Change Password</string>
     <string name="verify_password">Verify Password</string>
     <string name="email">Email</string>
+    <string name="email_text">Email Text</string>
     <string name="alternate_email">Alternate Email</string>
     <string name="username">Username</string>
     <string name="select_a_recovery_option">Select a recovery option</string>
@@ -167,6 +168,7 @@
     <string name="fill_password_message">Please enter password</string>
 
 
+    <string name="usage_type">Usage Type</string>
     <string name="usage_records">Usage Records</string>
     <string name="search">Search</string>
     <string name="page_title">Page Title</string>
@@ -196,6 +198,7 @@
     <string name="app_title">App Title</string>
     <string name="first_seen_date">First Seen Date</string>
     <string name="app_group_name">App Group Name</string>
+    <string name="app_group">App Group</string>
     <string name="go_to_device">Go to Device</string>
     <string name="go_to_user">Go to User</string>
     <string name="url">Url</string>
@@ -207,19 +210,37 @@
     <string name="start_time">Start Time</string>
     <string name="end_time">End Time</string>
 
+    <string name="edit_system_rule">Edit System Rule</string>
+    <string name="create_system_rule">Create System Rule</string>
+    <string name="rule_info">Rule Info</string>
     <string name="rule_type">Rule Type</string>
     <string name="each_rule_points">Each Rule Points</string>
     <string name="max_points">Max Points</string>
     <string name="total_points">Total Points</string>
     <string name="times_seen">Times Seen</string>
     <string name="points_type">Points Type</string>
+    <string name="points_details">Points Info</string>
+    <string name="day_of_week">Day of week</string>
     <string name="points_rule">Points Rule</string>
     <string name="url_points">URL Points</string>
+    <string name="url_max_points">URL Max Points</string>
     <string name="final_yn">Final YN</string>
-    <string name="phone_url">Phone URL</string>
-    <string name="phone_app">Phone APP</string>
-    <string name="app_points">APP Points</string>
+    <string name="phone_url">Phone URL Points</string>
+    <string name="mdm_url_points">MDM URL Points</string>
+    <string name="mdm_other_url_points">MDM Other URL Points</string>
+    <string name="mdm_other_url_max_points">MDM Other URL Max Points</string>
+    <string name="mdm_url_max_points">MDM URL Max Points</string>
+    <string name="mdm_app_max_points">MDM App Max Points</string>
+    <string name="mdm_other_app_max_points">MDM Other App Max Points</string>
+    <string name="mdm_other_app_points">MDM Other App Points</string>
+    <string name="mdm_app_points">MDM App Points</string>
+    <string name="phone_url_max_points">Phone URL Max Points</string>
+    <string name="phone_app">Phone App Points</string>
+    <string name="phone_app_max_points">Phone App Max Points</string>
+    <string name="app_points">App Points</string>
+    <string name="app_max_points">App Max Points</string>
     <string name="url_keyword">URL/Keyword</string>
+    <string name="more_criteria">More Criteria</string>
     <string name="category">Category</string>
 
     <string name="incidents">Local Incidents</string>

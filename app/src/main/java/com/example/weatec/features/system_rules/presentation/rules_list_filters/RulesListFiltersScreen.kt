@@ -36,7 +36,9 @@ import com.example.weatec.core.utils.ScoreValidator
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.incidents.data.IncidentListFilters
+import com.example.weatec.features.system_rules.data.RuleDevice
 import com.example.weatec.features.system_rules.data.RuleType
+import com.example.weatec.features.system_rules.data.RuleUser
 import com.example.weatec.features.system_rules.data.RulesListFilters
 import com.example.weatec.features.system_rules.presentation.CommonDataViewModel
 import com.example.weatec.ui.theme.LocalColors
@@ -55,8 +57,8 @@ fun RulesListFiltersScreen(
     val group = remember { mutableStateOf<CongregationGroup?>(filters.group) }
     val finalYN = remember { mutableStateOf<String?>(filters.finalYN) }
     val keywordURL = remember { mutableStateOf<String?>(filters.keywordURL) }
-    val user = remember { mutableStateOf<User?>(filters.user) }
-    val device = remember { mutableStateOf<Device?>(filters.device) }
+    val user = remember { mutableStateOf<RuleUser?>(filters.user) }
+    val device = remember { mutableStateOf<RuleDevice?>(filters.device) }
     var startDate = remember { mutableStateOf(filters.startDate) }
     var endDate = remember { mutableStateOf(filters.endDate) }
     var pointsFrom = remember { mutableStateOf(filters.pointsFrom) }
@@ -173,7 +175,7 @@ fun RulesListFiltersScreen(
                 modifier = Modifier,
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                FormDropdown<User>(
+                FormDropdown<RuleUser>(
                     modifier = Modifier.weight(1f),
                     options = filtersState.usersList,
                     selectedOption = user.value,
@@ -186,7 +188,7 @@ fun RulesListFiltersScreen(
                     onClearDropDown = { user.value = null },
                     validator = null,
                 )
-                FormDropdown<Device>(
+                FormDropdown<RuleDevice>(
                     modifier = Modifier.weight(1f),
                     options = filtersState.devicesList,
                     selectedOption = device.value,
@@ -256,6 +258,7 @@ fun RulesListFiltersScreen(
                     timeZone = TimeZone.getTimeZone("UTC")
                 )
             }
+
             Row(
                 modifier = Modifier.padding(vertical = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))

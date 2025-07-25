@@ -67,7 +67,7 @@ fun DateTimePickerTextField(
         this.timeZone = timeZone
     }
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = if (value.isEmpty()) null else format.parse(value).time
+        initialSelectedDateMillis = if (value.isEmpty()) null else format.parse(value.split(" ").first()).time
     )
     val showDateDialog = remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -215,8 +215,20 @@ fun DateTimePickerTextField(
                                 val selectedDate = datePickerState.selectedDateMillis?.let {
                                     format.format(Date(it))
                                 } ?: ""
-                                val dateTime =
-                                    selectedDate + " ${timeState.hour}:${timeState.minute}"
+                                var dateTime =
+                                    selectedDate//" ${timeState.hour}:${timeState.minute}"
+                                val timeFormat = inputFormat.split(" ").last()
+                                if (timeFormat == "HH:mm") {
+                                    dateTime += " %02d:%02d".format(
+                                        timeState.hour,
+                                        timeState.minute
+                                    )
+                                } else if (timeFormat == "HH:mm:ss") {
+                                    dateTime += " %02d:%02d:00".format(
+                                        timeState.hour,
+                                        timeState.minute,
+                                    )
+                                }
                                 Log.d("jun", dateTime)
                                 onValueChange(dateTime)
                                 showTimeDialog.value = false

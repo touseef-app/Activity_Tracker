@@ -13,9 +13,8 @@ import androidx.navigation.navigation
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
-import com.example.weatec.features.contacts.navigation.ContactsGraph
-import com.example.weatec.features.contacts.navigation.NewContact
 import com.example.weatec.features.system_rules.presentation.CommonDataViewModel
+import com.example.weatec.features.system_rules.presentation.edit_rule_screen.EditRuleScreen
 import com.example.weatec.features.system_rules.presentation.rules_list_filters.RulesListFiltersScreen
 import com.example.weatec.features.system_rules.presentation.rules_list_screen.RulesListScreen
 import com.example.weatec.features.system_rules.presentation.rules_list_screen.RulesListViewModel
@@ -36,10 +35,10 @@ fun NavGraphBuilder.rulesNavGraph(
             RulesListScreen(viewModel = viewModel, onFilterClick = {
                 navController.navigate(RulesFilter)
             }, onAddClick = {
-                navController.navigate(NewContact)
+                navController.navigate(EditRuleDetails(null))
             }, onRuleClick = {
                 if (PermissionsManager.canViewModule(Module.Contacts.View)) {
-//                    navController.navigate(ContactDetails(it.contactId))
+                    navController.navigate(EditRuleDetails(it.pointsRuleId))
                 } else {
                     Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                         .show()
@@ -75,6 +74,21 @@ fun NavGraphBuilder.rulesNavGraph(
                 onCloseClick = {
                     navController.popBackStack()
                 })
+        }
+
+        composable<EditRuleDetails> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(RulesGraph)
+            }
+            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            val viewModel: RulesListViewModel = hiltViewModel(parentEntry)
+
+            EditRuleScreen(commonDataViewModel = commonDataViewModel, onBackClick = {
+                navController.popBackStack()
+            }, onRuleDelete = {}, onRuleUpdate = {
+                viewModel.presetFilters()
+                navController.popBackStack()
+            })
         }
 
     }

@@ -52,6 +52,21 @@ class ScoreValidator(val min: Double = -50000.0, val max: Double = 50000.0) : Va
     }
 }
 
+class NumberValidator(private val fieldName: String, val isNullable: Boolean = true) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        if (value.isEmpty() && isNullable) {
+            return ValidationResult(true)
+        }
+
+        val number = value.toDoubleOrNull()
+        if (number == null) {
+            return ValidationResult(false, "$fieldName must be a valid number")
+        }
+
+        return ValidationResult(true)
+    }
+}
+
 class IntValidator(private val fieldName: String, val isNullable: Boolean = true) : Validator<String> {
     override fun validate(value: String): ValidationResult {
         if (value.isEmpty() && isNullable) {

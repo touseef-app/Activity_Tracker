@@ -33,6 +33,7 @@ object NetworkModule {
 //        factory: Converter.Factory
     ): Retrofit {
         val gson = GsonBuilder()
+            .serializeNulls()
             .registerTypeAdapter(Boolean::class.java, FlexibleBooleanDeserializer())
             .registerTypeAdapter(Boolean::class.javaObjectType, FlexibleBooleanDeserializer())
             .registerTypeAdapter(Int::class.javaObjectType, StringOrIntAdapter())

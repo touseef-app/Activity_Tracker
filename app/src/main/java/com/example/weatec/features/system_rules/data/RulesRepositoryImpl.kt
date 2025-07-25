@@ -1,9 +1,11 @@
 package com.example.weatec.features.system_rules.data
 
 import android.content.Context
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.reports.data.api.ReportType
+import com.example.weatec.features.system_rules.data.api.GetRuleCommentsRequest
 import com.example.weatec.features.system_rules.data.api.GetRulesRequest
 import com.example.weatec.features.system_rules.data.api.RulesService
 import com.example.weatec.features.system_rules.domain.repository.RulesRepository
@@ -13,6 +15,41 @@ class RulesRepositoryImpl(
     private val context: Context,
     private val service: RulesService
 ) : RulesRepository, BaseRepository(context = context) {
+
+    override suspend fun createRule(request: RuleUpdateRequest): Result<NoData> {
+        return getResult(
+            apiCall = { service.createRule(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun deleteRule(request: Rule): Result<NoData> {
+        return getResult(
+            apiCall = { service.deleteRule(request.pointsRuleId ?: 0) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateRule(request: RuleUpdateRequest): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateRule(request.pointsRuleId ?: 0,request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun createRuleComments(request: GetRuleCommentsRequest): Result<NoData> {
+        return getResult(
+            apiCall = { service.createRuleComments(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getRuleComments(request: GetRuleCommentsRequest): Result<PaginationResponse<List<RuleComment>>> {
+        return getResult(
+            apiCall = { service.getRuleComments(request) },
+            mapper = { it.data }
+        )
+    }
 
     override suspend fun getRulesTypes(): Result<List<RuleType>> {
         return getResult(
@@ -25,6 +62,13 @@ class RulesRepositoryImpl(
         return getResult(
             apiCall = { service.getRules(request) },
             mapper = { it.data }
+        )
+    }
+
+    override suspend fun getRulesDetails(ruleId: Int): Result<Rule> {
+        return getResult(
+            apiCall = { service.getRuleTypes(ruleId) },
+            mapper = { it.data.firstOrNull() ?: Rule() }
         )
     }
 

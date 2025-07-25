@@ -4,8 +4,14 @@ import android.content.Context
 import com.example.weatec.features.system_rules.data.RulesRepositoryImpl
 import com.example.weatec.features.system_rules.data.api.RulesService
 import com.example.weatec.features.system_rules.domain.repository.RulesRepository
+import com.example.weatec.features.system_rules.domain.usecase.CreateRuleCommentUseCase
+import com.example.weatec.features.system_rules.domain.usecase.CreateRuleUseCase
+import com.example.weatec.features.system_rules.domain.usecase.DeleteRuleUseCase
+import com.example.weatec.features.system_rules.domain.usecase.GetRuleCommentsUseCase
+import com.example.weatec.features.system_rules.domain.usecase.GetRuleDetailsUseCase
 import com.example.weatec.features.system_rules.domain.usecase.GetRuleTypesUseCase
 import com.example.weatec.features.system_rules.domain.usecase.GetRulesUseCase
+import com.example.weatec.features.system_rules.domain.usecase.UpdateRuleUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -47,6 +53,36 @@ object RulesModule {
     @Provides
     fun provideGetRulesUseCase(repository: RulesRepository): GetRulesUseCase {
         return GetRulesUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetRuleDetailsUseCase(repository: RulesRepository): GetRuleDetailsUseCase {
+        return GetRuleDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetRuleCommentsUseCase(repository: RulesRepository): GetRuleCommentsUseCase {
+        return GetRuleCommentsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideCreateRuleCommentUseCase(repository: RulesRepository): CreateRuleCommentUseCase {
+        return CreateRuleCommentUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateRuleUseCase(repository: RulesRepository): UpdateRuleUseCase {
+        return UpdateRuleUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideCreateRuleUseCase(repository: RulesRepository): CreateRuleUseCase {
+        return CreateRuleUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideDeleteRuleUseCase(repository: RulesRepository): DeleteRuleUseCase {
+        return DeleteRuleUseCase(repository = repository)
     }
 
 }

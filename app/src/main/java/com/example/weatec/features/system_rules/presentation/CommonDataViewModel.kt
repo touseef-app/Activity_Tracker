@@ -4,16 +4,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.apps.data.AppGroup
+import com.example.weatec.features.apps.domain.usecase.GetAllAppGroupsUseCase
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.congregation_groups.domain.use_case.GetAllCongregationGroupsUseCase
 import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.data.DeviceType
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.devices.domain.use_case.GetAllDevicesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetUserDevicesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetModulesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetTypesUseCase
+import com.example.weatec.features.system_rules.data.RuleDevice
 import com.example.weatec.features.system_rules.data.RuleType
+import com.example.weatec.features.system_rules.data.RuleUser
 import com.example.weatec.features.system_rules.domain.usecase.GetRuleTypesUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -27,7 +37,11 @@ class CommonDataViewModel @Inject constructor(
     private val getAllCongregationGroupsUseCase: GetAllCongregationGroupsUseCase,
     private val getRuleTypesUseCase: GetRuleTypesUseCase,
     private val getFilterUsersUseCase: GetFilterUsersUseCase,
-    private val getAllDevicesUseCase: GetAllDevicesUseCase
+    private val getAllDevicesUseCase: GetAllDevicesUseCase,
+    private val getDeviceTypesUseCase: GetDeviceTypesUseCase,
+    private val getAllAppGroupsUseCase: GetAllAppGroupsUseCase,
+    private val getDeviceSourcesUseCase: GetDeviceSourcesUseCase,
+    private val getUserDevicesUseCase: GetUserDevicesUseCase,
 ) : ViewModel() {
 
     private val dataStateMutex = Mutex()
@@ -92,7 +106,9 @@ class CommonDataViewModel @Inject constructor(
     private suspend fun setUsersState(state: DataState, data: List<User>) {
         dataStateMutex.withLock {
             _dataState.update {
-                it.copy(usersState = state, usersList = data)
+                it.copy(
+                    usersState = state,
+                    usersList = data.map { RuleUser(userId = it.userId, name = it.name) })
             }
         }
     }
@@ -113,7 +129,89 @@ class CommonDataViewModel @Inject constructor(
     private suspend fun setDevicesState(state: DataState, data: List<Device>) {
         dataStateMutex.withLock {
             _dataState.update {
-                it.copy(devicesState = state, devicesList = data)
+                it.copy(devicesState = state, devicesList = data.map { RuleDevice(deviceId = it.deviceId, name = it.name) })
+            }
+        }
+    }
+
+    fun getDeviceTypes() {
+        if (_dataState.value.devicesTypesState == DataState.Idle) {
+            viewModelScope.launch {
+                setDeviceTypesState(DataState.Loading, emptyList())
+                getDeviceTypesUseCase.invoke().onSuccess {
+                    setDeviceTypesState(DataState.Success, it)
+                }.onFailure {
+                    setDeviceTypesState(DataState.Error(it.message ?: ""), emptyList())
+                }
+            }
+        }
+    }
+
+    private suspend fun setDeviceTypesState(state: DataState, data: List<DeviceType>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(devicesTypesState = state, devicesTypesList = data)
+            }
+        }
+    }
+
+    fun getAppGroups() {
+        if (_dataState.value.appGroupsState == DataState.Idle) {
+            viewModelScope.launch {
+                setAppGroupsState(DataState.Loading, emptyList())
+                getAllAppGroupsUseCase.invoke().onSuccess {
+                    setAppGroupsState(DataState.Success, it)
+                }.onFailure {
+                    setAppGroupsState(DataState.Error(it.message ?: ""), emptyList())
+                }
+            }
+        }
+    }
+
+    private suspend fun setAppGroupsState(state: DataState, data: List<AppGroup>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(appGroupsState = state, appGroupsList = data)
+            }
+        }
+    }
+
+    fun getDevicesSources() {
+        if (_dataState.value.deviceSourcesState == DataState.Idle) {
+            viewModelScope.launch {
+                setDeviceSourcesState(DataState.Loading, emptyList())
+                getDeviceSourcesUseCase.invoke().onSuccess {
+                    setDeviceSourcesState(DataState.Success, it)
+                }.onFailure {
+                    setDeviceSourcesState(DataState.Error(it.message ?: ""), emptyList())
+                }
+            }
+        }
+    }
+
+    private suspend fun setDeviceSourcesState(state: DataState, data: List<DropdownItem>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(deviceSourcesState = state, deviceSourcesList = data)
+            }
+        }
+    }
+
+    fun getUserDevices(userId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            setUserDevicesState(DataState.Loading, emptyList())
+            getUserDevicesUseCase.invoke(userId = userId).onSuccess { result ->
+                setUserDevicesState(DataState.Success, result)
+            }.onFailure {
+                setUserDevicesState(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setUserDevicesState(state: DataState, data: List<Device>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(userDevicesState = state, userDevicesList = data.map { RuleDevice(deviceId = it.deviceId, name = it.name) })
             }
         }
     }
@@ -129,9 +227,21 @@ data class CommonDataState(
     val groupsList: List<CongregationGroup> = emptyList(),
 
     val usersState: DataState = DataState.Idle,
-    val usersList: List<User> = emptyList(),
+    val usersList: List<RuleUser> = emptyList(),
 
     val devicesState: DataState = DataState.Idle,
-    val devicesList: List<Device> = emptyList()
+    val devicesList: List<RuleDevice> = emptyList(),
+
+    val userDevicesState: DataState = DataState.Idle,
+    val userDevicesList: List<RuleDevice> = emptyList(),
+
+    val devicesTypesState: DataState = DataState.Idle,
+    val devicesTypesList: List<DeviceType> = emptyList(),
+
+    val appGroupsState: DataState = DataState.Idle,
+    val appGroupsList: List<AppGroup> = emptyList(),
+
+    val deviceSourcesState: DataState = DataState.Idle,
+    val deviceSourcesList: List<DropdownItem> = emptyList()
 
 )

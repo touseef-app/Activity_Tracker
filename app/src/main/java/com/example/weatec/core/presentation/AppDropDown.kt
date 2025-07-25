@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,10 +42,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,6 +70,8 @@ fun <T> AppDropdown(
     onClearDropDown: () -> Unit = {},
     limitDropDownSize: Boolean = true,
     isEnabled: (Boolean) = true,
+    isLoadingMore: Boolean = false,
+    onListEnd: (() -> Unit)? = null
 ) {
 
 
@@ -163,8 +168,19 @@ fun <T> AppDropdown(
                                 )
                             )
                         ) {
+                            LaunchedEffect(listState, options) {
+                                snapshotFlow {
+                                    listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                                }
+                                    .distinctUntilChanged()
+                                    .collect { index ->
+                                        if (index == options.lastIndex && !isLoadingMore) {
+                                            onListEnd?.invoke()
+                                        }
+                                    }
+                            }
+
                             LazyColumn(state = listState) {
-//                            options.forEach { option ->
                                 items(options.size) { index ->
                                     val isSelected = options[index] == selectedOption
                                     DropdownMenuItem(
@@ -188,6 +204,12 @@ fun <T> AppDropdown(
 
             if (showClearButton) {
                 Row {
+                    if (isLoadingMore) {
+                        Loader(
+                            modifier = Modifier.size(size)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
                     Icon(
                         painterResource(R.drawable.ic_cross),
                         contentDescription = "Clear selection",

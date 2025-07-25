@@ -257,5 +257,20 @@
     <string name="select_device_type">Select Device Type</string>
     <string name="incident_analysis">Incident Analysis</string>
     <string name="score_adjustment_analysis">Score Adjustment Analysis</string>
+    <string name="wmrc_response_time">WMRC Response Time</string>
+    <string name="user_list">User List</string>
+    <string name="initial_review_by_congregation">Initial Reviews By Congregation</string>
+    <string name="local_review_by_congregation">Local Reviews By Congregation</string>
+    <string name="processed_by_wmrc_report">Unreviewed Incidents Processed By WMRC Report</string>
+    <string name="processed_by_initial_review_report">Unreviewed Incidents Processed By InitialReview Report</string>
+    <string name="local_processed_by_wmrc_report">Local Incidents Processed By WMRC Report</string>
+    <string name="current_user_report">Current User Report</string>
+    <string name="new_user_report">New User Report</string>
+    <string name="get_current_user_report">Get Current User Report</string>
+    <string name="get_new_user_report">Get New User Report</string>
+    <string name="system_report">System Report</string>
+    <string name="view_contacts">View Contacts</string>
+    <string name="alternate_incident_notification">Alternate Incident Notification</string>
+    <string name="select_any_report_hit_submit">Select any report and enter search criteria and hit submit to see the report.</string>
 
 </resources>

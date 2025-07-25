@@ -6,6 +6,8 @@ import com.google.gson.annotations.SerializedName
 data class Device(
     @SerializedName("name_tx")
     val name: String? = null,
+    @SerializedName("device_name_tx")
+    val deviceName: String? = null,
     @SerializedName("online_yn")
     private val _status: String = "",
     @SerializedName("subscription_name_tx")

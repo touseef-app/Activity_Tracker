@@ -16,10 +16,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,20 +34,23 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.data.api.User
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
+import com.example.weatec.core.presentation.AppRadioButton
 import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.features.apps.data.AppGroup
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
-import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.ReportFilter
 import com.example.weatec.features.reports.data.api.GetReportRequest
 import com.example.weatec.features.reports.data.api.ReportType
-import com.example.weatec.features.reports.presentation.ReportsListViewModel
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -57,6 +59,14 @@ fun ReportsListScreen(
     viewModel: ReportsListViewModel = hiltViewModel(),
     viewIncidentReport: (GetReportRequest) -> Unit = {},
     viewScoreAdjReport: (GetReportRequest) -> Unit = {},
+    viewWmrcResponseTimeReport: (GetReportRequest) -> Unit = {},
+    viewUsersList: (GetReportRequest) -> Unit = {},
+    viewReviewsByCongregation : (GetReportRequest) -> Unit = {},
+    viewProcessedIncidents : (GetReportRequest) -> Unit = {},
+    viewCurrentUserReport : (GetReportRequest) -> Unit = {},
+    viewNewUserReport : (GetReportRequest) -> Unit = {},
+    viewSystemReport : (GetReportRequest) -> Unit = {},
+    viewAlternateIncidentReport : () -> Unit = {},
     onBackClick: () -> Unit = {},
 ) {
 
@@ -74,6 +84,27 @@ fun ReportsListScreen(
                         viewModel.showLoader.value = true
                     }
                     is DataState.Success -> { viewModel.showLoader.value = false }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.updateContactNotificationState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.SuccessWithMessage -> {
+                        viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
@@ -101,6 +132,13 @@ fun ReportsListScreen(
                     .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
+                item{
+                    Text(
+                        stringResource(R.string.select_any_report_hit_submit),
+                        style = MaterialTheme.typography.bodyMedium)
+
+                }
+
                 item {
                     FormDropdown<ReportType?>(
                         modifier = Modifier,
@@ -109,6 +147,7 @@ fun ReportsListScreen(
                         onOptionSelected = {
                             viewModel.selectedReportType.value = it
                             viewModel.updateFilter(it?.code)
+                            viewModel.isFormSubmitted.value = false
                                            },
                         getLabel = { reportType -> reportType?.name ?: "" },
                         label = stringResource(R.string.report_type),
@@ -122,6 +161,7 @@ fun ReportsListScreen(
 
                 item{
                     ReportFiltersView(
+                        isFormSubmitted = viewModel.isFormSubmitted.value,
                         selectedReportType = viewModel.selectedReportType.value,
                         startDate = viewModel.startDate.value,
                         endDate = viewModel.endDate.value,
@@ -129,32 +169,47 @@ fun ReportsListScreen(
                         onEndDateChange = { viewModel.endDate.value = it },
 
                         filter = viewState.reportFiler,
-                        selectedWmrc = "",
-                        wmrcList = listOf("A", "B", "C"),
-                        onWmrcSelected = { },
-                        onClearWmrc = { },
-                        selectedCongregation = "",
-                        congregationList = listOf("X", "Y", "Z"),
-                        onClearCongregation = { },
-                        onCongregationSelected = { },
-                        selectedRole = "",
+                        selectedWmrc = viewModel.selectedWmrcUser.value,
+                        wmrcList = viewState.wmrcUsersList,
+                        onWmrcSelected = { viewModel.selectedWmrcUser.value = it },
+                        onClearWmrc = { viewModel.selectedWmrcUser.value = null },
+
+                        selectedCongregation = viewModel.selectedCongregationGroup.value,
+                        congregationList = viewState.congregationGroupsList,
+                        onClearCongregation = { viewModel.selectedCongregationGroup.value = null },
+                        onCongregationSelected = { viewModel.selectedCongregationGroup.value = it },
+
+                        selectedRole = viewModel.selectedRole.value,
                         rolesList = listOf("ALL", "ADMIN", "DEACON", "WMRC", "USER"),
-                        onClearRole = { },
-                        onRoleSelected = { },
-                        includeInactiveDevices = true,
-                        onIncludeInactiveDevicesChange = { },
-                        selectedContact = "",
-                        contactsList = listOf("ABC", "DEF", "GHI"),
-                        onClearSelectedContact = { },
-                        onContactsSelected = { },
-                        selectedMonth = "",
-                        monthsList = listOf("Jan", "Feb"),
-                        onClearSelectedMonth = { },
-                        onMonthSelected = { },
-                        selectedYear = "",
-                        yearsList = listOf("2023", "2024", "2025"),
-                        onClearSelectedYear = { },
-                        onYearSelected = { },
+                        onClearRole = { viewModel.selectedRole.value = null },
+                        onRoleSelected = { viewModel.selectedRole.value = it },
+                        includeInactiveDevices = viewModel.includeInactiveDevices.value,
+                        onIncludeInactiveDevicesChange = { viewModel.includeInactiveDevices.value = it },
+
+                        isLoadingContacts = viewState.contactsState == DataState.Loading,
+                        selectedContacts = viewModel.selectedContactsList,
+                        contactsList = viewModel.tempContactsList,
+                        onContactSelected = {
+                            viewModel.selectedContactsList.add(it)
+                            viewModel.updateTempContactsList()
+                                            },
+                        onContactRemoved = {
+                            viewModel.selectedContactsList.remove(it)
+                            viewModel.updateTempContactsList()
+                                           },
+                        useAlternateEmail = viewModel.useAlternateEmail.value,
+                        onChangeAlternateEmailSelection = { viewModel.useAlternateEmail.value = it },
+                        updateContactNotificationSelection = { viewModel.updateContactNotification() },
+
+                        selectedMonth = viewModel.selectedMonth.value,
+                        monthsList = viewModel.months,
+                        onClearSelectedMonth = { viewModel.selectedMonth.value = null },
+                        onMonthSelected = { viewModel.selectedMonth.value = it },
+                        selectedYear = viewModel.selectedYear.value,
+                        yearsList = viewModel.yearsList,
+                        onClearSelectedYear = { viewModel.selectedYear.value = null },
+                        onYearSelected = { viewModel.selectedYear.value = it },
+
                         selectedAppGroup = viewModel.selectedAppGroup.value,
                         appGroupsList = viewState.appGroupsList,
                         onClearSelectedAppGroup = { viewModel.selectedAppGroup.value = null },
@@ -184,6 +239,86 @@ fun ReportsListScreen(
                                 )
                             )
                         },
+                        viewWmrcResponseTimeReport = {
+                            viewWmrcResponseTimeReport(
+                                GetReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
+                                    export = "N",
+                                    userId = viewModel.selectedWmrcUser.value?.userId
+                                )
+                            )
+                        },
+                        viewUsersList = {
+                            viewModel.isFormSubmitted.value = true
+                            if(viewModel.selectedRole.value != null){
+                                viewUsersList(
+                                    GetReportRequest(
+                                        code = viewModel.selectedReportType.value?.code,
+                                        export = "N",
+                                        userType = viewModel.selectedRole.value,
+                                        includeInactiveDevices = viewModel.includeInactiveDevices.value
+                                    )
+                                )
+                            }
+                        },
+                        viewReviewsByCongregation = {
+                            viewReviewsByCongregation(
+                                GetReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
+                                    congregationId = viewModel.selectedCongregationGroup.value?.groupId,
+                                    userId = viewModel.selectedWmrcUser.value?.userId,
+                                )
+                            )
+                        },
+                        viewProcessedIncidents = {
+                            viewProcessedIncidents(
+                                GetReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value
+                                )
+                            )
+                        },
+                        viewCurrentUserReport = {
+                            viewCurrentUserReport(
+                                GetReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                )
+                            )
+                        },
+                        viewNewUserReport = {
+                            viewModel.isFormSubmitted.value = true
+                            if (viewModel.selectedMonth.value != null && viewModel.selectedYear.value !=  null){
+                                viewNewUserReport(
+                                    GetReportRequest(
+                                        code = viewModel.selectedReportType.value?.code,
+                                        export = "N",
+                                        month = viewModel.selectedMonth.value?.second,
+                                        year = viewModel.selectedYear.value,
+                                    )
+                                )
+                            }
+                        },
+                        viewSystemReport = {
+                            viewSystemReport(
+                                GetReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
+                                )
+                            )
+                        },
+                        viewAlternateIncidentReport = {
+                            viewAlternateIncidentReport()
+                        },
                     )
                 }
 
@@ -207,6 +342,7 @@ fun ReportsListScreen(
 
 @Composable
 fun ReportFiltersView(
+    isFormSubmitted: Boolean,
     selectedReportType: ReportType?,
     startDate: String,
     endDate: String,
@@ -214,16 +350,16 @@ fun ReportFiltersView(
     onEndDateChange: (String) -> Unit,
 
     filter: ReportFilter,
-    selectedWmrc: String,
-    wmrcList: List<String>,
-    onWmrcSelected: (String) -> Unit,
+    selectedWmrc: User?,
+    wmrcList: List<User>,
+    onWmrcSelected: (User) -> Unit,
     onClearWmrc: () -> Unit,
-    selectedCongregation: String,
-    congregationList: List<String>,
+    selectedCongregation: CongregationGroup?,
+    congregationList: List<CongregationGroup>,
     onClearCongregation: () -> Unit,
-    onCongregationSelected: (String) -> Unit,
+    onCongregationSelected: (CongregationGroup) -> Unit,
 
-    selectedRole: String,
+    selectedRole: String?,
     rolesList: List<String>,
     onClearRole: () -> Unit,
     onRoleSelected: (String) -> Unit,
@@ -231,20 +367,24 @@ fun ReportFiltersView(
     onIncludeInactiveDevicesChange: (Boolean) -> Unit,
 
 
-    selectedContact: String,
-    contactsList: List<String>,
-    onClearSelectedContact: () -> Unit,
-    onContactsSelected: (String) -> Unit,
+    isLoadingContacts: Boolean,
+    selectedContacts: List<Contact>,
+    contactsList: List<Contact>,
+    onContactSelected: (Contact) -> Unit,
+    onContactRemoved: (Contact) -> Unit,
+    useAlternateEmail: Boolean,
+    onChangeAlternateEmailSelection: (Boolean) -> Unit,
+    updateContactNotificationSelection: () -> Unit,
 
-    selectedMonth: String,
-    monthsList: List<String>,
+    selectedMonth: Pair<String, Int>?,
+    monthsList: List<Pair<String, Int>>,
     onClearSelectedMonth: () -> Unit,
-    onMonthSelected: (String) -> Unit,
+    onMonthSelected: (Pair<String, Int>) -> Unit,
 
-    selectedYear: String,
-    yearsList: List<String>,
+    selectedYear: Int?,
+    yearsList: List<Int>,
     onClearSelectedYear: () -> Unit,
-    onYearSelected: (String) -> Unit,
+    onYearSelected: (Int) -> Unit,
 
     selectedAppGroup: AppGroup?,
     appGroupsList: List<AppGroup>,
@@ -258,6 +398,14 @@ fun ReportFiltersView(
 
     getIncidentAnalysisReport: () -> Unit,
     viewScoreAdjReport: () -> Unit,
+    viewWmrcResponseTimeReport: () -> Unit,
+    viewUsersList: () -> Unit,
+    viewReviewsByCongregation: () -> Unit,
+    viewProcessedIncidents: () -> Unit,
+    viewCurrentUserReport: () -> Unit,
+    viewNewUserReport: () -> Unit,
+    viewSystemReport: () -> Unit,
+    viewAlternateIncidentReport: () -> Unit,
 
     ) {
 
@@ -282,45 +430,44 @@ fun ReportFiltersView(
         if(filter == ReportFilter.DateRangeWithWmrcCongregation || filter == ReportFilter.DateRangeWithWmrc){
 
             FormDropdown(
-                wmrcList/*userOtherInfoState.congregationGroupsList*/,
+                wmrcList,
                 selectedOption = selectedWmrc,
                 onOptionSelected = { onWmrcSelected(it) },
-                getLabel = { it ?: "" },
+                getLabel = { it.name ?: "" },
                 label = stringResource(R.string.wmrc),
-                isLoading = false/*showCongregationGroupsLoading.value*/,
+                isLoading = false,
                 showClearButton = true,
                 onClearDropDown = { onClearWmrc() },
-                validator = DropDownValidator(stringResource(R.string.congregation)),
+                validator = DropDownValidator(stringResource(R.string.wmrc)),
                 isFormSubmit = false,
             )
         }
         if (filter == ReportFilter.DateRangeWithWmrcCongregation){
             FormDropdown(
-                congregationList/*userOtherInfoState.wmrcGroupsList*/,
+                congregationList,
                 selectedOption = selectedCongregation,
                 onOptionSelected = { onCongregationSelected(it) },
-                getLabel = { it ?: "" },
+                getLabel = { it.name ?: "" },
                 label = stringResource(R.string.congregation),
-                isLoading = false/*showWmrcListLoading.value*/,
+                isLoading = false,
                 showClearButton = true,
                 onClearDropDown = { onClearCongregation() },
-                validator = DropDownValidator(stringResource(R.string.wmrc_group)),
+                validator = DropDownValidator(stringResource(R.string.congregation)),
                 isFormSubmit = false
             )
         }
 
         if(filter == ReportFilter.UserTypeWithInactiveDevicesCheckbox){
             FormDropdown(
-                rolesList/*userOtherInfoState.wmrcGroupsList*/,
+                rolesList,
                 selectedOption = selectedRole,
                 onOptionSelected = { onRoleSelected(it) },
-                getLabel = { it ?: "" },
+                getLabel = { it },
                 label = stringResource(R.string.user_type),
-                isLoading = false/*showWmrcListLoading.value*/,
-                showClearButton = true,
+                showClearButton = selectedRole != null,
                 onClearDropDown = { onClearRole() },
                 validator = DropDownValidator(stringResource(R.string.user_type)),
-                isFormSubmit = false
+                isFormSubmit = isFormSubmitted
             )
 
             Row(
@@ -354,17 +501,22 @@ fun ReportFiltersView(
 
         if (filter == ReportFilter.ContactsWithAlternateEmailRadio){
 
-            FormDropdown(
-                contactsList/*userOtherInfoState.wmrcGroupsList*/,
-                selectedOption = selectedContact,
-                onOptionSelected = { onContactsSelected(it) },
-                getLabel = { it ?: "" },
-                label = stringResource(R.string.select_contacts_to_turn_on_incidents_report),
-                isLoading = false/*showWmrcListLoading.value*/,
-                showClearButton = true,
-                onClearDropDown = { onClearSelectedContact() },
+            MultiSelectDropDown<Contact>(
+                isLoading = isLoadingContacts,
+                minHeight = 40.dp,
+                options = contactsList,
+                selectedOptions = selectedContacts,
+                onOptionSelected = { selectedItem ->
+                    onContactSelected(selectedItem)
+                },
+                onOptionRemoved = { removedItem ->
+                    onContactRemoved(removedItem)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                getLabel = { it.name ?: "" },
+                label = "Select Contacts to turn on incidents report",
+                placeholder = "Select...",
                 validator = null,
-                isFormSubmit = false
             )
 
             Text(
@@ -377,11 +529,48 @@ fun ReportFiltersView(
                 ),
                 modifier = Modifier.padding(end = 4.dp)
             )
+            Row {
+                AppRadioButton(
+                    checked = useAlternateEmail,
+                    onCheckedChange = {
+                        onChangeAlternateEmailSelection(!useAlternateEmail)
+                    },
+                    label =  "Yes",
+                    isEnabled = true
+                )
+                AppRadioButton(
+                    checked = !useAlternateEmail,
+                    onCheckedChange = {
+                        onChangeAlternateEmailSelection(!useAlternateEmail)
+                    },
+                    label = "No",
+                    isEnabled = true
+                )
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                AppOutlinedFilledButton(
+                    text = stringResource(R.string.save),
+                ) {
+                    updateContactNotificationSelection()
+                }
+
+                AppOutlinedFilledButton(
+                    text = stringResource(R.string.view_contacts),
+                ) {
+                    viewAlternateIncidentReport()
+                }
+            }
 
         }
 
         if (filter == ReportFilter.CurrentUser){
-            // ToDo Button -> Get Current User Report
+            AppOutlinedFilledButton(
+                text = stringResource(R.string.get_current_user_report),
+            ) {
+                viewCurrentUserReport()
+            }
         }
 
         if (filter == ReportFilter.AppList){
@@ -390,39 +579,42 @@ fun ReportFiltersView(
 
         if(filter == ReportFilter.MonthAndYear){
             FormDropdown(
-                monthsList/*userOtherInfoState.wmrcGroupsList*/,
+                monthsList,
                 selectedOption = selectedMonth,
                 onOptionSelected = { onMonthSelected(it) },
-                getLabel = { it ?: "" },
+                getLabel = { it.first },
                 label = stringResource(R.string.month),
-                isLoading = false/*showWmrcListLoading.value*/,
                 showClearButton = true,
                 onClearDropDown = { onClearSelectedMonth() },
-                validator = null,
-                isFormSubmit = false
+                validator = DropDownValidator(stringResource(R.string.month)),
+                isFormSubmit = isFormSubmitted
             )
 
             FormDropdown(
-                yearsList/*userOtherInfoState.wmrcGroupsList*/,
+                yearsList,
                 selectedOption = selectedYear,
                 onOptionSelected = { onYearSelected(it) },
-                getLabel = { it ?: "" },
+                getLabel = { it.toString() },
                 label = stringResource(R.string.year),
-                isLoading = false/*showWmrcListLoading.value*/,
                 showClearButton = true,
                 onClearDropDown = { onClearSelectedYear() },
-                validator = null,
-                isFormSubmit = false
+                validator = DropDownValidator(stringResource(R.string.year)),
+                isFormSubmit = isFormSubmitted
             )
+            AppOutlinedFilledButton(
+                text = stringResource(R.string.get_new_user_report),
+            ) {
+                viewNewUserReport()
+            }
         }
 
         if (filter == ReportFilter.DateRangeAppPackageAppGroupDeviceType){
 
             FormDropdown(
-                yearsList/*userOtherInfoState.wmrcGroupsList*/,
+                yearsList,
                 selectedOption = selectedYear,
                 onOptionSelected = { onYearSelected(it) },
-                getLabel = { it ?: "" },
+                getLabel = { it.toString() },
                 label = stringResource(R.string.select_app_package),
                 isLoading = false/*showWmrcListLoading.value*/,
                 showClearButton = true,
@@ -459,7 +651,11 @@ fun ReportFiltersView(
 
         }
 
-        if (filter == ReportFilter.DateRange){
+        if (
+            filter == ReportFilter.DateRange ||
+            filter == ReportFilter.DateRangeWithWmrc ||
+            filter == ReportFilter.UserTypeWithInactiveDevicesCheckbox ||
+            filter == ReportFilter.DateRangeWithWmrcCongregation ){
             AppOutlinedFilledButton(
                 text = "Submit",
             ) {
@@ -467,6 +663,18 @@ fun ReportFiltersView(
                     getIncidentAnalysisReport()
                 } else if(selectedReportType?.code == "scoreChangeAnalysis"){
                     viewScoreAdjReport()
+                } else if(selectedReportType?.code == "wmrcResponseTimes"){
+                    viewWmrcResponseTimeReport()
+                } else if(selectedReportType?.code == "userList"){
+                    viewUsersList()
+                } else if(selectedReportType?.code == "localReviewsByCongregation" || selectedReportType?.code == "initialReviewsByCongregation"){
+                    viewReviewsByCongregation()
+                } else if(selectedReportType?.code == "incidentsProcessedByWmrc" ||
+                    selectedReportType?.code == "incidentsProcessedByInitialReview" ||
+                    selectedReportType?.code == "localIncidentsProcessedByWmrc"){
+                    viewProcessedIncidents()
+                } else if(selectedReportType?.code == "systemReport"){
+                    viewSystemReport()
                 }
             }
         }

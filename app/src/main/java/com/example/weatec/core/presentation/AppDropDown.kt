@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -49,6 +52,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> AppDropdown(
+    isLoadNextPage: Boolean = false,
+    loadNextPage: () -> Unit = {},
     options: List<T>,
     selectedOption: T?,
     onOptionSelected: (T) -> Unit,
@@ -79,6 +84,18 @@ fun <T> AppDropdown(
         if (expanded) {
             val index = options.indexOf(selectedOption).coerceAtLeast(0)
             listState.scrollToItem(index)
+        }
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            index?.let {
+                if (index == options.lastIndex) {
+                    loadNextPage()
+                }
+            }
         }
     }
 
@@ -179,6 +196,18 @@ fun <T> AppDropdown(
                                             expanded = false
                                             focusManager.clearFocus()
                                         })
+                                }
+                                if (isLoadNextPage){
+                                    item {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = dimensionResource(R.dimen.padding_between_content)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Loader()
+                                        }
+                                    }
                                 }
                             }
                         }

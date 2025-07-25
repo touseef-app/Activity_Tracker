@@ -28,16 +28,3 @@ enum class UserType(val id: Int, val label: String, val colors: ColorType) {
         operator fun invoke(id: Int) = UserType.entries.find { it.id == id } ?: UNKNOWN
     }
 }
-
-//data class User(
-//    val name: String,
-//    val type: UserType,
-//    val email: String = "jonathan@techsupportonellc.com",
-//    val alternateEmail: String = "jonathan@techsupportonellc.com",
-//    val companyName: String = "Tech Support One LLC",
-//    val primaryPhone: String = "(717)723-8903",
-//    val secondaryPhone: String = "(717)940-9128",
-//    val location: String = "40 Sportsman Lane\nVelit qui velit sun\nAL, 54535"
-//) {
-//
-//}

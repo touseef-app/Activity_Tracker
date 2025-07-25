@@ -4,9 +4,17 @@ import android.content.Context
 import com.example.weatec.features.reports.data.ReportsRepositoryImpl
 import com.example.weatec.features.reports.data.api.ReportsService
 import com.example.weatec.features.reports.domain.repository.ReportsRepository
+import com.example.weatec.features.reports.domain.usecase.GetAltIncidentContactsUseCase
+import com.example.weatec.features.reports.domain.usecase.GetCurrentUserReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetReportTypesUseCase
-import com.example.weatec.features.reports.domain.usecase.GetReportsUseCase
+import com.example.weatec.features.reports.domain.usecase.GetIncidentAnalysisReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetProcessedIncidentsReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetReviewsByCongregationUseCase
 import com.example.weatec.features.reports.domain.usecase.GetScoreAdjReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetSystemReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetUsersWithDevicesUseCase
+import com.example.weatec.features.reports.domain.usecase.GetWmrcResponseTimeUseCase
+import com.example.weatec.features.reports.domain.usecase.UpdateContactNotificationUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -45,13 +53,53 @@ object ReportsModule {
     }
 
     @Provides
-    fun provideGetReportsUseCase(repository: ReportsRepository): GetReportsUseCase {
-        return GetReportsUseCase(repository = repository)
+    fun provideGetIncidentAnalysisReportUseCase(repository: ReportsRepository): GetIncidentAnalysisReportUseCase {
+        return GetIncidentAnalysisReportUseCase(repository = repository)
     }
 
     @Provides
     fun provideGetScoreAdjReportUseCase(repository: ReportsRepository): GetScoreAdjReportUseCase {
         return GetScoreAdjReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetGetWmrcResponseTimeUseCase(repository: ReportsRepository): GetWmrcResponseTimeUseCase {
+        return GetWmrcResponseTimeUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetUsersWithDevicesUseCase(repository: ReportsRepository): GetUsersWithDevicesUseCase {
+        return GetUsersWithDevicesUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetReviewsByCongregationUseCase(repository: ReportsRepository): GetReviewsByCongregationUseCase {
+        return GetReviewsByCongregationUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetProcessedIncidentsReportUseCase(repository: ReportsRepository): GetProcessedIncidentsReportUseCase {
+        return GetProcessedIncidentsReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetCurrentUserReportUseCase(repository: ReportsRepository): GetCurrentUserReportUseCase {
+        return GetCurrentUserReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetSystemReportUseCase(repository: ReportsRepository): GetSystemReportUseCase {
+        return GetSystemReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAltIncidentContactsUseCase(repository: ReportsRepository): GetAltIncidentContactsUseCase {
+        return GetAltIncidentContactsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateContactNotificationUseCase(repository: ReportsRepository): UpdateContactNotificationUseCase {
+        return UpdateContactNotificationUseCase(repository = repository)
     }
 
 }

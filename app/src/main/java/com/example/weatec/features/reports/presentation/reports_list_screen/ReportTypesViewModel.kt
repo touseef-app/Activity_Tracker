@@ -1,24 +1,39 @@
-package com.example.weatec.features.reports.presentation
+package com.example.weatec.features.reports.presentation.reports_list_screen
 
+import android.os.Build
+import android.util.Log
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.AppConstants.PER_PAGE
+import com.example.weatec.core.utils.formatDate
+import com.example.weatec.core.utils.getCurrentDate
+import com.example.weatec.core.utils.getCurrentYear
+import com.example.weatec.core.utils.getDateDaysAgo
+import com.example.weatec.core.utils.getMonthsMap
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGroup
+import com.example.weatec.features.apps.data.InstallerSource
+import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.domain.usecase.GetAllAppGroupsUseCase
+import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.contacts.domain.usecase.GetAllContactsUseCase
-import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.ReportFilter
-import com.example.weatec.features.reports.data.api.GetReportRequest
 import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.reports.domain.usecase.GetReportTypesUseCase
-import com.example.weatec.features.reports.domain.usecase.GetReportsUseCase
 import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.congregation_groups.data.api.GetCongregationGroupsRequest
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.example.weatec.features.reports.data.api.UpdateContactNotificationRequest
+import com.example.weatec.features.reports.domain.usecase.GetAltIncidentContactsUseCase
+import com.example.weatec.features.reports.domain.usecase.UpdateContactNotificationUseCase
+import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.features.users.domain.use_case.GetUsersListUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +42,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.Month
+import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -35,21 +56,38 @@ class ReportsListViewModel @Inject constructor(
     private val getReportTypesUseCase: GetReportTypesUseCase,
     private val getGroupFilterUseCase: GetCongregationGroupsUseCase,
     private val getUsersListUseCase: GetUsersListUseCase,
-    private val getAllContactsUseCase: GetAllContactsUseCase,
+    private val getAltIncidentContactsUseCase: GetAltIncidentContactsUseCase,
     private val getAllAppGroupsUseCase: GetAllAppGroupsUseCase,
-    private val getReportsUseCase: GetReportsUseCase,
+    private val updateContactNotificationUseCase: UpdateContactNotificationUseCase,
+    private val getAppsUseCase: GetAppsUseCase,
 ) : ViewModel() {
 
+    private val daysAgo : Date = getDateDaysAgo(7)
     val showLoader = mutableStateOf(false)
+    val isFormSubmitted = mutableStateOf(false)
+    var appsCurrentPage: Int = 1
+    var appsTotalPages: Int = 1
+
     val selectedReportType = mutableStateOf<ReportType?>(null)
-    val startDate = mutableStateOf("")
-    val endDate = mutableStateOf("")
-    val useAlternateEmail = mutableStateOf(true)
+    val startDate = mutableStateOf( formatDate(daysAgo,UsageRecordListFilters.DATE_FORMAT) )
+    val endDate = mutableStateOf( getCurrentDate(UsageRecordListFilters.DATE_FORMAT) )
     val selectedCongregationGroup = mutableStateOf<CongregationGroup?>(null)
     val selectedWmrcUser = mutableStateOf<User?>(null)
+    val selectedRole = mutableStateOf<String?>("ALL")
+    val selectedMonth = mutableStateOf<Pair<String, Int>?>(null)
+    val selectedYear = mutableStateOf<Int?>(null)
+    val includeInactiveDevices = mutableStateOf(false)
+    val useAlternateEmail = mutableStateOf(true)
     val selectedContactsList: MutableList<Contact> = mutableListOf()
     val selectedAppGroup = mutableStateOf<AppGroup?>(null)
     val selectedDeviceType = mutableStateOf<String?>(null)
+
+    val tempContactsList: SnapshotStateList<Contact> = mutableStateListOf()
+
+
+    val months : List<Pair<String, Int>> = getMonthsMap()
+    private val currentYear = getCurrentYear()
+    val yearsList = (2023..currentYear).toList()
 
     private var _reportsState = MutableStateFlow(ReportsState())
     val reportsState = _reportsState.asStateFlow()
@@ -61,8 +99,13 @@ class ReportsListViewModel @Inject constructor(
         getWmrcUsers()
         getContacts()
         getAppGroups()
-//        val details: ContactDetails = savedStateHandle.toRoute<ContactDetails>()
-//        contactId = details.id
+        getAppsList(appsCurrentPage)
+    }
+
+    fun loadAppsNextPage() {
+        if (appsCurrentPage < appsTotalPages) {
+            getAppsList(page = appsCurrentPage + 1)
+        }
     }
 
     private fun getReportTypes() {
@@ -92,8 +135,6 @@ class ReportsListViewModel @Inject constructor(
         }
     }
 
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     private fun getCongregationGroupsList() {
         viewModelScope.launch {
@@ -138,12 +179,39 @@ class ReportsListViewModel @Inject constructor(
         }
     }
 
+    fun updateContactNotification() {
+        viewModelScope.launch {
+            setContactsNotificationState(DataState.Loading)
+            val userIds: List<Int> = selectedContactsList.map { it.contactId }
+            updateContactNotificationUseCase.invoke(
+                UpdateContactNotificationRequest(
+                    userIds,
+                    smsAlertYn = if(useAlternateEmail.value)"Y" else "N"
+                )
+            )
+            .onSuccess { result ->
+                setContactsNotificationState(DataState.SuccessWithMessage(result))
+            }.onFailure { error ->
+                    setContactsNotificationState(DataState.Error(error.message ?: "No contacts found"))
+            }
+        }
+    }
+
+    private suspend fun setContactsNotificationState(state: DataState) {
+        dataStateMutex.withLock {
+            _reportsState.update {
+                it.copy(updateContactNotificationState = state)
+            }
+        }
+    }
+
     private fun getContacts() {
         viewModelScope.launch {
             setContactsState(DataState.Loading, emptyList())
-            getAllContactsUseCase.invoke( order = "desc", pagination = false )
+            getAltIncidentContactsUseCase.invoke( order = "desc", pagination = false, export = null )
             .onSuccess { result ->
                 setContactsState(DataState.Success, result)
+                tempContactsList.addAll(result)
             }.onFailure { error ->
                     setContactsState(DataState.Error(error.message ?: "No contacts found"), emptyList())
             }
@@ -156,6 +224,15 @@ class ReportsListViewModel @Inject constructor(
                 it.copy(contactsState = state, contactsList = data)
             }
         }
+    }
+
+    fun updateTempContactsList() {
+        tempContactsList.clear()
+        tempContactsList.addAll(_reportsState.value.contactsList.filterNot {
+            selectedContactsList.contains(
+                it
+            )
+        })
     }
 
     private fun getAppGroups() {
@@ -174,6 +251,32 @@ class ReportsListViewModel @Inject constructor(
         dataStateMutex.withLock {
             _reportsState.update {
                 it.copy(appGroupsState = state, appGroupsList = data)
+            }
+        }
+    }
+
+    private fun getAppsList(page: Int) {
+        viewModelScope.launch {
+            setAppsListState(DataState.Loading, emptyList())
+            getAppsUseCase.invoke(
+                GetAppsRequest(
+                    page = page
+                )
+            )
+            .onSuccess { result ->
+                appsCurrentPage = result.currentPage
+                appsTotalPages = result.totalPages
+                setAppsListState(DataState.Success, result.data ?: emptyList())
+            }.onFailure { error ->
+                    setAppsListState(DataState.Error(error.message ?: "No app found"), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setAppsListState(state: DataState, data: List<App>) {
+        dataStateMutex.withLock {
+            _reportsState.update {
+                it.copy(appsListState = state, appsList = data)
             }
         }
     }
@@ -229,5 +332,10 @@ data class ReportsState(
 
     val appGroupsState: DataState = DataState.Idle,
     val appGroupsList: List<AppGroup> = emptyList(),
+
+    val appsListState: DataState = DataState.Idle,
+    val appsList: List<App> = emptyList(),
+
+    val updateContactNotificationState: DataState = DataState.Idle,
 
     )

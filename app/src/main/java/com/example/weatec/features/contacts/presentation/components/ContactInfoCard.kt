@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,12 +20,14 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.R
+import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.features.contacts.data.Contact
 
 @Composable
 fun ContactInfoCard(
     contact: Contact,
     rightView: (@Composable () -> Unit)? = null,
+    showingFromReport: Boolean = false,
     onClick: () -> Unit
 ) {
 
@@ -35,62 +38,127 @@ fun ContactInfoCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    vertical = 2.dp,
+                    vertical = if (showingFromReport) 10.dp else 2.dp,
                     horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
+            verticalArrangement = Arrangement.spacedBy( if(showingFromReport) 10.dp else 0.dp)
         ) {
-            IconAndTextRow(
-                text = contact.name ?: "N/A",
-                icon = painterResource(R.drawable.ic_name),
-                rightView = rightView,
-                border = SideBorder.BOTTOM
-            )
+            if(!showingFromReport) {
+                IconAndTextRow(
+                    text = contact.name ?: "N/A",
+                    icon = painterResource(R.drawable.ic_name),
+                    rightView = rightView,
+                    border = SideBorder.BOTTOM
+                )
 
-            IconAndTextRow(
-                text = contact.companyName ?: "N/A",
-                icon = painterResource(R.drawable.ic_company),
-            )
 
-            IconAndTextRow(
-                text = contact.email ?: "N/A",
-                icon = painterResource(R.drawable.ic_email),
-            )
+                IconAndTextRow(
+                    text = contact.companyName ?: "N/A",
+                    icon = painterResource(R.drawable.ic_company),
+                )
 
-            IconAndTextRow(
-                text = contact.fullAddress,
-                icon = painterResource(R.drawable.ic_location),
-                border = SideBorder.BOTTOM
-            )
+                IconAndTextRow(
+                    text = contact.email ?: "N/A",
+                    icon = painterResource(R.drawable.ic_email),
+                )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = contact.phone ?: "N/A",
-                        icon = painterResource(R.drawable.ic_call)
+                IconAndTextRow(
+                    text = contact.fullAddress,
+                    icon = painterResource(R.drawable.ic_location),
+                    border = SideBorder.BOTTOM
+                )
+            } else{
+
+                HeadingWithText(
+                    modifier = Modifier.fillMaxWidth(),
+                    headingText = "Full Name",
+                    text = contact.name ?: "N/A",
+                )
+
+                HeadingWithText(
+                    modifier = Modifier.fillMaxWidth(),
+                    headingText = "Email",
+                    text = contact.email ?: "N/A",
+                )
+
+                HeadingWithText(
+                    modifier = Modifier.fillMaxWidth(),
+                    headingText = "Secondary Email",
+                    text = contact.alternateEmail ?: "N/A",
+                )
+
+                Row {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "Address",
+                        text = contact.address ?: "N/A",
+                    )
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "City",
+                        text = contact.city ?: "N/A",
                     )
                 }
-                VerticalDivider(
-                    modifier = Modifier.height(20.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = contact.cell ?: "N/A",
-                        icon = painterResource(R.drawable.ic_call)
+
+                Row {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "State",
+                        text = contact.state ?: "N/A",
                     )
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "Alt Notification",
+                        text = contact.smsAlertYN ?: "N/A",
+                    )
+                }
+
+                Row {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "Phone",
+                        text = contact.phone ?: "N/A",
+                    )
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "Cell",
+                        text = contact.cell ?: "N/A",
+                    )
+                }
+            }
+
+            if (!showingFromReport) {
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        IconAndTextRow(
+                            modifier = Modifier,
+                            text = contact.phone ?: "N/A",
+                            icon = painterResource(R.drawable.ic_call)
+                        )
+                    }
+                    VerticalDivider(
+                        modifier = Modifier.height(20.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        IconAndTextRow(
+                            modifier = Modifier,
+                            text = contact.cell ?: "N/A",
+                            icon = painterResource(R.drawable.ic_call)
+                        )
+                    }
                 }
             }
         }

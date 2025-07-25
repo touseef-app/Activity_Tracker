@@ -17,6 +17,14 @@ data class GetReportRequest(
     val congregationId: Int? = null,
     @SerializedName("userId")
     val userId: Int? = null,
+    @SerializedName("userType")
+    val userType: String? = null,
+    @SerializedName("includeInactiveDevices")
+    val includeInactiveDevices: Boolean? = null,
+    @SerializedName("month")
+    val month: Int? = null,
+    @SerializedName("year")
+    val year: Int? = null,
     @SerializedName("page")
     val page: Int? = null,
     @SerializedName("per_page")

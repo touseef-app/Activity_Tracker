@@ -1,8 +1,5 @@
 package com.example.weatec.core.data.api
 
-import com.example.weatec.features.congregation_groups.data.DevicesInfo
-import com.example.weatec.features.congregation_groups.data.GroupLink
-import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
 
@@ -78,6 +75,10 @@ data class User(
     val roleId: Int? = null,
     @SerializedName("manual_device_count")
     val manualDeviceCount: Int? = null,
+    @SerializedName("user_congregation")
+    val userCongregation: String? = null,
+    @SerializedName("device_count")
+    val deviceCount: Int? = null,
 
     )
 

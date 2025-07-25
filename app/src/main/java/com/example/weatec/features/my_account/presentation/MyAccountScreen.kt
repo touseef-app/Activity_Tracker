@@ -58,7 +58,6 @@ import com.example.weatec.features.users.presentation.component.ChurchDirectoryL
 import com.example.weatec.features.users.presentation.component.PersonalInformation
 import com.example.weatec.features.users.presentation.edit_user_screen.TabInfo
 import com.example.weatec.features.users.presentation.edit_user_screen.TabView
-import com.example.weatec.features.users.presentation.users_list_screen.UserInfoCard
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 

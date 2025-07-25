@@ -56,9 +56,8 @@ fun ScoreAdjAnalysisScreen(
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
-            Log.d("MainClass", "index = $index, scoreAdjReportData.lastIndex = ${viewState.scoreAdjReportData.lastIndex}")
             index?.let {
-                if (index >= viewState.scoreAdjReportData.lastIndex) {
+                if ((index - 3) == viewState.scoreAdjReportData.lastIndex) {
                     viewModel.loadNextPage()
                 }
             }

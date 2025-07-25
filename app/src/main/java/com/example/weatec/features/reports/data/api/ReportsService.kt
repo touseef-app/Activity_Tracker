@@ -1,13 +1,19 @@
 package com.example.weatec.features.reports.data.api
 
 import com.example.weatec.core.data.api.ApiResponse
+import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.core.data.api.User
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.reports.data.ReportData
+import com.example.weatec.features.reports.data.ReviewedIncident
+import com.example.weatec.features.reports.data.SystemReportData
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface ReportsService {
 
@@ -15,13 +21,44 @@ interface ReportsService {
     suspend fun getReportTypes(): Response<ApiResponse<List<ReportType>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getReports(@Body body: GetReportRequest): Response<ApiResponse<List<ReportData>>>
+    suspend fun getIncidentAnalysisReport(@Body body: GetReportRequest): Response<ApiResponse<List<ReportData>>>
 
     @POST(EndPoint.REPORT_DATA)
     suspend fun getScoreAdjReport(@Body body: GetReportRequest): Response<ApiResponse<PaginationResponse<List<Incident>>>>
 
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getWmrcResponseTimeReport(@Body body: GetReportRequest): Response<ApiResponse<List<WmrcTimeData>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getUsersWithDevices(@Body body: GetReportRequest): Response<ApiResponse<List<UserWithDevices>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getReviewsByCongregation(@Body body: GetReportRequest): Response<ApiResponse<PaginationResponse<List<ReviewedIncident>>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getProcessedIncidentsReport(@Body body: GetReportRequest): Response<ApiResponse<List<ProcessedIncidentReport>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getCurrentOrNewUserReport(@Body body: GetReportRequest): Response<ApiResponse<PaginationResponse<List<User>>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getSystemReport(@Body body: GetReportRequest): Response<ApiResponse<List<SystemReportData>>>
+
+    @GET(EndPoint.CONTACTS)
+    suspend fun getAltIncidentContacts(
+        @Query("order") order: String? = null,
+        @Query("pagination") pagination: Boolean,
+        @Query("export") export: String? = null,
+        ): Response<ApiResponse<List<Contact>>>
+
+    @POST(EndPoint.UPDATE_CONTACT_ALTERNATE_NOTIFICATION)
+    suspend fun updateContactAlternateNotification(
+        @Body body: UpdateContactNotificationRequest): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val REPORTS = "reports"
         const val REPORT_DATA = "reports/report_data"
+        const val CONTACTS = "contacts"
+        const val UPDATE_CONTACT_ALTERNATE_NOTIFICATION = "contacts/update_contact_alternate_notification"
     }
 }

@@ -1,6 +1,5 @@
 package com.example.weatec.features.reports.presentation.score_adjustment_analysis
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -33,7 +32,7 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
         Json.decodeFromString(GetReportRequest.serializer(), scoreAdjAnalysisRoute.requestData)
 
     val showLoader = mutableStateOf(false)
-    var currentPage: Int = 2
+    var currentPage: Int = 1
     var totalPages: Int = 1
 
     private var _scoreAjdReportState = MutableStateFlow(ScoreAjdReportState())
@@ -45,7 +44,6 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        Log.d("MainClass", "loadNextPage, currentPage=$currentPage, totalPages=$totalPages")
         if (currentPage < totalPages) {
             getScoreAdjReport(getReportRequest.copy(page = currentPage + 1, perPage = PER_PAGE))
         }

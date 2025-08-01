@@ -63,6 +63,9 @@ import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
+import com.example.weatec.features.settings.navigation.ContactTypesList
+import com.example.weatec.features.settings.navigation.HeaderLinksList
+import com.example.weatec.features.settings.navigation.QuickScoreAdjustmentFlagsList
 import com.example.weatec.features.settings.navigation.RefCategoryLevelsList
 import com.example.weatec.features.settings.navigation.RefLevelsList
 import com.example.weatec.features.settings.navigation.ScoreAdjustmentReasonsList
@@ -180,6 +183,24 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         RulesList.toString().parseNavDestination(),
     )
 
+    object ContactTypes : DrawerItem(
+        R.string.contact_types,
+        R.drawable.tab_my_account,
+        ContactTypesList.toString().parseNavDestination(),
+    )
+
+    object HeaderLinks : DrawerItem(
+        R.string.header_quick_links,
+        R.drawable.ic_link,
+        HeaderLinksList.toString().parseNavDestination(),
+    )
+
+    object ScoreAdjustmentFlags : DrawerItem(
+        R.string.quick_score_adjustments,
+        R.drawable.ic_score_flag,
+        QuickScoreAdjustmentFlagsList.toString().parseNavDestination(),
+    )
+
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
@@ -236,6 +257,12 @@ fun Drawer(
         if (PermissionsManager.canViewModule(Module.RefCategoryLevels.List)) DrawerItem.RefCategoryLevels else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.List)) DrawerItem.ScoreAdjustmentReasons else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.ContactTypes.List)) DrawerItem.ContactTypes else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.HeaderQuickLinks.List)) DrawerItem.HeaderLinks else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.QuickScoreAdjustments.List)) DrawerItem.ScoreAdjustmentFlags else null
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -493,6 +520,36 @@ private fun onDrawerItemSelection(
 
         DrawerItem.SystemRules -> {
             navController.navigate(RulesList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.ContactTypes -> {
+            navController.navigate(ContactTypesList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.HeaderLinks -> {
+            navController.navigate(HeaderLinksList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.ScoreAdjustmentFlags -> {
+            navController.navigate(QuickScoreAdjustmentFlagsList) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

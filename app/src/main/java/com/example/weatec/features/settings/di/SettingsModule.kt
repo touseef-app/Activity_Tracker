@@ -6,13 +6,21 @@ import com.example.weatec.features.incidents.domain.repository.IncidentRepositor
 import com.example.weatec.features.settings.data.SettingsRepositoryImpl
 import com.example.weatec.features.settings.data.api.SettingsService
 import com.example.weatec.features.settings.domain.repository.SettingsRepository
+import com.example.weatec.features.settings.domain.usecase.CreateHeaderLinkUseCase
+import com.example.weatec.features.settings.domain.usecase.CreateScoreAdjustmentFlagUseCase
 import com.example.weatec.features.settings.domain.usecase.CreateScoreAdjustmentReasonUseCase
+import com.example.weatec.features.settings.domain.usecase.DeleteScoreAdjustmentFlagUseCase
 import com.example.weatec.features.settings.domain.usecase.DeleteScoreAdjustmentReasonUseCase
 import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetContactTypeUseCase
+import com.example.weatec.features.settings.domain.usecase.GetContactTypesUseCase
+import com.example.weatec.features.settings.domain.usecase.GetHeaderLinkUseCase
+import com.example.weatec.features.settings.domain.usecase.GetHeaderLinksUseCase
 import com.example.weatec.features.settings.domain.usecase.GetModulesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetRefCategoryLevelDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetRefLevelDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetRefLevelsUseCase
+import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentFlagUseCase
 import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentFlagsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentReasonUseCase
 import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentReasonsUseCase
@@ -20,8 +28,11 @@ import com.example.weatec.features.settings.domain.usecase.GetSettingDetailsUseC
 import com.example.weatec.features.settings.domain.usecase.GetSettingsListUseCase
 import com.example.weatec.features.settings.domain.usecase.GetTypesUseCase
 import com.example.weatec.features.settings.domain.usecase.GetUnacceptableIncidentSettingUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateContactTypeUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateHeaderLinkUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateRefCategoryLevelDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateRefLevelDetailsUseCase
+import com.example.weatec.features.settings.domain.usecase.UpdateScoreAdjustmentFlagUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateScoreAdjustmentReasonUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateUnacceptableIncidentSettingUseCase
@@ -153,6 +164,61 @@ object SettingsModule {
     @Provides
     fun provideUpdateScoreAdjustmentReasonUseCase(repository: SettingsRepository): UpdateScoreAdjustmentReasonUseCase {
         return UpdateScoreAdjustmentReasonUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetContactTypesUseCase(repository: SettingsRepository): GetContactTypesUseCase {
+        return GetContactTypesUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetContactTypeUseCase(repository: SettingsRepository): GetContactTypeUseCase {
+        return GetContactTypeUseCase(repository)
+    }
+
+    @Provides
+    fun provideUpdateContactTypeUseCase(repository: SettingsRepository): UpdateContactTypeUseCase {
+        return UpdateContactTypeUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetHeaderLinksUseCase(repository: SettingsRepository): GetHeaderLinksUseCase {
+        return GetHeaderLinksUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetHeaderLinkUseCase(repository: SettingsRepository): GetHeaderLinkUseCase {
+        return GetHeaderLinkUseCase(repository)
+    }
+
+    @Provides
+    fun provideUpdateHeaderLinkUseCase(repository: SettingsRepository): UpdateHeaderLinkUseCase {
+        return UpdateHeaderLinkUseCase(repository)
+    }
+
+    @Provides
+    fun provideCreateHeaderLinkUseCase(repository: SettingsRepository): CreateHeaderLinkUseCase {
+        return CreateHeaderLinkUseCase(repository)
+    }
+
+    @Provides
+    fun provideDeleteScoreAdjustmentFlagUseCase(repository: SettingsRepository): DeleteScoreAdjustmentFlagUseCase {
+        return DeleteScoreAdjustmentFlagUseCase(repository)
+    }
+
+    @Provides
+    fun provideCreateScoreAdjustmentFlagUseCase(repository: SettingsRepository): CreateScoreAdjustmentFlagUseCase {
+        return CreateScoreAdjustmentFlagUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetScoreAdjustmentFlagUseCase(repository: SettingsRepository): GetScoreAdjustmentFlagUseCase {
+        return GetScoreAdjustmentFlagUseCase(repository)
+    }
+
+    @Provides
+    fun provideUpdateScoreAdjustmentFlagUseCase(repository: SettingsRepository): UpdateScoreAdjustmentFlagUseCase {
+        return UpdateScoreAdjustmentFlagUseCase(repository)
     }
 
 }

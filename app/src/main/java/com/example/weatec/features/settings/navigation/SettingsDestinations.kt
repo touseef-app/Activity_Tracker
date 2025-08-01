@@ -32,3 +32,21 @@ object ScoreAdjustmentReasonsList
 
 @Serializable
 data class EditScoreAdjustmentReason(val reasonId: Int)
+
+@Serializable
+object ContactTypesList
+
+@Serializable
+data class EditContactTypeDetails(val type: String)
+
+@Serializable
+object HeaderLinksList
+
+@Serializable
+data class EditHeaderLinkDetails(val id: Int?)
+
+@Serializable
+object QuickScoreAdjustmentFlagsList
+
+@Serializable
+data class EditScoreAdjustmentFlag(val id: Int?)

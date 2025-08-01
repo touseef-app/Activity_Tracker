@@ -1,5 +1,6 @@
 package com.example.weatec.features.settings.data
 
+import android.R.attr.type
 import android.content.Context
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
@@ -122,6 +123,34 @@ class SettingsRepositoryImpl(
         )
     }
 
+    override suspend fun createScoreAdjustmentFlag(params: ScoreAdjustmentFlag): Result<NoData> {
+        return getResult(
+            apiCall = { service.createScoreAdjustmentFlag(params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getScoreAdjustmentFlag(flagId: Int): Result<ScoreAdjustmentFlag> {
+        return getResult(
+            apiCall = { service.getScoreAdjustmentFlag(flagId) },
+            mapper = { it.data.firstOrNull() ?: ScoreAdjustmentFlag() }
+        )
+    }
+
+    override suspend fun deleteScoreAdjustmentFlag(flagId: Int): Result<NoData> {
+        return getResult(
+            apiCall = { service.deleteScoreAdjustmentFlag(flagId) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateScoreAdjustmentFlag(params: ScoreAdjustmentFlag): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateScoreAdjustmentFlag(params.flagId ?: 0, params) },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun createScoreAdjustmentReason(params: ScoreAdjustmentReason): Result<NoData> {
         return getResult(
             apiCall = { service.createScoreAdjustmentReason(params) },
@@ -146,6 +175,55 @@ class SettingsRepositoryImpl(
     override suspend fun updateScoreAdjustmentReason(params: ScoreAdjustmentReason): Result<NoData> {
         return getResult(
             apiCall = { service.updateRScoreAdjustmentReason(params.reasonId ?: 0, params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getContactTypes(): Result<List<ContactType>> {
+        return getResult(
+            apiCall = { service.getContactTypes() },
+            mapper = { it.data.data ?: emptyList() }
+        )
+    }
+
+    override suspend fun getContactType(type: String): Result<ContactType> {
+        return getResult(
+            apiCall = { service.getContactType(type) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateContactType(params: ContactType): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateContactType(params.refContactTypeCd ?: "", params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getHeaderLinks(): Result<List<HeaderLink>> {
+        return getResult(
+            apiCall = { service.getHeaderLinks() },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getHeaderLink(id: Int): Result<HeaderLink> {
+        return getResult(
+            apiCall = { service.getHeaderLink(id) },
+            mapper = { it.data.firstOrNull() ?: HeaderLink() }
+        )
+    }
+
+    override suspend fun updateHeaderLink(params: HeaderLink): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateHeaderLink(params.linkId ?: 0, params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun createHeaderLink(params: HeaderLink): Result<NoData> {
+        return getResult(
+            apiCall = { service.createHeaderLink(params) },
             mapper = { it.data }
         )
     }

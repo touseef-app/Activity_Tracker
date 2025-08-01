@@ -2,6 +2,8 @@ package com.example.weatec.features.settings.domain.repository
 
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.features.settings.data.ContactType
+import com.example.weatec.features.settings.data.HeaderLink
 import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.settings.data.RefLevel
 import com.example.weatec.features.settings.data.ModuleSetting
@@ -38,15 +40,37 @@ interface SettingsRepository {
 
     suspend fun getCategoryLevels(): Result<List<RefCategoryLevel>>
 
+    suspend fun getScoreAdjustmentFlags():Result<List<ScoreAdjustmentFlag>>
+
+    suspend fun createScoreAdjustmentFlag(params: ScoreAdjustmentFlag):Result<NoData>
+
+    suspend fun getScoreAdjustmentFlag(flagId: Int): Result<ScoreAdjustmentFlag>
+
+    suspend fun deleteScoreAdjustmentFlag(flagId: Int): Result<NoData>
+
+    suspend fun updateScoreAdjustmentFlag(params: ScoreAdjustmentFlag): Result<NoData>
+
     suspend fun getScoreAdjustmentReasons():Result<List<ScoreAdjustmentReason>>
 
     suspend fun createScoreAdjustmentReason(params: ScoreAdjustmentReason):Result<NoData>
-
-    suspend fun getScoreAdjustmentFlags():Result<List<ScoreAdjustmentFlag>>
 
     suspend fun getScoreAdjustmentReason(reasonId: Int): Result<ScoreAdjustmentReason>
 
     suspend fun deleteScoreAdjustmentReason(reasonId: Int): Result<NoData>
 
     suspend fun updateScoreAdjustmentReason(params: ScoreAdjustmentReason): Result<NoData>
+
+    suspend fun getContactTypes():Result<List<ContactType>>
+
+    suspend fun getContactType(type: String): Result<ContactType>
+
+    suspend fun updateContactType(params: ContactType): Result<NoData>
+
+    suspend fun getHeaderLinks():Result<List<HeaderLink>>
+
+    suspend fun getHeaderLink(id: Int): Result<HeaderLink>
+
+    suspend fun updateHeaderLink(params: HeaderLink): Result<NoData>
+
+    suspend fun createHeaderLink(params: HeaderLink): Result<NoData>
 }

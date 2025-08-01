@@ -17,6 +17,12 @@ import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.contacts.navigation.ContactsGraph
 import com.example.weatec.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
+import com.example.weatec.features.settings.presentation.contact_types.contact_types_list.ContactTypesListScreen
+import com.example.weatec.features.settings.presentation.contact_types.contact_types_list.ContactTypesListViewModel
+import com.example.weatec.features.settings.presentation.contact_types.edit_contact_type.EditContactTypeScreen
+import com.example.weatec.features.settings.presentation.header_quick_links.edit_header_link.EditHeaderLinkScreen
+import com.example.weatec.features.settings.presentation.header_quick_links.header_links_list.HeaderLinksListScreen
+import com.example.weatec.features.settings.presentation.header_quick_links.header_links_list.HeaderLinksListViewModel
 import com.example.weatec.features.settings.presentation.ref_category_levels.edit_ref_category_level.EditRefCategoryLevelScreen
 import com.example.weatec.features.settings.presentation.ref_category_levels.ref_category_levels_list.RefCategoryLevelsListScreen
 import com.example.weatec.features.settings.presentation.ref_category_levels.ref_category_levels_list.RefCategoryLevelsListViewModel
@@ -25,6 +31,9 @@ import com.example.weatec.features.settings.presentation.ref_levels.ref_levels_l
 import com.example.weatec.features.settings.presentation.system_settings.edit_setting.EditSettingScreen
 import com.example.weatec.features.settings.presentation.ref_levels.edit_ref_level.EditRefLevelScreen
 import com.example.weatec.features.settings.presentation.ref_levels.ref_levels_list.RefLevelsListViewModel
+import com.example.weatec.features.settings.presentation.score_adjustment_flags.edit_score_adjustment_flag.EditScoreAdjustmentFlagScreen
+import com.example.weatec.features.settings.presentation.score_adjustment_flags.score_adjustment_flags_list.ScoreAdjustmentFlagsListScreen
+import com.example.weatec.features.settings.presentation.score_adjustment_flags.score_adjustment_flags_list.ScoreAdjustmentFlagsListViewModel
 import com.example.weatec.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list.ScoreAdjustmentReasonsListScreen
 import com.example.weatec.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list.ScoreAdjustmentReasonsListViewModel
 import com.example.weatec.features.settings.presentation.score_adjustment_reasons.edit_score_adjustment_reason.EditScoreAdjustmentReasonScreen
@@ -223,6 +232,127 @@ fun NavGraphBuilder.settingsNavGraph(
                     navController.popBackStack()
                     viewModel.getList()
                 }
+            )
+        }
+
+        composable<ContactTypesList> { backStackEntry ->
+            val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(ContactTypesList)
+            }
+            val viewModel: ContactTypesListViewModel = hiltViewModel(parentEntry)
+            ContactTypesListScreen(
+                viewModel = viewModel,
+                onItemClick = {
+                    if (PermissionsManager.canViewModule(Module.ContactTypes.View)) {
+                        navController.navigate(
+                            EditContactTypeDetails(it.refContactTypeCd ?: "")
+                        )
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                }
+            )
+        }
+
+        composable<EditContactTypeDetails> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(ContactTypesList)
+            }
+            val viewModel: ContactTypesListViewModel = hiltViewModel(parentEntry)
+            EditContactTypeScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onUpdate = {
+                    viewModel.getList()
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable<HeaderLinksList> { backStackEntry ->
+            val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(HeaderLinksList)
+            }
+            val viewModel: HeaderLinksListViewModel = hiltViewModel(parentEntry)
+            HeaderLinksListScreen(
+                viewModel = viewModel,
+                onItemClick = {
+                    if (PermissionsManager.canViewModule(Module.HeaderQuickLinks.View)) {
+                        navController.navigate(
+                            EditHeaderLinkDetails(it.linkId)
+                        )
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                },
+                onAddClick = {
+                    navController.navigate(
+                        EditHeaderLinkDetails(null)
+                    )
+                }
+            )
+        }
+
+        composable<EditHeaderLinkDetails> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(HeaderLinksList)
+            }
+            val viewModel: HeaderLinksListViewModel = hiltViewModel(parentEntry)
+            EditHeaderLinkScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onUpdate = {
+                    viewModel.getList()
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable<QuickScoreAdjustmentFlagsList> { backStackEntry ->
+            val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(QuickScoreAdjustmentFlagsList)
+            }
+            val viewModel: ScoreAdjustmentFlagsListViewModel = hiltViewModel(parentEntry)
+            ScoreAdjustmentFlagsListScreen(
+                viewModel = viewModel,
+                onItemClick = {
+                    if (PermissionsManager.canViewModule(Module.QuickScoreAdjustments.View)) {
+                        navController.navigate(
+                            EditScoreAdjustmentFlag(it.flagId)
+                        )
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                },
+                onAddClick = {
+                    navController.navigate(
+                        EditScoreAdjustmentFlag(null)
+                    )
+                }
+            )
+        }
+
+        composable<EditScoreAdjustmentFlag> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(QuickScoreAdjustmentFlagsList)
+            }
+            val viewModel: ScoreAdjustmentFlagsListViewModel = hiltViewModel(parentEntry)
+            EditScoreAdjustmentFlagScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onUpdate = {
+                    viewModel.getList()
+                    navController.popBackStack()
+                },
             )
         }
     }

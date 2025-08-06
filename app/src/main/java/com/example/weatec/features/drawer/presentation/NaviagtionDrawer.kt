@@ -56,6 +56,7 @@ import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.congregation_groups.navigation.CongregationDefaults
+import com.example.weatec.features.congregation_groups.navigation.UserGroups
 import com.example.weatec.features.contacts.navigation.ContactsList
 import com.example.weatec.features.drawer.presentation.parseNavDestination
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
@@ -183,6 +184,12 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         RulesList.toString().parseNavDestination(),
     )
 
+    object UserGroups : DrawerItem(
+        R.string.user_groups,
+        R.drawable.ic_user_groups,
+        com.example.weatec.features.congregation_groups.navigation.UserGroups.toString().parseNavDestination(),
+    )
+
     object ContactTypes : DrawerItem(
         R.string.contact_types,
         R.drawable.tab_my_account,
@@ -229,8 +236,6 @@ fun Drawer(
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
     ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
-    ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Reports.List)) DrawerItem.Reports else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Dashboard.List) && PermissionsManager.canViewModule(
@@ -245,7 +250,11 @@ fun Drawer(
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
     ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Groups.List)) DrawerItem.UserGroups else null
+    ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
     )
 
     val settingsItems = listOf<DrawerItem>(
@@ -453,6 +462,18 @@ private fun onDrawerItemSelection(
         DrawerItem.CongregationDefaults -> {
             navController.navigate(
                 CongregationDefaults
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.UserGroups -> {
+            navController.navigate(
+                UserGroups
             ) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true

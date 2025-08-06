@@ -5,12 +5,18 @@ import com.example.weatec.features.congregation_groups.data.CongregationReposito
 import com.example.weatec.features.congregation_groups.data.api.CongregationService
 import com.example.weatec.features.congregation_groups.domain.repository.CongregationRepository
 import com.example.weatec.features.congregation_groups.domain.use_case.CreateGroupRequestUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.DeleteGroupUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetAllCongregationGroupsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupContactsUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupDetailsUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupRulesUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupUsersUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupUsersWithDeviceCountUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetUserGroupsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.UpdateGroupContactsUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.UpdateGroupDetailsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.UpdateGroupUsersUseCase
 import dagger.Module
 import dagger.Provides
@@ -81,5 +87,35 @@ object CongregationModule {
     @Provides
     fun provideGetAllCongregationGroupsUseCase(repository: CongregationRepository): GetAllCongregationGroupsUseCase {
         return GetAllCongregationGroupsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetUserGroupsUseCase(repository: CongregationRepository): GetUserGroupsUseCase {
+        return GetUserGroupsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetGroupDetailsUseCase(repository: CongregationRepository): GetGroupDetailsUseCase {
+        return GetGroupDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideDeleteGroupUseCase(repository: CongregationRepository): DeleteGroupUseCase {
+        return DeleteGroupUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateGroupDetailsUseCase(repository: CongregationRepository): UpdateGroupDetailsUseCase {
+        return UpdateGroupDetailsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetGroupRulesUseCase(repository: CongregationRepository): GetGroupRulesUseCase {
+        return GetGroupRulesUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetGroupUsersWithDeviceCountUseCase(repository: CongregationRepository): GetGroupUsersWithDeviceCountUseCase {
+        return GetGroupUsersWithDeviceCountUseCase(repository = repository)
     }
 }

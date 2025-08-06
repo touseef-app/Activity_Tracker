@@ -8,3 +8,11 @@ import kotlinx.serialization.Serializable
 @Serializable object CongregationDefaults
 
 @Serializable data class AssignCongregationContact(val title: String)
+
+@Serializable object UserGroups
+
+@Serializable object UserGroupsFilter
+
+@Serializable object CreateUserGroup
+
+@Serializable data class UserGroupDetails(val groupId: Int?)

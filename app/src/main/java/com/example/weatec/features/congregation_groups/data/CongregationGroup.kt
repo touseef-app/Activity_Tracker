@@ -16,4 +16,7 @@ data class CongregationGroup(
     val activeYN: String? = null,
     @SerializedName("users")
     val users: List<GroupUser>? = null,
+
+    @SerializedName("_method")
+    private val _method: String? = "PUT",
 )

@@ -1,5 +1,8 @@
 package com.example.weatec.features.congregation_groups.data
 
+import com.example.weatec.features.devices.data.DeviceType
+import com.example.weatec.features.devices.data.Subscription
+import com.example.weatec.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
 
 data class GroupUser(
@@ -7,6 +10,10 @@ data class GroupUser(
     val userId: Int? = null,
     @SerializedName("users_name_tx")
     val name: String? = null,
+    @SerializedName("username_tx")
+    val username: String? = null,
+    @SerializedName("name_tx")
+    val fullName: String? = null,
     @SerializedName("company_tx")
     val companyName: String? = null,
     @SerializedName("email_tx")
@@ -15,6 +22,8 @@ data class GroupUser(
     val cell: String? = null,
     @SerializedName("phone_tx")
     val phone: String? = null,
+    @SerializedName("role")
+    val role: Role? = null,
 
     @SerializedName("group_linking")
     val linkedGroups: List<GroupLink>? = null,
@@ -29,4 +38,16 @@ data class DevicesInfo(
     val onlineDevices: Int? = null,
     @SerializedName("offline_devices")
     val offlineDevices: Int? = null,
+    @SerializedName("name_tx")
+    val name: String? = null,
+    @SerializedName("device_tx")
+    val deviceTx: String? = null,
+    @SerializedName("online_yn")
+    val onlineYN: String? = null,
+    @SerializedName("subscription")
+    val subscription: Subscription? = null,
+    @SerializedName("platform_tx")
+    val platform: String? = null,
+    @SerializedName("device_type")
+    val deviceType: DeviceType? = null,
 )

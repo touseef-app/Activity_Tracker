@@ -53,6 +53,10 @@
     <string name="add_app_group">"Add App Group"</string>
     <string name="create_an_app_category">"Create An App Category"</string>
     <string name="add_group_name">"Add Group Name"</string>
+    <string name="group_name">"Group Name"</string>
+    <string name="group_info">"Group Info"</string>
+    <string name="users_and_devices">Attached Users and Devices</string>
+    <string name="group_rules">Rules Apply to Group</string>
     <string name="edit_app_list">"Edit App List"</string>
     <string name="categorize_new_app">"Categorize New App"</string>
     <string name="app_categories">"App Categories"</string>
@@ -84,8 +88,10 @@
     <string name="edit_score_adjustment_flag">Edit Score Adjustment Flag</string>
     <string name="create_score_adjustment_flag">Create Score Adjustment Flag</string>
     <string name="system_setting">System Setting</string>
+    <string name="create_user_group">Create User Group</string>
     <string name="user_settings">User Settings</string>
     <string name="device_details">Device Details</string>
+    <string name="group_details">Group Details</string>
     <string name="event_details">Event Details</string>
     <string name="usage_info">Usage Info</string>
     <string name="users">Users</string>
@@ -108,6 +114,7 @@
     <string name="logins_last_30_days">"Logins in last 30 days"</string>
     <string name="congregation">"Congregation"</string>
     <string name="wmrc_group">"WMRC Group"</string>
+    <string name="user_groups">"User Groups"</string>
     <string name="billable_device">"Billable Devices"</string>
     <string name="no_of_billable_device">"Number of Billable Devices"</string>
     <string name="temp_division_access">"Temporary Division Access"</string>
@@ -127,6 +134,8 @@
     <string name="select_devices_for_user">"Select the devices you wish to add to this user and click ok."</string>
     <string name="device_name">"Device Name"</string>
     <string name="device">"Device"</string>
+    <string name="device_id">"Device ID"</string>
+    <string name="online">"Online"</string>
     <string name="device_source">"Device Source"</string>
     <string name="description">"Description"</string>
     <string name="reference">"Reference"</string>
@@ -141,6 +150,7 @@
     <string name="previous_alarm_threshould">"Previous Alarm Threshould"</string>
     <string name="total_incidents">"Total Incidents"</string>
     <string name="subscription_name">"Subscription Name"</string>
+    <string name="subscription">"Subscription"</string>
     <string name="subscription_email">"Subscription Email"</string>
     <string name="created_date">"Created Date"</string>
     <string name="modified_date">"Modified Date"</string>
@@ -231,9 +241,11 @@
     <string name="points_details">Points Info</string>
     <string name="day_of_week">Day of week</string>
     <string name="points_rule">Points Rule</string>
+    <string name="points">Points</string>
     <string name="url_points">URL Points</string>
     <string name="url_max_points">URL Max Points</string>
     <string name="final_yn">Final YN</string>
+    <string name="final_">Final</string>
     <string name="phone_url">Phone URL Points</string>
     <string name="mdm_url_points">MDM URL Points</string>
     <string name="mdm_other_url_points">MDM Other URL Points</string>

@@ -2,20 +2,65 @@ package com.example.weatec.features.congregation_groups.data
 
 import android.content.Context
 import com.example.weatec.core.data.api.NoData
+import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.congregation_groups.data.api.CongregationService
 import com.example.weatec.features.congregation_groups.data.api.CreateGroupRequest
 import com.example.weatec.features.congregation_groups.data.api.GetCongregationGroupsRequest
+import com.example.weatec.features.congregation_groups.data.api.GetUserGroupsRequest
 import com.example.weatec.features.congregation_groups.data.api.UpdateGroupContactsRequest
 import com.example.weatec.features.congregation_groups.data.api.UpdateGroupUsersRequest
 import com.example.weatec.features.congregation_groups.domain.repository.CongregationRepository
+import com.example.weatec.features.system_rules.data.Rule
 
 
 class CongregationRepositoryImpl(
     private val context: Context,
     private val service: CongregationService
 ) : CongregationRepository, BaseRepository(context = context) {
+
+    override suspend fun getUserGroups(body: GetUserGroupsRequest): Result<PaginationResponse<List<CongregationGroup>>> {
+        return getResult(
+            apiCall = { service.getUserGroups(body) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getGroupDetails(groupId: Int): Result<CongregationGroup> {
+        return getResult(
+            apiCall = { service.getGroupDetails(groupId) },
+            mapper = { it.data.firstOrNull() ?: CongregationGroup() }
+        )
+    }
+
+    override suspend fun updateGroup(params: CongregationGroup): Result<NoData> {
+        return getResult(
+            apiCall = { service.updateGroup(params.groupId ?: 0, params) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun deleteGroup(params: CongregationGroup): Result<NoData> {
+        return getResult(
+            apiCall = { service.deleteGroup(params.groupId ?: 0) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getGroupRules(groupId: Int): Result<List<Rule>> {
+        return getResult(
+            apiCall = { service.getGroupRules(groupId) },
+            mapper = { it.data.firstOrNull()?.rules ?: emptyList() }
+        )
+    }
+
+    override suspend fun getGroupUsers(groupId: Int): Result<List<GroupUser>> {
+        return getResult(
+            apiCall = { service.getGroupUsers(groupId) },
+            mapper = { it.data.firstOrNull()?.users ?: emptyList() }
+        )
+    }
 
     override suspend fun getAllGroups(): Result<List<CongregationGroup>> {
         return getResult(
@@ -59,9 +104,9 @@ class CongregationRepositoryImpl(
         )
     }
 
-    override suspend fun getGroupUsers(groupId: Int): Result<List<GroupUser>> {
+    override suspend fun getGroupUsersWithDeviceCount(groupId: Int): Result<List<GroupUser>> {
         return getResult(
-            apiCall = { service.getGroupUsers(groupId) },
+            apiCall = { service.getGroupUsersWithDeviceCount(groupId) },
             mapper = { it.data.firstOrNull()?.users ?: emptyList() }
         )
     }

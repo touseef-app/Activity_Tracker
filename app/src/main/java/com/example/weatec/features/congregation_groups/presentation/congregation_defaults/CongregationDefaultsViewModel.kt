@@ -19,6 +19,7 @@ import com.example.weatec.features.congregation_groups.data.api.UpdateGroupUsers
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupContactsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupUsersUseCase
+import com.example.weatec.features.congregation_groups.domain.use_case.GetGroupUsersWithDeviceCountUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.UpdateGroupContactsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.UpdateGroupUsersUseCase
 import com.example.weatec.features.contacts.data.Contact
@@ -38,7 +39,7 @@ class CongregationDefaultsViewModel @Inject constructor(
     private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getGroupContactsUseCase: GetGroupContactsUseCase,
     private val updateGroupContactsUseCase: UpdateGroupContactsUseCase,
-    private val getGroupUsersUseCase: GetGroupUsersUseCase,
+    private val getGroupUsersWithDeviceCountUseCase: GetGroupUsersWithDeviceCountUseCase,
     private val updateGroupUsersUseCase: UpdateGroupUsersUseCase
 ) : ViewModel() {
 
@@ -245,7 +246,7 @@ class CongregationDefaultsViewModel @Inject constructor(
         if (group != null) {
             viewModelScope.launch {
                 setGroupUsersState(DataState.Loading, emptyList())
-                getGroupUsersUseCase.invoke(
+                getGroupUsersWithDeviceCountUseCase.invoke(
                     group.groupId ?: 0
                 ).onSuccess {
                     val groups = _dataState.value.wmrcGroupsList

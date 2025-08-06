@@ -1,16 +1,31 @@
 package com.example.weatec.features.congregation_groups.domain.repository
 
 import com.example.weatec.core.data.api.NoData
+import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.congregation_groups.data.GroupContact
 import com.example.weatec.features.congregation_groups.data.GroupUser
 import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.features.congregation_groups.data.api.CreateGroupRequest
 import com.example.weatec.features.congregation_groups.data.api.GetCongregationGroupsRequest
+import com.example.weatec.features.congregation_groups.data.api.GetUserGroupsRequest
 import com.example.weatec.features.congregation_groups.data.api.UpdateGroupContactsRequest
 import com.example.weatec.features.congregation_groups.data.api.UpdateGroupUsersRequest
+import com.example.weatec.features.system_rules.data.Rule
 
 interface CongregationRepository {
+
+    suspend fun getUserGroups(body: GetUserGroupsRequest): Result<PaginationResponse<List<CongregationGroup>>>
+
+    suspend fun getGroupDetails(groupId: Int): Result<CongregationGroup>
+
+    suspend fun updateGroup(params: CongregationGroup): Result<NoData>
+
+    suspend fun deleteGroup(params: CongregationGroup): Result<NoData>
+
+    suspend fun getGroupRules(groupId: Int): Result<List<Rule>>
+
+    suspend fun getGroupUsers(groupId: Int): Result<List<GroupUser>>
 
     suspend fun getAllGroups(): Result<List<CongregationGroup>>
 
@@ -24,7 +39,7 @@ interface CongregationRepository {
 
     suspend fun updateGroupContacts(params: UpdateGroupContactsRequest): Result<NoData>
 
-    suspend fun getGroupUsers(groupId: Int): Result<List<GroupUser>>
+    suspend fun getGroupUsersWithDeviceCount(groupId: Int): Result<List<GroupUser>>
 
     suspend fun updateGroupUsers(params: UpdateGroupUsersRequest): Result<NoData>
 

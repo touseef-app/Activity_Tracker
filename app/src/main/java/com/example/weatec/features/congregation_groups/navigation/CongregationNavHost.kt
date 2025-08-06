@@ -1,17 +1,29 @@
 package com.example.weatec.features.congregation_groups.navigation
 
+import android.widget.Toast
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.example.weatec.R
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.congregation_groups.presentation.congregation_defaults.CongregationDefaultsScreen
+import com.example.weatec.features.congregation_groups.presentation.create_user_group.CreateUserGroupScreen
+import com.example.weatec.features.congregation_groups.presentation.user_group_details.UserGroupDetailsScreen
+import com.example.weatec.features.congregation_groups.presentation.user_groups.UserGroupsListScreen
+import com.example.weatec.features.congregation_groups.presentation.user_groups.UserGroupsListViewModel
+import com.example.weatec.features.congregation_groups.presentation.user_groups_filter_screen.UserGroupsFilterScreen
 import com.example.weatec.features.contacts.navigation.NewContact
 import com.example.weatec.features.contacts.presentation.assign_contact_screen.AssignContactScreen
-import com.example.weatec.features.users.navigation.AssignContact
 
 fun NavGraphBuilder.congregationNavGraph(
     navController: NavHostController
@@ -42,6 +54,91 @@ fun NavGraphBuilder.congregationNavGraph(
                 },
                 onAddNewClick = {
                     navController.navigate(NewContact)
+                }
+            )
+        }
+
+        composable<UserGroups> { backStackEntry ->
+            val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(UserGroups)
+            }
+            val viewModel: UserGroupsListViewModel = hiltViewModel(parentEntry)
+
+            UserGroupsListScreen(viewModel = viewModel, onFilterClick = {
+                navController.navigate(UserGroupsFilter)
+            }, onAddClick = {
+                navController.navigate(CreateUserGroup)
+            }, onGroupClick = {
+                if (PermissionsManager.canViewModule(Module.Groups.View)) {
+                    navController.navigate(UserGroupDetails(it.groupId))
+                } else {
+                    Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        .show()
+                }
+            })
+        }
+
+        dialog<UserGroupsFilter>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(UserGroups)
+            }
+            val viewModel: UserGroupsListViewModel = hiltViewModel(parentEntry)
+
+            UserGroupsFilterScreen(
+                filters = viewModel.selectedFilters.value,
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onResetFiltersClick = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                },
+                onCloseClick = {
+                    navController.popBackStack()
+                })
+        }
+
+        composable<CreateUserGroup> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(UserGroups)
+            }
+            val viewModel: UserGroupsListViewModel = hiltViewModel(parentEntry)
+            CreateUserGroupScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onCreate = {
+                    navController.popBackStack()
+                    viewModel.presetFilters()
+                }
+            )
+        }
+
+        composable<UserGroupDetails> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(UserGroups)
+            }
+            val viewModel: UserGroupsListViewModel = hiltViewModel(parentEntry)
+            UserGroupDetailsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onUpdate = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                },
+                onDelete = {
+                    navController.popBackStack()
+                    viewModel.groupDeleted(it?.groupId ?: -1)
                 }
             )
         }

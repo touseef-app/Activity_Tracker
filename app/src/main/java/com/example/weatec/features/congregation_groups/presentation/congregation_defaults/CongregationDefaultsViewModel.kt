@@ -144,8 +144,24 @@ class CongregationDefaultsViewModel @Inject constructor(
     }
 
     fun onRemoveContact(contact: GroupContact) {
+        var groupContactsList = _dataState.value.groupContactsList.filter { it != contact }
+        val notWMRC =
+            groupContactsList.filter { it.type?.contains("WMRC") == false }
+        val wmrc = groupContactsList
+            .filter { it.type?.contains("WMRC") == true }
+            .mapIndexed { index, item ->
+                if (item.type?.contains("WMRC") == true) {
+                    item.copy(
+                        type = "WMRC ${index + 1}"
+                    )
+                } else {
+                    item
+                }
+            }
+        groupContactsList = notWMRC + wmrc
         setGroupContactsState(
-            DataState.Success, _dataState.value.groupContactsList.filter { it != contact })
+            DataState.Success, groupContactsList
+        )
     }
 
     fun onCancelContactsClick() {

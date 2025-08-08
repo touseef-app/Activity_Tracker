@@ -485,12 +485,15 @@ fun UserCard(groupUser: GroupUser) {
                             onClick = { tabIndex = index })
                     }
                 }
-
-                groupUser.devices?.forEachIndexed { index, item ->
-                    DeviceCard(item)
-                    if (index < groupUser.devices.lastIndex) {
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+                if (groupUser.devices?.isNotEmpty() == true) {
+                    groupUser.devices.forEachIndexed { index, item ->
+                        DeviceCard(item)
+                        if (index < groupUser.devices.lastIndex) {
+                            HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+                        }
                     }
+                } else {
+                    NoContentView("No Devices Found", null)
                 }
             }
         }

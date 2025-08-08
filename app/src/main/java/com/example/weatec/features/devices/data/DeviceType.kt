@@ -7,6 +7,6 @@ data class DeviceType(
     @SerializedName("name_tx")
     val name: String? = null,
     @SerializedName("device_type_id")
-    val typeId: String? = null,
+    val typeId: Int? = null,
 
 )

@@ -10,9 +10,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.presentation.app_categories.CategoriesCommonDataViewModel
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterScreen
 import com.example.weatec.features.apps.presentation.app_categories.app_categories_filter_screen.AppCategoriesFilterViewModel
@@ -31,6 +33,7 @@ import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataV
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
 import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
 import com.example.weatec.features.settings.navigation.EditSettingDetails
+import kotlinx.serialization.json.Json
 
 fun NavGraphBuilder.appsNavGraph(
     navController: NavHostController
@@ -67,7 +70,7 @@ fun NavGraphBuilder.appsNavGraph(
                     }
                 },
                 onAppCategoriesClick = {
-                    navController.navigate(AppCategories)
+                    navController.navigate(AppCategories(fromDrawer = false))
                 },
                 onUnacceptableIncidentSettingClick = {
                     navController.navigate(UnacceptableIncidentSetting)
@@ -200,13 +203,15 @@ fun NavGraphBuilder.appsNavGraph(
         }
 
         composable<AppCategories> { backStackEntry ->
+            val params: AppCategories = backStackEntry.toRoute()
             val context = LocalContext.current
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(AppCategories)
+                navController.getBackStackEntry(AppCategories(params.fromDrawer))
             }
             val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
 
             AppCategoriesListScreen(
+                fromDrawer = params.fromDrawer ?: false,
                 viewModel = viewModel,
                 onFilterClick = {
                     navController.navigate(AppCategoriesFilter)
@@ -224,6 +229,15 @@ fun NavGraphBuilder.appsNavGraph(
                             .show()
                     }
                 },
+                onUpdateClick = { appCategoryGuideline ->
+
+                    if (PermissionsManager.canViewModule(Module.AppCategory.Update)) {
+                        navController.navigate(UpdateAppGuidelineCategory(appGuideLine = Json.encodeToString(AppGuidelineCategory.serializer(), appCategoryGuideline)))
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                },
             )
         }
 
@@ -236,7 +250,7 @@ fun NavGraphBuilder.appsNavGraph(
         ) { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(AppCategories)
+                navController.previousBackStackEntry!!/*getBackStackEntry(AppCategories)*/
             }
             val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
             val filterViewModel: AppCategoriesFilterViewModel = hiltViewModel(parentEntry)
@@ -268,16 +282,46 @@ fun NavGraphBuilder.appsNavGraph(
         ) { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(AppCategories)
+                navController.previousBackStackEntry!!
+            }
+            val commonDataViewModel: CategoriesCommonDataViewModel = hiltViewModel(parentEntry)
+            val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
+//            val viewModel: AddAppCategoryViewModel = hiltViewModel(parentEntry)
+
+            AddAppCategoryDialog(
+                isUpdating = false,
+                commonDataViewModel = commonDataViewModel,
+                onBackClick = {
+                    navController.popBackStack()
+                }, onCreate = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                })
+        }
+
+        dialog<UpdateAppGuidelineCategory>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.previousBackStackEntry!!
             }
             val commonDataViewModel: CategoriesCommonDataViewModel = hiltViewModel(parentEntry)
             val viewModel: AppCategoriesListViewModel = hiltViewModel(parentEntry)
 
             AddAppCategoryDialog(
+                isUpdating = true,
                 commonDataViewModel = commonDataViewModel,
                 onBackClick = {
                     navController.popBackStack()
                 }, onCreate = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                }, onUpdate = {
                     viewModel.presetFilters()
                     navController.popBackStack()
                 })

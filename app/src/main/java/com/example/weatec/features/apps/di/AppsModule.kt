@@ -30,6 +30,7 @@ import com.example.weatec.features.apps.domain.usecase.SkipNewAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UnGroupAppUseCase
 import com.example.weatec.features.apps.domain.usecase.UpdateAppDetailsUseCase
 import com.example.weatec.features.apps.domain.usecase.UpdateAppGroupUseCase
+import com.example.weatec.features.apps.domain.usecase.UpdateAppGuidelineCategoryUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -186,6 +187,11 @@ object AppsModule {
     @Provides
     fun provideUpdateAppGroupUseCase(repository: AppsRepository): UpdateAppGroupUseCase {
         return UpdateAppGroupUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateAppGuidelineCategoryUseCase(repository: AppsRepository): UpdateAppGuidelineCategoryUseCase {
+        return UpdateAppGuidelineCategoryUseCase(repository = repository)
     }
 
 }

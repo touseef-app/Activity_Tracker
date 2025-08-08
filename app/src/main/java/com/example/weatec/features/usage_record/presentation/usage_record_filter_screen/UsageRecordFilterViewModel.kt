@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.usageTypesList
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.devices.domain.use_case.GetAllDevicesUseCase
@@ -121,15 +122,5 @@ data class UsageRecordFilterState(
     val sourcesState: DataState = DataState.Loading,
     val sourcesList: List<DropdownItem> = emptyList(),
 
-    val typesList: List<DropdownItem> = listOf(
-        DropdownItem(label = "app_activity", value = "app_activity"),
-        DropdownItem(label = "score_change", value = "score_change"),
-        DropdownItem(label = "site_checked", value = "site_checked"),
-        DropdownItem(label = "system_event", value = "system_event"),
-        DropdownItem(label = "search_result_url", value = "search_result_url"),
-        DropdownItem(label = "visited_url", value = "visited_url"),
-        DropdownItem(label = "device_state", value = "device_state"),
-        DropdownItem(label = "app_report", value = "app_report"),
-        DropdownItem(label = "screenshot_only", value = "screenshot_only"),
-    )
+    val typesList: List<DropdownItem> = usageTypesList
 )

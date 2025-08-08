@@ -2,7 +2,6 @@ package com.example.weatec.features.drawer.presentation
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,6 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -51,15 +49,15 @@ import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.IconAndTextRow
-import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.drawBorder
+import com.example.weatec.features.apps.navigation.AppCategories
 import com.example.weatec.features.apps.navigation.AppsList
+import com.example.weatec.features.categories.navigation.CategoriesList
 import com.example.weatec.features.congregation_groups.navigation.CongregationDefaults
 import com.example.weatec.features.contacts.navigation.ContactsList
-import com.example.weatec.features.drawer.presentation.parseNavDestination
+import com.example.weatec.features.incidents.navigation.CloseMultipleIncidents
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
+import com.example.weatec.features.installer_source.navigation.InstallerSource
 import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
@@ -69,11 +67,8 @@ import com.example.weatec.features.settings.navigation.ScoreAdjustmentReasonsLis
 import com.example.weatec.features.settings.navigation.SettingsList
 import com.example.weatec.features.system_rules.navigation.RulesList
 import com.example.weatec.navigation.TabsNav
-import com.example.weatec.ui.theme.Primary40
-import com.example.weatec.ui.theme.Primary50
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.nio.file.WatchEvent
 import kotlin.collections.plus
 import kotlin.text.split
 
@@ -142,6 +137,35 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
             R.drawable.ic_congregation,
             com.example.weatec.features.congregation_groups.navigation.CongregationDefaults.toString()
                 .parseNavDestination()
+        )
+
+    object InstallerSource :
+        DrawerItem(
+            R.string.installer_source,
+            R.drawable.ic_tools,
+            com.example.weatec.features.installer_source.navigation.InstallerSource.toString()
+                .parseNavDestination()
+        )
+
+    object AppCategoriesList :
+        DrawerItem(
+            R.string.app_categories,
+            R.drawable.drawer_apps,
+            AppCategories.toString().parseNavDestination()
+        )
+
+    object CloseMultipleIncident :
+        DrawerItem(
+            R.string.close_multiple_incidents,
+            R.drawable.ic_cross,
+            CloseMultipleIncidents.toString().parseNavDestination()
+        )
+
+    object Categories :
+        DrawerItem(
+            R.string.categories,
+            R.drawable.drawer_dshboard,
+            CategoriesList.toString().parseNavDestination()
         )
 
     object Settings : DrawerItem(
@@ -223,6 +247,14 @@ fun Drawer(
     val adminPanelItems = listOf<DrawerItem>(
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.InstallerSource.List)) DrawerItem.InstallerSource else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.AppCategory.List)) DrawerItem.AppCategoriesList else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.CloseMultipleIncidents.List)) DrawerItem.CloseMultipleIncident else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.Categories.List)) DrawerItem.Categories else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
     )
@@ -426,6 +458,54 @@ private fun onDrawerItemSelection(
         DrawerItem.CongregationDefaults -> {
             navController.navigate(
                 CongregationDefaults
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.InstallerSource -> {
+            navController.navigate(
+                InstallerSource
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.AppCategoriesList -> {
+            navController.navigate(
+                AppCategories(fromDrawer = true)
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.CloseMultipleIncident -> {
+            navController.navigate(
+                CloseMultipleIncidents
+            ) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.Categories -> {
+            navController.navigate(
+                CategoriesList
             ) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true

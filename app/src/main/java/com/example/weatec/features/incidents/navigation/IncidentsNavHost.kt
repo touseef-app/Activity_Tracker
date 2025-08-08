@@ -20,6 +20,8 @@ import com.example.weatec.core.presentation.NoAccessView
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.drawer.presentation.DrawerItem
 import com.example.weatec.features.incidents.data.IncidentListFilters
+import com.example.weatec.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsScreen
+import com.example.weatec.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsViewModel
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.IncidentCommentsScreen
 import com.example.weatec.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
 import com.example.weatec.features.incidents.presentation.incident_list_filters.IncidentListFilterViewModel
@@ -81,6 +83,7 @@ fun NavGraphBuilder.incidentsTabNavGraph(
             val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
 
             IncidentListFiltersScreen(
+                false,
                 filterViewModel,
                 viewModel.selectedFilters.value ?: IncidentListFilters(),
                 onActionClick = { filters ->
@@ -168,6 +171,55 @@ fun NavGraphBuilder.incidentsNavGraph(
             val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
 
             IncidentListFiltersScreen(
+                false,
+                filterViewModel,
+                viewModel.selectedFilters.value ?: IncidentListFilters(),
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onResetFiltersClick = {
+                    viewModel.presetFilters(filterViewModel.filtersState.value.statusesList)
+                    navController.popBackStack()
+                },
+                onCloseClick = {
+                    navController.popBackStack()
+                })
+        }
+
+        composable<CloseMultipleIncidents> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(CloseMultipleIncidents)
+            }
+            val viewModel: CloseMultipleIncidentsViewModel = hiltViewModel(parentEntry)
+            viewModel.filterForStatus = "All"
+            val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
+
+            CloseMultipleIncidentsScreen(viewModel, filterViewModel, onFilterClick = {
+                navController.navigate(CloseMultipleIncidentsFilter)
+            }, onIncidentClick = { obj ->
+                navController.navigate(
+                    IncidentDetails(
+                        id = obj.incidentId ?: 0, userId = null
+                    )
+                )
+            })
+        }
+
+
+        dialog<CloseMultipleIncidentsFilter>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false, dismissOnClickOutside = false
+            )
+        ) { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(CloseMultipleIncidents)
+            }
+            val viewModel: CloseMultipleIncidentsViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: IncidentListFilterViewModel = hiltViewModel(parentEntry)
+
+            IncidentListFiltersScreen(
+                true,
                 filterViewModel,
                 viewModel.selectedFilters.value ?: IncidentListFilters(),
                 onActionClick = { filters ->

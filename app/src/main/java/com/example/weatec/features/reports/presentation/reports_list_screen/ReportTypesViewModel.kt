@@ -30,6 +30,8 @@ import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.congregation_groups.data.api.GetCongregationGroupsRequest
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.example.weatec.features.devices.data.DeviceType
+import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
 import com.example.weatec.features.reports.data.api.UpdateContactNotificationRequest
 import com.example.weatec.features.reports.domain.usecase.GetAltIncidentContactsUseCase
 import com.example.weatec.features.reports.domain.usecase.UpdateContactNotificationUseCase
@@ -60,13 +62,14 @@ class ReportsListViewModel @Inject constructor(
     private val getAllAppGroupsUseCase: GetAllAppGroupsUseCase,
     private val updateContactNotificationUseCase: UpdateContactNotificationUseCase,
     private val getAppsUseCase: GetAppsUseCase,
+    private val getDeviceTypesUseCase: GetDeviceTypesUseCase,
 ) : ViewModel() {
 
     private val daysAgo : Date = getDateDaysAgo(7)
     val showLoader = mutableStateOf(false)
     val isFormSubmitted = mutableStateOf(false)
-    var appsCurrentPage: Int = 1
-    var appsTotalPages: Int = 1
+    private var appsCurrentPage: Int = 1
+    private var appsTotalPages: Int = 1
 
     val selectedReportType = mutableStateOf<ReportType?>(null)
     val startDate = mutableStateOf( formatDate(daysAgo,UsageRecordListFilters.DATE_FORMAT) )
@@ -79,8 +82,9 @@ class ReportsListViewModel @Inject constructor(
     val includeInactiveDevices = mutableStateOf(false)
     val useAlternateEmail = mutableStateOf(true)
     val selectedContactsList: MutableList<Contact> = mutableListOf()
+    val selectedApp = mutableStateOf<App?>(null)
     val selectedAppGroup = mutableStateOf<AppGroup?>(null)
-    val selectedDeviceType = mutableStateOf<String?>(null)
+    val selectedDeviceType = mutableStateOf<DeviceType?>(null)
 
     val tempContactsList: SnapshotStateList<Contact> = mutableStateListOf()
 
@@ -276,7 +280,27 @@ class ReportsListViewModel @Inject constructor(
     private suspend fun setAppsListState(state: DataState, data: List<App>) {
         dataStateMutex.withLock {
             _reportsState.update {
-                it.copy(appsListState = state, appsList = data)
+                it.copy(appsListState = state, appsList = it.appsList + data)
+            }
+        }
+    }
+
+    private fun getDeviceTypes() {
+        viewModelScope.launch {
+            setDeviceTypesState(DataState.Loading, emptyList())
+            getDeviceTypesUseCase.invoke()
+            .onSuccess { result ->
+                setDeviceTypesState(DataState.Success, result)
+            }.onFailure { error ->
+                    setDeviceTypesState(DataState.Error(error.message ?: "No app found"), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setDeviceTypesState(state: DataState, data: List<DeviceType>) {
+        dataStateMutex.withLock {
+            _reportsState.update {
+                it.copy(deviceTypesState = state, deviceTypesList = data)
             }
         }
     }
@@ -335,6 +359,9 @@ data class ReportsState(
 
     val appsListState: DataState = DataState.Idle,
     val appsList: List<App> = emptyList(),
+
+    val deviceTypesState: DataState = DataState.Idle,
+    val deviceTypesList: List<DeviceType> = emptyList(),
 
     val updateContactNotificationState: DataState = DataState.Idle,
 

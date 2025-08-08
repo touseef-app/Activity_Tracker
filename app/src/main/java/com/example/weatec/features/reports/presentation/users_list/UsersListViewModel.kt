@@ -6,13 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.reports.data.api.GetReportRequest
+import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.data.api.UserWithDevices
-import com.example.weatec.features.reports.data.api.WmrcTimeData
 import com.example.weatec.features.reports.domain.usecase.GetUsersWithDevicesUseCase
-import com.example.weatec.features.reports.domain.usecase.GetWmrcResponseTimeUseCase
 import com.example.weatec.features.reports.navigation.UserListReport
-import com.example.weatec.features.reports.navigation.WmrcResponseTime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +26,7 @@ class UsersListViewModel @Inject constructor(
     private val getUsersWithDevicesUseCase: GetUsersWithDevicesUseCase
 ) : ViewModel() {
     private val userListReport: UserListReport = savedStateHandle.toRoute<UserListReport>()
-    val getReportRequest = Json.decodeFromString(GetReportRequest.serializer(), userListReport.requestData)
+    val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), userListReport.requestData)
 
     val showLoader = mutableStateOf(false)
 
@@ -41,7 +38,7 @@ class UsersListViewModel @Inject constructor(
         getWmrcResponseTimeReport(getReportRequest)
     }
 
-    private fun getWmrcResponseTimeReport(request: GetReportRequest) {
+    private fun getWmrcResponseTimeReport(request: DetailedReportRequest) {
         viewModelScope.launch {
             setUsersState(DataState.Loading, emptyList())
             getUsersWithDevicesUseCase.invoke(request)

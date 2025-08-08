@@ -105,7 +105,7 @@ class DeviceDetailsScreenViewModel @Inject constructor(
     fun updateDevice() {
         viewModelScope.launch {
             val updatedModel = device.value.toUpdateRequest().copy(
-                categoryType = _deviceType.value?.typeId?.toIntOrNull(),
+                categoryType = _deviceType.value?.typeId,
                 mdmDeviceId = _mdmDeviceId.value,
                 alarmThreshold = _alarmThreshould.value ?: "0",
                 _ignoreNotes = if (_ignoreNotes.value) "Y" else "N",

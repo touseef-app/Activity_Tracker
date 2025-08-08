@@ -25,5 +25,7 @@ data class ReviewedIncident(
     val reviewedById: Int? = null,
     @SerializedName("user_who_changed_status_name_tx")
     val reviewedByName: String? = null,
+    @SerializedName("group_name_tx")
+    val groupName: String? = null,
 
 )

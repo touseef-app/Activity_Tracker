@@ -1,8 +1,9 @@
 package com.example.weatec.features.apps.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
-
+@Serializable
 data class AppGuidelineCategory(
     @SerializedName("guidelines_category_id")
     val id: Int? = 0,
@@ -16,4 +17,8 @@ data class AppGuidelineCategory(
     val categoryScoreNr: String? = null,
     @SerializedName("creat_dt")
     val createdDate: String? = null,
+    @SerializedName("activ_yn")
+    val activeYN: String? = null,
+    @SerializedName("_method")
+    val method: String = "PUT",
 )

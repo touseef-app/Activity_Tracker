@@ -28,8 +28,14 @@ loggingInterceptor = "5.0.0-alpha.12"
 datastore = "1.1.6"
 version = "1.1.0-alpha.5"
 #security_crypt = "1.1.0-alpha07"
+#for min sdk 26
+#poi = "5.2.3"
+poi = "3.17"
 
 [libraries]
+itextg = { group = "com.itextpdf", name = "itextg", version = "5.5.10" }
+poi = { module = "org.apache.poi:poi", version.ref = "poi" }
+#poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
 accompanist-reorderable = { module = "com.google.accompanist:accompanist-reorderable", version.ref = "accompanistReorderable" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 image-viewer = { module = "com.jvziyaoyao.scale:image-viewer", version.ref = "version" }

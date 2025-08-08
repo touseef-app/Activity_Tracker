@@ -15,11 +15,13 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class EditApp(val id: Int?, val userAppList: Boolean? = null)
 
-@Serializable object AppCategories
+@Serializable data class AppCategories(val fromDrawer: Boolean? = null)
 
 @Serializable object AppCategoriesFilter
 
 @Serializable object AppNewCategory
+
+@Serializable data class UpdateAppGuidelineCategory(val appGuideLine: String)
 
 @Serializable object UnacceptableIncidentSetting
 

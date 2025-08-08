@@ -7,7 +7,8 @@ import com.example.weatec.features.reports.data.CurrentUserReportData
 import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.ReviewedIncident
 import com.example.weatec.features.reports.data.SystemReportData
-import com.example.weatec.features.reports.data.api.GetReportRequest
+import com.example.weatec.features.reports.data.api.BasicReportRequest
+import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.data.api.ProcessedIncidentReport
 import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.reports.data.api.UpdateContactNotificationRequest
@@ -18,21 +19,21 @@ interface ReportsRepository {
 
     suspend fun getReportTypes(): Result<List<ReportType>>
 
-    suspend fun getIncidentAnalysisReport(request: GetReportRequest): Result<List<ReportData>>
+    suspend fun getIncidentAnalysisReport(request: BasicReportRequest): Result<List<ReportData>>
 
-    suspend fun getScoreAdjReport(request: GetReportRequest): Result<PaginationResponse<List<Incident>>>
+    suspend fun getScoreAdjReport(request: DetailedReportRequest): Result<PaginationResponse<List<Incident>>>
 
-    suspend fun getWmrcResponseTimeReport(request: GetReportRequest): Result<List<WmrcTimeData>>
+    suspend fun getWmrcResponseTimeReport(request: BasicReportRequest): Result<List<WmrcTimeData>>
 
-    suspend fun getUsersWithDevices(request: GetReportRequest): Result<List<UserWithDevices>>
+    suspend fun getUsersWithDevices(request: DetailedReportRequest): Result<List<UserWithDevices>>
 
-    suspend fun getReviewsByCongregation(request: GetReportRequest): Result<PaginationResponse<List<ReviewedIncident>>>
+    suspend fun getReviewsByCongregation(request: DetailedReportRequest): Result<PaginationResponse<List<ReviewedIncident>>>
 
-    suspend fun getProcessedIncidentReport(request: GetReportRequest): Result<List<ProcessedIncidentReport>>
+    suspend fun getProcessedIncidentReport(request: BasicReportRequest): Result<List<ProcessedIncidentReport>>
 
-    suspend fun getCurrentOrNewUserReport(request: GetReportRequest): Result<PaginationResponse<List<CurrentUserReportData>>>
+    suspend fun getCurrentOrNewUserReport(request: DetailedReportRequest): Result<PaginationResponse<List<CurrentUserReportData>>>
 
-    suspend fun getSystemReport(request: GetReportRequest): Result<List<SystemReportData>>
+    suspend fun getSystemReport(request: BasicReportRequest): Result<List<SystemReportData>>
 
     suspend fun getAltIncidentContacts(order: String?, pagination: Boolean, export: String?): Result<List<Contact>>
 

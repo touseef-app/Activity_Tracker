@@ -1,16 +1,15 @@
 package com.example.weatec.features.reports.presentation.users_list
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,12 +26,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -41,21 +38,19 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.ColorType
-import com.example.weatec.core.presentation.ColoredLabel
+import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
-import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.formatDateString
+import com.example.weatec.core.utils.checkAndRequestStoragePermission
+import com.example.weatec.core.utils.exportUsersWithDevicesExcel
+import com.example.weatec.core.utils.exportUsersWithDevicesPdf
 import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.api.UserWithDevices
-import com.example.weatec.features.reports.data.api.WmrcTimeData
 
 @Composable
 fun UsersListScreen(
@@ -64,6 +59,7 @@ fun UsersListScreen(
 ) {
 
     val context = LocalContext.current
+    val activity = LocalContext.current as? Activity
     val viewState by viewModel.usersState.collectAsState()
     val expandedUserIds = remember { mutableStateMapOf<Int, Boolean>() }
 
@@ -95,65 +91,110 @@ fun UsersListScreen(
         },
         content = { paddingValues ->
 
-            LazyColumn(
-                modifier = Modifier
-                    .padding(paddingValues)
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-            ) {
+            Column(modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxWidth()
+                .padding(horizontal = dimensionResource(R.dimen.padding_screens))){
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                ) {
 
-                item{}
+                    item {}
 
-                items(viewState.usersData) { item ->
-                    val isExpanded = expandedUserIds[item.userId ?: -1] == true
-                    UserWithDevicesCard(
-                        item,
-                        isExpanded = isExpanded,
-                        onToggleExpand = {
-                            val userId = item.userId ?: return@UserWithDevicesCard
-                            expandedUserIds[userId] = !(expandedUserIds[userId] ?: false)
-                        })
-                }
+                    items(viewState.usersData) { item ->
+                        val isExpanded = expandedUserIds[item.userId ?: -1] == true
+                        UserWithDevicesCard(
+                            item,
+                            isExpanded = isExpanded,
+                            onToggleExpand = {
+                                val userId = item.userId ?: return@UserWithDevicesCard
+                                expandedUserIds[userId] = !(expandedUserIds[userId] ?: false)
+                            })
+                    }
 
-                if (viewState.usersData.isNotEmpty()){
-                    item {
-                        Row {
+                    if (viewState.usersData.isNotEmpty()) {
+                        item {
+                            Row {
+                                HeadingWithText(
+                                    Modifier.weight(1f),
+                                    "Total Users",
+                                    "${viewState.usersData.size}"
+                                )
+                                HeadingWithText(
+                                    Modifier.weight(1f),
+                                    "Total Devices",
+                                    "${viewState.totalDevicesCount}"
+                                )
+                            }
+                        }
+                        item {
                             HeadingWithText(
-                                Modifier.weight(1f),
-                                "Total Users",
-                                "${viewState.usersData.size}"
-                            )
-                            HeadingWithText(
-                                Modifier.weight(1f),
-                                "Total Devices",
-                                "${viewState.totalDevicesCount}"
+                                Modifier.fillMaxWidth(),
+                                "Average Devices Per User",
+                                "${viewState.averageDevicesPerUser}"
                             )
                         }
                     }
-                    item {
-                        HeadingWithText(
-                            Modifier.fillMaxWidth(),
-                            "Average Devices Per User",
-                            "${viewState.averageDevicesPerUser}"
-                        )
+                    item {}
+
+                    if (viewModel.showLoader.value) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Loader()
+                            }
+                        }
                     }
                 }
-                item{}
 
-                if (viewModel.showLoader.value) {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Loader()
+                Row(
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    AppOutlinedFilledButton(
+                        text = "Pdf",
+                    ) {
+                        activity?.let {
+                            if (checkAndRequestStoragePermission(activity))
+                            {
+                                exportUsersWithDevicesPdf(
+                                    context = context,
+                                    data = viewState.usersData,
+                                    fileName = "user_list_report",
+                                    dateRange = "Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.endDate}",
+                                    deviceHeaders = listOf("Device Name", "Platform", "Type", "Notes"),
+                                    deviceRowMapper = { device ->
+                                        mapOf(
+                                            "Device Name" to device.deviceName,
+                                            "Platform" to device.platform,
+                                            "Type" to device.source,
+                                            "Notes" to device.notes,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    AppOutlinedFilledButton(
+                        text = "Excel",
+                    ) {
+                        activity?.let {
+                            if (checkAndRequestStoragePermission(activity)) {
+                                exportUsersWithDevicesExcel(
+                                    context = context,
+                                    data = viewState.usersData,
+                                    fileName = "user_list_report",
+                                )
+                            }
                         }
                     }
                 }
             }
+
 
         }
     )
@@ -169,7 +210,7 @@ fun UserWithDevicesCard(data: UserWithDevices, isExpanded: Boolean, onToggleExpa
     ) {
         Row(Modifier
             .fillMaxWidth()
-            .padding( top = 10.dp, bottom = 10.dp, end = 10.dp),
+            .padding(top = 10.dp, bottom = 10.dp, end = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically)
         {

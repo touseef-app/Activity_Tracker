@@ -12,6 +12,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -74,9 +75,12 @@ interface IncidentService {
     @POST(EndPoint.CLEAR_INCIDENT)
     suspend fun clearIncident(@Path("incident_id") incidentId: Int): Response<ApiResponse<NoData>>
 
+    @PUT(EndPoint.CLOSE_MULTIPLE_INCIDENTS)
+    suspend fun closeMultipleIncidents(@Body body: CloseMultipleIncidentsRequest): Response<ApiResponse<NoData>>
+
     companion object EndPoint {
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
-        const val GET_INCIDENTS_STATUS = "ref_status?pagination=false"
+        const val GET_INCIDENTS_STATUS = "ref_status?activ_yn=Y&pagination=false"
         const val GET_INCIDENT = "incidents/{incident_id}"
         const val UPDATE_INCIDENT = "incidents/{incident_id}"
         const val GET_INCIDENT_COMMENTS = "incidents/get_incident_comments/{incident_id}"
@@ -92,5 +96,6 @@ interface IncidentService {
         const val UNREVIEWED_FLAG_RULE_ADJUSTMENT = "unreviewed_flags/score_adjustment/{incident_id}"
         const val GET_GUIDELINE_CATEGORIES = "weatec_category?pagination=false"
         const val CLEAR_INCIDENT = "unreviewed_flags/clear_incident/{incident_id}"
+        const val CLOSE_MULTIPLE_INCIDENTS = "incidents/close_multiple_incidents"
     }
 }

@@ -9,4 +9,8 @@ data class InstallerSource(
     val packageName: String? = null,
     @SerializedName("record_creat_dt")
     val createdDate: String? = null,
+    @SerializedName("create_incident")
+    val createIncident: String? = null,
+    @SerializedName("_method")
+    val method: String? = "PUT",
 )

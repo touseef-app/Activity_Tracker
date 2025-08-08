@@ -13,6 +13,10 @@ data class GetInstallerSourcesRequest(
     val order: String? = "asc",
     @SerializedName("page")
     val page: Int,
+    @SerializedName("select")
+    val select: String? = null,
+    @SerializedName("global_search")
+    val globalSearch: String? = null,
     @SerializedName("per_page")
     val perPage: Int = PER_PAGE,
 )

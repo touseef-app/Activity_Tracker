@@ -16,7 +16,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
@@ -44,12 +43,15 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.MultiSelectDropDown
 import com.example.weatec.core.utils.DropDownValidator
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.contacts.data.Contact
+import com.example.weatec.features.devices.data.DeviceType
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.reports.data.ReportFilter
-import com.example.weatec.features.reports.data.api.GetReportRequest
+import com.example.weatec.features.reports.data.api.BasicReportRequest
+import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.usage_record.data.UsageRecordListFilters
 import com.example.weatec.ui.theme.primaryFontFamily
@@ -57,17 +59,16 @@ import com.example.weatec.ui.theme.primaryFontFamily
 @Composable
 fun ReportsListScreen(
     viewModel: ReportsListViewModel = hiltViewModel(),
-    viewIncidentReport: (GetReportRequest) -> Unit = {},
-    viewScoreAdjReport: (GetReportRequest) -> Unit = {},
-    viewWmrcResponseTimeReport: (GetReportRequest) -> Unit = {},
-    viewUsersList: (GetReportRequest) -> Unit = {},
-    viewReviewsByCongregation : (GetReportRequest) -> Unit = {},
-    viewProcessedIncidents : (GetReportRequest) -> Unit = {},
-    viewCurrentUserReport : (GetReportRequest) -> Unit = {},
-    viewNewUserReport : (GetReportRequest) -> Unit = {},
-    viewSystemReport : (GetReportRequest) -> Unit = {},
+    viewIncidentReport: (BasicReportRequest) -> Unit = {},
+    viewScoreAdjReport: (DetailedReportRequest) -> Unit = {},
+    viewWmrcResponseTimeReport: (BasicReportRequest) -> Unit = {},
+    viewUsersList: (DetailedReportRequest) -> Unit = {},
+    viewReviewsByCongregation : (DetailedReportRequest) -> Unit = {},
+    viewProcessedIncidents : (BasicReportRequest) -> Unit = {},
+    viewCurrentUserReport : (DetailedReportRequest) -> Unit = {},
+    viewNewUserReport : (DetailedReportRequest) -> Unit = {},
+    viewSystemReport : (BasicReportRequest) -> Unit = {},
     viewAlternateIncidentReport : () -> Unit = {},
-    onBackClick: () -> Unit = {},
 ) {
 
     val context = LocalContext.current
@@ -125,7 +126,6 @@ fun ReportsListScreen(
         content = { paddingValues ->
 
             LazyColumn(
-//                state = listState,
                 modifier = Modifier
                     .padding(paddingValues)
                     .fillMaxWidth()
@@ -210,18 +210,25 @@ fun ReportsListScreen(
                         onClearSelectedYear = { viewModel.selectedYear.value = null },
                         onYearSelected = { viewModel.selectedYear.value = it },
 
+                        selectedApp = viewModel.selectedApp.value,
+                        appsList = viewState.appsList,
+                        onClearSelectedApp = { viewModel.selectedApp.value = null},
+                        onAppSelected = { viewModel.selectedApp.value = it},
+                        isLoadingAppsNextPage = viewState.appsListState == DataState.Loading,
+                        loadAppNextPage = { viewModel.loadAppsNextPage() },
+
                         selectedAppGroup = viewModel.selectedAppGroup.value,
                         appGroupsList = viewState.appGroupsList,
                         onClearSelectedAppGroup = { viewModel.selectedAppGroup.value = null },
                         onAppGroupSelected = { viewModel.selectedAppGroup.value = it },
                         selectedDeviceType = viewModel.selectedDeviceType.value,
-                        deviceTypesList = listOf("Phones", "Other Devices", "All Devices"),
+                        deviceTypesList = viewState.deviceTypesList,
                         onClearSelectedDeviceType = { viewModel.selectedDeviceType.value = null },
                         onDeviceTypeSelected = { viewModel.selectedDeviceType.value = it },
 
                         getIncidentAnalysisReport = {
                             viewIncidentReport(
-                                GetReportRequest(
+                                BasicReportRequest(
                                     code = viewModel.selectedReportType.value?.code,
                                     startDate = viewModel.startDate.value,
                                     endDate = viewModel.endDate.value,
@@ -231,7 +238,7 @@ fun ReportsListScreen(
                         },
                         viewScoreAdjReport = {
                             viewScoreAdjReport(
-                                GetReportRequest(
+                                DetailedReportRequest(
                                     code = viewModel.selectedReportType.value?.code,
                                     startDate = viewModel.startDate.value,
                                     endDate = viewModel.endDate.value,
@@ -241,7 +248,7 @@ fun ReportsListScreen(
                         },
                         viewWmrcResponseTimeReport = {
                             viewWmrcResponseTimeReport(
-                                GetReportRequest(
+                                BasicReportRequest(
                                     code = viewModel.selectedReportType.value?.code,
                                     startDate = viewModel.startDate.value,
                                     endDate = viewModel.endDate.value,
@@ -254,7 +261,7 @@ fun ReportsListScreen(
                             viewModel.isFormSubmitted.value = true
                             if(viewModel.selectedRole.value != null){
                                 viewUsersList(
-                                    GetReportRequest(
+                                    DetailedReportRequest(
                                         code = viewModel.selectedReportType.value?.code,
                                         export = "N",
                                         userType = viewModel.selectedRole.value,
@@ -265,7 +272,7 @@ fun ReportsListScreen(
                         },
                         viewReviewsByCongregation = {
                             viewReviewsByCongregation(
-                                GetReportRequest(
+                                DetailedReportRequest(
                                     code = viewModel.selectedReportType.value?.code,
                                     export = "N",
                                     startDate = viewModel.startDate.value,
@@ -277,7 +284,7 @@ fun ReportsListScreen(
                         },
                         viewProcessedIncidents = {
                             viewProcessedIncidents(
-                                GetReportRequest(
+                                BasicReportRequest(
                                     code = viewModel.selectedReportType.value?.code,
                                     export = "N",
                                     startDate = viewModel.startDate.value,
@@ -287,7 +294,7 @@ fun ReportsListScreen(
                         },
                         viewCurrentUserReport = {
                             viewCurrentUserReport(
-                                GetReportRequest(
+                                DetailedReportRequest(
                                     code = viewModel.selectedReportType.value?.code,
                                     export = "N",
                                 )
@@ -297,7 +304,7 @@ fun ReportsListScreen(
                             viewModel.isFormSubmitted.value = true
                             if (viewModel.selectedMonth.value != null && viewModel.selectedYear.value !=  null){
                                 viewNewUserReport(
-                                    GetReportRequest(
+                                    DetailedReportRequest(
                                         code = viewModel.selectedReportType.value?.code,
                                         export = "N",
                                         month = viewModel.selectedMonth.value?.second,
@@ -308,7 +315,7 @@ fun ReportsListScreen(
                         },
                         viewSystemReport = {
                             viewSystemReport(
-                                GetReportRequest(
+                                BasicReportRequest(
                                     code = viewModel.selectedReportType.value?.code,
                                     export = "N",
                                     startDate = viewModel.startDate.value,
@@ -386,15 +393,22 @@ fun ReportFiltersView(
     onClearSelectedYear: () -> Unit,
     onYearSelected: (Int) -> Unit,
 
+    selectedApp: App?,
+    appsList: List<App>,
+    onClearSelectedApp: () -> Unit,
+    onAppSelected: (App) -> Unit,
+    isLoadingAppsNextPage: Boolean,
+    loadAppNextPage: () -> Unit,
+
     selectedAppGroup: AppGroup?,
     appGroupsList: List<AppGroup>,
     onClearSelectedAppGroup: () -> Unit,
     onAppGroupSelected: (AppGroup) -> Unit,
 
-    selectedDeviceType: String?,
-    deviceTypesList: List<String>,
+    selectedDeviceType: DeviceType?,
+    deviceTypesList: List<DeviceType>,
     onClearSelectedDeviceType: () -> Unit,
-    onDeviceTypeSelected: (String) -> Unit,
+    onDeviceTypeSelected: (DeviceType) -> Unit,
 
     getIncidentAnalysisReport: () -> Unit,
     viewScoreAdjReport: () -> Unit,
@@ -611,16 +625,18 @@ fun ReportFiltersView(
         if (filter == ReportFilter.DateRangeAppPackageAppGroupDeviceType){
 
             FormDropdown(
-                yearsList,
-                selectedOption = selectedYear,
-                onOptionSelected = { onYearSelected(it) },
-                getLabel = { it.toString() },
+                appsList,
+                selectedOption = selectedApp,
+                onOptionSelected = { onAppSelected(it) },
+                getLabel = { it.appName ?: "NA" },
                 label = stringResource(R.string.select_app_package),
                 isLoading = false/*showWmrcListLoading.value*/,
                 showClearButton = true,
-                onClearDropDown = { onClearSelectedYear() },
-                validator = null,
-                isFormSubmit = false
+                onClearDropDown = { onClearSelectedApp() },
+                validator = DropDownValidator(stringResource(R.string.app_package)),
+                isFormSubmit = isFormSubmitted,
+                isLoadNextPage = isLoadingAppsNextPage,
+                loadNextPage = loadAppNextPage
             )
 
             FormDropdown(
@@ -637,15 +653,13 @@ fun ReportFiltersView(
             )
 
             FormDropdown(
-                deviceTypesList/*userOtherInfoState.wmrcGroupsList*/,
+                deviceTypesList,
                 selectedOption = selectedDeviceType,
                 onOptionSelected = { onDeviceTypeSelected(it) },
-                getLabel = { it ?: "" },
+                getLabel = { it.name ?: "" },
                 label = stringResource(R.string.select_device_type),
-                isLoading = false/*showWmrcListLoading.value*/,
                 showClearButton = true,
                 onClearDropDown = { onClearSelectedDeviceType() },
-                validator = null,
                 isFormSubmit = false
             )
 

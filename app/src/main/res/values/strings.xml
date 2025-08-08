@@ -52,6 +52,7 @@
     <string name="app_group_list">"App Groups"</string>
     <string name="add_app_group">"Add App Group"</string>
     <string name="create_an_app_category">"Create An App Category"</string>
+    <string name="edit_category">"Edit Category"</string>
     <string name="add_group_name">"Add Group Name"</string>
     <string name="group_name">"Group Name"</string>
     <string name="group_info">"Group Info"</string>
@@ -268,6 +269,10 @@
     <string name="my_incidents">My Incidents</string>
     <string name="incident_id">Incident Id</string>
     <string name="new_score">New Score</string>
+    <string name="score">Score</string>
+    <string name="enter_score">Enter Score</string>
+    <string name="add_comment">Add Comment</string>
+    <string name="enter_comment">Enter Comment</string>
     <string name="incident_name">Incident Name</string>
     <string name="score_adjustment_explanation">Explain Why this Usage Should Score Differently </string>
     <string name="status">Status</string>
@@ -295,6 +300,8 @@
     <string name="guidelines_category">Guidelines Category</string>
     <string name="usage_on_incident">Usage on Incident</string>
     <string name="create_date">Create Date</string>
+    <string name="close_multiple_incidents">Close Multiple Incidents</string>
+
 
     <string name="bad_request_error">We are unable to fetch data based on your request</string>
     <string name="something_went_wrong_please_try_again">Something went wrong. Please try again</string>
@@ -309,6 +316,7 @@
     <string name="month">Month</string>
     <string name="year">Year</string>
     <string name="select_app_package">Select App Package</string>
+    <string name="app_package">App Package</string>
     <string name="select_app_group">Select App Group</string>
     <string name="select_device_type">Select Device Type</string>
     <string name="incident_analysis">Incident Analysis</string>
@@ -328,5 +336,13 @@
     <string name="view_contacts">View Contacts</string>
     <string name="alternate_incident_notification">Alternate Incident Notification</string>
     <string name="select_any_report_hit_submit">Select any report and enter search criteria and hit submit to see the report.</string>
+
+    <string name="installer_source">"Installer Source"</string>
+
+    <string name="categories">Categories</string>
+    <string name="source_id">Source ID</string>
+    <string name="add_category">Add Category</string>
+    <string name="top_level_name">Top Level Name</string>
+    <string name="zvelo_categories_are_based_on_id_text">Zvelo categories are based on ID. Changing the Source ID for a zvelo category will cause errors in the system.</string>
 
 </resources>

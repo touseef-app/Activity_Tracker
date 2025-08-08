@@ -6,7 +6,6 @@ import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
-import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import retrofit2.Response
@@ -16,6 +15,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
 interface AppsService {
@@ -45,7 +45,12 @@ interface AppsService {
     suspend fun getAllAppGroups(): Response<ApiResponse<List<AppGroup>>>
 
     @GET(EndPoint.GET_INSTALLER_SOURCES)
-    suspend fun getInstallerSources(/*@Body body: GetInstallerSourcesRequest*/): Response<ApiResponse<PaginationResponse<List<InstallerSource>>>>
+    suspend fun getInstallerSources(
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+    @Query("select", encoded = true) select: String? = null,
+    @Query("global_search") globalSearch: String? = null,
+    /*@Body body: GetInstallerSourcesRequest*/): Response<ApiResponse<PaginationResponse<List<InstallerSource>>>>
 
     @GET(EndPoint.GET_APP_INSTALLER_SOURCES)
     suspend fun getAppInstallerSources(@Path("app_id") appId: Int): Response<ApiResponse<List<GetAppInstallerSourcesResponse>>>
@@ -64,6 +69,11 @@ interface AppsService {
 
     @POST(EndPoint.GET_GUIDELINE_CATEGORIES)
     suspend fun getGuidelineCategories(@Body body: GetAppGuidelineCategoriesRequest): Response<ApiResponse<PaginationResponse<List<AppGuidelineCategory>>>>
+
+    @POST(EndPoint.UPDATE_GUIDELINE_CATEGORY)
+    suspend fun updateGuidelineCategory(
+        @Path("category_id") categoryId : Int,
+        @Body body: AppGuidelineCategory): Response<ApiResponse<NoData>>
 
     @GET(EndPoint.GET_ALL_GUIDELINE_CATEGORIES)
     suspend fun getAllGuidelineCategories(): Response<ApiResponse<List<AppGuidelineCategory>>>
@@ -117,9 +127,11 @@ interface AppsService {
         const val DELETE_APP = "app_list/{app_id}"
         const val UNGROUP_APP = "app_list/remove_app/{app_id}"
         const val APP_GROUPS = "app_groups"
-        const val GET_INSTALLER_SOURCES = "installer_source?per_page=100&page=1"
+//        const val GET_INSTALLER_SOURCES = "installer_source?per_page=100&page=1"
+        const val GET_INSTALLER_SOURCES = "installer_source"
         const val GET_APP_INSTALLER_SOURCES = "app_list/get_app_installer_source/{app_id}"
         const val GET_GUIDELINE_CATEGORIES = "guidelines_category/filter"
+        const val UPDATE_GUIDELINE_CATEGORY = "guidelines_category/{category_id}"
         const val GET_ALL_GUIDELINE_CATEGORIES = "guidelines_category?pagination=false"
         const val GET_APP_CATEGORY_TYPES = "app_category_types?pagination=false"
         const val CREATE_APP_CATEGORY = "guidelines_category"

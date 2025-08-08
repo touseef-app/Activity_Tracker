@@ -1,8 +1,28 @@
 package com.example.weatec.core.utils
 
+import android.Manifest
+import android.app.Activity
+import android.content.ContentValues
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
 import android.os.Build
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
+import android.util.Log
+import android.view.Gravity
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.PopupWindow
+import android.widget.Toast
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
@@ -11,8 +31,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.reports.data.ReportData
+import com.example.weatec.features.reports.data.api.UserWithDevices
+import com.example.weatec.ui.theme.Neutral90
+import com.example.weatec.ui.theme.Primary70
+import com.itextpdf.text.BaseColor
+import com.itextpdf.text.Document
+import com.itextpdf.text.Element
+import com.itextpdf.text.Font
+import com.itextpdf.text.FontFactory
+import com.itextpdf.text.PageSize
+import com.itextpdf.text.Paragraph
+import com.itextpdf.text.Phrase
+import com.itextpdf.text.pdf.PdfPCell
+import com.itextpdf.text.pdf.PdfPTable
+import com.itextpdf.text.pdf.PdfWriter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.apache.poi.hssf.usermodel.HSSFWorkbook
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStream
 import java.text.DateFormatSymbols
 import java.text.ParseException
 import java.time.Month
@@ -21,50 +69,6 @@ import java.time.format.TextStyle
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import android.content.ContentValues
-import android.content.Context
-import android.graphics.Paint
-import android.graphics.pdf.PdfDocument
-import android.os.Environment
-import android.provider.MediaStore
-import android.widget.Toast
-import androidx.core.content.ContextCompat
-import java.io.File
-import java.io.FileOutputStream
-import java.io.OutputStream
-import android.content.pm.PackageManager
-import android.Manifest
-import android.annotation.SuppressLint
-import android.app.Activity
-import android.os.CancellationSignal
-import android.os.Handler
-import android.os.Looper
-import android.os.ParcelFileDescriptor
-import android.print.PageRange
-import android.print.PrintAttributes
-import android.print.PrintDocumentAdapter
-import android.print.PrintDocumentInfo
-import android.print.pdf.PrintedPdfDocument
-import android.util.Log
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.view.ViewTreeObserver
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.FrameLayout
-import android.widget.PopupWindow
-import androidx.compose.ui.graphics.toArgb
-import androidx.core.app.ActivityCompat
-import com.example.weatec.features.reports.data.ReportData
-import com.example.weatec.ui.theme.DeepAquaText
-import com.example.weatec.ui.theme.Neutral0
-import com.example.weatec.ui.theme.Neutral10
-import com.example.weatec.ui.theme.Neutral90
-import com.example.weatec.ui.theme.Primary70
-import java.io.IOException
 
 @Composable
 fun getStatusBarHeight(): Dp {
@@ -176,161 +180,21 @@ fun getCurrentYear() : Int{
     }
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
+val usageTypesList: List<DropdownItem> = listOf(
+    DropdownItem(label = "app_activity", value = "app_activity"),
+    DropdownItem(label = "score_change", value = "score_change"),
+    DropdownItem(label = "site_checked", value = "site_checked"),
+    DropdownItem(label = "system_event", value = "system_event"),
+    DropdownItem(label = "search_result_url", value = "search_result_url"),
+    DropdownItem(label = "visited_url", value = "visited_url"),
+    DropdownItem(label = "device_state", value = "device_state"),
+    DropdownItem(label = "app_report", value = "app_report"),
+    DropdownItem(label = "screenshot_only", value = "screenshot_only"),
+)
 
-fun generatePdfFile(context: Context, fileName: String, heading: String, bodyText: String, tableData: List<ReportData>) {
-    val pdfDocument = PdfDocument()
-    val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
-    val page = pdfDocument.startPage(pageInfo)
-
-    val canvas = page.canvas
-    val headingPaint = Paint().apply {
-        textSize = 22f
-        isFakeBoldText = true
-    }
-
-    val textPaint = Paint().apply {
-        textSize = 14f
-    }
-
-    val tableHeaderPaint = Paint().apply {
-        color = Primary70.toArgb()
-    }
-
-    val borderPaint = Paint().apply {
-        color = Neutral90.toArgb()
-        style = Paint.Style.STROKE
-        strokeWidth = 1f
-    }
-
-    val cellPadding = 10f
-    val columnWidths = listOf(270f, 270f/*, 180f*/)
-
-    var y = 50f
-
-    // Draw heading
-    canvas.drawText(heading, 30f, y, headingPaint)
-    y += headingPaint.descent() - headingPaint.ascent() + 20f
-
-    // Draw body text
-    bodyText.lines().forEach { line ->
-        canvas.drawText(line, 30f, y, textPaint)
-        y += textPaint.descent() - textPaint.ascent() + 10f
-    }
-
-    y += 20f
-
-    // Table start
-    val startX = 30f
-    var currentY = y
-    val rowHeight = 40f
-
-    // Draw table header background
-    canvas.drawRect(startX, currentY, startX + columnWidths.sum(), currentY + rowHeight, tableHeaderPaint)
-
-    // Draw table header text
-    val headers = listOf("Types", "Count"/*, "Column 3"*/)
-    var cellStartX = startX
-    headers.forEachIndexed { index, header ->
-        canvas.drawText(header, cellStartX + cellPadding, currentY + rowHeight / 2 + 5f, textPaint)
-        cellStartX += columnWidths[index]
-    }
-
-    // Draw header row border
-    canvas.drawRect(startX, currentY, startX + columnWidths.sum(), currentY + rowHeight, borderPaint)
-    currentY += rowHeight
-
-    // Draw rows
-    for (row in tableData) {
-        cellStartX = startX
-        val values = listOf(row.name.toString(), row.count.toString()/*, row.shortName.toString()*/)
-        values.forEachIndexed { index, value ->
-            val alignedX = if (index == 1) {
-                // Right align last column
-                cellStartX + columnWidths[index] - textPaint.measureText(value) - cellPadding
-            } else {
-                // Left align
-                cellStartX + cellPadding
-            }
-            canvas.drawText(value, alignedX, currentY + rowHeight / 2 + 5f, textPaint)
-            cellStartX += columnWidths[index]
-        }
-
-        // Row border
-        canvas.drawRect(startX, currentY, startX + columnWidths.sum(), currentY + rowHeight, borderPaint)
-        currentY += rowHeight
-    }
-
-    pdfDocument.finishPage(page)
-
-    saveToPdf(context, pdfDocument, fileName)
-}
-
-fun saveToPdf(context: Context, pdfDocument: PdfDocument, fileName: String){
-
-    val fileNameWithExt = if (fileName.endsWith(".pdf")) fileName else "$fileName.pdf"
-
-    try {
-        val outputStream: OutputStream?
-        var savedFilePath: String? = null
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val contentValues = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileNameWithExt)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS)
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-
-            val uri = context.contentResolver.insert(
-                MediaStore.Files.getContentUri("external"),
-                contentValues
-            )
-
-            outputStream = uri?.let {
-                context.contentResolver.openOutputStream(it)?.also {
-                    contentValues.clear()
-                    contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                    context.contentResolver.update(uri, contentValues, null, null)
-                    savedFilePath = "${Environment.DIRECTORY_DOCUMENTS}/$fileNameWithExt"
-                }
-            }
-        } else {
-            // Check for permissions (below Android 10)
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                == PackageManager.PERMISSION_GRANTED
-            ) {
-                val documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-                if (!documentsDir.exists()) documentsDir.mkdirs()
-
-                val file = File(documentsDir, fileNameWithExt)
-                outputStream = FileOutputStream(file)
-                savedFilePath = file.absolutePath
-            } else {
-                Toast.makeText(context, "Storage permission required", Toast.LENGTH_LONG).show()
-                return
-            }
-        }
-
-        outputStream?.use {
-            pdfDocument.writeTo(it)
-            Toast.makeText(
-                context,
-                "PDF saved successfully: $savedFilePath",
-                Toast.LENGTH_LONG
-            ).show()
-        } ?: run {
-            Toast.makeText(context, "Failed to create PDF file", Toast.LENGTH_SHORT).show()
-        }
-
-    } catch (e: Exception) {
-        Toast.makeText(context, "Error saving PDF: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-        e.printStackTrace()
-    } finally {
-        pdfDocument.close()
-    }
-
+fun String.toSnakeCase(): String {
+    return this.replace(Regex("([a-z])([A-Z])"), "$1_$2")
+        .lowercase()
 }
 
 fun checkAndRequestStoragePermission(activity: Activity): Boolean {
@@ -349,349 +213,371 @@ fun checkAndRequestStoragePermission(activity: Activity): Boolean {
     }
 }
 
+fun <T> exportExcelFile(
+    context: Context,
+    data: List<T>,
+    headers: List<String>? = null, // Optional
+    fileName: String,
+    sheetName: String,
+    includeHeaders: Boolean = true,
+    rowMapper: (T) -> Map<String, Any?>
+) {
+    val workbook = HSSFWorkbook()
+    val sheet = workbook.createSheet(sheetName)
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
-fun generatePdfFromHtml(context: Context, htmlContent: String, fileName: String) {
-    val webView = WebView(context)
-
-    webView.settings.javaScriptEnabled = false
-    webView.settings.setSupportZoom(false)
-
-    // Invisible container to attach WebView and make lifecycle work
-    val container = FrameLayout(context)
-    container.layoutParams = ViewGroup.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT
-    )
-    container.addView(webView)
-
-    // Create a popup window to attach the container (invisible)
-    val popupWindow = PopupWindow(container, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-    popupWindow.showAtLocation(container, Gravity.NO_GRAVITY, 0, 0)
-
-    webView.webViewClient = object : WebViewClient() {
-        override fun onPageFinished(view: WebView?, url: String?) {
-            Log.d("PDF", "onPageFinished")
-
-            webView.viewTreeObserver.addOnGlobalLayoutListener(object :
-                ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    webView.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                    Log.d("PDF", "onGlobalLayout triggered")
-
-                    // ✅ Add a delay before generating PDF to allow rendering
-                    Handler(Looper.getMainLooper()).postDelayed({
-                        createPdfFromWebView(context, webView, fileName)
-                        popupWindow.dismiss()
-                    }, 2500) // Try 500ms; increase if needed
-                }
-            })
+    val startRowIndex = if (includeHeaders && headers != null) {
+        // Write header row
+        val headerRow = sheet.createRow(0)
+        headers.forEachIndexed { index, title ->
+            headerRow.createCell(index).setCellValue(title)
         }
-
+        1
+    } else {
+        0
     }
 
-    webView.loadDataWithBaseURL(null, htmlContent, "text/html", "UTF-8", null)
+    // Write data rows
+    data.forEachIndexed { rowIndex, item ->
+        val row = sheet.createRow(startRowIndex + rowIndex)
+        val rowData = rowMapper(item)
+        val keys = headers ?: rowData.keys.toList() // fallback to map keys if no headers
+
+        keys.forEachIndexed { colIndex, key ->
+            val value = rowData[key]
+            when (value) {
+                is Number -> row.createCell(colIndex).setCellValue(value.toDouble())
+                is Boolean -> row.createCell(colIndex).setCellValue(value)
+                is String -> row.createCell(colIndex).setCellValue(value)
+                else -> row.createCell(colIndex).setCellValue(value?.toString() ?: "")
+            }
+        }
+    }
+
+    // Save to file
+    val dir = File(context.getExternalFilesDir(null), "excels")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+
+    val file = File(dir, "${fileName}_$timestamp.xls")
+
+    try {
+        FileOutputStream(file).use { workbook.write(it) }
+        workbook.close()
+        Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+    }
+}
+
+fun exportUsersWithDevicesExcel(
+    context: Context,
+    data: List<UserWithDevices>,
+    fileName: String = "user_device_report.xls"
+) {
+    val workbook = HSSFWorkbook()
+    val sheet = workbook.createSheet("User List Report")
+
+    var rowIndex = 0
+
+    data.forEach { user ->
+        val devices = user.devices.orEmpty()
+
+        if (devices.isNotEmpty()) {
+            // Write device header (once per user)
+            val deviceHeaderRow = sheet.createRow(rowIndex++)
+            val deviceHeaders = listOf("Device Name", "Platform", "Type", "Notes")
+            deviceHeaders.forEachIndexed { index, title ->
+                deviceHeaderRow.createCell(index).setCellValue(title)
+            }
+
+            // Write device rows
+            devices.forEach { device ->
+                val row = sheet.createRow(rowIndex++)
+                row.createCell(0).setCellValue(device.deviceName ?: "")
+                row.createCell(1).setCellValue(device.platform ?: "")
+                row.createCell(2).setCellValue(device.source ?: "")
+                row.createCell(3).setCellValue(device.notes ?: "")
+            }
+            val row = sheet.createRow(rowIndex++)
+            row.createCell(0).setCellValue("Devices on this user = "+ devices.size)
+
+        } else {
+            // Write single user row if no devices
+            val row = sheet.createRow(rowIndex++)
+            row.createCell(0).setCellValue("User Name")
+            row.createCell(1).setCellValue("Email")
+            rowIndex++ // Space after header
+            val dataRow = sheet.createRow(rowIndex++)
+            dataRow.createCell(0).setCellValue(user.userName ?: "")
+            dataRow.createCell(1).setCellValue(user.email ?: "")
+        }
+
+        rowIndex++ // Add space between users
+    }
+
+    // Save file
+    val dir = File(context.getExternalFilesDir(null), "excels")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.xls")
+
+    try {
+        FileOutputStream(file).use { workbook.write(it) }
+        workbook.close()
+        Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+    }
 }
 
 
-fun createPdfFromWebView(context: Context, webView: WebView, fileName: String) {
-    Log.d("PDF","in createPdfFromWebView")
+/*fun <T> exportPdfFile(
+    context: Context,
+    data: List<T>,
+    fileName: String,
+    title: String = "Exported Data",
+    dateRange: String,
+    headers: List<String>? = null,
+    includeHeaders: Boolean = true,
+    rowMapper: (T) -> Map<String, Any?>
+) {
+    if (data.isEmpty()) {
+        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        return
+    }
 
-    val width = webView.measuredWidth.takeIf { it > 0 } ?: 595
-    val height = webView.measuredHeight.takeIf { it > 0 } ?: 842
+    val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+    val dir = File(context.getExternalFilesDir(null), "pdfs")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.pdf")
 
-    val pageInfo = PdfDocument.PageInfo.Builder(width, height, 1).create()
-    Log.d("PDF","before webView.draw")
+    try {
+        PdfWriter.getInstance(document, FileOutputStream(file))
+        document.open()
 
-    val document = PdfDocument()
-    val page = document.startPage(pageInfo)
-    webView.draw(page.canvas)
-    document.finishPage(page)
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+        val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+        val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
 
+        // Add title
+        val titleParagraph = Paragraph(title, titleFont)
+        titleParagraph.alignment = Element.ALIGN_CENTER
+        document.add(titleParagraph)
+
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph(" "))
+
+        // Get first row structure
+        val firstRow = rowMapper(data.first())
+        val keys = headers ?: firstRow.keys.toList().sorted()
+
+        val table = PdfPTable(keys.size)
+        table.widthPercentage = 100f
+        table.headerRows = 1
+
+        // Header row
+        if (includeHeaders) {
+            keys.forEach { key ->
+                val headerCell = PdfPCell(Phrase(key, headerFont))
+                headerCell.backgroundColor = BaseColor.GRAY
+                headerCell.horizontalAlignment = Element.ALIGN_CENTER
+                headerCell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(headerCell)
+            }
+        }
+
+        // Data rows
+        data.forEach { item ->
+            val rowMap = rowMapper(item)
+            keys.forEach { key ->
+                val value = rowMap[key]?.toString() ?: ""
+                val cell = PdfPCell(Phrase(value, cellFont))
+                cell.horizontalAlignment = Element.ALIGN_LEFT
+                cell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(cell)
+            }
+        }
+
+        document.add(table)
+        document.close()
+
+        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+    }
+}*/
+
+suspend fun <T> exportPdfFile(
+    context: Context,
+    data: List<T>,
+    fileName: String,
+    title: String = "Exported Data",
+    dateRange: String,
+    headers: List<String>? = null,
+    includeHeaders: Boolean = true,
+    rowMapper: (T) -> Map<String, Any?>
+) {
+    if (data.isEmpty()) {
+        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        return
+    }
+
+    val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+    val dir = File(context.getExternalFilesDir(null), "pdfs")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.pdf")
+
+    try {
+        PdfWriter.getInstance(document, FileOutputStream(file))
+        document.open()
+
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+        val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+        val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+        // Add title
+        val titleParagraph = Paragraph(title, titleFont)
+        titleParagraph.alignment = Element.ALIGN_CENTER
+        document.add(titleParagraph)
+
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph(" "))
+
+        // Get first row structure
+        val firstRow = rowMapper(data.first())
+        val keys = headers ?: firstRow.keys.toList().sorted()
+
+        val table = PdfPTable(keys.size)
+        table.widthPercentage = 100f
+        table.headerRows = 1
+
+        // Header row
+        if (includeHeaders) {
+            keys.forEach { key ->
+                val headerCell = PdfPCell(Phrase(key, headerFont))
+                headerCell.backgroundColor = BaseColor.GRAY
+                headerCell.horizontalAlignment = Element.ALIGN_CENTER
+                headerCell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(headerCell)
+            }
+        }
+
+        // Data rows
+        data.forEach { item ->
+            val rowMap = rowMapper(item)
+            keys.forEach { key ->
+                val value = rowMap[key]?.toString() ?: ""
+                val cell = PdfPCell(Phrase(value, cellFont))
+                cell.horizontalAlignment = Element.ALIGN_LEFT
+                cell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(cell)
+            }
+        }
+
+        document.add(table)
+        document.close()
+
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
+        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+fun exportUsersWithDevicesPdf(
+    context: Context,
+    data: List<UserWithDevices>,
+    fileName: String,
+    title: String = "Exported Data",
+    dateRange: String,
+    deviceHeaders: List<String>,
+    deviceRowMapper: (Device) -> Map<String, Any?>,
+) {
+    if (data.isEmpty()) {
+        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        return
+    }
+
+    val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
     val dir = File(context.getExternalFilesDir(null), "pdfs")
     if (!dir.exists()) dir.mkdirs()
 
-    val file = File(dir, "$fileName.pdf")
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.pdf")
 
     try {
-        FileOutputStream(file).use {
-            document.writeTo(it)
+        PdfWriter.getInstance(document, FileOutputStream(file))
+        document.open()
+
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+        val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+        val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+        val titleParagraph = Paragraph(title, titleFont).apply {
+            alignment = Element.ALIGN_CENTER
         }
-        Log.d("PDF","PDF saved at: ${file.absolutePath}")
-        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
-    } catch (e: IOException) {
-        Log.d("PDF","Error saving PDF: ${e.message}")
-        Toast.makeText(context, "Error saving PDF: ${e.message}", Toast.LENGTH_LONG).show()
-    } finally {
+        document.add(titleParagraph)
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph(" "))
+
+        data.forEach { user ->
+            // Add user name and email as paragraph
+            val userInfo = "Name: ${user.userName} | Email: ${user.email}"
+            document.add(Paragraph(userInfo, cellFont))
+            document.add(Paragraph(" "))
+
+            val devices = user.devices
+            if (!devices.isNullOrEmpty()) {
+                val deviceTable = PdfPTable(deviceHeaders.size).apply {
+                    widthPercentage = 100f
+                    headerRows = 1
+                }
+
+                // Add device table header
+                deviceHeaders.forEach { header ->
+                    val headerCell = PdfPCell(Phrase(header, headerFont)).apply {
+                        backgroundColor = BaseColor.GRAY
+                        horizontalAlignment = Element.ALIGN_CENTER
+                        verticalAlignment = Element.ALIGN_MIDDLE
+                    }
+                    deviceTable.addCell(headerCell)
+                }
+
+                // Add device rows
+                devices.forEach { device ->
+                    val rowMap = deviceRowMapper(device)
+                    deviceHeaders.forEach { key ->
+                        val value = rowMap[key]?.toString() ?: ""
+                        val cell = PdfPCell(Phrase(value, cellFont)).apply {
+                            horizontalAlignment = Element.ALIGN_LEFT
+                            verticalAlignment = Element.ALIGN_MIDDLE
+                        }
+                        deviceTable.addCell(cell)
+                    }
+                }
+
+                document.add(deviceTable)
+                document.add(Paragraph(" "))
+            }
+
+        }
+
         document.close()
-    }
-}
-
-
-
-
-
-/*
-fun createPdfFromWebView(context: Context, webView: WebView, fileName: String) {
-    val fileNameWithExt = if (fileName.endsWith(".pdf")) fileName else "$fileName.pdf"
-
-    val documentsDir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
-    } else {
-        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-    }!!
-
-    if (!documentsDir.exists()) {
-        if (!documentsDir.mkdirs()) {
-            Toast.makeText(context, "Cannot create folder: ${documentsDir.absolutePath}", Toast.LENGTH_LONG).show()
-            return
-        }
-    }
-
-    val pdfFile = File(documentsDir, fileNameWithExt)
-
-    try {
-        FileOutputStream(pdfFile).use { outputStream ->
-            val attributes = PrintAttributes.Builder()
-                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                .setResolution(PrintAttributes.Resolution("pdf", "pdf", 300, 300))
-                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                .build()
-
-            val pdfDocument = PrintedPdfDocument(context, attributes)
-
-            val pageInfo = PdfDocument.PageInfo.Builder(
-                webView.measuredWidth,
-                webView.measuredHeight,
-                1
-            ).create()
-
-            val page = pdfDocument.startPage(pageInfo)
-            webView.draw(page.canvas)
-            pdfDocument.finishPage(page)
-
-            pdfDocument.writeTo(outputStream)
-            pdfDocument.close()
-
-            Toast.makeText(context, "PDF saved: ${pdfFile.absolutePath}", Toast.LENGTH_LONG).show()
-        }
+        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
     } catch (e: Exception) {
-        Toast.makeText(context, "Error saving PDF: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
         e.printStackTrace()
+        Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
     }
 }
-fun buildHtmlContent(heading: String, bodyText: String, tableData: List<ReportData>): String {
-    val rows = tableData.joinToString("") {
-        """
-        <tr>
-            <td>${it.name ?: ""}</td>
-            <td style="text-align:right;">${it.count ?: 0}</td>
-        </tr>
-        """.trimIndent()
-    }
-
-    return """
-    <html>
-    <head>
-        <style>
-            body { font-family: sans-serif; padding: 20px; }
-            h1 { font-size: 24px; }
-            p { font-size: 14px; margin-bottom: 20px; }
-            table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-            th {
-                background-color: #1976D2;
-                color: white;
-                padding: 10px;
-                text-align: left;
-            }
-            td {
-                padding: 10px;
-                border: 1px solid #cccccc;
-            }
-        </style>
-    </head>
-    <body>
-        <h1>$heading</h1>
-        <p>$bodyText</p>
-        <table>
-            <thead>
-                <tr><th>Type</th><th>Count</th></tr>
-            </thead>
-            <tbody>
-                $rows
-            </tbody>
-        </table>
-    </body>
-    </html>
-    """.trimIndent()
-}*/
-
-
-
-
-
-
-
-
-
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-/*fun generatePdfFromHtmlToFile(
-    context: Context,
-    fileName: String,
-    htmlContent: String,
-    onFinished: (Boolean, String?) -> Unit
-) {
-    val webView = WebView(context)
-    webView.settings.javaScriptEnabled = false
-    webView.setBackgroundColor(Neutral10.toArgb())
-
-    webView.layoutParams = ViewGroup.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT
-    )
-
-    webView.loadDataWithBaseURL(null, htmlContent, "text/HTML", "UTF-8", null)
-
-    webView.webViewClient = object : WebViewClient() {
-        override fun onPageFinished(view: WebView?, url: String?) {
-            Handler(Looper.getMainLooper()).postDelayed({
-                try {
-                    val width = 595
-                    val height = 842
-
-                    webView.measure(
-                        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-                    )
-                    webView.layout(0, 0, width, webView.measuredHeight)
-
-                    val pdfDocument = PrintedPdfDocument(
-                        context,
-                        PrintAttributes.Builder()
-                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                            .setResolution(PrintAttributes.Resolution("pdf", "pdf", 300, 300))
-                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                            .build()
-                    )
-
-                    val pageInfo = PdfDocument.PageInfo.Builder(width, height, 1).create()
-                    val page = pdfDocument.startPage(pageInfo)
-                    val canvas = page.canvas
-
-                    webView.draw(canvas)
-
-                    pdfDocument.finishPage(page)
-
-                    val fileNameWithExt = if (fileName.endsWith(".pdf")) fileName else "$fileName.pdf"
-                    val savedFilePath: String
-                    val outputStream: OutputStream?
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        val contentValues = ContentValues().apply {
-                            put(MediaStore.MediaColumns.DISPLAY_NAME, fileNameWithExt)
-                            put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS)
-                            put(MediaStore.MediaColumns.IS_PENDING, 1)
-                        }
-
-                        val uri = context.contentResolver.insert(
-                            MediaStore.Files.getContentUri("external"),
-                            contentValues
-                        )
-
-                        if (uri != null) {
-                            outputStream = context.contentResolver.openOutputStream(uri)
-                            contentValues.clear()
-                            contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                            context.contentResolver.update(uri, contentValues, null, null)
-                            savedFilePath = "${Environment.DIRECTORY_DOCUMENTS}/$fileNameWithExt"
-                        } else {
-                            onFinished(false, null)
-                            Toast.makeText(context, "Failed to create PDF file", Toast.LENGTH_SHORT).show()
-                            return@postDelayed
-                        }
-
-                    } else {
-                        val documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-                        if (!documentsDir.exists()) documentsDir.mkdirs()
-                        val file = File(documentsDir, fileNameWithExt)
-                        outputStream = FileOutputStream(file)
-                        savedFilePath = file.absolutePath
-                    }
-
-                    outputStream?.use {
-                        pdfDocument.writeTo(it)
-                        onFinished(true, savedFilePath)
-                        Toast.makeText(context, "PDF saved to: $savedFilePath", Toast.LENGTH_LONG).show()
-                    } ?: run {
-                        onFinished(false, null)
-                        Toast.makeText(context, "Failed to write PDF", Toast.LENGTH_SHORT).show()
-                    }
-
-                    pdfDocument.close()
-
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    onFinished(false, null)
-                    Toast.makeText(context, "PDF error: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                } finally {
-                    webView.destroy()
-                }
-            }, 800) // Delay increased to allow render
-        }
-    }
-}*/
-
-fun generateHtmlContent(title: String, bodyText: String, tableData: List<ReportData>): String {
-    val tableRows = tableData.joinToString("") { data ->
-        """
-        <tr>
-            <td style="padding: 8px; border: 1px solid #ccc;">${data.name ?: ""}</td>
-            <td style="padding: 8px; border: 1px solid #ccc; text-align: right;">${data.count ?: ""}</td>
-        </tr>
-        """
-    }
-
-    return """
-        <html>
-        <head>
-            <meta charset="utf-8">
-            <style>
-                body { font-family: sans-serif; padding: 16px; }
-                h1 { font-size: 20px; margin-bottom: 10px; }
-                p { margin-bottom: 20px; }
-                table { border-collapse: collapse; width: 100%; }
-                th {
-                    background-color: #3f51b5;
-                    color: white;
-                    padding: 8px;
-                    border: 1px solid #ccc;
-                    text-align: left;
-                }
-            </style>
-        </head>
-        <body>
-            <h1>$title</h1>
-            <p>${bodyText.replace("\n", "<br>")}</p>
-            <table>
-                <tr>
-                    <th>Type</th>
-                    <th>Count</th>
-                </tr>
-                $tableRows
-            </table>
-        </body>
-        </html>
-    """.trimIndent()
-}
-
 
 

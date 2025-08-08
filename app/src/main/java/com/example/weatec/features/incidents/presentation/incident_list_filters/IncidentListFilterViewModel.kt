@@ -2,9 +2,17 @@ package com.example.weatec.features.incidents.presentation.incident_list_filters
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import coil.util.CoilUtils.result
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.usageTypesList
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
+import com.example.weatec.features.congregation_groups.data.api.GetCongregationGroupsRequest
+import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.data.DeviceType
+import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.features.devices.domain.use_case.GetAllDevicesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.usage_record.domain.use_case.GetFilterUsersUseCase
@@ -22,9 +30,10 @@ import javax.inject.Inject
 @HiltViewModel
 class IncidentListFilterViewModel @Inject constructor(
     private val getUsersForFilterUseCase: GetFilterUsersUseCase,
-//    private val getUserDevicesUseCase: GetUserDevicesUseCase,
-//    private val getAllDevicesUseCase: GetAllDevicesUseCase,
     private val getIncidentsStatusUseCase: GetIncidentsStatusUseCase,
+    private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
+    private val getDeviceTypesUseCase: GetDeviceTypesUseCase,
+    private val getAllDevicesUseCase: GetAllDevicesUseCase,
 ) : ViewModel() {
 
     private var _filtersState = MutableStateFlow(IncidentFilterState())
@@ -34,6 +43,9 @@ class IncidentListFilterViewModel @Inject constructor(
     init {
         getUsersForFilters()
         getStatuses()
+        getDevices()
+        getDeviceTypes()
+        getCongregationGroupsList()
     }
 
     private fun getStatuses() {
@@ -67,7 +79,7 @@ class IncidentListFilterViewModel @Inject constructor(
         }
     }
 
-    fun getUsersForFilters() {
+    private fun getUsersForFilters() {
         viewModelScope.launch(Dispatchers.IO) {
             setFilterUsersState(DataState.Loading, emptyList())
             getUsersForFilterUseCase.invoke().onSuccess { result ->
@@ -78,6 +90,67 @@ class IncidentListFilterViewModel @Inject constructor(
             }
         }
     }
+
+    private fun getCongregationGroupsList() {
+        viewModelScope.launch {
+            setCongregationGroupsState(DataState.Loading, emptyList())
+            getCongregationGroupsUseCase.invoke(
+                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION")
+            ).onSuccess {
+                setCongregationGroupsState(DataState.Success, it)
+            }.onFailure {
+                setCongregationGroupsState(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setCongregationGroupsState(state: DataState, data: List<CongregationGroup>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(congregationGroupsState = state, congregationGroupsList = data)
+            }
+        }
+    }
+
+    private fun getDeviceTypes() {
+        viewModelScope.launch {
+            setDeviceTypesState(DataState.Loading, emptyList())
+            getDeviceTypesUseCase.invoke().onSuccess {
+                setDeviceTypesState(DataState.Success, it)
+            }.onFailure {
+                setDeviceTypesState(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setDeviceTypesState(state: DataState, data: List<DeviceType>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(deviceTypesState = state, deviceTypesList = data)
+            }
+        }
+    }
+
+    private fun getDevices() {
+        viewModelScope.launch {
+            setDevicesState(DataState.Loading, emptyList())
+            getAllDevicesUseCase.invoke().onSuccess {
+                setDevicesState(DataState.Success, it)
+            }.onFailure {
+                setDevicesState(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setDevicesState(state: DataState, data: List<Device>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(devicesState = state, devicesList = data )
+            }
+        }
+    }
+
+
 }
 
 data class IncidentFilterState(
@@ -87,4 +160,18 @@ data class IncidentFilterState(
 
     val statusesState: DataState = DataState.Loading,
     val statusesList: List<IncidentStatus> = emptyList(),
+
+    val congregationGroupsState: DataState = DataState.Loading,
+    val congregationGroupsList: List<CongregationGroup> = emptyList(),
+
+    val deviceTypesState: DataState = DataState.Loading,
+    val deviceTypesList: List<DeviceType> = emptyList(),
+
+    val devicesState: DataState = DataState.Loading,
+    val devicesList: List<Device> = emptyList(),
+
+    val usageTypeList: List<DropdownItem> = usageTypesList,
+
+    val sourcesList: List<String> = listOf( "EA", "SA" )
+
 )

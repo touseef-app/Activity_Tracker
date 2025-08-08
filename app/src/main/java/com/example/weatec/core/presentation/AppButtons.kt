@@ -148,6 +148,7 @@ fun TonalButton(
     ),
     border: BorderStroke? = null,
     contentAlignment: Alignment = Alignment.Center,
+    isEnabled: Boolean = true,
     onClick: () -> Unit
 ) = FilledTonalButton(
     modifier = modifier,

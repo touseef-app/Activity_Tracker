@@ -22,12 +22,17 @@ import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
+import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.data.DeviceType
+import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.data.IncidentStatus
 
 
 @Composable
 fun IncidentListFiltersScreen(
+    closingMultipleIncidents: Boolean = false,
     viewModel: IncidentListFilterViewModel = hiltViewModel(),
     filters: IncidentListFilters,
     onActionClick: (IncidentListFilters) -> Unit,
@@ -45,6 +50,15 @@ fun IncidentListFiltersScreen(
     var startDate by remember { mutableStateOf(filters.startDate) }
     var endDate by remember { mutableStateOf(filters.endDate) }
 
+    var scoreFrom by remember { mutableStateOf(filters.scoreFrom) }
+    var scoreTo by remember { mutableStateOf(filters.scoreTo) }
+    var appName by remember { mutableStateOf(filters.appName) }
+    var congregation by remember { mutableStateOf(filters.congregation) }
+    var deviceName by remember { mutableStateOf(filters.device) }
+    var usageType by remember { mutableStateOf(filters.usageType) }
+    var deviceType by remember { mutableStateOf(filters.deviceType) }
+    var source by remember { mutableStateOf(filters.source) }
+
     CustomDialog(
         primaryButtonTitle = stringResource(R.string.search), onPrimaryClick = {
             onActionClick(
@@ -56,6 +70,14 @@ fun IncidentListFiltersScreen(
                     description,
                     startDate,
                     endDate
+                    ,scoreFrom,
+                    scoreTo,
+                    appName,
+                    congregation,
+                    deviceName,
+                    usageType,
+                    deviceType,
+                    source
                 )
             )
         }, secondaryButtonTitle = "Reset", onSecondaryClick = {
@@ -92,12 +114,139 @@ fun IncidentListFiltersScreen(
                     options = filtersState.statusesList,
                     selectedOption = status,
                     onOptionSelected = { status = it },
-                    getLabel = { it.description ?: "" },
+                    getLabel = { if(closingMultipleIncidents)it.refStatusCd ?: "" else it.description ?: "" },
                     label = stringResource(R.string.status) + ":",
                     isLoading = filtersState.statusesState == DataState.Loading,
                     placeholder = "Select...",
                     validator = null,
                 )
+            }
+            if (closingMultipleIncidents){
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+
+                    FormDropdown<Device>(
+                        modifier = Modifier.weight(1f),
+                        options = filtersState.devicesList,
+                        selectedOption = deviceName,
+                        onOptionSelected = { deviceName = it },
+                        getLabel = { it.name ?: "" },
+                        label = stringResource(R.string.device_name) + ":",
+                        isLoading = filtersState.devicesState == DataState.Loading,
+                        showClearButton = deviceName != null,
+                        onClearDropDown = {
+                            deviceName = null
+                        },
+                        placeholder = "Select...",
+                        validator = null,
+                    )
+
+                    FormDropdown<DeviceType>(
+                        modifier = Modifier.weight(1f),
+                        options = filtersState.deviceTypesList,
+                        selectedOption = deviceType,
+                        onOptionSelected = { deviceType = it },
+                        getLabel = { it.name ?: "" },
+                        label = stringResource(R.string.device_type) + ":",
+                        isLoading = filtersState.deviceTypesState == DataState.Loading,
+                        showClearButton = deviceType != null,
+                        onClearDropDown = {
+                            deviceType = null
+                        },
+                        placeholder = "Select...",
+                        validator = null,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+
+                    FormDropdown<CongregationGroup>(
+                        modifier = Modifier.weight(1f),
+                        options = filtersState.congregationGroupsList,
+                        selectedOption = congregation,
+                        onOptionSelected = { congregation = it },
+                        getLabel = { it.name ?: "" },
+                        label = stringResource(R.string.congregation) + ":",
+                        isLoading = filtersState.congregationGroupsState == DataState.Loading,
+                        showClearButton = congregation != null,
+                        onClearDropDown = {
+                            congregation = null
+                        },
+                        placeholder = "Select...",
+                        validator = null,
+                    )
+
+                    FormDropdown<DropdownItem>(
+                        modifier = Modifier.weight(1f),
+                        options = filtersState.usageTypeList,
+                        selectedOption = usageType,
+                        onOptionSelected = { usageType = it },
+                        getLabel = { it.label ?: "" },
+                        label = stringResource(R.string.usage_type) + ":",
+//                        isLoading = filtersState.devicesState == DataState.Loading,
+                        showClearButton = usageType != null,
+                        onClearDropDown = {
+                            usageType = null
+                        },
+                        placeholder = "Select...",
+                        validator = null,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+
+                    FormDropdown<String>(
+                        modifier = Modifier.weight(1f),
+                        options = filtersState.sourcesList,
+                        selectedOption = source,
+                        onOptionSelected = { source = it },
+                        getLabel = { it },
+                        label = stringResource(R.string.source) + ":",
+//                        isLoading = filtersState.deviceTypesState == DataState.Loading,
+                        showClearButton = source != null,
+                        onClearDropDown = {
+                            source = null
+                        },
+                        placeholder = "Select...",
+                        validator = null,
+                    )
+
+                    FormTextField(
+                        modifier = Modifier.weight(1f),
+                        value = appName ?: "",
+                        onValueChange = { appName = it },
+                        label = stringResource(R.string.app_name_field_title) + ":",
+                    )
+                }
+
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+
+                    FormTextField(
+                        modifier = Modifier.weight(1f),
+                        value = scoreFrom ?: "",
+                        onValueChange = { scoreFrom = it },
+                        label = stringResource(R.string.score_from) + ":",
+                        keyboardType = KeyboardType.Number,
+                    )
+                    FormTextField(
+                        modifier = Modifier.weight(1f),
+                        value = scoreTo ?: "",
+                        onValueChange = { scoreTo = it },
+                        label = stringResource(R.string.to) + ":",
+                        keyboardType = KeyboardType.Number,
+                    )
+                }
             }
 
             Row(

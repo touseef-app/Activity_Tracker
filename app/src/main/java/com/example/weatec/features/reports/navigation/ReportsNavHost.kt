@@ -4,7 +4,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.example.weatec.features.reports.data.api.GetReportRequest
+import com.example.weatec.features.reports.data.api.BasicReportRequest
+import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.presentation.alternate_incident_notification.AlternateIncidentScreen
 import com.example.weatec.features.reports.presentation.current_user_report.CurrentOrNewUserReportScreen
 import com.example.weatec.features.reports.presentation.incident_analysis_report.IncidentAnalysisScreen
@@ -24,38 +25,34 @@ fun NavGraphBuilder.reportsNavGraph(
     navigation<ReportsGraph>(startDestination = ReportTypesList) {
 
         composable<ReportTypesList> { backStackEntry ->
-//            val parentEntry = remember(backStackEntry) {
-//                navController.getBackStackEntry(ReportsGraph)
-//            }
-//            val viewModel: ContactsListViewModel = hiltViewModel(parentEntry)
 
             ReportsListScreen(
                 viewIncidentReport = { request ->
-                    navController.navigate(IncidentAnalysis(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(IncidentAnalysis(requestData = Json.encodeToString(BasicReportRequest.serializer(), request)))
                 },
                 viewScoreAdjReport = { request ->
-                    navController.navigate(ScoreAdjustmentAnalysis(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(ScoreAdjustmentAnalysis(requestData = Json.encodeToString(DetailedReportRequest.serializer(), request)))
                 },
                 viewWmrcResponseTimeReport = { request ->
-                    navController.navigate(WmrcResponseTime(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(WmrcResponseTime(requestData = Json.encodeToString(BasicReportRequest.serializer(), request)))
                 },
                 viewUsersList = { request ->
-                    navController.navigate(UserListReport(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(UserListReport(requestData = Json.encodeToString(DetailedReportRequest.serializer(), request)))
                 },
                 viewReviewsByCongregation = { request ->
-                    navController.navigate(ReviewsByCongregation(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(ReviewsByCongregation(requestData = Json.encodeToString(DetailedReportRequest.serializer(), request)))
                 },
                 viewProcessedIncidents = { request ->
-                    navController.navigate(ProcessedIncidents(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(ProcessedIncidents(requestData = Json.encodeToString(BasicReportRequest.serializer(), request)))
                 },
                 viewCurrentUserReport = { request ->
-                    navController.navigate(CurrentOrNewUserReport(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(CurrentOrNewUserReport(requestData = Json.encodeToString(DetailedReportRequest.serializer(), request)))
                 },
                 viewNewUserReport = { request ->
-                    navController.navigate(CurrentOrNewUserReport(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(CurrentOrNewUserReport(requestData = Json.encodeToString(DetailedReportRequest.serializer(), request)))
                 },
                 viewSystemReport = { request ->
-                    navController.navigate(SystemReport(requestData = Json.encodeToString(GetReportRequest.serializer(), request)))
+                    navController.navigate(SystemReport(requestData = Json.encodeToString(BasicReportRequest.serializer(), request)))
                 },
                 viewAlternateIncidentReport = {
                     navController.navigate(AlternateIncident)

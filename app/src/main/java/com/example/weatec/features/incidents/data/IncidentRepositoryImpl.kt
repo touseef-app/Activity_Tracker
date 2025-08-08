@@ -5,6 +5,7 @@ import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.dashboard.data.api.CommentData
+import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.IncidentService
@@ -14,8 +15,6 @@ import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
-import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
-import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 
 
 class IncidentRepositoryImpl(
@@ -149,6 +148,13 @@ class IncidentRepositoryImpl(
     override suspend fun clearIncident(incidentId: Int): Result<String> {
         return getResult(
             apiCall = { service.clearIncident(incidentId) },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun closeMultipleIncidents(body: CloseMultipleIncidentsRequest): Result<String> {
+        return getResult(
+            apiCall = { service.closeMultipleIncidents(body) },
             mapper = { it.message }
         )
     }

@@ -5,6 +5,7 @@ import com.example.weatec.features.incidents.data.IncidentRepositoryImpl
 import com.example.weatec.features.incidents.data.api.IncidentService
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 import com.example.weatec.features.incidents.domain.use_case.ClearIncidentUseCase
+import com.example.weatec.features.incidents.domain.use_case.CloseMultipleIncidentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.CreatePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.DeletePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
@@ -155,6 +156,12 @@ object IncidentModule {
     @Singleton
     fun provideClearIncidentUseCase(repository: IncidentRepository): ClearIncidentUseCase {
         return ClearIncidentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCloseMultipleIncidentsUseCase(repository: IncidentRepository): CloseMultipleIncidentsUseCase {
+        return CloseMultipleIncidentsUseCase(repository)
     }
 
 }

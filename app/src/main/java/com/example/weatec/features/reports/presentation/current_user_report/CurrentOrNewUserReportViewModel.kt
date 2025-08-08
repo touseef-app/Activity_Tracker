@@ -1,5 +1,6 @@
 package com.example.weatec.features.reports.presentation.current_user_report
 
+import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -7,11 +8,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.utils.AppConstants.PER_PAGE
+import com.example.weatec.core.utils.exportPdfFile
 import com.example.weatec.features.reports.data.CurrentUserReportData
-import com.example.weatec.features.reports.data.api.GetReportRequest
+import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.domain.usecase.GetCurrentUserReportUseCase
 import com.example.weatec.features.reports.navigation.CurrentOrNewUserReport
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -27,8 +30,9 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
     private val getCurrentUserReportUseCase: GetCurrentUserReportUseCase,
 ) : ViewModel() {
     private val currentUserReport: CurrentOrNewUserReport = savedStateHandle.toRoute<CurrentOrNewUserReport>()
-    val getReportRequest = Json.decodeFromString(GetReportRequest.serializer(), currentUserReport.requestData)
+    val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), currentUserReport.requestData)
 
+    val showPdfLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(true)
     val isNewUserReport = mutableStateOf(false)
     var currentPage: Int = 1
@@ -51,7 +55,7 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
         }
     }
 
-    private fun getCurrentOrNewUserReport(request: GetReportRequest) {
+    private fun getCurrentOrNewUserReport(request: DetailedReportRequest) {
         viewModelScope.launch {
             setCurrentOrNewUserReportState(DataState.Loading, emptyList())
             getCurrentUserReportUseCase.invoke(request)
@@ -72,6 +76,36 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
         dataStateMutex.withLock {
             _currentUserReportState.update {
                 it.copy(dataState = state, currentOrNewUserReportData = it.currentOrNewUserReportData + data)
+            }
+        }
+    }
+
+    fun <T> exportPdf(
+        context: Context,
+        data: List<T>,
+        fileName: String,
+        title: String = "Exported Data",
+        dateRange: String,
+        headers: List<String>? = null,
+        includeHeaders: Boolean = true,
+        rowMapper: (T) -> Map<String, Any?>
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+
+            try {
+                exportPdfFile(
+                    context = context,
+                    data = data,
+                    fileName = fileName,
+                    title = title,
+                    dateRange = dateRange,
+                    headers = headers,
+                    includeHeaders = includeHeaders,
+                    rowMapper = rowMapper
+                )
+            } finally {
+                showPdfLoader.value = false
             }
         }
     }

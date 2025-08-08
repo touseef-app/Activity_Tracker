@@ -52,10 +52,12 @@ import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AddAppCategoryDialog(
+    isUpdating: Boolean = false,
     viewModel: AddAppCategoryViewModel = hiltViewModel(),
     commonDataViewModel: CategoriesCommonDataViewModel,
     onBackClick: () -> Unit = {},
-    onCreate: () -> Unit = {}
+    onCreate: () -> Unit = {},
+    onUpdate: () -> Unit = {},
 ) {
 
     val paddingTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -68,6 +70,18 @@ fun AddAppCategoryDialog(
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
+        if (isUpdating && filtersState.levelsList.isNotEmpty()){
+            viewModel.populate(filtersState.levelsList)
+        }
+    }
+
+    LaunchedEffect(filtersState) {
+        if (viewModel.categoryLevel.value == null && isUpdating){
+            viewModel.populate(filtersState.levelsList)
+        }
+    }
+
+    LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
                 is DefaultUiEvent.Loading -> {
@@ -77,6 +91,13 @@ fun AddAppCategoryDialog(
                 is DefaultUiEvent.Success -> {
                     viewModel.showLoader.value = false
                     onCreate()
+                }
+
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    onUpdate()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -113,7 +134,7 @@ fun AddAppCategoryDialog(
                 Spacer(modifier = Modifier.width(40.dp))
 
                 Text(
-                    stringResource(R.string.create_an_app_category),
+                    stringResource(if(isUpdating)R.string.edit_category else R.string.create_an_app_category),
                     modifier = Modifier,
                     style = TextStyle(
                         fontFamily = primaryFontFamily,
@@ -158,14 +179,14 @@ fun AddAppCategoryDialog(
                 selectedOption = viewModel.categoryLevel.value,
                 onOptionSelected = { viewModel.categoryLevel.value = it },
                 getLabel = { state -> "${state.categoryLevelCD} : (${state.pointNr} points)" },
-                label = stringResource(R.string.level) + ":",
+                label = stringResource(R.string.status) + ":",
                 placeholder = "Select...",
                 validator = DropDownValidator("Level"),
                 isFormSubmit = validateForm.value
             )
 
             TonalButton(
-                text = "Create", icon = {
+                text = if (isUpdating) "Save" else "Create", icon = {
                     if (viewModel.showLoader.value) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp), color = Color.White
@@ -174,7 +195,11 @@ fun AddAppCategoryDialog(
                 }, iconAlignment = Alignment.CenterEnd
             ) {
                 validateForm.value = true
-                viewModel.createNewAppCategory()
+                if (isUpdating){
+                    viewModel.updateAppCategory()
+                }else {
+                    viewModel.createNewAppCategory()
+                }
             }
         }
     }

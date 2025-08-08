@@ -14,7 +14,6 @@ import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
 import com.example.weatec.features.apps.data.api.UpdateAppGroupRequest
 import com.example.weatec.features.apps.domain.repository.AppsRepository
-import com.example.weatec.features.settings.data.RefCategoryLevel
 
 
 class AppsRepositoryImpl(
@@ -120,7 +119,12 @@ class AppsRepositoryImpl(
 
     override suspend fun getInstallerSources(params: GetInstallerSourcesRequest): Result<PaginationResponse<List<InstallerSource>>> {
         return getResult(
-            apiCall = { service.getInstallerSources(/*params*/) },
+            apiCall = { service.getInstallerSources(
+                page = params.page,
+                perPage = params.perPage,
+                select = params.select,
+                globalSearch = params.globalSearch
+            /*params*/) },
             mapper = {
                 it.data
             })
@@ -148,6 +152,13 @@ class AppsRepositoryImpl(
             mapper = {
                 it.data
             })
+    }
+
+    override suspend fun updateGuidelineCategory(body: AppGuidelineCategory): Result<String> {
+        return getResult(
+            apiCall = { service.updateGuidelineCategory(categoryId = body.id ?: 0, body) },
+            mapper = { it.message }
+        )
     }
 
     override suspend fun getCategoryTypes(): Result<List<String>> {

@@ -26,4 +26,20 @@ data class GetIncidentsRequest(
     val perPage: Int = PER_PAGE,
     @SerializedName("offset")
     val offset: Int = 1,
+// Todo uncomment GetIncidentsRequest params to get incidents
+
+//    @SerializedName("group_name_tx")
+//    val congregationGroupName: String? = null,
+//    @SerializedName("score_nr")
+//    val scoreNr: String? = null,
+//    @SerializedName("app_title_tx")
+//    val appName: String? = null,
+//    @SerializedName("device_cd")
+//    val deviceCd: Int? = null,
+//    @SerializedName("type_cd")
+//    val usageTypeCd: String? = null,
+//    @SerializedName("device_category_type_nr")
+//    val deviceCategoryTypeNr: Int? = null,
+//    @SerializedName("source_tx")
+//    val source: String? = null,
 )

@@ -6,7 +6,8 @@ import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.incidents.data.Incident
-import com.example.weatec.features.reports.data.api.GetReportRequest
+import com.example.weatec.features.reports.data.api.BasicReportRequest
+import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.data.api.ProcessedIncidentReport
 import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.reports.data.api.ReportsService
@@ -30,49 +31,49 @@ class ReportsRepositoryImpl(
         )
     }
 
-    override suspend fun getIncidentAnalysisReport(request: GetReportRequest): Result<List<ReportData>> {
+    override suspend fun getIncidentAnalysisReport(request: BasicReportRequest): Result<List<ReportData>> {
         return getResult(
             apiCall = { service.getIncidentAnalysisReport(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getScoreAdjReport(request: GetReportRequest): Result<PaginationResponse<List<Incident>>> {
+    override suspend fun getScoreAdjReport(request: DetailedReportRequest): Result<PaginationResponse<List<Incident>>> {
         return getResult(
             apiCall = { service.getScoreAdjReport(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getWmrcResponseTimeReport(request: GetReportRequest): Result<List<WmrcTimeData>> {
+    override suspend fun getWmrcResponseTimeReport(request: BasicReportRequest): Result<List<WmrcTimeData>> {
         return getResult(
             apiCall = { service.getWmrcResponseTimeReport(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getUsersWithDevices(request: GetReportRequest): Result<List<UserWithDevices>> {
+    override suspend fun getUsersWithDevices(request: DetailedReportRequest): Result<List<UserWithDevices>> {
         return getResult(
             apiCall = { service.getUsersWithDevices(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getReviewsByCongregation(request: GetReportRequest): Result<PaginationResponse<List<ReviewedIncident>>> {
+    override suspend fun getReviewsByCongregation(request: DetailedReportRequest): Result<PaginationResponse<List<ReviewedIncident>>> {
         return getResult(
             apiCall = { service.getReviewsByCongregation(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getProcessedIncidentReport(request: GetReportRequest): Result<List<ProcessedIncidentReport>> {
+    override suspend fun getProcessedIncidentReport(request: BasicReportRequest): Result<List<ProcessedIncidentReport>> {
         return getResult(
             apiCall = { service.getProcessedIncidentsReport(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getCurrentOrNewUserReport(request: GetReportRequest): Result<PaginationResponse<List<CurrentUserReportData>>> {
+    override suspend fun getCurrentOrNewUserReport(request: DetailedReportRequest): Result<PaginationResponse<List<CurrentUserReportData>>> {
         return getResult(
             apiCall = { service.getCurrentOrNewUserReport(request) },
             mapper = {
@@ -99,7 +100,7 @@ class ReportsRepositoryImpl(
         )
     }
 
-    override suspend fun getSystemReport(request: GetReportRequest): Result<List<SystemReportData>> {
+    override suspend fun getSystemReport(request: BasicReportRequest): Result<List<SystemReportData>> {
         return getResult(
             apiCall = { service.getSystemReport(request) },
             mapper = { it.data }

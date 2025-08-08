@@ -4,7 +4,22 @@ import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class GetReportRequest(
+data class BasicReportRequest(
+    @SerializedName("code")
+    val code: String? = null,
+    @SerializedName("endDate")
+    val endDate: String? = null,
+    @SerializedName("export")
+    val export: String? = null,
+    @SerializedName("startDate")
+    val startDate: String? = null,
+    @SerializedName("userId")
+    val userId: Int? = null,
+)
+
+
+@Serializable
+data class DetailedReportRequest(
     @SerializedName("code")
     val code: String? = null,
     @SerializedName("endDate")

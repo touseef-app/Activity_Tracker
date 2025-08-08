@@ -52,6 +52,10 @@ android {
 
 dependencies {
 
+    implementation(libs.itextg)
+    implementation(libs.poi)
+//    for min sdk 26
+//    implementation(libs.poi.ooxml)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.core.ktx)

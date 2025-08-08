@@ -1,6 +1,10 @@
 package com.example.weatec.features.incidents.data
 
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.congregation_groups.data.CongregationGroup
+import com.example.weatec.features.devices.data.Device
+import com.example.weatec.features.devices.data.DeviceType
+import com.example.weatec.features.devices.data.DropdownItem
 
 data class IncidentListFilters(
     val incidentId: String? = null,
@@ -10,6 +14,14 @@ data class IncidentListFilters(
     val description: String? = null,
     val startDate: String? = null,
     val endDate: String? = null,
+    val scoreFrom: String? = null,
+    val scoreTo: String? = null,
+    val appName: String? = null,
+    val congregation: CongregationGroup? = null,
+    val device: Device? = null,
+    val usageType: DropdownItem? = null,
+    val deviceType: DeviceType? = null,
+    val source: String? = null,
 ) {
     fun appliedFiltersCount():Int  {
         val list = listOf(incidentId,incidentName,user,status,description,startDate,endDate)

@@ -7,6 +7,7 @@ import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
+import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
 import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
@@ -52,5 +53,7 @@ interface IncidentRepository {
     suspend fun getGuidelineCategories(): Result<List<GuidelineCategory>>
 
     suspend fun clearIncident(incidentId: Int): Result<String>
+
+    suspend fun closeMultipleIncidents(body: CloseMultipleIncidentsRequest): Result<String>
 
 }

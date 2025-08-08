@@ -21,28 +21,28 @@ interface ReportsService {
     suspend fun getReportTypes(): Response<ApiResponse<List<ReportType>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getIncidentAnalysisReport(@Body body: GetReportRequest): Response<ApiResponse<List<ReportData>>>
+    suspend fun getIncidentAnalysisReport(@Body body: BasicReportRequest): Response<ApiResponse<List<ReportData>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getScoreAdjReport(@Body body: GetReportRequest): Response<ApiResponse<PaginationResponse<List<Incident>>>>
+    suspend fun getScoreAdjReport(@Body body: DetailedReportRequest): Response<ApiResponse<PaginationResponse<List<Incident>>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getWmrcResponseTimeReport(@Body body: GetReportRequest): Response<ApiResponse<List<WmrcTimeData>>>
+    suspend fun getWmrcResponseTimeReport(@Body body: BasicReportRequest): Response<ApiResponse<List<WmrcTimeData>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getUsersWithDevices(@Body body: GetReportRequest): Response<ApiResponse<List<UserWithDevices>>>
+    suspend fun getUsersWithDevices(@Body body: DetailedReportRequest): Response<ApiResponse<List<UserWithDevices>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getReviewsByCongregation(@Body body: GetReportRequest): Response<ApiResponse<PaginationResponse<List<ReviewedIncident>>>>
+    suspend fun getReviewsByCongregation(@Body body: DetailedReportRequest): Response<ApiResponse<PaginationResponse<List<ReviewedIncident>>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getProcessedIncidentsReport(@Body body: GetReportRequest): Response<ApiResponse<List<ProcessedIncidentReport>>>
+    suspend fun getProcessedIncidentsReport(@Body body: BasicReportRequest): Response<ApiResponse<List<ProcessedIncidentReport>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getCurrentOrNewUserReport(@Body body: GetReportRequest): Response<ApiResponse<PaginationResponse<List<User>>>>
+    suspend fun getCurrentOrNewUserReport(@Body body: DetailedReportRequest): Response<ApiResponse<PaginationResponse<List<User>>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getSystemReport(@Body body: GetReportRequest): Response<ApiResponse<List<SystemReportData>>>
+    suspend fun getSystemReport(@Body body: BasicReportRequest): Response<ApiResponse<List<SystemReportData>>>
 
     @GET(EndPoint.CONTACTS)
     suspend fun getAltIncidentContacts(

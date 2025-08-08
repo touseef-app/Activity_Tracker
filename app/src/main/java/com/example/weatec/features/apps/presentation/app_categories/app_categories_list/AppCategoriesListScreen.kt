@@ -51,10 +51,12 @@ import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AppCategoriesListScreen(
+    fromDrawer: Boolean,
     viewModel: AppCategoriesListViewModel = hiltViewModel(),
     onFilterClick: () -> Unit,
     onBackClick: () -> Unit,
     onCategoryClick: (AppGuidelineCategory) -> Unit,
+    onUpdateClick: (AppGuidelineCategory) -> Unit,
     onAddClick: () -> Unit,
 ) {
 
@@ -123,8 +125,13 @@ fun AppCategoriesListScreen(
         NavBar(
             stringResource(
                 id = R.string.app_categories
-            ), leftIcon = painterResource(R.drawable.ic_back), onLeftClick = {
-                onBackClick()
+            ),
+            leftIcon = painterResource(
+                if (fromDrawer) R.drawable.hamburger
+                else R.drawable.ic_back),
+            onLeftClick = {
+                if (fromDrawer) drawerController.open()
+                else onBackClick()
             }, rightView = {
                 Row(
                     modifier = Modifier
@@ -185,7 +192,8 @@ fun AppCategoriesListScreen(
             val apps = viewModel.categories.value
             items(apps) { item ->
                 AppGuidelineCategoryCard(item) {
-                    onCategoryClick(item)
+                    onUpdateClick(item)
+//                    onCategoryClick(item)
                 }
             }
 
@@ -212,7 +220,7 @@ fun AppCategoriesListScreen(
 
 @Composable
 private fun AppGuidelineCategoryCard(category: AppGuidelineCategory, onClick: () -> Unit) {
-    CustomElevatedCard {
+    CustomElevatedCard(onClick = onClick) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

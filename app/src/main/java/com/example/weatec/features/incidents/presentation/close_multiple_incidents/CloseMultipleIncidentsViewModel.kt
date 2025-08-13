@@ -5,15 +5,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.core.data.api.User
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.data.IncidentStatus
+import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
+import com.example.weatec.features.incidents.domain.use_case.CloseMultipleIncidentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
-import com.example.weatec.features.incidents.navigation.MyIncidentsList
+import com.example.weatec.features.reports.data.ReviewedIncident
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -22,16 +23,18 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CloseMultipleIncidentsViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
     private val getFilteredIncidentsUseCase: GetFilteredIncidentsUseCase,
+    private val closeMultipleIncidentsUseCase: CloseMultipleIncidentsUseCase,
 ) : ViewModel() {
 
-    var showLoader = mutableStateOf(true)
+    val showLoader = mutableStateOf(true)
+    val closeMultipleIncidentsLoader = mutableStateOf(false)
+    val canUpdate = mutableStateOf(false)
     val score = mutableStateOf("")
     val comment = mutableStateOf("")
     val status = mutableStateOf<IncidentStatus?>(null)
 
-    var filterForStatus: String? = null // used when viewing incident from dashboard
+    var filterForStatus: String? = null // used when viewing incident from close multiple incidents page
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -45,14 +48,8 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
     var offset: Int = 0
     var total: Int = 1
 
-    private var _userId: Int? = null
-
-    val userId: Int?
-        get() = _userId
-
-    init {
-        val details = savedStateHandle.toRoute<MyIncidentsList>()
-        _userId = details.userId
+    fun updateButtonState() {
+        canUpdate.value = comment.value != "" || score.value != "" || status.value != null
     }
 
     fun updateFilters(newFilters: IncidentListFilters) {
@@ -68,13 +65,10 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
         }
     }
 
-    fun presetFilters(statuses: List<IncidentStatus>?, userId: Int? = null, name: String? = null) {
-        val user = if(userId != null && name != null) User(userId = userId, name = name) else null // set user when viewing incident from users tab
-        val str = filterForStatus ?: (if(this.userId != null) "NOT CLOSED" else "WMRC")
-        val st = statuses?.firstOrNull {
-            it.refStatusCd?.lowercase()?.contains(str.lowercase()) == true
-        }
-        updateFilters(IncidentListFilters(status = st, user = user))
+    fun presetFilters(statuses: List<IncidentStatus>?) {
+        val str = filterForStatus ?: "WMRC"
+        val st = statuses?.firstOrNull { it.refStatusCd?.lowercase()?.contains(str.lowercase()) == true }
+        updateFilters(IncidentListFilters(status = st))
     }
 
     private fun resetList() {
@@ -118,6 +112,46 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure { error ->
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
+
+    fun closeMultipleIncidents() {
+        viewModelScope.launch {
+            closeMultipleIncidentsLoader.value = true
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            closeMultipleIncidentsUseCase.invoke(
+                CloseMultipleIncidentsRequest(
+                    comment = comment.value,
+                    scoreAdjustNr = score.value.takeIf { it.isNotBlank() }?.toIntOrNull(),
+                    updatedStatus = status.value?.refStatusCd ?: "",
+                    status = _selectedFilters.value?.status?.refStatusCd,
+                    incidentName = if (_selectedFilters.value?.incidentName != null) "like:" + _selectedFilters.value?.incidentName else null,
+                    description = if (_selectedFilters.value?.description != null) "like:" + _selectedFilters.value?.description else null,
+                    endDate = _selectedFilters.value?.endDate,
+                    startDate = _selectedFilters.value?.startDate,
+                    incidentId = _selectedFilters.value?.incidentId?.toIntOrNull(),
+                    userName = if (_selectedFilters.value?.user?.userId == -1) "IS_NULL" else _selectedFilters.value?.user?.name,
+                    congregationGroupName = _selectedFilters.value?.congregation?.name,
+                    scoreNr =
+                        when {
+                            _selectedFilters.value?.scoreFrom != null && _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}||>=::${_selectedFilters.value?.scoreFrom}"
+                            _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}"
+                            _selectedFilters.value?.scoreFrom != null -> ">=::${_selectedFilters.value?.scoreFrom}"
+                            else -> null
+                        },
+                    appName = _selectedFilters.value?.appName,
+                    deviceCd = _selectedFilters.value?.device?.deviceId,
+                    usageTypeCd = _selectedFilters.value?.usageType?.value,
+                    deviceCategoryTypeNr = _selectedFilters.value?.deviceType?.typeId,
+                    source = _selectedFilters.value?.source,
+                )
+            ).onSuccess { result ->
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
+                closeMultipleIncidentsLoader.value = false
+            }.onFailure { error ->
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+                closeMultipleIncidentsLoader.value = false
             }
         }
     }

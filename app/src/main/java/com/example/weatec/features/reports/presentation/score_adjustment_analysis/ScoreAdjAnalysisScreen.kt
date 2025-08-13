@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -39,13 +40,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.checkAndRequestStoragePermission
-import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.features.reports.presentation.components.IncidentCard
 
 @Composable
@@ -148,7 +147,7 @@ fun ScoreAdjAnalysisScreen(
                 }
 
                 Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
                     TonalButton(
@@ -164,7 +163,7 @@ fun ScoreAdjAnalysisScreen(
                         text = "Pdf", icon = {
                             if (viewModel.showPdfLoader.value) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }, iconAlignment = Alignment.CenterEnd,
@@ -172,32 +171,7 @@ fun ScoreAdjAnalysisScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(
-                                    context,
-                                    viewState.scoreAdjReportData,
-                                    fileName = "score_adjustment_analysis",
-                                    title = "Score Adjustment Analysis Report",
-                                    dateRange = "Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf(
-                                        "Date",
-                                        "User Name",
-                                        "Incident Name",
-                                        "Description",
-                                        "Score Change",
-                                        "Current Score",
-                                        "Current Status"),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Date" to item.createdAt,
-                                        "User Name" to item.userName,
-                                        "Incident Name" to item.name,
-                                        "Description" to item.description,
-                                        "Score Change" to item.scoreChangeTotal,
-                                        "Current Score" to item.score,
-                                        "Current Status" to item.status,
-                                    )
-                                }
+                                viewModel.exportPdf(context)
                             }
                         }
                     }
@@ -237,39 +211,32 @@ fun ScoreAdjAnalysisScreen(
                         }
                     }*/
 
-                    AppOutlinedFilledButton(
-                        text = "Excel",
+                    TonalButton(
+                        modifier = Modifier.weight(1f).height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                exportExcelFile(
-                                    context = context,
-                                    data = viewState.scoreAdjReportData,
-                                    headers = listOf(
-                                        "Date",
-                                        "User Name",
-                                        "Incident Name",
-                                        "Description",
-                                        "Score Change",
-                                        "Current Score",
-                                        "Current Status"),
-                                    fileName = "score_adjustment_report",
-                                    sheetName = "Score Adjustment",
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Date" to item.createdAt,
-                                        "User Name" to item.userName,
-                                        "Incident Name" to item.name,
-                                        "Description" to item.description,
-                                        "Score Change" to item.scoreChangeTotal,
-                                        "Current Score" to item.score,
-                                        "Current Status" to item.status,
-                                    )
-                                }
+                                viewModel.exportExcel(context)
                             }
                         }
                     }
+
                 }
 
             }

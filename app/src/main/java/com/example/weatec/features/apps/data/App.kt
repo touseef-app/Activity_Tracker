@@ -30,6 +30,8 @@ data class App(
     @SerializedName("device_tx")
     val deviceTx: String? = null,
     @SerializedName("creat_dt")
+    val createdAt: String? = null,
+    @SerializedName("app_first_seen")
     val firstSeenDate: String? = null,
     @SerializedName("mod_dt")
     val modifiedDate: String? = null,

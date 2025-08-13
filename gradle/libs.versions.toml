@@ -33,6 +33,7 @@ version = "1.1.0-alpha.5"
 poi = "3.17"
 
 [libraries]
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 itextg = { group = "com.itextpdf", name = "itextg", version = "5.5.10" }
 poi = { module = "org.apache.poi:poi", version.ref = "poi" }
 #poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }

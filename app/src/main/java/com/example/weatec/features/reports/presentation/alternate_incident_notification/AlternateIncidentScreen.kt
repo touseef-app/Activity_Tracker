@@ -37,13 +37,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.checkAndRequestStoragePermission
-import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.features.contacts.presentation.components.ContactInfoCard
 
 @Composable
@@ -115,7 +113,7 @@ fun AlternateIncidentScreen(
                 }
 
                 Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
                     TonalButton(
@@ -131,7 +129,7 @@ fun AlternateIncidentScreen(
                         text = "Pdf", icon = {
                             if (viewModel.showPdfLoader.value) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }, iconAlignment = Alignment.CenterEnd,
@@ -139,35 +137,7 @@ fun AlternateIncidentScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(
-                                    context,
-                                    viewState.contactsData,
-                                    fileName = "alternate_incident_notification_report",
-                                    title = "Alternate Incident Report",
-                                    dateRange = "",
-                                    headers = listOf(
-                                        "Full Name",
-                                        "Address",
-                                        "City",
-                                        "Email",
-                                        "Secondary Email",
-                                        "Phone",
-                                        "Cell",
-                                        "Alt Notification",
-                                    ),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Full Name" to item.name,
-                                        "Address" to item.address,
-                                        "City" to item.city,
-                                        "Email" to item.email,
-                                        "Secondary Email" to item.alternateEmail,
-                                        "Phone" to item.phone,
-                                        "Cell" to item.cell,
-                                        "Alt Notification" to item.smsAlertYN,
-                                    )
-                                }
+                                viewModel.exportPdf( context )
                             }
                         }
                     }
@@ -206,42 +176,32 @@ fun AlternateIncidentScreen(
                         }
                     }*/
 
-                    AppOutlinedFilledButton(
-                        text = "Excel",
+                    TonalButton(
+                        modifier = Modifier.weight(1f).height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                exportExcelFile(
-                                    context = context,
-                                    data = viewState.contactsData,
-                                    headers = listOf(
-                                        "Full Name",
-                                        "Address",
-                                        "City",
-                                        "Email",
-                                        "Secondary Email",
-                                        "Phone",
-                                        "Cell",
-                                        "Alt Notification",
-                                    ),
-                                    fileName = "alternate_incident_notification_report",
-                                    sheetName = "Alternate Incident Notification Report",
-                                    includeHeaders = true
-                                ) { item ->
-                                    mapOf(
-                                        "Full Name" to item.name,
-                                        "Address" to item.address,
-                                        "City" to item.city,
-                                        "Email" to item.email,
-                                        "Secondary Email" to item.alternateEmail,
-                                        "Phone" to item.phone,
-                                        "Cell" to item.cell,
-                                        "Alt Notification" to item.smsAlertYN,
-                                    )
-                                }
+                                viewModel.exportExcel(context)
                             }
                         }
                     }
+
                 }
             }
 

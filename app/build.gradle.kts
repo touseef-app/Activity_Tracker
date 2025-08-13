@@ -95,4 +95,8 @@ dependencies {
 
     implementation(libs.datastore.preferences)
 //    implementation(libs.security.crypto) // for encrypted store
+
+    // Needed for converting data classes to dynamic maps using reflection
+    // and reading @SerializedName annotations at runtime.
+    implementation(libs.kotlin.reflect)
 }

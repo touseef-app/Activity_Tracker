@@ -6,9 +6,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.utils.AppConstants.PER_PAGE
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
+import com.example.weatec.core.utils.toSnakeCase
 import com.example.weatec.features.reports.data.ReviewedIncident
 import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.domain.usecase.GetReviewsByCongregationUseCase
@@ -33,6 +36,7 @@ class ReviewsByCongregationViewModel @Inject constructor(
     val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), reviewsByCongregation.requestData)
 
     val showPdfLoader = mutableStateOf(false)
+    val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
@@ -76,32 +80,75 @@ class ReviewsByCongregationViewModel @Inject constructor(
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    fun exportPdf(context: Context) {
+        if (_reviewsByCongregationState.value.reviewsByCongregationData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
+                try {
+                    exportPdfFile(
+                        context,
+                        _reviewsByCongregationState.value.reviewsByCongregationData,
+                        fileName = getReportRequest.code?.toSnakeCase() ?: "report",
+                        title = context.getString(
+                            if (getReportRequest.code == "localReviewsByCongregation")
+                                R.string.local_review_by_congregation
+                            else R.string.initial_review_by_congregation
+                        ),
+                        dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf(
+                            "Incident Name",
+                            "Incident Description",
+                            "Reviewed By",
+                            "Created In"
+                        ),
+                        includeHeaders = true
+                    ){ item ->
+                        mapOf(
+                            "Incident Name" to item.name,
+                            "Incident Description" to item.description,
+                            "Reviewed By" to item.reviewedByName,
+                            "Created In" to item.groupName,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+    fun exportExcel(context: Context) {
+        if (_reviewsByCongregationState.value.reviewsByCongregationData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+                    exportExcelFile(
+                        context = context,
+                        data = _reviewsByCongregationState.value.reviewsByCongregationData,
+                        headers = listOf(
+                            "Incident Name",
+                            "Incident Description",
+                            "Reviewed By",
+                            "Created In"
+                        ),
+                        fileName = if(getReportRequest.code == "initialReviewsByCongregation") "initial_review_by_congregation" else "local_review_by_congregation",
+                        sheetName = "Review By Congregation",
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Incident Name" to item.name,
+                            "Incident Description" to item.description,
+                            "Reviewed By" to item.reviewedByName,
+                            "Created In" to item.groupName,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }

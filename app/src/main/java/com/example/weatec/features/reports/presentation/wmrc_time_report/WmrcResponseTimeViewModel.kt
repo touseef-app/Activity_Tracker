@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
 import com.example.weatec.features.reports.data.api.BasicReportRequest
 import com.example.weatec.features.reports.data.api.WmrcTimeData
@@ -33,6 +34,7 @@ class WmrcResponseTimeViewModel @Inject constructor(
 
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
+    val showExcelLoader = mutableStateOf(false)
 
     private var _wmrcResponseTimeState = MutableStateFlow(WmrcResponseTimeState())
     val wmrcResponseTimeState = _wmrcResponseTimeState.asStateFlow()
@@ -62,32 +64,64 @@ class WmrcResponseTimeViewModel @Inject constructor(
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    fun exportPdf(context: Context) {
+        if (_wmrcResponseTimeState.value.wmrcResponseTimeReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+                try {
+                    exportPdfFile(
+                        context,
+                        _wmrcResponseTimeState.value.wmrcResponseTimeReportData,
+                        fileName = "wmrc_response_time_report",
+                        title = "WRC Response Time Report",
+                        dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf(
+                            "All WMRC Response Time",
+                            "Selected WMRC Response Time"
+                        ),
+                        includeHeaders = true
+                    ){ item ->
+                        mapOf(
+                            "All WMRC Response Time" to item.allWmrcTime,
+                            "Selected WMRC Response Time" to item.myWmrcTime,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
+
+    fun exportExcel(context: Context) {
+        if (_wmrcResponseTimeState.value.wmrcResponseTimeReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+                    exportExcelFile(
+                        context = context,
+                        data = _wmrcResponseTimeState.value.wmrcResponseTimeReportData,
+                        headers = listOf(
+                            "All WMRC Response Time",
+                            "Selected WMRC Response Time"
+                        ),
+                        fileName = "wmrc_response_time",
+                        sheetName = "Wmrc Response Time",
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "All WMRC Response Time" to item.allWmrcTime,
+                            "Selected WMRC Response Time" to item.myWmrcTime,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }

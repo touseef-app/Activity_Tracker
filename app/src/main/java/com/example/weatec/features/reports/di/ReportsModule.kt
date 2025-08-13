@@ -5,12 +5,15 @@ import com.example.weatec.features.reports.data.ReportsRepositoryImpl
 import com.example.weatec.features.reports.data.api.ReportsService
 import com.example.weatec.features.reports.domain.repository.ReportsRepository
 import com.example.weatec.features.reports.domain.usecase.GetAltIncidentContactsUseCase
+import com.example.weatec.features.reports.domain.usecase.GetAppListReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetCurrentUserReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetReportTypesUseCase
 import com.example.weatec.features.reports.domain.usecase.GetIncidentAnalysisReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetProcessedIncidentsReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetProcessedLocalIncidentsReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetReviewsByCongregationUseCase
 import com.example.weatec.features.reports.domain.usecase.GetScoreAdjReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetSpecificAppUserReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetSystemReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetUsersWithDevicesUseCase
 import com.example.weatec.features.reports.domain.usecase.GetWmrcResponseTimeUseCase
@@ -100,6 +103,21 @@ object ReportsModule {
     @Provides
     fun provideUpdateContactNotificationUseCase(repository: ReportsRepository): UpdateContactNotificationUseCase {
         return UpdateContactNotificationUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetProcessedLocalIncidentsReportUseCase(repository: ReportsRepository): GetProcessedLocalIncidentsReportUseCase {
+        return GetProcessedLocalIncidentsReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetSpecificAppUserReportUseCase(repository: ReportsRepository): GetSpecificAppUserReportUseCase {
+        return GetSpecificAppUserReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAppListReportUseCase(repository: ReportsRepository): GetAppListReportUseCase {
+        return GetAppListReportUseCase(repository = repository)
     }
 
 }

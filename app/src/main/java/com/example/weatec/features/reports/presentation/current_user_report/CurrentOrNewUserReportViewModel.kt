@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.utils.AppConstants.PER_PAGE
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
 import com.example.weatec.features.reports.data.CurrentUserReportData
 import com.example.weatec.features.reports.data.api.DetailedReportRequest
@@ -33,6 +34,7 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
     val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), currentUserReport.requestData)
 
     val showPdfLoader = mutableStateOf(false)
+    val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(true)
     val isNewUserReport = mutableStateOf(false)
     var currentPage: Int = 1
@@ -80,32 +82,80 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    fun exportPdf(context: Context) {
+        if (_currentUserReportState.value.currentOrNewUserReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
+                try {
+                    exportPdfFile(
+                        context,
+                        _currentUserReportState.value.currentOrNewUserReportData,
+                        fileName = if (getReportRequest.code == "districtGroupUserReport") "current_user_report" else "new_user_report",
+                        title = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
+                        dateRange = "",
+                        headers = listOf(
+                            "Full Name",
+                            "Company",
+                            "Email",
+                            "Phone",
+                            "Congregation",
+                            "Device Count",
+                        ),
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Full Name" to item.name,
+                            "Company" to item.companyName,
+                            "Email" to item.email,
+                            "Phone" to item.phone,
+                            "Congregation" to item.userCongregation,
+                            "Device Count" to item.deviceCount,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+    fun exportExcel(context: Context) {
+        if (_currentUserReportState.value.currentOrNewUserReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+                    exportExcelFile(
+                        context = context,
+                        data = _currentUserReportState.value.currentOrNewUserReportData,
+                        headers = listOf(
+                            "Full Name",
+                            "Company",
+                            "Email",
+                            "Phone",
+                            "Congregation",
+                            "Device Count",
+                        ),
+                        fileName = if(getReportRequest.code == "districtGroupUserReport") "current_user_report" else "new_user_report",
+                        sheetName = if(getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Full Name" to item.name,
+                            "Company" to item.companyName,
+                            "Email" to item.email,
+                            "Phone" to item.phone,
+                            "Congregation" to item.userCongregation,
+                            "Device Count" to item.deviceCount,
+                        )
+                    }
+
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }

@@ -4,10 +4,12 @@ import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.data.api.User
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.ReviewedIncident
+import com.example.weatec.features.reports.data.SpecificAppUserReportData
 import com.example.weatec.features.reports.data.SystemReportData
 import retrofit2.Response
 import retrofit2.http.Body
@@ -39,10 +41,19 @@ interface ReportsService {
     suspend fun getProcessedIncidentsReport(@Body body: BasicReportRequest): Response<ApiResponse<List<ProcessedIncidentReport>>>
 
     @POST(EndPoint.REPORT_DATA)
+    suspend fun getProcessedLocalIncidentsReport(@Body body: BasicReportRequest): Response<ApiResponse<ProcessedLocalIncidentReport>>
+
+    @POST(EndPoint.REPORT_DATA)
     suspend fun getCurrentOrNewUserReport(@Body body: DetailedReportRequest): Response<ApiResponse<PaginationResponse<List<User>>>>
 
     @POST(EndPoint.REPORT_DATA)
     suspend fun getSystemReport(@Body body: BasicReportRequest): Response<ApiResponse<List<SystemReportData>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getSpecificAppUserReport(@Body body: BasicReportRequest): Response<ApiResponse<SpecificAppUserReportData>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getAppListReport(@Body body: DetailedReportRequest): Response<ApiResponse<PaginationResponse<List<App>>>>
 
     @GET(EndPoint.CONTACTS)
     suspend fun getAltIncidentContacts(

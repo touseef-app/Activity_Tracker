@@ -69,6 +69,8 @@ fun ReportsListScreen(
     viewNewUserReport : (DetailedReportRequest) -> Unit = {},
     viewSystemReport : (BasicReportRequest) -> Unit = {},
     viewAlternateIncidentReport : () -> Unit = {},
+    viewSpecificAppUserReport : (BasicReportRequest) -> Unit = {},
+    viewAppListReport : (DetailedReportRequest) -> Unit = {},
 ) {
 
     val context = LocalContext.current
@@ -288,7 +290,8 @@ fun ReportsListScreen(
                                     code = viewModel.selectedReportType.value?.code,
                                     export = "N",
                                     startDate = viewModel.startDate.value,
-                                    endDate = viewModel.endDate.value
+                                    endDate = viewModel.endDate.value,
+                                    mobileView = if(viewModel.selectedReportType.value?.code == "localIncidentsProcessedByWmrc")true else null
                                 )
                             )
                         },
@@ -325,6 +328,28 @@ fun ReportsListScreen(
                         },
                         viewAlternateIncidentReport = {
                             viewAlternateIncidentReport()
+                        },
+                        viewSpecificAppUserReport = {
+                            viewSpecificAppUserReport(
+                                BasicReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
+                                    appGroupName = viewModel.selectedAppGroup.value?.name,
+                                    appGroupId = viewModel.selectedAppGroup.value?.id,
+                                    appPackageName = viewModel.selectedApp.value?.appPackageName,
+                                    deviceType = viewModel.selectedDeviceType.value?.typeId,
+                                )
+                            )
+                        },
+                        viewAppListReport = {
+                            viewAppListReport(
+                                DetailedReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                )
+                            )
                         },
                     )
                 }
@@ -420,6 +445,8 @@ fun ReportFiltersView(
     viewNewUserReport: () -> Unit,
     viewSystemReport: () -> Unit,
     viewAlternateIncidentReport: () -> Unit,
+    viewSpecificAppUserReport: () -> Unit,
+    viewAppListReport: () -> Unit,
 
     ) {
 
@@ -588,7 +615,11 @@ fun ReportFiltersView(
         }
 
         if (filter == ReportFilter.AppList){
-            // ToDo Button -> Get Current User Report
+            AppOutlinedFilledButton(
+                text = stringResource(R.string.get_app_list_report),
+            ) {
+                viewAppListReport()
+            }
         }
 
         if(filter == ReportFilter.MonthAndYear){
@@ -669,7 +700,8 @@ fun ReportFiltersView(
             filter == ReportFilter.DateRange ||
             filter == ReportFilter.DateRangeWithWmrc ||
             filter == ReportFilter.UserTypeWithInactiveDevicesCheckbox ||
-            filter == ReportFilter.DateRangeWithWmrcCongregation ){
+            filter == ReportFilter.DateRangeWithWmrcCongregation ||
+            filter == ReportFilter.DateRangeAppPackageAppGroupDeviceType ){
             AppOutlinedFilledButton(
                 text = "Submit",
             ) {
@@ -689,6 +721,8 @@ fun ReportFiltersView(
                     viewProcessedIncidents()
                 } else if(selectedReportType?.code == "systemReport"){
                     viewSystemReport()
+                } else if(selectedReportType?.code == "specificAppUsersReport"){
+                    viewSpecificAppUserReport()
                 }
             }
         }

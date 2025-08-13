@@ -7,10 +7,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
+import com.example.weatec.core.utils.toSnakeCase
 import com.example.weatec.features.reports.data.api.BasicReportRequest
 import com.example.weatec.features.reports.data.api.ProcessedIncidentReport
+import com.example.weatec.features.reports.data.api.ProcessedLocalIncidentItem
+import com.example.weatec.features.reports.data.api.ProcessedLocalIncidentReport
 import com.example.weatec.features.reports.domain.usecase.GetProcessedIncidentsReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetProcessedLocalIncidentsReportUseCase
 import com.example.weatec.features.reports.navigation.ProcessedIncidents
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -27,11 +32,13 @@ import javax.inject.Inject
 class ProcessedIncidentsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getProcessedIncidentsReportUseCase: GetProcessedIncidentsReportUseCase,
+    private val getProcessedLocalIncidentsReportUseCase: GetProcessedLocalIncidentsReportUseCase,
 ) : ViewModel() {
-    private val wmrcResponseTime: ProcessedIncidents = savedStateHandle.toRoute<ProcessedIncidents>()
-    val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), wmrcResponseTime.requestData)
+    private val processedIncidents: ProcessedIncidents = savedStateHandle.toRoute<ProcessedIncidents>()
+    val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), processedIncidents.requestData)
 
     val showPdfLoader = mutableStateOf(false)
+    val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
 
     private var _processedIncidentsState = MutableStateFlow(ProcessedIncidentsState())
@@ -39,10 +46,14 @@ class ProcessedIncidentsViewModel @Inject constructor(
     private val dataStateMutex = Mutex()
 
     init {
-        getWmrcResponseTimeReport(getReportRequest)
+        if (getReportRequest.code == "localIncidentsProcessedByWmrc"){
+            getProcessedLocalIncidentsReport(getReportRequest)
+        } else{
+            getProcessedIncidentsReport(getReportRequest)
+        }
     }
 
-    private fun getWmrcResponseTimeReport(request: BasicReportRequest) {
+    private fun getProcessedIncidentsReport(request: BasicReportRequest) {
         viewModelScope.launch {
             setProcessedIncidentsState(DataState.Loading, emptyList())
             getProcessedIncidentsReportUseCase.invoke(request)
@@ -68,37 +79,136 @@ class ProcessedIncidentsViewModel @Inject constructor(
 
         dataStateMutex.withLock {
             _processedIncidentsState.update {
-                it.copy(dataState = state, processedIncidentsStateData = data, total = summaryReport)
+                it.copy(dataState = state, processedIncidentsData = data, total = summaryReport)
             }
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    private fun getProcessedLocalIncidentsReport(request: BasicReportRequest) {
+        viewModelScope.launch {
+            setProcessedLocalIncidentsState(DataState.Loading, null)
+            getProcessedLocalIncidentsReportUseCase.invoke(request)
+                .onSuccess { result ->
+                    setProcessedLocalIncidentsState(DataState.Success, result)
+                }.onFailure { error ->
+                    setProcessedLocalIncidentsState(DataState.Error(error.message ?: "No record found"), null)
+                }
+        }
+    }
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+    private suspend fun setProcessedLocalIncidentsState(state: DataState, data: ProcessedLocalIncidentReport?) {
+        var summaryReport: ProcessedLocalIncidentItem? = null
+        if (data?.items?.isNotEmpty() == true){
+            summaryReport = ProcessedLocalIncidentItem(
+                incidentClosed = data.items.sumOf { it.incidentClosed ?: 0 },
+                newIncidents = data.items.sumOf { it.newIncidents ?: 0 },
+                totalIncidents = data.items.sumOf { it.totalIncidents ?: 0 }
+            )
+        }
+
+        dataStateMutex.withLock {
+            _processedIncidentsState.update {
+                it.copy(processedLocalIncidentsState = state, processedLocalIncidentsData = data, totalProcessedLocalIncident = summaryReport)
+            }
+        }
+    }
+
+    fun exportPdf(context: Context) {
+        if (_processedIncidentsState.value.processedIncidentsData.isNotEmpty() || _processedIncidentsState.value.processedLocalIncidentsData?.items?.isNotEmpty() == true){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
+                try {
+                    if(getReportRequest.code == "localIncidentsProcessedByWmrc"){
+                        exportPdfFile<ProcessedLocalIncidentItem>(
+                            context,
+                            _processedIncidentsState.value.processedLocalIncidentsData?.items ?: emptyList(),
+                            fileName = (getReportRequest.code.toSnakeCase()),
+                            title = "Processed Incident Report",
+                            dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            headers = listOf("Congregations", "Total Incidents", "Incident Closed", "Open Incident"),
+                            includeHeaders = true
+                        ){ item ->
+                            mapOf(
+                                "Congregations" to item.name,
+                                "Total Incidents" to item.totalIncidents,
+                                "Incident Closed" to item.incidentClosed,
+                                "Open Incident" to item.newIncidents,
+                            )
+                        }
+                    }
+                    else {
+                        exportPdfFile<ProcessedIncidentReport>(
+                            context,
+                            _processedIncidentsState.value.processedIncidentsData,
+                            fileName = (getReportRequest.code?.toSnakeCase() ?: "report"),
+                            title = "Processed Incident Report",
+                            dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            headers = listOf("Full Name", "Sent To Local", "Adjusted Score", "Total"),
+                            includeHeaders = true
+                        ){ item ->
+                            mapOf(
+                                "Full Name" to item.name,
+                                "Sent To Local" to item.sendToLocal,
+                                "Adjusted Score" to item.scoreAdjusted,
+                                "Total" to item.total
+                            )
+                        }
+
+                    }
+
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
+
+    fun exportExcel(context: Context) {
+        if (_processedIncidentsState.value.processedIncidentsData.isNotEmpty() || _processedIncidentsState.value.processedLocalIncidentsData?.items?.isNotEmpty() == true){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+
+                    if(getReportRequest.code == "localIncidentsProcessedByWmrc"){
+                        exportExcelFile(
+                            context = context,
+                            data = _processedIncidentsState.value.processedLocalIncidentsData?.items ?: emptyList(),
+                            headers = listOf("Congregations", "Total Incidents", "Incident Closed", "Open Incident"),
+                            fileName = (getReportRequest.code.toSnakeCase() ?: "report"),
+                            sheetName = "Processed Incident Report",
+                            includeHeaders = true
+                        ) { item ->
+                            mapOf(
+                                "Congregations" to item.name,
+                                "Total Incidents" to item.totalIncidents,
+                                "Incident Closed" to item.incidentClosed,
+                                "Open Incident" to item.newIncidents,
+                            )
+                        }
+                    }else{
+                        exportExcelFile(
+                            context = context,
+                            data = _processedIncidentsState.value.processedIncidentsData,
+                            headers = listOf("Full Name", "Sent To Local", "Adjusted Score", "Total",),
+                            fileName = (getReportRequest.code?.toSnakeCase() ?: "report"),
+                            sheetName = "Processed Incident Report",
+                            includeHeaders = true
+                        ) { item ->
+                            mapOf(
+                                "Full Name" to item.name,
+                                "Sent To Local" to item.sendToLocal,
+                                "Adjusted Score" to item.scoreAdjusted,
+                                "Total" to item.total,
+                            )
+                        }
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }
@@ -108,8 +218,12 @@ class ProcessedIncidentsViewModel @Inject constructor(
 data class ProcessedIncidentsState(
 
     val dataState: DataState = DataState.Idle,
-    val processedIncidentsStateData: List<ProcessedIncidentReport> = emptyList(),
+    val processedIncidentsData: List<ProcessedIncidentReport> = emptyList(),
 
-    val total: ProcessedIncidentReport? = null
+    val total: ProcessedIncidentReport? = null,
+
+    val processedLocalIncidentsState: DataState = DataState.Idle,
+    val processedLocalIncidentsData: ProcessedLocalIncidentReport? = null,
+    val totalProcessedLocalIncident: ProcessedLocalIncidentItem? = null,
 
     )

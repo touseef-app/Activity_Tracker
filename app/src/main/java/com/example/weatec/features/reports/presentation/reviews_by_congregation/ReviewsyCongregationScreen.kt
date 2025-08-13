@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.NavBar
@@ -51,8 +50,6 @@ import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.checkAndRequestStoragePermission
-import com.example.weatec.core.utils.exportExcelFile
-import com.example.weatec.core.utils.toSnakeCase
 import com.example.weatec.features.reports.data.ReviewedIncident
 import com.example.weatec.ui.theme.primaryFontFamily
 
@@ -164,7 +161,7 @@ fun ReviewsByCongregationScreen(
                 }
 
                 Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
                     TonalButton(
@@ -180,7 +177,7 @@ fun ReviewsByCongregationScreen(
                         text = "Pdf", icon = {
                             if (viewModel.showPdfLoader.value) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }, iconAlignment = Alignment.CenterEnd,
@@ -188,31 +185,7 @@ fun ReviewsByCongregationScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(
-                                    context,
-                                    viewState.reviewsByCongregationData,
-                                    fileName = viewModel.getReportRequest.code?.toSnakeCase() ?: "report",
-                                    title = context.getString(
-                                        if (viewModel.getReportRequest.code == "localReviewsByCongregation")
-                                            R.string.local_review_by_congregation
-                                        else R.string.initial_review_by_congregation
-                                    ),
-                                    dateRange = "Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf(
-                                        "Incident Name",
-                                        "Incident Description",
-                                        "Reviewed By",
-                                        "Created In"
-                                    ),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Incident Name" to item.name,
-                                        "Incident Description" to item.description,
-                                        "Reviewed By" to item.reviewedByName,
-                                        "Created In" to item.groupName,
-                                    )
-                                }
+                                viewModel.exportPdf(context)
                             }
                         }
                     }
@@ -251,31 +224,28 @@ fun ReviewsByCongregationScreen(
                         }
                     }*/
 
-                    AppOutlinedFilledButton(
-                        text = "Excel",
+                    TonalButton(
+                        modifier = Modifier.weight(1f).height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                exportExcelFile(
-                                    context = context,
-                                    data = viewState.reviewsByCongregationData,
-                                    headers = listOf(
-                                        "Incident Name",
-                                        "Incident Description",
-                                        "Reviewed By",
-                                        "Created In"
-                                    ),
-                                    fileName = if(viewModel.getReportRequest.code == "initialReviewsByCongregation") "initial_review_by_congregation" else "local_review_by_congregation",
-                                    sheetName = "Review By Congregation",
-                                    includeHeaders = true
-                                ) { item ->
-                                    mapOf(
-                                        "Incident Name" to item.name,
-                                        "Incident Description" to item.description,
-                                        "Reviewed By" to item.reviewedByName,
-                                        "Created In" to item.groupName,
-                                    )
-                                }
+                                viewModel.exportExcel(context)
                             }
                         }
                     }

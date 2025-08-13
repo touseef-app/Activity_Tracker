@@ -1,18 +1,23 @@
 package com.example.weatec.features.reports.navigation
 
+import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.reports.data.api.BasicReportRequest
 import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.presentation.alternate_incident_notification.AlternateIncidentScreen
+import com.example.weatec.features.reports.presentation.app_list_report.AppListReportScreen
 import com.example.weatec.features.reports.presentation.current_user_report.CurrentOrNewUserReportScreen
 import com.example.weatec.features.reports.presentation.incident_analysis_report.IncidentAnalysisScreen
 import com.example.weatec.features.reports.presentation.processed_incidents.ProcessedIncidentsScreen
 import com.example.weatec.features.reports.presentation.reports_list_screen.ReportsListScreen
 import com.example.weatec.features.reports.presentation.reviews_by_congregation.ReviewsByCongregationScreen
 import com.example.weatec.features.reports.presentation.score_adjustment_analysis.ScoreAdjAnalysisScreen
+import com.example.weatec.features.reports.presentation.specific_app_user_report.SpecificAppUserReportScreen
 import com.example.weatec.features.reports.presentation.system_report.SystemReportScreen
 import com.example.weatec.features.reports.presentation.users_list.UsersListScreen
 import com.example.weatec.features.reports.presentation.wmrc_time_report.WmrcResponseTimeScreen
@@ -56,6 +61,12 @@ fun NavGraphBuilder.reportsNavGraph(
                 },
                 viewAlternateIncidentReport = {
                     navController.navigate(AlternateIncident)
+                },
+                viewSpecificAppUserReport = { request ->
+                    navController.navigate(SpecificAppUserReport(requestData = Json.encodeToString(BasicReportRequest.serializer(), request)))
+                },
+                viewAppListReport = { request ->
+                    navController.navigate(AppListReport(requestData = Json.encodeToString(DetailedReportRequest.serializer(), request)))
                 }
             )
         }
@@ -124,6 +135,23 @@ fun NavGraphBuilder.reportsNavGraph(
             )
         }
 
+        composable<SpecificAppUserReport> { backStackEntry ->
+            SpecificAppUserReportScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable<AppListReport> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(ReportsGraph)
+            }
+            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            AppListReportScreen(
+                commonDataViewModel = commonDataViewModel,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
 
         /*dialog<ContactsFilter>(
             dialogProperties = DialogProperties(

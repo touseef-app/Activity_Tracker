@@ -33,14 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.checkAndRequestStoragePermission
-import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.features.reports.data.api.WmrcTimeData
 
 @Composable
@@ -117,7 +115,7 @@ fun WmrcResponseTimeScreen(
                 }
 
                 Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
                     TonalButton(
@@ -133,7 +131,7 @@ fun WmrcResponseTimeScreen(
                         text = "Pdf", icon = {
                             if (viewModel.showPdfLoader.value) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }, iconAlignment = Alignment.CenterEnd,
@@ -141,23 +139,7 @@ fun WmrcResponseTimeScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(
-                                    context,
-                                    viewState.wmrcResponseTimeReportData,
-                                    fileName = "wmrc_response_time_report",
-                                    title = "WRC Response Time Report",
-                                    dateRange = "Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf(
-                                        "All WMRC Response Time",
-                                        "Selected WMRC Response Time"
-                                    ),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "All WMRC Response Time" to item.allWmrcTime,
-                                        "Selected WMRC Response Time" to item.myWmrcTime,
-                                    )
-                                }
+                                viewModel.exportPdf(context)
                             }
                         }
                     }
@@ -184,30 +166,32 @@ fun WmrcResponseTimeScreen(
                         }
                     }*/
 
-                    AppOutlinedFilledButton(
-                        text = "Excel",
+                    TonalButton(
+                        modifier = Modifier.weight(1f).height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                exportExcelFile(
-                                    context = context,
-                                    data = viewState.wmrcResponseTimeReportData,
-                                    headers = listOf(
-                                        "All WMRC Response Time",
-                                        "Selected WMRC Response Time"
-                                    ),
-                                    fileName = "wmrc_response_time",
-                                    sheetName = "Wmrc Response Time",
-                                    includeHeaders = true
-                                ) { item ->
-                                    mapOf(
-                                        "All WMRC Response Time" to item.allWmrcTime,
-                                        "Selected WMRC Response Time" to item.myWmrcTime,
-                                    )
-                                }
+                                viewModel.exportExcel(context)
                             }
                         }
                     }
+
                 }
             }
 

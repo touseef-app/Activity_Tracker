@@ -25,3 +25,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object AlternateIncident
 
+@Serializable data class SpecificAppUserReport(val requestData: String)
+
+@Serializable data class AppListReport(val requestData: String)
+

@@ -1,6 +1,7 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
+import android.util.Log.d
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -92,8 +93,10 @@ import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.AppTextField
+import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.EmptyRecordsView
+import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.ImagePreview
 import com.example.weatec.core.presentation.Loader
@@ -109,6 +112,7 @@ import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.UrlValidator
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
+import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
@@ -146,6 +150,7 @@ fun IncidentDetailsScreen(
     val tintColor = LocalColors.current.textFieldHint
     val context = LocalContext.current
 
+    var showDeviceUsageDialog = remember { mutableStateOf(false) }
     var showInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
     var showEventLogsDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
     var showPresetCommentsDialog = remember { mutableStateOf(false) }
@@ -204,17 +209,11 @@ fun IncidentDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(modifier = Modifier.weight(1f))
-                if (dataState.incident.score != null) {
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = dataState.incident.score ?: "",
-                        icon = painterResource(id = R.drawable.ic_flag),
-                        tint = FlagColor.fromString(dataState.incident.refLevelDisplayCd)?.color
-                            ?: Color.Red,
-                        textStyle = TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                    )
+                NextButton("Next Incident") {
+                    val next = onNextIncidentClick(dataState.incident)
+                    if (next != null) {
+                        viewModel.loadIncident(next)
+                    }
                 }
             }
         })
@@ -240,7 +239,12 @@ fun IncidentDetailsScreen(
                 item {}
 
                 item {
-                    IncidentImage(viewModel, tintColor, showImagePreviewDialog)
+                    IncidentImage(
+                        viewModel,
+                        tintColor,
+                        showImagePreviewDialog,
+                        showDeviceUsageDialog = showDeviceUsageDialog
+                    )
                 }
 
                 item {
@@ -270,7 +274,10 @@ fun IncidentDetailsScreen(
                         onEventClick = { showInfoDialog.value = it })
                 }
 
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.ViewComments)) ||PermissionsManager.canViewModule(Module.LocalIncidents.ViewComments)) {
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.ViewComments)) || PermissionsManager.canViewModule(
+                        Module.LocalIncidents.ViewComments
+                    )
+                ) {
                     item {
                         CommentsView(viewModel, tintColor = tintColor)
                     }
@@ -287,15 +294,6 @@ fun IncidentDetailsScreen(
                         onAdjustScore = {
                             showAdjustScoreDialog.value = true
                         })
-                }
-
-                item {
-                    NextButton("Next Incident") {
-                        val next = onNextIncidentClick(dataState.incident)
-                        if (next != null) {
-                            viewModel.loadIncident(next)
-                        }
-                    }
                 }
 
                 item {}
@@ -370,6 +368,17 @@ fun IncidentDetailsScreen(
             })
         }
     }
+
+    AnimatedVisibility(
+        visible = showDeviceUsageDialog.value, enter = fadeIn(), exit = fadeOut()
+    ) {
+        DeviceUsageDialog(
+            deviceId = dataState.incident.deviceCD ?: "",
+            eventDate = dataState.incident.createdAt ?: ""
+        ) {
+            showDeviceUsageDialog.value = false
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -398,7 +407,10 @@ private fun ActionsView(
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.AddComments)) ||PermissionsManager.canViewModule(Module.LocalIncidents.AddComments)) {
+            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.AddComments)) || PermissionsManager.canViewModule(
+                    Module.LocalIncidents.AddComments
+                )
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -520,7 +532,10 @@ private fun ActionsView(
                 }
             }
 
-            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.Update)) ||PermissionsManager.canViewModule(Module.LocalIncidents.Update)) {
+            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.Update)) || PermissionsManager.canViewModule(
+                    Module.LocalIncidents.Update
+                )
+            ) {
                 Text(
                     "Select Recipient", style = titleStyle
                 )
@@ -580,14 +595,20 @@ private fun ActionsView(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.UpdateIncidentScore)) ||PermissionsManager.canViewModule(Module.LocalIncidents.UpdateIncidentScore)) {
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.UpdateIncidentScore)) || PermissionsManager.canViewModule(
+                        Module.LocalIncidents.UpdateIncidentScore
+                    )
+                ) {
                     AppOutlinedFilledButton(
                         text = stringResource(R.string.adjust_Score), modifier = Modifier.weight(1f)
                     ) {
                         onAdjustScore()
                     }
                 }
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.Update)) ||PermissionsManager.canViewModule(Module.LocalIncidents.Update)) {
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.Update)) || PermissionsManager.canViewModule(
+                        Module.LocalIncidents.Update
+                    )
+                ) {
                     Box(
                         modifier = Modifier.weight(1f)
                     ) {
@@ -649,7 +670,10 @@ private fun SaveButton(
 
 @Composable
 private fun IncidentImage(
-    viewModel: IncidentDetailsViewModel, tintColor: Color, showPreview: MutableState<Boolean>
+    viewModel: IncidentDetailsViewModel,
+    tintColor: Color,
+    showPreview: MutableState<Boolean>,
+    showDeviceUsageDialog: MutableState<Boolean>,
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
@@ -693,8 +717,10 @@ private fun IncidentImage(
 //                                    contentScale = ContentScale.FillWidth
                                 )
                             } else {
-                                WebViewScreenshot(url) {
-                                    viewModel.bitmap.value = it
+                                WebViewScreenshot(url) { bitmap, title, description ->
+                                    viewModel.bitmap.value = bitmap
+                                    viewModel.bitmapTitle.value = title
+                                    viewModel.bitmapDescription.value = description
                                 }
                             }
                         } else {
@@ -755,19 +781,39 @@ private fun IncidentImage(
                     )
                 )
             }
-            Box(
+            Column(
                 modifier = Modifier
                     .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
-                    .padding(bottom = dimensionResource(R.dimen.padding_cards_content))
+                    .padding(bottom = dimensionResource(R.dimen.padding_cards_content)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_4))
             ) {
-                Text(
-                    name, style = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = tintColor
+                if (viewModel.bitmapTitle.value != null) {
+                    Text(
+                        viewModel.bitmapTitle.value ?: "", style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     )
-                )
+                }
+                if (viewModel.bitmapDescription.value != null) {
+                    Text(
+                        viewModel.bitmapDescription.value ?: "", style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontSize = 16.sp,
+                            color = tintColor
+                        )
+                    )
+                }
+
+                Text("")
+
+                AppUnderlineButton(
+                    text = stringResource(R.string.device_usage),
+                    style = TextStyle(fontSize = 14.sp, color = tintColor)
+                ) {
+                    showDeviceUsageDialog.value = true
+                }
             }
         }
 
@@ -833,6 +879,16 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
                     icon = painterResource(R.drawable.ic_info),
                 )
             }
+
+            if (incident.score != null) {
+                IconAndTextRow(
+                    modifier = Modifier,
+                    text = incident.score,
+                    icon = painterResource(id = R.drawable.ic_flag),
+                    tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color
+                        ?: Color.Red,
+                )
+            }
         }
 
     }
@@ -845,12 +901,38 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            Text(
-                incident.description ?: "", style = TextStyle(
-                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+
+            HeadingWithText(
+                modifier = Modifier,
+                headingText = stringResource(R.string.incident) + ":",
+                text = incident.name ?: "N/A",
+                textStyle = TextStyle(
+                    fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
                 )
             )
+
+            HeadingWithText(
+                modifier = Modifier,
+                headingText = stringResource(R.string.description) + ":",
+                text = incident.description ?: "N/A",
+                textStyle = TextStyle(
+                    fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
+                )
+            )
+
+            HeadingWithText(
+                modifier = Modifier,
+                headingText = stringResource(R.string.date) + ":",
+                text = if (incident.createdAt != null) formatDateString(
+                    incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                ) else "N/A",
+                textStyle = TextStyle(
+                    fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
+                )
+            )
+
         }
     }
 }
@@ -862,6 +944,10 @@ private fun CommentsView(viewModel: IncidentDetailsViewModel, tintColor: Color) 
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
     val dataState by viewModel.dataState.collectAsState()
 
+    LaunchedEffect(Unit) {
+        viewModel.getComments()
+    }
+
     Column(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
     ) {
@@ -869,7 +955,7 @@ private fun CommentsView(viewModel: IncidentDetailsViewModel, tintColor: Color) 
             contentAlignment = Alignment.CenterEnd
         ) {
             AppOutlinedFilledButton(
-                text = stringResource(R.string.view_comments),
+                text = stringResource(R.string.view_comments) + if (dataState.comments.isNotEmpty()) " (${dataState.comments.size})" else "",
                 modifier = Modifier.fillMaxWidth(),
                 textStyle = MaterialTheme.typography.headlineLarge.merge(
                     color = tintColor
@@ -904,9 +990,6 @@ private fun CommentsView(viewModel: IncidentDetailsViewModel, tintColor: Color) 
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                LaunchedEffect(Unit) {
-                    viewModel.getComments()
-                }
                 when (dataState.commentsState) {
                     DataState.Loading -> LoadingRecordsView(Modifier.padding(12.dp))
 

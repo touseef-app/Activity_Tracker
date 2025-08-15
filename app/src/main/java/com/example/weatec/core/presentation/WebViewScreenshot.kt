@@ -1,5 +1,6 @@
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import android.webkit.WebView
@@ -20,7 +21,7 @@ import kotlin.coroutines.resume
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun WebViewScreenshot(url: String, onBitmapCaptured: (Bitmap) -> Unit) {
+fun WebViewScreenshot(url: String, onBitmapCaptured: (Bitmap, String?, String?) -> Unit) {
     val context = LocalContext.current
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
 
@@ -36,31 +37,41 @@ fun WebViewScreenshot(url: String, onBitmapCaptured: (Bitmap) -> Unit) {
                 settings.javaScriptEnabled = true
                 settings.useWideViewPort = true
                 settings.loadWithOverviewMode = true
-                settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90 Safari/537.36"
+                settings.userAgentString =
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90 Safari/537.36"
 
                 layout(0, 0, 1080, 1920)
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
                         if (isResumed) return
                         isResumed = true
-                        postDelayed({
-                            val b = Bitmap.createBitmap(
-                                width,
-                                height,
-                                Bitmap.Config.ARGB_8888
-                            )
-                            val canvas = android.graphics.Canvas(b)
-                            draw(canvas)
 
-                            bitmap = b
-                            onBitmapCaptured(b)
-                            // Clean up
-                            container.removeAllViews()
-                            (container.parent as? FrameLayout)?.removeView(container)
-                            if (continuation.isActive) {
-                                continuation.resume(Unit)
-                            }
-                        }, 800) // Give time for rendering
+                        view?.evaluateJavascript(
+                            """
+            (function() {
+                var meta = document.querySelector('meta[name="description"]');
+                return meta ? meta.getAttribute("content") : "";
+            })();
+            """
+                        ) { description ->
+                            postDelayed({
+                                val b = Bitmap.createBitmap(
+                                    width, height, Bitmap.Config.ARGB_8888
+                                )
+                                val canvas = android.graphics.Canvas(b)
+                                draw(canvas)
+
+                                bitmap = b
+                                onBitmapCaptured(b, view.title, description.trim('"'))
+                                // Clean up
+                                container.removeAllViews()
+                                (container.parent as? FrameLayout)?.removeView(container)
+                                if (continuation.isActive) {
+                                    continuation.resume(Unit)
+                                }
+                            }, 800) // Give time for rendering
+
+                        }
                     }
                 }
             }

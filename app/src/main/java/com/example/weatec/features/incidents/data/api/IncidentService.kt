@@ -5,8 +5,11 @@ import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.GuidelineCategory
+import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
+import com.example.weatec.features.users.data.api.UserContactData
+import com.example.weatec.features.users.data.api.UsersService.EndPoint
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -78,7 +81,21 @@ interface IncidentService {
     @PUT(EndPoint.CLOSE_MULTIPLE_INCIDENTS)
     suspend fun closeMultipleIncidents(@Body body: CloseMultipleIncidentsRequest): Response<ApiResponse<NoData>>
 
+    @GET(EndPoint.GET_USER_CONTACTS)
+    suspend fun getUserContacts(
+        @Path("user_id") userId: Int,
+        @Query("activ_yn") activeYN: String,
+    ): Response<ApiResponse<PaginationResponse<List<UserContactData>>>>
+
+    @GET(EndPoint.GET_INCIDENTS_TO_COMBINE)
+    suspend fun getIncidentsToCombine(
+        @Path("incident_id") incidentId: Int,
+        @Query("user_id") userId: Int,
+        @Query("creat_dt") createdDate: String,
+    ): Response<ApiResponse<List<Incident>>>
+
     companion object EndPoint {
+        const val GET_USER_CONTACTS = "users/get_user_contacts/{user_id}"
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
         const val GET_INCIDENTS_STATUS = "ref_status?activ_yn=Y&pagination=false"
         const val GET_INCIDENT = "incidents/{incident_id}"
@@ -97,5 +114,6 @@ interface IncidentService {
         const val GET_GUIDELINE_CATEGORIES = "weatec_category?pagination=false"
         const val CLEAR_INCIDENT = "unreviewed_flags/clear_incident/{incident_id}"
         const val CLOSE_MULTIPLE_INCIDENTS = "incidents/close_multiple_incidents"
+        const val GET_INCIDENTS_TO_COMBINE = "incidents/get_incendents_to_combine/{incident_id}"
     }
 }

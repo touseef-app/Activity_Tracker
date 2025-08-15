@@ -7,7 +7,7 @@ import com.example.weatec.features.devices.data.DeviceType
 import com.example.weatec.features.devices.data.DropdownItem
 
 data class IncidentListFilters(
-    val incidentId: String? = null,
+    val incidentId: String? = "1485033",
     val incidentName: String? = null,
     val user: User? = null,
     val status: IncidentStatus? = null,

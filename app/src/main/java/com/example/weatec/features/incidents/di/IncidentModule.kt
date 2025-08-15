@@ -13,6 +13,7 @@ import com.example.weatec.features.incidents.domain.use_case.GetGuidelineCategor
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetPresetCommentsUseCase
 import com.example.weatec.features.settings.domain.usecase.GetScoreAdjustmentFlagsUseCase
@@ -162,6 +163,12 @@ object IncidentModule {
     @Singleton
     fun provideCloseMultipleIncidentsUseCase(repository: IncidentRepository): CloseMultipleIncidentsUseCase {
         return CloseMultipleIncidentsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetIncidentUserContactsUseCase(repository: IncidentRepository): GetIncidentUserContactsUseCase {
+        return GetIncidentUserContactsUseCase(repository)
     }
 
 }

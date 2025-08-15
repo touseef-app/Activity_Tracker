@@ -3,7 +3,9 @@ package com.example.weatec.features.incidents.data
 import android.content.Context
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.core.domain.repository.BaseRepository
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
@@ -15,12 +17,30 @@ import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentScoreRequest
 import com.example.weatec.features.incidents.data.api.UpdatePresetCommentsOrderRequest
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
+import com.example.weatec.features.users.data.api.UserContactData
 
 
 class IncidentRepositoryImpl(
     private val context: Context,
     private val service: IncidentService
 ) : IncidentRepository, BaseRepository(context = context) {
+
+    override suspend fun getIncidentsToCombine(
+        incidentId: Int,
+        userId: Int,
+        createdDate: String
+    ): Result<List<Incident>> {
+        return getResult(
+            apiCall = {
+                service.getIncidentsToCombine(
+                    incidentId,
+                    userId = userId,
+                    createdDate = createdDate
+                )
+            },
+            mapper = { it.data }
+        )
+    }
 
     override suspend fun getFilteredIncidents(params: GetIncidentsRequest): Result<GetIncidentsResponse> {
         return getResult(
@@ -51,7 +71,7 @@ class IncidentRepositoryImpl(
         )
     }
 
-    override suspend fun updateIncidentScore(request: UpdateIncidentScoreRequest):Result<NoData> {
+    override suspend fun updateIncidentScore(request: UpdateIncidentScoreRequest): Result<NoData> {
         return getResult(
             apiCall = { service.updateIncidentScore(request.id, request) },
             mapper = { it.data }
@@ -157,5 +177,40 @@ class IncidentRepositoryImpl(
             apiCall = { service.closeMultipleIncidents(body) },
             mapper = { it.message }
         )
+    }
+
+    override suspend fun getUserContacts(
+        userId: Int,
+        activeYN: String
+    ): Result<PaginationResponse<Map<ContactCategory, Contact>>> {
+        return getResult(
+            apiCall = { service.getUserContacts(userId = userId, activeYN = activeYN) },
+            mapper = { response ->
+                val list = response.data.data.orEmpty()
+                val mappedData = mapUserContactDataToCategoryContactMap(list)
+
+                PaginationResponse(
+                    currentPage = response.data.currentPage,
+                    totalPages = response.data.totalPages,
+                    data = mappedData
+                )
+            }
+        )
+    }
+
+    private fun mapUserContactDataToCategoryContactMap(
+        userContacts: List<UserContactData>
+    ): Map<ContactCategory, Contact> {
+        // First, build a map from apiName -> UserContactData
+        val contactMapByApiName =
+            userContacts.associateBy { it.refContactType?.trim()?.uppercase() }
+        val filtered =
+            ContactCategory.entries.filter { contactMapByApiName.keys.contains(it.apiName) }
+        return filtered.associateWith { category ->
+            val userContactData = contactMapByApiName[category.apiName]
+            (userContactData?.contactList?.firstOrNull() ?: Contact()).copy(
+                contactLinkId = userContactData?.usersList?.firstOrNull()?.contactLinkId
+            )
+        }
     }
 }

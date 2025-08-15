@@ -1,7 +1,10 @@
 package com.example.weatec.features.incidents.domain.repository
 
+import android.R
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
@@ -23,6 +26,8 @@ interface IncidentRepository {
     suspend fun getFilteredIncidents(params: GetIncidentsRequest):Result<GetIncidentsResponse>
 
     suspend fun getIncidentsStatus():Result<List<IncidentStatus>>
+
+    suspend fun getIncidentsToCombine(incidentId: Int, userId: Int, createdDate: String):Result<List<Incident>>
 
     suspend fun getIncidentDetails(incidentId: Int):Result<Incident>
 
@@ -55,5 +60,7 @@ interface IncidentRepository {
     suspend fun clearIncident(incidentId: Int): Result<String>
 
     suspend fun closeMultipleIncidents(body: CloseMultipleIncidentsRequest): Result<String>
+
+    suspend fun getUserContacts(userId: Int, activeYN: String): Result<PaginationResponse<Map<ContactCategory, Contact>>>
 
 }

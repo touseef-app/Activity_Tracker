@@ -135,6 +135,7 @@
     <string name="edit_user">"Edit User"</string>
     <string name="select_devices_for_user">"Select the devices you wish to add to this user and click ok."</string>
     <string name="device_name">"Device Name"</string>
+    <string name="device_usage">"Device Usage"</string>
     <string name="device">"Device"</string>
     <string name="device_id">"Device ID"</string>
     <string name="online">"Online"</string>
@@ -213,6 +214,7 @@
     <string name="last_modified_date">Last Modified Date</string>
     <string name="last_month_usage_count">Last Month Usage Count</string>
     <string name="date_modified">Date Modified</string>
+    <string name="date">Date</string>
     <string name="app_id_playstore_listing">App ID(Play Store Listing)</string>
     <string name="installer_source_name">Installer Source Name</string>
     <string name="app_name_field_title">App Name</string>
@@ -280,6 +282,7 @@
     <string name="add_comment">Add Comment</string>
     <string name="enter_comment">Enter Comment</string>
     <string name="incident_name">Incident Name</string>
+    <string name="incident">Incident</string>
     <string name="score_adjustment_explanation">Explain Why this Usage Should Score Differently </string>
     <string name="status">Status</string>
     <string name="quick_score_adjustment">Quick Score Adjustment</string>

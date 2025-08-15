@@ -19,6 +19,8 @@ data class GetEventsRequest(
     val userId: String? = null,
     @SerializedName("devices,device_id")
     val deviceId: String? = null,
+    @SerializedName("events,device_id")
+    val eventDeviceId: String? = null,
     @SerializedName("events,app_title_tx")
     val appName: String? = null,
     @SerializedName("startscore_nr")

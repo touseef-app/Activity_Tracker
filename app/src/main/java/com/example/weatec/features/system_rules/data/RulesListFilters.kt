@@ -10,7 +10,7 @@ data class RulesListFilters(
     val pointsType: String? = null,
     val group: CongregationGroup? = null,
     val finalYN: String? = null,
-    val keywordURL: String? = "junaid",
+    val keywordURL: String? = null,
     val user: RuleUser? = null,
     val device: RuleDevice? = null,
     val pointsFrom: String? = null,

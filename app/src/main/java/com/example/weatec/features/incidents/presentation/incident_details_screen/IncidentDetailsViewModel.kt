@@ -17,12 +17,12 @@ import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.navigation.IncidentDetails
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
-import com.example.weatec.features.users.domain.use_case.GetUserContactsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +41,7 @@ class IncidentDetailsViewModel @Inject constructor(
     private val getIncidentDetailsUseCase: GetIncidentDetailsUseCase,
     private val getFilteredEventsUseCase: GetFilteredEventsUseCase,
     private val getIncidentCommentsUseCase: GetIncidentCommentsUseCase,
-    private val getUserContactsUseCase: GetUserContactsUseCase,
+    private val getIncidentUserContactsUseCase: GetIncidentUserContactsUseCase,
     private val updateIncidentUseCase: UpdateIncidentUseCase
 ) : ViewModel() {
 
@@ -54,6 +54,8 @@ class IncidentDetailsViewModel @Inject constructor(
 
 
     var bitmap = mutableStateOf<Bitmap?>(null)
+    var bitmapTitle = mutableStateOf<String?>(null)
+    var bitmapDescription = mutableStateOf<String?>(null)
     var selectedContactRecipients = mutableStateListOf<Int?>()
     var includeAttachment = mutableStateOf(true)
     var newComment = mutableStateOf<String>("")
@@ -142,7 +144,7 @@ class IncidentDetailsViewModel @Inject constructor(
 
     private fun getUserContacts() {
         viewModelScope.launch {
-            getUserContactsUseCase.invoke(
+            getIncidentUserContactsUseCase.invoke(
                 userId = _dataState.value.incident.userId ?: -1,
                 activeYN = "Y"
             ).onSuccess {

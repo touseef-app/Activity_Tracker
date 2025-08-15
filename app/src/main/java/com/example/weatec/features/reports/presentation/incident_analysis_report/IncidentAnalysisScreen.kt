@@ -35,13 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.checkAndRequestStoragePermission
-import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.features.reports.data.ReportData
 
 @Composable
@@ -115,7 +113,7 @@ fun IncidentAnalysisScreen(
                         text = "Pdf", icon = {
                             if (viewModel.showPdfLoader.value) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }, iconAlignment = Alignment.CenterEnd,
@@ -123,20 +121,7 @@ fun IncidentAnalysisScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(
-                                    context,
-                                    viewState.incidentAnalysisData,
-                                    fileName = "incident_analysis_report",
-                                    title = "Incident Analysis Report",
-                                    dateRange = "Report Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf("Types", "Count"),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Types" to item.name,
-                                        "Count" to item.count
-                                    )
-                                }
+                                viewModel.exportPdf(context)
                             }
                         }
                     }
@@ -167,24 +152,27 @@ fun IncidentAnalysisScreen(
                 }
 
                 item{
-                    AppOutlinedFilledButton(
-                        text = "Excel",
+                    TonalButton(
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                exportExcelFile(
-                                    context = context,
-                                    data = viewState.incidentAnalysisData,
-                                    headers = null,
-                                    fileName = "incident_analysis_report",
-                                    sheetName = "Incident Analysis",
-                                    includeHeaders = false
-                                ){ item ->
-                                    mapOf(
-                                        "name" to item.name,
-                                        "count" to item.count
-                                    )
-                                }
+                                viewModel.exportExcel(context)
                             }
                         }
                     }

@@ -2,26 +2,11 @@ package com.example.weatec.core.utils
 
 import android.Manifest
 import android.app.Activity
-import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.Paint
-import android.graphics.pdf.PdfDocument
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
 import android.os.Build
-import android.os.Environment
-import android.os.Handler
-import android.os.Looper
-import android.provider.MediaStore
-import android.util.Log
-import android.view.Gravity
-import android.view.ViewGroup
-import android.view.ViewTreeObserver
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.FrameLayout
-import android.widget.PopupWindow
 import android.widget.Toast
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -31,23 +16,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.features.incidents.data.Incident
-import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.api.UserWithDevices
-import com.example.weatec.ui.theme.Neutral90
-import com.example.weatec.ui.theme.Primary70
+import com.google.gson.annotations.SerializedName
 import com.itextpdf.text.BaseColor
 import com.itextpdf.text.Document
 import com.itextpdf.text.Element
 import com.itextpdf.text.Font
-import com.itextpdf.text.FontFactory
 import com.itextpdf.text.PageSize
 import com.itextpdf.text.Paragraph
 import com.itextpdf.text.Phrase
@@ -59,8 +39,6 @@ import kotlinx.coroutines.withContext
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import java.io.File
 import java.io.FileOutputStream
-import java.io.IOException
-import java.io.OutputStream
 import java.text.DateFormatSymbols
 import java.text.ParseException
 import java.time.Month
@@ -69,6 +47,8 @@ import java.time.format.TextStyle
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.reflect.full.findAnnotation
+import kotlin.reflect.full.memberProperties
 
 @Composable
 fun getStatusBarHeight(): Dp {
@@ -213,7 +193,7 @@ fun checkAndRequestStoragePermission(activity: Activity): Boolean {
     }
 }
 
-fun <T> exportExcelFile(
+suspend fun <T> exportExcelFile(
     context: Context,
     data: List<T>,
     headers: List<String>? = null, // Optional
@@ -261,16 +241,22 @@ fun <T> exportExcelFile(
     val file = File(dir, "${fileName}_$timestamp.xls")
 
     try {
-        FileOutputStream(file).use { workbook.write(it) }
+        withContext(Dispatchers.IO) {
+            FileOutputStream(file).use { workbook.write(it) }
+        }
         workbook.close()
-        Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
     } catch (e: Exception) {
         e.printStackTrace()
-        Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
 
-fun exportUsersWithDevicesExcel(
+suspend fun exportUsersWithDevicesExcel(
     context: Context,
     data: List<UserWithDevices>,
     fileName: String = "user_device_report.xls"
@@ -323,12 +309,18 @@ fun exportUsersWithDevicesExcel(
     val file = File(dir, "${fileName}_$timestamp.xls")
 
     try {
-        FileOutputStream(file).use { workbook.write(it) }
+        withContext(Dispatchers.IO) {
+            FileOutputStream(file).use { workbook.write(it) }
+        }
         workbook.close()
-        Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
     } catch (e: Exception) {
         e.printStackTrace()
-        Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
 
@@ -433,7 +425,9 @@ suspend fun <T> exportPdfFile(
     val file = File(dir, "${fileName}_$timestamp.pdf")
 
     try {
-        PdfWriter.getInstance(document, FileOutputStream(file))
+        withContext(Dispatchers.IO) {
+            PdfWriter.getInstance(document, FileOutputStream(file))
+        }
         document.open()
 
         val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
@@ -485,7 +479,6 @@ suspend fun <T> exportPdfFile(
         withContext(Dispatchers.Main) {
             Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
         }
-        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
     } catch (e: Exception) {
         e.printStackTrace()
         withContext(Dispatchers.Main) {
@@ -494,7 +487,7 @@ suspend fun <T> exportPdfFile(
     }
 }
 
-fun exportUsersWithDevicesPdf(
+suspend fun exportUsersWithDevicesPdf(
     context: Context,
     data: List<UserWithDevices>,
     fileName: String,
@@ -516,7 +509,9 @@ fun exportUsersWithDevicesPdf(
     val file = File(dir, "${fileName}_$timestamp.pdf")
 
     try {
-        PdfWriter.getInstance(document, FileOutputStream(file))
+        withContext(Dispatchers.IO) {
+            PdfWriter.getInstance(document, FileOutputStream(file))
+        }
         document.open()
 
         val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
@@ -573,11 +568,25 @@ fun exportUsersWithDevicesPdf(
         }
 
         document.close()
-        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
     } catch (e: Exception) {
         e.printStackTrace()
-        Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
 
+inline fun <reified T : Any> T.toSerializedMap(): Map<String, Any> {
+    val map = mutableMapOf<String, Any>()
+    T::class.memberProperties.forEach { prop ->
+        val serializedName = prop.findAnnotation<SerializedName>()?.value
+            ?: throw IllegalStateException("Missing @SerializedName for property: ${prop.name}")
+
+        prop.get(this)?.let { map[serializedName] = it }
+    }
+    return map
+}
 

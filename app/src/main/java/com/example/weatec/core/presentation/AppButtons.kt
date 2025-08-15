@@ -154,7 +154,7 @@ fun TonalButton(
     modifier = modifier,
     contentPadding = contentPadding,
     shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
-    onClick = onClick,
+    onClick = { if (isEnabled) { onClick() } },
     colors = colors,
     border = border
 ) {

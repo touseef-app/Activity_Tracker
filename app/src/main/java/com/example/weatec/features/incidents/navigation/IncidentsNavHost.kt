@@ -18,7 +18,6 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoAccessView
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
-import com.example.weatec.features.drawer.presentation.DrawerItem
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsScreen
 import com.example.weatec.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsViewModel
@@ -197,12 +196,6 @@ fun NavGraphBuilder.incidentsNavGraph(
 
             CloseMultipleIncidentsScreen(viewModel, filterViewModel, onFilterClick = {
                 navController.navigate(CloseMultipleIncidentsFilter)
-            }, onIncidentClick = { obj ->
-                navController.navigate(
-                    IncidentDetails(
-                        id = obj.incidentId ?: 0, userId = null
-                    )
-                )
             })
         }
 

@@ -4,12 +4,12 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,12 +38,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,13 +55,13 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.drawer.presentation.DrawerController
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
-import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.presentation.components.IncidentInfoCard
 import com.example.weatec.features.incidents.presentation.incident_list_filters.IncidentListFilterViewModel
 import com.example.weatec.ui.theme.WeatecTheme
@@ -72,10 +74,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 fun CloseMultipleIncidentsScreen(
     viewModel: CloseMultipleIncidentsViewModel = hiltViewModel(),
     filtersViewModel: IncidentListFilterViewModel,
-    userId: Int? = null,
-    name: String? = null,
     onFilterClick: () -> Unit,
-    onIncidentClick: (Incident) -> Unit
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -85,11 +84,11 @@ fun CloseMultipleIncidentsScreen(
     val filtersState by filtersViewModel.filtersState.collectAsState()
 
     LaunchedEffect(filtersState) {
-        if (filtersState.statusesList.isNotEmpty() && viewModel.selectedFilters.value == null /*&& userId == null*/) {
-            viewModel.presetFilters(filtersState.statusesList, userId = userId, name = name)
+        if (filtersState.statusesList.isNotEmpty() && viewModel.selectedFilters.value == null) {
+            viewModel.presetFilters(filtersState.statusesList)
         }
     }
-
+/*
     LaunchedEffect(Unit) {
         if (viewModel.filterForStatus != null
             && filtersState.statusesList.isNotEmpty()
@@ -101,9 +100,10 @@ fun CloseMultipleIncidentsScreen(
 
     LaunchedEffect(Unit) {
         if (userId != null && filtersState.statusesList.isNotEmpty()) {
+            Log.d("MainClass","LaunchedEffect 3 In")
             viewModel.presetFilters(filtersState.statusesList, userId = userId, name = name) // set userId & name when viewing incident from users tab
         }
-    }
+    }*/
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -114,6 +114,11 @@ fun CloseMultipleIncidentsScreen(
 
                 is DefaultUiEvent.Success -> {
                     viewModel.showLoader.value = false
+                }
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -136,14 +141,14 @@ fun CloseMultipleIncidentsScreen(
         }
     }
 
-    if (viewModel.showLoader.value && viewModel.offset == 0) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Loader()
-        }
-    }
+//    if (viewModel.showLoader.value && viewModel.offset == 0) {
+//        Box(
+//            modifier = Modifier.fillMaxSize(),
+//            contentAlignment = Alignment.Center
+//        ) {
+//            Loader()
+//        }
+//    }
 
     AnimatedVisibility(
         visible = (!viewModel.showLoader.value && viewModel.incidents.value.isEmpty()),
@@ -203,7 +208,9 @@ fun CloseMultipleIncidentsScreen(
         },
         content = { paddingValues ->
             Column(
-                Modifier.padding(paddingValues).fillMaxWidth()
+                Modifier
+                    .padding(paddingValues)
+                    .fillMaxWidth()
                     .padding(horizontal = dimensionResource(R.dimen.padding_screens))
             ) {
                 LazyColumn(
@@ -230,12 +237,16 @@ fun CloseMultipleIncidentsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             options = filtersState.statusesList,
                             selectedOption = viewModel.status.value,
-                            onOptionSelected = { viewModel.status.value = it },
+                            onOptionSelected = {
+                                viewModel.status.value = it
+                                viewModel.updateButtonState()},
                             getLabel = { it.description ?: "" },
                             label = stringResource(R.string.status) + ":",
                             isLoading = filtersState.statusesState == DataState.Loading,
                             showClearButton = viewModel.status.value != null,
-                            onClearDropDown = { viewModel.status.value = null },
+                            onClearDropDown = {
+                                viewModel.status.value = null
+                                viewModel.updateButtonState()},
                             placeholder = "Select...",
                             validator = null,
                         )
@@ -245,9 +256,12 @@ fun CloseMultipleIncidentsScreen(
                         FormTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = viewModel.score.value,
-                            onValueChange = { viewModel.score.value = it },
+                            onValueChange = {
+                                viewModel.score.value = it
+                                viewModel.updateButtonState()},
                             label = stringResource(R.string.score) + ":",
-                            placeholder = stringResource(R.string.enter_score)
+                            placeholder = stringResource(R.string.enter_score),
+                            keyboardType = KeyboardType.Number
                         )
                     }
 
@@ -255,21 +269,29 @@ fun CloseMultipleIncidentsScreen(
                         FormTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = viewModel.comment.value,
-                            onValueChange = { viewModel.comment.value = it },
+                            onValueChange = {
+                                viewModel.comment.value = it
+                                viewModel.updateButtonState()},
                             label = stringResource(R.string.add_comment) + ":",
                             placeholder = stringResource(R.string.enter_comment)
                         )
                     }
 
-                    val list = viewModel.incidents.value
-                    items(list) { item ->
-                        IncidentInfoCard(item) {
-                            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.View)) || PermissionsManager.canViewModule(Module.LocalIncidents.View)) {
-                                onIncidentClick(item)
-                            } else {
-                                Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                    if (PermissionsManager.canViewModule(Module.CloseMultipleIncidents.Update)) {
+                        item{
+                            AppFilledButton(
+                                text = "Update",
+                                modifier = Modifier,
+                                enabled = viewModel.canUpdate.value,
+                            ) {
+                                viewModel.closeMultipleIncidents()
                             }
                         }
+                    }
+
+                    val list = viewModel.incidents.value
+                    items(list) { item ->
+                        IncidentInfoCard(item) {}
                     }
 
                     item {
@@ -290,6 +312,25 @@ fun CloseMultipleIncidentsScreen(
                     }
                 }
             }
+            if (viewModel.showLoader.value && viewModel.offset == 0) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Loader()
+                }
+            }
+            if (viewModel.closeMultipleIncidentsLoader.value) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {}
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Loader()
+                }
+            }
         }
     )
 }
@@ -307,8 +348,7 @@ private fun GreetingPreview() {
         CompositionLocalProvider(LocalDrawerController provides drawerController) {
             CloseMultipleIncidentsScreen(
                 filtersViewModel = hiltViewModel(),
-                onFilterClick = {},
-                onIncidentClick = {})
+                onFilterClick = {})
         }
     }
 }

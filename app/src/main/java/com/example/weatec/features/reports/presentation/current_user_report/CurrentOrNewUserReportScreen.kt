@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
@@ -48,7 +47,6 @@ import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.checkAndRequestStoragePermission
-import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.features.reports.data.CurrentUserReportData
 
 @Composable
@@ -154,7 +152,7 @@ fun CurrentOrNewUserReportScreen(
                 }
 
                 Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
                     TonalButton(
                         modifier = Modifier
@@ -168,41 +166,18 @@ fun CurrentOrNewUserReportScreen(
                             width = 2.dp,
                             color = MaterialTheme.colorScheme.primary,
                         ),
+                        isEnabled = !viewModel.showPdfLoader.value,
                         text = "Pdf", icon = {
                             if (viewModel.showPdfLoader.value) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }, iconAlignment = Alignment.CenterEnd
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(
-                                    context,
-                                    viewState.currentOrNewUserReportData,
-                                    fileName = if (viewModel.getReportRequest.code == "districtGroupUserReport") "current_user_report" else "new_user_report",
-                                    title = if (viewModel.getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
-                                    dateRange = "",
-                                    headers = listOf(
-                                        "Full Name",
-                                        "Company",
-                                        "Email",
-                                        "Phone",
-                                        "Congregation",
-                                        "Device Count",
-                                    ),
-                                    includeHeaders = true
-                                ) { item ->
-                                    mapOf(
-                                        "Full Name" to item.name,
-                                        "Company" to item.companyName,
-                                        "Email" to item.email,
-                                        "Phone" to item.phone,
-                                        "Congregation" to item.userCongregation,
-                                        "Device Count" to item.deviceCount,
-                                    )
-                                }
+                                viewModel.exportPdf(context)
                             }
                         }
                     }
@@ -237,38 +212,32 @@ fun CurrentOrNewUserReportScreen(
                         }
                     }*/
 
-                    AppOutlinedFilledButton(
-                        text = "Excel",
+                    TonalButton(
+                        modifier = Modifier.weight(1f).height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                exportExcelFile(
-                                    context = context,
-                                    data = viewState.currentOrNewUserReportData,
-                                    headers = listOf(
-                                        "Full Name",
-                                        "Company",
-                                        "Email",
-                                        "Phone",
-                                        "Congregation",
-                                        "Device Count",
-                                    ),
-                                    fileName = if(viewModel.getReportRequest.code == "districtGroupUserReport") "current_user_report" else "new_user_report",
-                                    sheetName = if(viewModel.getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
-                                    includeHeaders = true
-                                ) { item ->
-                                    mapOf(
-                                        "Full Name" to item.name,
-                                        "Company" to item.companyName,
-                                        "Email" to item.email,
-                                        "Phone" to item.phone,
-                                        "Congregation" to item.userCongregation,
-                                        "Device Count" to item.deviceCount,
-                                    )
-                                }
+                                viewModel.exportExcel(context)
                             }
                         }
                     }
+
                 }
             }
         }

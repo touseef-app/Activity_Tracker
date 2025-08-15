@@ -15,6 +15,16 @@ data class BasicReportRequest(
     val startDate: String? = null,
     @SerializedName("userId")
     val userId: Int? = null,
+    @SerializedName("mobile_view")
+    val mobileView: Boolean? = null,
+    @SerializedName("app_package_name")
+    val appPackageName: String? = null,
+    @SerializedName("app_group_id")
+    val appGroupId: Int? = null,
+    @SerializedName("device_type")
+    val deviceType: Int? = null,
+    @SerializedName("app_group_name")
+    val appGroupName: String? = null,
 )
 
 

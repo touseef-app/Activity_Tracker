@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.utils.AppConstants.PER_PAGE
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.reports.data.api.DetailedReportRequest
@@ -35,6 +36,7 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
         Json.decodeFromString(DetailedReportRequest.serializer(), scoreAdjAnalysisRoute.requestData)
 
     val showLoader = mutableStateOf(false)
+    val showExcelLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
@@ -78,32 +80,81 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    fun exportPdf(context: Context) {
+        if (_scoreAjdReportState.value.scoreAdjReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
+                try {
+                    exportPdfFile(
+                        context,
+                        _scoreAjdReportState.value.scoreAdjReportData,
+                        fileName = "score_adjustment_analysis",
+                        title = "Score Adjustment Analysis Report",
+                        dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf(
+                            "Date",
+                            "User Name",
+                            "Incident Name",
+                            "Description",
+                            "Score Change",
+                            "Current Score",
+                            "Current Status"),
+                        includeHeaders = true
+                    ){ item ->
+                        mapOf(
+                            "Date" to item.createdAt,
+                            "User Name" to item.userName,
+                            "Incident Name" to item.name,
+                            "Description" to item.description,
+                            "Score Change" to item.scoreChangeTotal,
+                            "Current Score" to item.score,
+                            "Current Status" to item.status,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+    fun exportExcel(context: Context) {
+        if (_scoreAjdReportState.value.scoreAdjReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+                    exportExcelFile(
+                        context = context,
+                        data = _scoreAjdReportState.value.scoreAdjReportData,
+                        headers = listOf(
+                            "Date",
+                            "User Name",
+                            "Incident Name",
+                            "Description",
+                            "Score Change",
+                            "Current Score",
+                            "Current Status"),
+                        fileName = "score_adjustment_report",
+                        sheetName = "Score Adjustment",
+                        includeHeaders = true
+                    ){ item ->
+                        mapOf(
+                            "Date" to item.createdAt,
+                            "User Name" to item.userName,
+                            "Incident Name" to item.name,
+                            "Description" to item.description,
+                            "Score Change" to item.scoreChangeTotal,
+                            "Current Score" to item.score,
+                            "Current Status" to item.status,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                }finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }

@@ -104,6 +104,7 @@ class ReportsListViewModel @Inject constructor(
         getContacts()
         getAppGroups()
         getAppsList(appsCurrentPage)
+        getDeviceTypes()
     }
 
     fun loadAppsNextPage() {

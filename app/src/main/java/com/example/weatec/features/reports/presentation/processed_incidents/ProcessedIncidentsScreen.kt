@@ -33,16 +33,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.checkAndRequestStoragePermission
-import com.example.weatec.core.utils.exportExcelFile
-import com.example.weatec.core.utils.toSnakeCase
 import com.example.weatec.features.reports.data.api.ProcessedIncidentReport
+import com.example.weatec.features.reports.data.api.ProcessedLocalIncidentItem
 
 @Composable
 fun ProcessedIncidentsScreen(
@@ -58,6 +56,24 @@ fun ProcessedIncidentsScreen(
     LaunchedEffect(Unit) {
 
         snapshotFlow { viewState.dataState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> { viewModel.showLoader.value = false }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.processedLocalIncidentsState }
             .collect { dataState ->
                 when (dataState) {
                     is DataState.Loading -> {
@@ -91,7 +107,10 @@ fun ProcessedIncidentsScreen(
         content = { paddingValues ->
 
             Column(
-                Modifier.padding(paddingValues).fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.padding_screens))
+                Modifier
+                    .padding(paddingValues)
+                    .fillMaxWidth()
+                    .padding(horizontal = dimensionResource(R.dimen.padding_screens))
             ){
                 LazyColumn(
 //                state = listState,
@@ -109,34 +128,67 @@ fun ProcessedIncidentsScreen(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
+                    if(viewModel.getReportRequest.code == "localIncidentsProcessedByWmrc"){
 
-                    items(viewState.processedIncidentsStateData) { item ->
-                        WmrcResponseTimeCard(item)
-                    }
+                        items(viewState.processedLocalIncidentsData?.items ?: emptyList()) { item ->
+                            ProcessedLocalIncidentCard(item)
+                        }
 
-                    if (viewState.processedIncidentsStateData.isNotEmpty()) {
-                        item {
-                            Row {
+                        if (viewState.totalProcessedLocalIncident != null){
+                            item {
+                                Row {
+                                    HeadingWithText(
+                                        Modifier.weight(1f),
+                                        "Total Incidents",
+                                        "${viewState.totalProcessedLocalIncident?.totalIncidents}"
+                                    )
+                                    HeadingWithText(
+                                        Modifier.weight(1f),
+                                        "Incident Closed",
+                                        "${viewState.totalProcessedLocalIncident?.incidentClosed}"
+                                    )
+                                }
+                            }
+                            item {
                                 HeadingWithText(
-                                    Modifier.weight(1f),
-                                    "Sent to Local",
-                                    "${viewState.total?.sendToLocal}"
-                                )
-                                HeadingWithText(
-                                    Modifier.weight(1f),
-                                    "Adjusted Score",
-                                    "${viewState.total?.scoreAdjusted}"
+                                    Modifier.fillMaxWidth(),
+                                    "Open Incident",
+                                    "${viewState.totalProcessedLocalIncident?.newIncidents}"
                                 )
                             }
                         }
-                        item {
-                            HeadingWithText(
-                                Modifier.fillMaxWidth(),
-                                "Total",
-                                "${viewState.total?.total}"
-                            )
+
+                    } else {
+                        items(viewState.processedIncidentsData) { item ->
+                            WmrcResponseTimeCard(item)
+                        }
+
+                        if (viewState.processedIncidentsData.isNotEmpty()) {
+                            item {
+                                Row {
+                                    HeadingWithText(
+                                        Modifier.weight(1f),
+                                        "Sent to Local",
+                                        "${viewState.total?.sendToLocal}"
+                                    )
+                                    HeadingWithText(
+                                        Modifier.weight(1f),
+                                        "Adjusted Score",
+                                        "${viewState.total?.scoreAdjusted}"
+                                    )
+                                }
+                            }
+                            item {
+                                HeadingWithText(
+                                    Modifier.fillMaxWidth(),
+                                    "Total",
+                                    "${viewState.total?.total}"
+                                )
+                            }
                         }
                     }
+
+                    item{}
 
                     if (viewModel.showLoader.value) {
                         item {
@@ -153,11 +205,13 @@ fun ProcessedIncidentsScreen(
                 }
 
                 Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
                     TonalButton(
-                        modifier = Modifier.weight(1f).height(dimensionResource(id = R.dimen.button_large_height)),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.primary,
                             containerColor = Color.Transparent,
@@ -169,7 +223,7 @@ fun ProcessedIncidentsScreen(
                         text = "Pdf", icon = {
                             if (viewModel.showPdfLoader.value) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }, iconAlignment = Alignment.CenterEnd,
@@ -177,27 +231,7 @@ fun ProcessedIncidentsScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(
-                                    context,
-                                    viewState.processedIncidentsStateData,
-                                    fileName = (viewModel.getReportRequest.code?.toSnakeCase() ?: "report"),
-                                    title = "Processed Incident Report",
-                                    dateRange = "Report Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf(
-                                        "Full Name",
-                                        "Sent To Local",
-                                        "Adjusted Score",
-                                        "Total",
-                                    ),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Full Name" to item.name,
-                                        "Sent To Local" to item.sendToLocal,
-                                        "Adjusted Score" to item.scoreAdjusted,
-                                        "Total" to item.total,
-                                    )
-                                }
+                                viewModel.exportPdf(context)
                             }
                         }
                     }
@@ -229,31 +263,30 @@ fun ProcessedIncidentsScreen(
                         }
                     }*/
 
-                    AppOutlinedFilledButton(
-                        text = "Excel",
+                    TonalButton(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                exportExcelFile(
-                                    context = context,
-                                    data = viewState.processedIncidentsStateData,
-                                    headers = listOf(
-                                        "Full Name",
-                                        "Sent To Local",
-                                        "Adjusted Score",
-                                        "Total",
-                                    ),
-                                    fileName = (viewModel.getReportRequest.code?.toSnakeCase() ?: "report"),
-                                    sheetName = "Processed Incident Report",
-                                    includeHeaders = true
-                                ) { item ->
-                                    mapOf(
-                                        "Full Name" to item.name,
-                                        "Sent To Local" to item.sendToLocal,
-                                        "Adjusted Score" to item.scoreAdjusted,
-                                        "Total" to item.total,
-                                    )
-                                }
+                                viewModel.exportExcel(context)
                             }
                         }
                     }
@@ -262,6 +295,49 @@ fun ProcessedIncidentsScreen(
 
         }
     )
+
+}
+
+@Composable
+fun ProcessedLocalIncidentCard(data: ProcessedLocalIncidentItem){
+
+    CustomElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth(),
+        onClick = {  },
+    ) {
+        Column(
+            Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(data.name ?: "", style = MaterialTheme.typography.bodyMedium)
+
+            Row(
+                Modifier
+//                    .drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider)
+//                    .padding(bottom = 10.dp)
+            ){
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Total Incidents",
+                    text = data.totalIncidents.toString(),
+                )
+
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Incident Closed",
+                    text = data.incidentClosed.toString(),
+                )
+
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Open Incident",
+                    text = data.newIncidents.toString(),
+                )
+            }
+        }
+
+    }
 
 }
 

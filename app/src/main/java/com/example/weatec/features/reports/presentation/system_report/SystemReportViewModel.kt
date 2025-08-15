@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
 import com.example.weatec.features.reports.data.SystemReportData
 import com.example.weatec.features.reports.data.api.BasicReportRequest
@@ -32,6 +33,7 @@ class SystemReportViewModel @Inject constructor(
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), systemReport.requestData)
 
     val showPdfLoader = mutableStateOf(false)
+    val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
 
     private var _systemReportState = MutableStateFlow(SystemReportState())
@@ -65,32 +67,88 @@ class SystemReportViewModel @Inject constructor(
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    fun exportPdf(context: Context) {
+        if (_systemReportState.value.systemReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+                try {
+                    exportPdfFile(
+                        context,
+                        _systemReportState.value.systemReportData,
+                        fileName = "system_report",
+                        title = "System Report",
+                        dateRange = "",
+                        headers = listOf(
+                            "Month",
+                            "Users",
+                            "Devices",
+                            "URL/Month",
+                            "URL/Day",
+                            "Incdt/Month",
+                            "Percent",
+                            "Sent To Local",
+                        ),
+                        includeHeaders = true
+                    ){ item ->
+                        mapOf(
+                            "Month" to item.month,
+                            "Users" to item.users,
+                            "Devices" to item.devices,
+                            "URL/Month" to item.urls,
+                            "URL/Day" to item.urlsDay,
+                            "Incdt/Month" to item.incidents,
+                            "Percent" to item.percent,
+                            "Sent To Local" to item.sentToLocal,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
+
+    fun exportExcel(context: Context) {
+        if (_systemReportState.value.systemReportData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+                    exportExcelFile(
+                        context = context,
+                        data = _systemReportState.value.systemReportData,
+                        headers = listOf(
+                            "Month",
+                            "Users",
+                            "Devices",
+                            "URL/Month",
+                            "URL/Day",
+                            "Incdt/Month",
+                            "Percent",
+                            "Sent To Local",
+                        ),
+                        fileName = "system_report",
+                        sheetName = "System Report",
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Month" to item.month,
+                            "Users" to item.users,
+                            "Devices" to item.devices,
+                            "URL/Month" to item.urls,
+                            "URL/Day" to item.urlsDay,
+                            "Incdt/Month" to item.incidents,
+                            "Percent" to item.percent,
+                            "Sent To Local" to item.sentToLocal,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }

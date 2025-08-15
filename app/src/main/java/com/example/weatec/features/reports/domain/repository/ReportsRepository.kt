@@ -1,15 +1,18 @@
 package com.example.weatec.features.reports.domain.repository
 
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.reports.data.CurrentUserReportData
 import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.ReviewedIncident
+import com.example.weatec.features.reports.data.SpecificAppUserReportData
 import com.example.weatec.features.reports.data.SystemReportData
 import com.example.weatec.features.reports.data.api.BasicReportRequest
 import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.data.api.ProcessedIncidentReport
+import com.example.weatec.features.reports.data.api.ProcessedLocalIncidentReport
 import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.reports.data.api.UpdateContactNotificationRequest
 import com.example.weatec.features.reports.data.api.UserWithDevices
@@ -31,6 +34,8 @@ interface ReportsRepository {
 
     suspend fun getProcessedIncidentReport(request: BasicReportRequest): Result<List<ProcessedIncidentReport>>
 
+    suspend fun getProcessedLocalIncidentReport(request: BasicReportRequest): Result<ProcessedLocalIncidentReport>
+
     suspend fun getCurrentOrNewUserReport(request: DetailedReportRequest): Result<PaginationResponse<List<CurrentUserReportData>>>
 
     suspend fun getSystemReport(request: BasicReportRequest): Result<List<SystemReportData>>
@@ -38,5 +43,9 @@ interface ReportsRepository {
     suspend fun getAltIncidentContacts(order: String?, pagination: Boolean, export: String?): Result<List<Contact>>
 
     suspend fun updateContactNotification(request: UpdateContactNotificationRequest): Result<String>
+
+    suspend fun getSpecificAppUserReport(request: BasicReportRequest): Result<SpecificAppUserReportData>
+
+    suspend fun getAppListReport(request: DetailedReportRequest): Result<PaginationResponse<List<App>>>
 
 }

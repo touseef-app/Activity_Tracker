@@ -7,10 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
 import com.example.weatec.features.reports.data.ReportData
 import com.example.weatec.features.reports.data.api.BasicReportRequest
-import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.domain.usecase.GetIncidentAnalysisReportUseCase
 import com.example.weatec.features.reports.navigation.IncidentAnalysis
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,6 +33,7 @@ class IncidentAnalysisViewModel @Inject constructor(
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), incidentAnalysis.requestData)
 
     val showPdfLoader = mutableStateOf(false)
+    val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
 
     private var _incidentAnalysisState = MutableStateFlow(IncidentAnalysisState())
@@ -63,32 +64,57 @@ class IncidentAnalysisViewModel @Inject constructor(
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    fun exportPdf(context: Context) {
+        if (_incidentAnalysisState.value.incidentAnalysisData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
+                try {
+                    exportPdfFile(
+                        context,
+                        _incidentAnalysisState.value.incidentAnalysisData,
+                        fileName = "incident_analysis_report",
+                        title = "Incident Analysis Report",
+                        dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf("Types", "Count"),
+                        includeHeaders = true
+                    ){ item ->
+                        mapOf(
+                            "Types" to item.name,
+                            "Count" to item.count
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+    fun exportExcel(context: Context) {
+        if (_incidentAnalysisState.value.incidentAnalysisData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+                    exportExcelFile(
+                        context = context,
+                        data = _incidentAnalysisState.value.incidentAnalysisData,
+                        headers = null,
+                        fileName = "incident_analysis_report",
+                        sheetName = "Incident Analysis",
+                        includeHeaders = false
+                    ){ item ->
+                        mapOf(
+                            "name" to item.name,
+                            "count" to item.count
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }

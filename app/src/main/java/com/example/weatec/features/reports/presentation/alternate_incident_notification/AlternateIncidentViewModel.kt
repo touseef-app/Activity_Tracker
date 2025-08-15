@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.utils.exportExcelFile
 import com.example.weatec.core.utils.exportPdfFile
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.reports.domain.usecase.GetAltIncidentContactsUseCase
@@ -58,32 +59,87 @@ class AlternateIncidentViewModel @Inject constructor(
         }
     }
 
-    fun <T> exportPdf(
-        context: Context,
-        data: List<T>,
-        fileName: String,
-        title: String = "Exported Data",
-        dateRange: String,
-        headers: List<String>? = null,
-        includeHeaders: Boolean = true,
-        rowMapper: (T) -> Map<String, Any?>
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
+    fun exportPdf(context: Context) {
+        if (_alternateIncidentReportState.value.contactsData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showPdfLoader.value = true
+                try {
+                    exportPdfFile(
+                        context,
+                        _alternateIncidentReportState.value.contactsData,
+                        fileName = "alternate_incident_notification_report",
+                        title = "Alternate Incident Report",
+                        dateRange = "",
+                        headers = listOf(
+                            "Full Name",
+                            "Address",
+                            "City",
+                            "Email",
+                            "Secondary Email",
+                            "Phone",
+                            "Cell",
+                            "Alt Notification",
+                        ),
+                        includeHeaders = true
+                    ){ item ->
+                        mapOf(
+                            "Full Name" to item.name,
+                            "Address" to item.address,
+                            "City" to item.city,
+                            "Email" to item.email,
+                            "Secondary Email" to item.alternateEmail,
+                            "Phone" to item.phone,
+                            "Cell" to item.cell,
+                            "Alt Notification" to item.smsAlertYN,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showPdfLoader.value = false
+                }
+            }
+        }
+    }
 
-            try {
-                exportPdfFile(
-                    context = context,
-                    data = data,
-                    fileName = fileName,
-                    title = title,
-                    dateRange = dateRange,
-                    headers = headers,
-                    includeHeaders = includeHeaders,
-                    rowMapper = rowMapper
-                )
-            } finally {
-                showPdfLoader.value = false
+    fun exportExcel(context: Context) {
+        if (_alternateIncidentReportState.value.contactsData.isNotEmpty()){
+            viewModelScope.launch(Dispatchers.IO) {
+                showExcelLoader.value = true
+                try {
+                    exportExcelFile(
+                        context = context,
+                        data = _alternateIncidentReportState.value.contactsData,
+                        headers = listOf(
+                            "Full Name",
+                            "Address",
+                            "City",
+                            "Email",
+                            "Secondary Email",
+                            "Phone",
+                            "Cell",
+                            "Alt Notification",
+                        ),
+                        fileName = "alternate_incident_notification_report",
+                        sheetName = "Alternate Incident Notification Report",
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Full Name" to item.name,
+                            "Address" to item.address,
+                            "City" to item.city,
+                            "Email" to item.email,
+                            "Secondary Email" to item.alternateEmail,
+                            "Phone" to item.phone,
+                            "Cell" to item.cell,
+                            "Alt Notification" to item.smsAlertYN,
+                        )
+                    }
+                } catch (e:Exception){
+                    println(e.message)
+                } finally {
+                    showExcelLoader.value = false
+                }
             }
         }
     }

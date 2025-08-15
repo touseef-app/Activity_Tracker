@@ -354,4 +354,8 @@
     <string name="top_level_name">Top Level Name</string>
     <string name="zvelo_categories_are_based_on_id_text">Zvelo categories are based on ID. Changing the Source ID for a zvelo category will cause errors in the system.</string>
 
+    <string name="specific_app_user_report">Specific App User Report</string>
+    <string name="app_list_report">App List Report</string>
+    <string name="get_app_list_report">Get App List Report</string>
+
 </resources>

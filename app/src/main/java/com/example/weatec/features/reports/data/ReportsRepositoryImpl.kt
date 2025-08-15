@@ -4,11 +4,13 @@ import android.content.Context
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.reports.data.api.BasicReportRequest
 import com.example.weatec.features.reports.data.api.DetailedReportRequest
 import com.example.weatec.features.reports.data.api.ProcessedIncidentReport
+import com.example.weatec.features.reports.data.api.ProcessedLocalIncidentReport
 import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.reports.data.api.ReportsService
 import com.example.weatec.features.reports.data.api.UpdateContactNotificationRequest
@@ -73,6 +75,13 @@ class ReportsRepositoryImpl(
         )
     }
 
+    override suspend fun getProcessedLocalIncidentReport(request: BasicReportRequest): Result<ProcessedLocalIncidentReport> {
+        return getResult(
+            apiCall = { service.getProcessedLocalIncidentsReport(request) },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun getCurrentOrNewUserReport(request: DetailedReportRequest): Result<PaginationResponse<List<CurrentUserReportData>>> {
         return getResult(
             apiCall = { service.getCurrentOrNewUserReport(request) },
@@ -122,6 +131,20 @@ class ReportsRepositoryImpl(
         return getResult(
             apiCall = { service.updateContactAlternateNotification(request) },
             mapper = { it.message }
+        )
+    }
+
+    override suspend fun getSpecificAppUserReport(request: BasicReportRequest): Result<SpecificAppUserReportData> {
+        return getResult(
+            apiCall = { service.getSpecificAppUserReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getAppListReport(request: DetailedReportRequest): Result<PaginationResponse<List<App>>> {
+        return getResult(
+            apiCall = { service.getAppListReport(request) },
+            mapper = { it.data }
         )
     }
 

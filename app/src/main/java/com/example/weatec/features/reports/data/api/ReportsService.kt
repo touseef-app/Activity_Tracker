@@ -55,6 +55,9 @@ interface ReportsService {
     @POST(EndPoint.REPORT_DATA)
     suspend fun getAppListReport(@Body body: DetailedReportRequest): Response<ApiResponse<PaginationResponse<List<App>>>>
 
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getUrlsVsIncidentsReport(@Body body: BasicReportRequest): Response<ApiResponse<ReportData>>
+
     @GET(EndPoint.CONTACTS)
     suspend fun getAltIncidentContacts(
         @Query("order") order: String? = null,

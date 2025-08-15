@@ -29,3 +29,4 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class AppListReport(val requestData: String)
 
+@Serializable data class UrlsVsIncidentsReport(val requestData: String)

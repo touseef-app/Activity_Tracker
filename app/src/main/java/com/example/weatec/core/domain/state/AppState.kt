@@ -288,7 +288,7 @@ sealed class Module(val name: String, val capability: String) {
         object UpdateWmrcGroup : Module("congregation_defaults", "update_wmrc_group")
     }
 
-    object DeviceHighScoring {
+    object DevicesHighScoring {
         object List : Module("device_high_scoring", "list")
         object View : Module("device_high_scoring", "view")
         object Export : Module("device_high_scoring", "export")

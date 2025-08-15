@@ -191,6 +191,8 @@ private fun LinkCard(link: HeaderLink, onClick: () -> Unit) {
                 )
             }
 
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+
             HeadingWithText(
                 modifier = Modifier,
                 headingText = "Enable Y/N",

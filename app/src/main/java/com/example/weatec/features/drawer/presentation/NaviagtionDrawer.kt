@@ -55,6 +55,7 @@ import com.example.weatec.features.categories.navigation.CategoriesList
 import com.example.weatec.features.congregation_groups.navigation.CongregationDefaults
 import com.example.weatec.features.congregation_groups.navigation.UserGroups
 import com.example.weatec.features.contacts.navigation.ContactsList
+import com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring
 import com.example.weatec.features.incidents.navigation.CloseMultipleIncidents
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
@@ -232,6 +233,12 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         QuickScoreAdjustmentFlagsList.toString().parseNavDestination(),
     )
 
+    object DevicesHighScoring : DrawerItem(
+        R.string.devices_high_scoring,
+        R.drawable.ic_user_devices,
+        com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring.toString().parseNavDestination(),
+    )
+
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
@@ -271,6 +278,8 @@ fun Drawer(
     )
 
     val adminPanelItems = listOf<DrawerItem>(
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.DevicesHighScoring.List)) DrawerItem.DevicesHighScoring else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
     ) + listOfNotNull(
@@ -651,6 +660,16 @@ private fun onDrawerItemSelection(
 
         DrawerItem.ScoreAdjustmentFlags -> {
             navController.navigate(QuickScoreAdjustmentFlagsList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.DevicesHighScoring -> {
+            navController.navigate(DevicesHighScoring) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

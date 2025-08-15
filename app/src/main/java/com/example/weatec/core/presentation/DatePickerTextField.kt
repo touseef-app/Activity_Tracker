@@ -82,7 +82,7 @@ fun DatePickerTextField(
                 .padding(end = 10.dp)
 
         AppTextField(
-            value = if (value.isEmpty()) "--/--/---- --:--" else formatDateString(
+            value = if (value.isEmpty()) placeholder.ifEmpty { "--/--/---- --:--" } else formatDateString(
                 value,
                 inputFormat,
                 displayFormat

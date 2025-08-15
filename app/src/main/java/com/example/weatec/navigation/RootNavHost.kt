@@ -14,6 +14,7 @@ import com.example.weatec.features.categories.navigation.categoryNavGraph
 import com.example.weatec.features.congregation_groups.navigation.congregationNavGraph
 import com.example.weatec.features.contacts.navigation.contactsNavGraph
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
+import com.example.weatec.features.device_high_scoring.navigation.deviceHighScoringNavGraph
 import com.example.weatec.features.devices.navigation.devicesNavGraph
 import com.example.weatec.features.incidents.navigation.incidentsNavGraph
 import com.example.weatec.features.installer_source.navigation.installerSourceNavGraph
@@ -70,6 +71,8 @@ fun RootNavHost(
         reportsNavGraph(navController)
 
         rulesNavGraph(navController)
+
+        deviceHighScoringNavGraph(navController)
 
     }
 

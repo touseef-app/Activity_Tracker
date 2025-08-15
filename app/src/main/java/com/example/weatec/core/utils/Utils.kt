@@ -579,20 +579,6 @@ suspend fun exportUsersWithDevicesPdf(
     }
 }
 
-/*inline fun <reified T : Any> T.toSerializedMap(*//*includeNulls: Boolean = true*//*): Map<String, Any*//*?*//*> {
-    val map = mutableMapOf<String, Any>()
-
-    T::class.memberProperties.forEach { prop ->
-        val serializedName = prop.findAnnotation<SerializedName>()?.value ?: prop.name
-        val value = prop.get(this)
-
-        if (*//*includeNulls ||*//* value != null) {
-            map[serializedName] = value
-        }
-    }
-    return map
-} */
-
 inline fun <reified T : Any> T.toSerializedMap(): Map<String, Any> {
     val map = mutableMapOf<String, Any>()
     T::class.memberProperties.forEach { prop ->
@@ -604,12 +590,3 @@ inline fun <reified T : Any> T.toSerializedMap(): Map<String, Any> {
     return map
 }
 
-/*
-inline fun <reified T : Any> T.toSerializedMap(): Map<String, Any> {
-    val map = mutableMapOf<String, Any>()
-    T::class.memberProperties.forEach { prop ->
-        val serializedName = prop.findAnnotation<SerializedName>()?.value ?: prop.name
-        prop.get(this)?.let { map[serializedName] = it }
-    }
-    return map
-}*/

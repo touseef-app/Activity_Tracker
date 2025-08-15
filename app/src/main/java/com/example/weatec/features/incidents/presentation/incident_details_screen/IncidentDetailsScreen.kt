@@ -814,6 +814,18 @@ private fun IncidentImage(
                 ) {
                     showDeviceUsageDialog.value = true
                 }
+
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.CombineIncidents)) || PermissionsManager.canViewModule(
+                        Module.LocalIncidents.CombineIncidents
+                    )
+                ) {
+                    AppUnderlineButton(
+                        text = stringResource(R.string.combine_incidents) + " (${dataState.combineIncidents.size})",
+                        style = TextStyle(fontSize = 14.sp, color = tintColor)
+                    ) {
+                        showDeviceUsageDialog.value = true
+                    }
+                }
             }
         }
 

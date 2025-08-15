@@ -18,6 +18,7 @@ import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentsToCombineUseCase
 import com.example.weatec.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.example.weatec.features.incidents.navigation.IncidentDetails
 import com.example.weatec.features.usage_record.data.Event
@@ -42,7 +43,8 @@ class IncidentDetailsViewModel @Inject constructor(
     private val getFilteredEventsUseCase: GetFilteredEventsUseCase,
     private val getIncidentCommentsUseCase: GetIncidentCommentsUseCase,
     private val getIncidentUserContactsUseCase: GetIncidentUserContactsUseCase,
-    private val updateIncidentUseCase: UpdateIncidentUseCase
+    private val updateIncidentUseCase: UpdateIncidentUseCase,
+    private val getIncidentsToCombineUseCase: GetIncidentsToCombineUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
@@ -127,6 +129,7 @@ class IncidentDetailsViewModel @Inject constructor(
             getIncidentDetailsUseCase.invoke(id).onSuccess {
                 setDetailsState(it)
                 getUserContacts()
+                getIncidentsToCombine()
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
@@ -223,6 +226,30 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
+    fun getIncidentsToCombine() {
+        if (_dataState.value.commentsState == DataState.Idle) {
+            viewModelScope.launch {
+                setCombineIncidentsState(DataState.Loading, emptyList())
+                getIncidentsToCombineUseCase.invoke(
+                    _dataState.value.incident.incidentId ?: 0,
+                    userId = _dataState.value.incident.userId ?: 0,
+                    createdDate = _dataState.value.incident.createdAt ?: ""
+                ).onSuccess {
+                    setCombineIncidentsState(DataState.Success, it)
+                }.onFailure {
+                    setCombineIncidentsState(DataState.Error(it.message ?: ""), emptyList())
+                }
+            }
+        }
+    }
+
+    private suspend fun setCombineIncidentsState(state: DataState, data: List<Incident>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(combineIncidentsState = state, combineIncidents = data)
+            }
+        }
+    }
 }
 
 data class IncidentDetailsState(
@@ -239,5 +266,8 @@ data class IncidentDetailsState(
 
     val statusesState: DataState = DataState.Loading,
     val statusesList: List<IncidentStatus> = emptyList(),
+
+    val combineIncidentsState: DataState = DataState.Idle,
+    val combineIncidents: List<Incident> = emptyList(),
 
     )

@@ -5,9 +5,11 @@ import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.ContactCategory
 import com.example.weatec.core.domain.repository.BaseRepository
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
+import com.example.weatec.features.incidents.data.api.CombineIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.IncidentService
@@ -24,6 +26,20 @@ class IncidentRepositoryImpl(
     private val context: Context,
     private val service: IncidentService
 ) : IncidentRepository, BaseRepository(context = context) {
+
+    override suspend fun getIncidentApp(incidentId: Int):Result<IncidentApp?> {
+        return getResult(
+            apiCall = { service.getIncidentApp(incidentId) },
+            mapper = { it.data.firstOrNull() }
+        )
+    }
+
+    override suspend fun combineIncident(request: CombineIncidentsRequest):Result<NoData> {
+        return getResult(
+            apiCall = { service.combineIncidents(request.incidentId, request) },
+            mapper = { it.data }
+        )
+    }
 
     override suspend fun getIncidentsToCombine(
         incidentId: Int,

@@ -1,7 +1,6 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
-import android.util.Log.d
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -112,7 +111,6 @@ import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.UrlValidator
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
@@ -150,6 +148,7 @@ fun IncidentDetailsScreen(
     val tintColor = LocalColors.current.textFieldHint
     val context = LocalContext.current
 
+    var showCombineIncidentsDialog = remember { mutableStateOf(false) }
     var showDeviceUsageDialog = remember { mutableStateOf(false) }
     var showInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
     var showEventLogsDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
@@ -243,7 +242,8 @@ fun IncidentDetailsScreen(
                         viewModel,
                         tintColor,
                         showImagePreviewDialog,
-                        showDeviceUsageDialog = showDeviceUsageDialog
+                        showDeviceUsageDialog = showDeviceUsageDialog,
+                        showCombineIncidentsDialog = showCombineIncidentsDialog
                     )
                 }
 
@@ -279,19 +279,15 @@ fun IncidentDetailsScreen(
                     )
                 ) {
                     item {
-                        CommentsView(viewModel, tintColor = tintColor)
+                        CommentsView(viewModel, presetCommentsViewModel, {
+                            showPresetCommentsDialog.value = true
+                        }, tintColor = tintColor)
                     }
                 }
 
                 item {
                     ActionsView(
-                        viewModel,
-                        presetCommentsViewModel,
-                        tintColor,
-                        onPresetCommentsClick = {
-                            showPresetCommentsDialog.value = true
-                        },
-                        onAdjustScore = {
+                        viewModel, tintColor, onAdjustScore = {
                             showAdjustScoreDialog.value = true
                         })
                 }
@@ -379,16 +375,25 @@ fun IncidentDetailsScreen(
             showDeviceUsageDialog.value = false
         }
     }
+
+    AnimatedVisibility(
+        visible = showCombineIncidentsDialog.value, enter = fadeIn(), exit = fadeOut()
+    ) {
+        CombineIncidentsDialog(incidents = dataState.combineIncidents, {
+            showCombineIncidentsDialog.value = false
+        }, onSaveClick = {
+            viewModel.combineSelectedIncidents(it) {
+                showCombineIncidentsDialog.value = false
+                viewModel.getIncidentsToCombine()
+            }
+        })
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ActionsView(
-    viewModel: IncidentDetailsViewModel,
-    presetCommentsViewModel: PresetCommentsViewModel,
-    tintColor: Color,
-    onPresetCommentsClick: () -> Unit = {},
-    onAdjustScore: () -> Unit
+    viewModel: IncidentDetailsViewModel, tintColor: Color, onAdjustScore: () -> Unit
 ) {
 
     val titleStyle = TextStyle(
@@ -398,7 +403,7 @@ private fun ActionsView(
         color = tintColor
     )
     val dataState by viewModel.dataState.collectAsState()
-    val presetCommentsDataState by presetCommentsViewModel.dataState.collectAsState()
+//    val presetCommentsDataState by presetCommentsViewModel.dataState.collectAsState()
 
     CustomElevatedCard {
         Column(
@@ -407,130 +412,7 @@ private fun ActionsView(
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.AddComments)) || PermissionsManager.canViewModule(
-                    Module.LocalIncidents.AddComments
-                )
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Enter Comment", style = titleStyle
-                    )
 
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-                    ) {
-                        AppTextField(
-                            viewModel.newComment.value,
-                            { viewModel.newComment.value = it },
-                            height = 80.dp,
-                            multiLine = true,
-                            borderColor = tintColor,
-                            textStyle = TextStyle(
-                                fontSize = 12.sp, color = tintColor
-                            ),
-//                        modifier = Modifier.weight(1f)
-                        )
-
-                        if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.CreateCommentPreset)) || PermissionsManager.canViewModule(
-                                Module.LocalIncidents.CreateCommentPreset
-                            )
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Row(
-                                    modifier = Modifier,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    presetCommentsDataState.presetComments.take(4)
-                                        .forEachIndexed { index, item ->
-                                            AppOutlinedFilledButton(
-                                                text = (index + 1).toString(),
-                                                modifier = Modifier.size(30.dp),
-                                                contentPadding = PaddingValues(
-                                                    vertical = 0.dp, horizontal = 8.dp
-                                                ),
-                                                textStyle = MaterialTheme.typography.bodySmall.copy(
-                                                    color = tintColor
-                                                ),
-                                                colors = ButtonDefaults.outlinedButtonColors(
-                                                    contentColor = tintColor,
-                                                    containerColor = Color.Transparent,
-                                                ),
-                                                border = BorderStroke(
-                                                    width = 1.dp,
-                                                    color = tintColor,
-                                                )
-                                            ) {
-                                                viewModel.newComment.value = item.comment ?: ""
-                                            }
-                                        }
-
-                                    OutlinedButton(
-                                        modifier = Modifier.size(30.dp),
-                                        onClick = {
-                                            onPresetCommentsClick()
-                                        },
-                                        shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
-                                        colors = ButtonDefaults.outlinedButtonColors(
-                                            contentColor = tintColor,
-                                            containerColor = Color.Transparent,
-                                        ),
-                                        contentPadding = PaddingValues(0.dp),
-                                        content = {
-                                            Icon(
-                                                painterResource(R.drawable.ic_filter_2),
-                                                contentDescription = null,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        })
-                                }
-                            }
-                        }
-                    }
-                    Column(
-                        modifier = Modifier,
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-                    ) {
-                        Button(
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.Transparent, contentColor = tintColor
-                            ), contentPadding = PaddingValues(vertical = 0.dp), onClick = {
-                                if (!viewModel.newComment.value.isEmpty()) {
-                                    viewModel.saveComment(viewModel.newComment.value)
-                                }
-                            }) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Default.Send,
-                                    contentDescription = null,
-                                )
-                                Text("save", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                        if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.CreateCommentPreset)) || PermissionsManager.canViewModule(
-                                Module.LocalIncidents.CreateCommentPreset
-                            )
-                        ) {
-                            Spacer(modifier = Modifier.height(30.dp))
-                        }
-                    }
-                }
-            }
 
             if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.Update)) || PermissionsManager.canViewModule(
                     Module.LocalIncidents.Update
@@ -674,17 +556,29 @@ private fun IncidentImage(
     tintColor: Color,
     showPreview: MutableState<Boolean>,
     showDeviceUsageDialog: MutableState<Boolean>,
+    showCombineIncidentsDialog: MutableState<Boolean>,
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
     val name = dataState.incident.name ?: ""
     val score: Double = dataState.incident.score?.toDoubleOrNull() ?: 0.0
-    val url: String =
-        if (UrlValidator().validate(name).isValid) name else "https://www.google.com/search?q=${
-            URLEncoder.encode(
-                name, StandardCharsets.UTF_8.toString()
-            )
-        }"
+    val url: String? = when {
+        dataState.incidentAppState == DataState.Idle -> null
+
+        dataState.incidentApp != null ->
+            "https://play.google.com/store/apps/details?id=${dataState.incidentApp!!.appPackageName}"
+
+        dataState.incidentAppState == DataState.Success ->
+            if (UrlValidator().validate(name).isValid) {
+                name
+            } else {
+                "https://www.google.com/search?q=${
+                    URLEncoder.encode(name, StandardCharsets.UTF_8.toString())
+                }"
+            }
+
+        else -> null
+    }
     val hideImage = remember { mutableStateOf(false) }
 
     CustomElevatedCard {
@@ -716,7 +610,7 @@ private fun IncidentImage(
                                     alignment = Alignment.TopStart,
 //                                    contentScale = ContentScale.FillWidth
                                 )
-                            } else {
+                            } else if (url != null) {
                                 WebViewScreenshot(url) { bitmap, title, description ->
                                     viewModel.bitmap.value = bitmap
                                     viewModel.bitmapTitle.value = title
@@ -744,23 +638,6 @@ private fun IncidentImage(
                             ) {
                                 hideImage.value = !hideImage.value
                             }
-//                            AppOutlinedFilledButton(
-//                                modifier = Modifier.height(30.dp),
-//                                contentPadding = PaddingValues(0.dp),
-//                                text = if (hideImage.value) "show" else "hide",
-//                                textStyle = MaterialTheme.typography.headlineLarge.merge(
-//                                    color = tintColor
-//                                ),
-//                                border = BorderStroke(
-//                                    width = 2.dp, color = tintColor
-//                                ),
-//                                colors = ButtonDefaults.outlinedButtonColors(
-//                                    contentColor = tintColor,
-//                                    containerColor = Color.Transparent,
-//                                )
-//                            ) {
-//                                hideImage.value = !hideImage.value
-//                            }
                         }
                     }
                 } else if (name.isEmpty()) {
@@ -796,12 +673,10 @@ private fun IncidentImage(
                         )
                     )
                 }
-                if (viewModel.bitmapDescription.value != null) {
+                if (viewModel.bitmapDescription.value != null && viewModel.bitmapDescription.value!!.isNotEmpty()) {
                     Text(
                         viewModel.bitmapDescription.value ?: "", style = TextStyle(
-                            fontFamily = primaryFontFamily,
-                            fontSize = 16.sp,
-                            color = tintColor
+                            fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
                         )
                     )
                 }
@@ -823,7 +698,7 @@ private fun IncidentImage(
                         text = stringResource(R.string.combine_incidents) + " (${dataState.combineIncidents.size})",
                         style = TextStyle(fontSize = 14.sp, color = tintColor)
                     ) {
-                        showDeviceUsageDialog.value = true
+                        showCombineIncidentsDialog.value = true
                     }
                 }
             }
@@ -897,8 +772,7 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
                     modifier = Modifier,
                     text = incident.score,
                     icon = painterResource(id = R.drawable.ic_flag),
-                    tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color
-                        ?: Color.Red,
+                    tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color ?: Color.Red,
                 )
             }
         }
@@ -921,7 +795,7 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                 headingText = stringResource(R.string.incident) + ":",
                 text = incident.name ?: "N/A",
                 textStyle = TextStyle(
-                    fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
+                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
                 )
             )
 
@@ -930,7 +804,7 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                 headingText = stringResource(R.string.description) + ":",
                 text = incident.description ?: "N/A",
                 textStyle = TextStyle(
-                    fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
+                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
                 )
             )
 
@@ -941,7 +815,7 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                     incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
                 ) else "N/A",
                 textStyle = TextStyle(
-                    fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
+                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
                 )
             )
 
@@ -950,11 +824,25 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
 }
 
 @Composable
-private fun CommentsView(viewModel: IncidentDetailsViewModel, tintColor: Color) {
+private fun CommentsView(
+    viewModel: IncidentDetailsViewModel,
+    presetCommentsViewModel: PresetCommentsViewModel,
+    onPresetCommentsClick: () -> Unit = {},
+    tintColor: Color
+) {
 
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
     val dataState by viewModel.dataState.collectAsState()
+
+    val titleStyle = TextStyle(
+        fontFamily = primaryFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        color = tintColor
+    )
+
+    val presetCommentsDataState by presetCommentsViewModel.dataState.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.getComments()
@@ -1014,6 +902,148 @@ private fun CommentsView(viewModel: IncidentDetailsViewModel, tintColor: Color) 
                     }
 
                     else -> {}
+                }
+
+                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.AddComments)) || PermissionsManager.canViewModule(
+                        Module.LocalIncidents.AddComments
+                    )
+                ) {
+                    CustomElevatedCard {
+                        Column(
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "Enter Comment", style = titleStyle
+                                )
+
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                                ) {
+                                    AppTextField(
+                                        viewModel.newComment.value,
+                                        { viewModel.newComment.value = it },
+                                        height = 80.dp,
+                                        multiLine = true,
+                                        borderColor = tintColor,
+                                        textStyle = TextStyle(
+                                            fontSize = 12.sp, color = tintColor
+                                        ),
+//                        modifier = Modifier.weight(1f)
+                                    )
+
+                                    if ((viewModel.userId != null && PermissionsManager.canViewModule(
+                                            Module.MyIncidents.CreateCommentPreset
+                                        )) || PermissionsManager.canViewModule(
+                                            Module.LocalIncidents.CreateCommentPreset
+                                        )
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Row(
+                                                modifier = Modifier,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                presetCommentsDataState.presetComments.take(4)
+                                                    .forEachIndexed { index, item ->
+                                                        AppOutlinedFilledButton(
+                                                            text = (index + 1).toString(),
+                                                            modifier = Modifier.size(30.dp),
+                                                            contentPadding = PaddingValues(
+                                                                vertical = 0.dp, horizontal = 8.dp
+                                                            ),
+                                                            textStyle = MaterialTheme.typography.bodySmall.copy(
+                                                                color = tintColor
+                                                            ),
+                                                            colors = ButtonDefaults.outlinedButtonColors(
+                                                                contentColor = tintColor,
+                                                                containerColor = Color.Transparent,
+                                                            ),
+                                                            border = BorderStroke(
+                                                                width = 1.dp,
+                                                                color = tintColor,
+                                                            )
+                                                        ) {
+                                                            viewModel.newComment.value =
+                                                                item.comment ?: ""
+                                                        }
+                                                    }
+
+                                                OutlinedButton(
+                                                    modifier = Modifier.size(30.dp),
+                                                    onClick = {
+                                                        onPresetCommentsClick()
+                                                    },
+                                                    shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
+                                                    colors = ButtonDefaults.outlinedButtonColors(
+                                                        contentColor = tintColor,
+                                                        containerColor = Color.Transparent,
+                                                    ),
+                                                    contentPadding = PaddingValues(0.dp),
+                                                    content = {
+                                                        Icon(
+                                                            painterResource(R.drawable.ic_filter_2),
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(20.dp)
+                                                        )
+                                                    })
+                                            }
+                                        }
+                                    }
+                                }
+                                Column(
+                                    modifier = Modifier,
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                                ) {
+                                    Button(
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color.Transparent,
+                                            contentColor = tintColor
+                                        ),
+                                        contentPadding = PaddingValues(vertical = 0.dp),
+                                        onClick = {
+                                            if (!viewModel.newComment.value.isEmpty()) {
+                                                viewModel.saveComment(viewModel.newComment.value)
+                                            }
+                                        }) {
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Icon(
+                                                Icons.AutoMirrored.Default.Send,
+                                                contentDescription = null,
+                                            )
+                                            Text(
+                                                "save", style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                    }
+                                    if ((viewModel.userId != null && PermissionsManager.canViewModule(
+                                            Module.MyIncidents.CreateCommentPreset
+                                        )) || PermissionsManager.canViewModule(
+                                            Module.LocalIncidents.CreateCommentPreset
+                                        )
+                                    ) {
+                                        Spacer(modifier = Modifier.height(30.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

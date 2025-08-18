@@ -6,10 +6,12 @@ import com.example.weatec.features.incidents.data.api.IncidentService
 import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 import com.example.weatec.features.incidents.domain.use_case.ClearIncidentUseCase
 import com.example.weatec.features.incidents.domain.use_case.CloseMultipleIncidentsUseCase
+import com.example.weatec.features.incidents.domain.use_case.CombineIncidentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.CreatePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.DeletePresetCommentUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetGuidelineCategoriesUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentAppUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
@@ -176,6 +178,18 @@ object IncidentModule {
     @Singleton
     fun provideGetIncidentsToCombineUseCase(repository: IncidentRepository): GetIncidentsToCombineUseCase {
         return GetIncidentsToCombineUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCombineIncidentsUseCase(repository: IncidentRepository): CombineIncidentsUseCase {
+        return CombineIncidentsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetIncidentAppUseCase(repository: IncidentRepository): GetIncidentAppUseCase {
+        return GetIncidentAppUseCase(repository)
     }
 
 }

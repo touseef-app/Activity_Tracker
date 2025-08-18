@@ -74,16 +74,18 @@ import com.example.weatec.ui.theme.WeatecTheme
                 modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
             )
 
-            Text(
-                incident.description ?: "", style = TextStyle(
-                    fontFamily = primaryFontFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 12.sp
-                ),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
-            )
+            if (incident.description?.isNotEmpty() == true) {
+                Text(
+                    incident.description ?: "", style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 12.sp
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
+                )
+            }
 
             Row(
                 modifier = Modifier

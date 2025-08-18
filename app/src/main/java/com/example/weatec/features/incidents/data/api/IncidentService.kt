@@ -3,9 +3,11 @@ package com.example.weatec.features.incidents.data.api
 import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.data.IncidentApp
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.users.data.api.UserContactData
@@ -34,7 +36,10 @@ interface IncidentService {
     suspend fun getIncidentDetails(@Path("incident_id") eventId: Int): Response<ApiResponse<GetIncidentsResponse>>
 
     @POST(EndPoint.UPDATE_INCIDENT)
-    suspend fun updateIncident(@Path("incident_id") eventId: Int, @Body body: UpdateIncidentRequest): Response<ApiResponse<NoData>>
+    suspend fun updateIncident(
+        @Path("incident_id") eventId: Int,
+        @Body body: UpdateIncidentRequest
+    ): Response<ApiResponse<NoData>>
 
     @GET(EndPoint.GET_INCIDENT_COMMENTS)
     suspend fun getIncidentComments(@Path("incident_id") eventId: Int): Response<ApiResponse<List<CommentData>>>
@@ -49,7 +54,10 @@ interface IncidentService {
     ): Response<ApiResponse<PaginationResponse<List<CommentData>>>>
 
     @POST(EndPoint.UPDATE_PRESET_COMMENT)
-    suspend fun updatePresetComment(@Path("comment_id") commentId: Int, @Body body: PresetComment): Response<ApiResponse<NoData>>
+    suspend fun updatePresetComment(
+        @Path("comment_id") commentId: Int,
+        @Body body: PresetComment
+    ): Response<ApiResponse<NoData>>
 
     @POST(EndPoint.CREATE_PRESET_COMMENT)
     suspend fun createPresetComment(@Body body: PresetComment): Response<ApiResponse<NoData>>
@@ -61,7 +69,10 @@ interface IncidentService {
     suspend fun deletePresetComment(@Path("comment_id") commentId: Int): Response<ApiResponse<NoData>>
 
     @POST(EndPoint.UPDATE_INCIDENT_SCORE)
-    suspend fun updateIncidentScore(@Path("incident_id") eventId: Int, @Body body: UpdateIncidentScoreRequest): Response<ApiResponse<NoData>>
+    suspend fun updateIncidentScore(
+        @Path("incident_id") eventId: Int,
+        @Body body: UpdateIncidentScoreRequest
+    ): Response<ApiResponse<NoData>>
 
     @GET(EndPoint.GET_UNREVIEWED_FLAGS)
     suspend fun getUnreviewedFlags(): Response<ApiResponse<UnreviewedFlagsResponse>>
@@ -70,7 +81,10 @@ interface IncidentService {
     suspend fun skipIncident(@Path("incident_id") incidentId: Int): Response<ApiResponse<NoData>>
 
     @POST(EndPoint.UNREVIEWED_FLAG_RULE_ADJUSTMENT)
-    suspend fun requestRuleAndScoreAdjustment(@Path("incident_id") incidentId: Int, body: RuleAndScoreAdjustmentRequest): Response<ApiResponse<NoData>>
+    suspend fun requestRuleAndScoreAdjustment(
+        @Path("incident_id") incidentId: Int,
+        body: RuleAndScoreAdjustmentRequest
+    ): Response<ApiResponse<NoData>>
 
     @GET(EndPoint.GET_GUIDELINE_CATEGORIES)
     suspend fun getGuidelineCategories(): Response<ApiResponse<List<GuidelineCategory>>>
@@ -94,6 +108,17 @@ interface IncidentService {
         @Query("creat_dt") createdDate: String,
     ): Response<ApiResponse<List<Incident>>>
 
+    @POST(EndPoint.COMBINE_INCIDENTS)
+    suspend fun combineIncidents(
+        @Path("incident_id") incidentId: Int,
+        @Body body: CombineIncidentsRequest
+    ): Response<ApiResponse<NoData>>
+
+    @GET(EndPoint.GET_INCIDENT_APP)
+    suspend fun getIncidentApp(
+        @Path("incident_id") incidentId: Int,
+    ): Response<ApiResponse<List<IncidentApp>>>
+
     companion object EndPoint {
         const val GET_USER_CONTACTS = "users/get_user_contacts/{user_id}"
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
@@ -110,10 +135,13 @@ interface IncidentService {
         const val UPDATE_INCIDENT_SCORE = "incidents/adjust_score/{incident_id}"
         const val GET_UNREVIEWED_FLAGS = "unreviewed_flags/get_incident"
         const val SKIP_INCIDENT = "unreviewed_flags/skip_incident/{incident_id}"
-        const val UNREVIEWED_FLAG_RULE_ADJUSTMENT = "unreviewed_flags/score_adjustment/{incident_id}"
+        const val UNREVIEWED_FLAG_RULE_ADJUSTMENT =
+            "unreviewed_flags/score_adjustment/{incident_id}"
         const val GET_GUIDELINE_CATEGORIES = "weatec_category?pagination=false"
         const val CLEAR_INCIDENT = "unreviewed_flags/clear_incident/{incident_id}"
         const val CLOSE_MULTIPLE_INCIDENTS = "incidents/close_multiple_incidents"
         const val GET_INCIDENTS_TO_COMBINE = "incidents/get_incendents_to_combine/{incident_id}"
+        const val COMBINE_INCIDENTS = "incidents/combine_incidents/{incident_id}"
+        const val GET_INCIDENT_APP = "incidents/get_incident_app/{incident_id}"
     }
 }

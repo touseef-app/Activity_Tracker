@@ -10,11 +10,16 @@ import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.data.IncidentApp
 import com.example.weatec.features.incidents.data.IncidentStatus
+import com.example.weatec.features.incidents.data.api.CombineIncidentsRequest
 import com.example.weatec.features.incidents.data.api.UpdateIncidentRequest
+import com.example.weatec.features.incidents.domain.use_case.CombineIncidentsUseCase
+import com.example.weatec.features.incidents.domain.use_case.GetIncidentAppUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentDetailsUseCase
 import com.example.weatec.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
@@ -44,7 +49,9 @@ class IncidentDetailsViewModel @Inject constructor(
     private val getIncidentCommentsUseCase: GetIncidentCommentsUseCase,
     private val getIncidentUserContactsUseCase: GetIncidentUserContactsUseCase,
     private val updateIncidentUseCase: UpdateIncidentUseCase,
-    private val getIncidentsToCombineUseCase: GetIncidentsToCombineUseCase
+    private val getIncidentsToCombineUseCase: GetIncidentsToCombineUseCase,
+    private val combineIncidentsUseCase: CombineIncidentsUseCase,
+    private val getIncidentAppUseCase: GetIncidentAppUseCase,
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
@@ -72,6 +79,7 @@ class IncidentDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             getDetails(details.id)
             getEvents(details.id)
+            getIncidentApp(details.id)
         }
     }
 
@@ -250,11 +258,51 @@ class IncidentDetailsViewModel @Inject constructor(
             }
         }
     }
+
+    fun combineSelectedIncidents(incidents: List<Incident>, completion: () -> Unit) {
+        viewModelScope.launch {
+            combineIncidentsUseCase.invoke(
+                CombineIncidentsRequest(
+                    incidentId = _dataState.value.incident.incidentId ?: 0,
+                    incidentIds = incidents.map { it.incidentId ?: 0 },
+                )
+            ).onSuccess {
+                completion()
+            }.onFailure {
+                completion()
+            }
+        }
+    }
+
+    private fun getIncidentApp(id: Int) {
+        viewModelScope.launch {
+            setIncidentAppState(DataState.Loading, null)
+            getIncidentAppUseCase.invoke(
+                id
+            ).onSuccess {
+                setIncidentAppState(DataState.Success, it)
+            }.onFailure {
+                setIncidentAppState(DataState.Error(it.message ?: ""), null)
+            }
+        }
+    }
+
+    private suspend fun setIncidentAppState(state: DataState, data: IncidentApp?) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(incidentAppState = state, incidentApp = data)
+            }
+        }
+    }
+
 }
 
 data class IncidentDetailsState(
 
     val incident: Incident = Incident(),
+
+    val incidentAppState: DataState = DataState.Idle,
+    val incidentApp: IncidentApp? = null,
 
     val eventsState: DataState = DataState.Loading,
     val events: List<Event> = emptyList(),

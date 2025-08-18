@@ -4,13 +4,16 @@ import android.R
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.GuidelineCategory
 import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.data.IncidentApp
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
+import com.example.weatec.features.incidents.data.api.CombineIncidentsRequest
 import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
 import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
@@ -26,6 +29,10 @@ interface IncidentRepository {
     suspend fun getFilteredIncidents(params: GetIncidentsRequest):Result<GetIncidentsResponse>
 
     suspend fun getIncidentsStatus():Result<List<IncidentStatus>>
+
+    suspend fun combineIncident(request: CombineIncidentsRequest):Result<NoData>
+
+    suspend fun getIncidentApp(incidentId: Int):Result<IncidentApp?>
 
     suspend fun getIncidentsToCombine(incidentId: Int, userId: Int, createdDate: String):Result<List<Incident>>
 

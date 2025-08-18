@@ -1,0 +1,39 @@
+package com.example.weatec.features.scoring_dashboard.di
+
+import android.content.Context
+import com.example.weatec.features.scoring_dashboard.data.ScoringDashboardRepositoryImpl
+import com.example.weatec.features.scoring_dashboard.data.api.ScoringDashboardService
+import com.example.weatec.features.scoring_dashboard.domain.repository.ScoringDashboardRepository
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
+import retrofit2.Retrofit
+import javax.inject.Named
+
+
+@Module
+@InstallIn(ViewModelComponent::class)
+object ScoringDashboardModule {
+
+    @Provides
+    fun provideScoringDashboardService(
+        @Named("Retrofit") retrofit: Retrofit
+    ): ScoringDashboardService {
+        return retrofit.create(ScoringDashboardService::class.java)
+    }
+
+    @Provides
+    fun provideScoringDashboardRepository(
+        @ApplicationContext context: Context,
+        service: ScoringDashboardService
+    ): ScoringDashboardRepository {
+        return ScoringDashboardRepositoryImpl(
+            context = context,
+            service = service
+        )
+    }
+
+
+}

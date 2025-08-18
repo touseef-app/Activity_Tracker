@@ -81,6 +81,7 @@
     <string name="quick_score_adjustment_flags">Quick Score Adjustment Flags</string>
     <string name="quick_score_adjustments">Quick Score Adjustments</string>
     <string name="devices_high_scoring">Devices High Scoring</string>
+    <string name="scoring_dashboard">Scoring Dashboard</string>
     <string name="create_score_adjustment_reason">Create Score Adjustment Reason</string>
     <string name="incident_score_adjustment_reasons">Incident Score Adjustment Reasons</string>
     <string name="edit_ref_level">Edit Ref Level</string>
@@ -124,6 +125,7 @@
     <string name="insert_random_password">"Insert Random Password"</string>
     <string name="email_new_password">"Email New Password"</string>
     <string name="personal_info">"Personal Information"</string>
+    <string name="system_uptime">System Uptime</string>
     <string name="billing_info">"Biling Information"</string>
     <string name="login_info">"Login Information"</string>
     <string name="other_info">"Other Info"</string>

@@ -63,6 +63,7 @@ import com.example.weatec.features.installer_source.navigation.InstallerSource
 import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
+import com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard
 import com.example.weatec.features.settings.navigation.ContactTypesList
 import com.example.weatec.features.settings.navigation.HeaderLinksList
 import com.example.weatec.features.settings.navigation.QuickScoreAdjustmentFlagsList
@@ -239,6 +240,12 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring.toString().parseNavDestination(),
     )
 
+    object ScoringDashboard : DrawerItem(
+        R.string.scoring_dashboard,
+        R.drawable.ic_scoring_dash,
+        com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
+    )
+
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
@@ -296,6 +303,8 @@ fun Drawer(
         if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.ScoringDashboard.List)) DrawerItem.ScoringDashboard else null
     )
 
     val settingsItems = listOf<DrawerItem>(
@@ -670,6 +679,16 @@ private fun onDrawerItemSelection(
 
         DrawerItem.DevicesHighScoring -> {
             navController.navigate(DevicesHighScoring) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.ScoringDashboard -> {
+            navController.navigate(ScoringDashboard) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

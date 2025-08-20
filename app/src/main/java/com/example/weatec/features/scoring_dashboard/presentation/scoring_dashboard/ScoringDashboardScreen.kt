@@ -1,31 +1,29 @@
 package com.example.weatec.features.scoring_dashboard.presentation.scoring_dashboard
 
-import android.R.attr.contentDescription
-import android.R.attr.label
-import android.widget.Space
+import android.icu.util.TimeZone
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,50 +33,54 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import com.example.weatec.R
+import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.core.domain.state.Module
-import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppFilledButton
-import com.example.weatec.core.presentation.AppOutlinedFilledButton
-import com.example.weatec.core.presentation.ColorType
+import com.example.weatec.core.presentation.BarChartData
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.EmptyRecordsView
+import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
-import com.example.weatec.core.presentation.HeadingWithText
-import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.presentation.GroupedBarChart
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.presentation.PointData
 import com.example.weatec.core.presentation.ProgressDialog
-import com.example.weatec.core.utils.AppConstants
-import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.features.congregation_groups.data.GroupContact
-import com.example.weatec.features.congregation_groups.data.GroupUser
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
-import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
-import java.sql.Time
+import kotlin.math.min
 
 @Composable
 fun ScoringDashboardScreen(
@@ -136,8 +138,7 @@ fun ScoringDashboardScreen(
             })
 
         LazyColumn(
-            modifier = Modifier
-                .padding(dimensionResource(R.dimen.padding_screens)),
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
@@ -148,41 +149,20 @@ fun ScoringDashboardScreen(
             item {
                 val events = listOf<EventInfo?>(
                     EventInfo(
-                        "Total Events Today",
-                        2456,
-                        painterResource(R.drawable.ic_alert)
-                    ),
-                    EventInfo(
-                        "Events (1h)",
-                        567,
-                        painterResource(R.drawable.ic_alert)
-                    ),
-                    EventInfo(
-                        "Events (6h)",
-                        89,
-                        painterResource(R.drawable.ic_alert)
-                    ),
-                    EventInfo(
-                        "Total Scored Events",
-                        120,
-                        painterResource(R.drawable.ic_alert)
-                    ),
-                    EventInfo(
-                        "Scored Events (1h)",
-                        667,
-                        painterResource(R.drawable.ic_alert)
-                    ),
-                    EventInfo(
-                        "Scored Events (6h)",
-                        107,
-                        painterResource(R.drawable.ic_alert)
-                    ),
-                    EventInfo(
-                        "Failed Events Today",
-                        20,
-                        painterResource(R.drawable.ic_alert)
-                    ),
-                    null, null
+                        "Total Events Today", 2456, painterResource(R.drawable.ic_alert)
+                    ), EventInfo(
+                        "Events (1h)", 567, painterResource(R.drawable.ic_alert)
+                    ), EventInfo(
+                        "Events (6h)", 89, painterResource(R.drawable.ic_alert)
+                    ), EventInfo(
+                        "Total Scored Events", 120, painterResource(R.drawable.ic_alert)
+                    ), EventInfo(
+                        "Scored Events (1h)", 667, painterResource(R.drawable.ic_alert)
+                    ), EventInfo(
+                        "Scored Events (6h)", 107, painterResource(R.drawable.ic_alert)
+                    ), EventInfo(
+                        "Failed Events Today", 20, painterResource(R.drawable.ic_alert)
+                    ), null, null
                 )
                 Column(
                     modifier = Modifier.padding(),
@@ -211,6 +191,10 @@ fun ScoringDashboardScreen(
             }
 
             item {
+                DataChartView(viewModel)
+            }
+
+            item {
 
             }
 
@@ -226,8 +210,7 @@ fun ScoringDashboardScreen(
 @Composable
 private fun DataTabs() {
     val titles = listOf(
-        "Source Data",
-        "Lookup Data"
+        "Source Data", "Lookup Data"
     )
     var tabIndex by remember { mutableIntStateOf(0) }
 
@@ -260,6 +243,104 @@ private fun DataTabs() {
         }
     }
 }
+
+@Composable
+private fun DataChartView(viewModel: ScoringDashboardViewModel) {
+
+    val dataState by viewModel.dataState.collectAsState()
+
+    CustomElevatedCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+
+            DatePickerTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = viewModel.startDate.value,
+                onValueChange = { viewModel.startDate.value = it },
+                label = stringResource(R.string.start_date) + ":",
+                inputFormat = IncidentListFilters.DATE_FORMAT,
+                displayFormat = "yyyy-MM-dd",
+                timeZone = TimeZone.getTimeZone("UTC")
+            )
+
+            DatePickerTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = viewModel.endDate.value,
+                onValueChange = { viewModel.endDate.value = it },
+                label = stringResource(R.string.end_date) + ":",
+                inputFormat = IncidentListFilters.DATE_FORMAT,
+                displayFormat = "yyyy-MM-dd",
+                timeZone = TimeZone.getTimeZone("UTC")
+            )
+
+            FormDropdown(
+                modifier = Modifier.fillMaxWidth(),
+                options = dataState.sourcesList,
+                selectedOption = viewModel.selectedSource.value,
+                onOptionSelected = { viewModel.selectedSource.value = it },
+                getLabel = { it.label },
+                label = stringResource(R.string.source) + ":",
+                isLoading = dataState.sourcesState == DataState.Loading,
+                showClearButton = viewModel.selectedSource.value != null,
+                onClearDropDown = { viewModel.selectedSource.value = null },
+                placeholder = "Select...",
+                validator = null,
+            )
+
+            Text(
+                "Events Overview", style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            )
+
+            GroupedBarChart(
+                listOf(
+                    BarChartData(
+                        "Total Events",
+                        data = listOf(
+                            PointData(xLabel = "2024-03-01", yValue = 2000f),
+                            PointData(xLabel = "2024-03-02", yValue = 500f),
+                            PointData(xLabel = "2024-03-03", yValue = 1200f),
+                            PointData(xLabel = "2024-03-04", yValue = 1800f),
+                            PointData(xLabel = "2024-03-05", yValue = 1400f),
+                        ),
+                        color = Color(0xff00cfe8)
+                    ),
+                    BarChartData(
+                        "Scored Events",
+                        data = listOf(
+                            PointData(xLabel = "2024-03-01", yValue = 1500f),
+                            PointData(xLabel = "2024-03-02", yValue = 900f),
+                            PointData(xLabel = "2024-03-03", yValue = 1100f),
+                            PointData(xLabel = "2024-03-04", yValue = 1300f),
+                            PointData(xLabel = "2024-03-05", yValue = 1300f),
+                        ),
+                        color = Color(0xff28c76f)
+                    ),
+                    BarChartData(
+                        "Failed Events",
+                        data = listOf(
+                            PointData(xLabel = "2024-03-01", yValue = 1000f),
+                            PointData(xLabel = "2024-03-02", yValue = 200f),
+                            PointData(xLabel = "2024-03-03", yValue = 400f),
+                            PointData(xLabel = "2024-03-04", yValue = 600f),
+                            PointData(xLabel = "2024-03-05", yValue = 800f),
+                        ),
+                        color = Color(0xffe94646)
+                    ),
+                )
+            )
+        }
+    }
+}
+
 
 @Composable
 private fun LookupDataView(title: String) {
@@ -295,10 +376,11 @@ private fun LookupDataView(title: String) {
 }
 
 @Composable
-private fun LookupDataViewRow(label: String, value: String, color: Color = MaterialTheme.colorScheme.onSurface) {
+private fun LookupDataViewRow(
+    label: String, value: String, color: Color = MaterialTheme.colorScheme.onSurface
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             label, style = TextStyle(
@@ -309,9 +391,7 @@ private fun LookupDataViewRow(label: String, value: String, color: Color = Mater
         )
         Text(
             value, style = TextStyle(
-                fontSize = 12.sp,
-                fontFamily = primaryFontFamily,
-                color = color
+                fontSize = 12.sp, fontFamily = primaryFontFamily, color = color
             )
         )
     }
@@ -381,8 +461,7 @@ private fun DataViewRow(label: String, received: String, inserted: String) {
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)

@@ -192,7 +192,7 @@ fun AddAppCategoryDialog(
                             modifier = Modifier.size(20.dp), color = Color.White
                         )
                     }
-                }, iconAlignment = Alignment.CenterEnd
+                }, iconAlignment = Alignment.CenterEnd, isEnabled = !viewModel.showLoader.value
             ) {
                 validateForm.value = true
                 if (isUpdating){

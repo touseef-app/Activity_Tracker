@@ -10,7 +10,7 @@ import com.example.weatec.features.congregation_groups.data.api.GetCongregationG
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceType
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.devices.domain.use_case.GetAllDevicesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
 import com.example.weatec.features.incidents.data.IncidentStatus

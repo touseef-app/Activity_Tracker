@@ -4,7 +4,7 @@ import com.example.weatec.core.data.api.User
 import com.example.weatec.core.utils.getCurrentDate
 import com.example.weatec.core.utils.getDateDaysAgo
 import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 
 data class UsageRecordListFilters(
     val pageTitle: String? = null,

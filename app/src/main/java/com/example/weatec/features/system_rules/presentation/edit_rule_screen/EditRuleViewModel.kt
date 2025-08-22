@@ -10,8 +10,7 @@ import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
-import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.system_rules.data.Rule
 import com.example.weatec.features.system_rules.data.RuleComment
 import com.example.weatec.features.system_rules.data.RuleDevice

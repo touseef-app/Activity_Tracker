@@ -1,9 +1,5 @@
 package com.example.weatec.features.settings.presentation.ref_levels.edit_ref_level
 
-import android.R.attr.description
-import android.R.attr.name
-import android.R.attr.type
-import android.R.attr.value
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -11,16 +7,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
-import com.example.weatec.features.devices.data.DropdownItem
 import com.example.weatec.features.settings.data.RefLevel
-import com.example.weatec.features.settings.data.ModuleSetting
 import com.example.weatec.features.settings.domain.usecase.GetRefLevelDetailsUseCase
-import com.example.weatec.features.settings.domain.usecase.GetSettingDetailsUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateRefLevelDetailsUseCase
-import com.example.weatec.features.settings.domain.usecase.UpdateSettingDetailsUseCase
 import com.example.weatec.features.settings.navigation.EditRefLevelDetails
-import com.example.weatec.features.settings.navigation.EditSettingDetails
-import com.google.gson.annotations.SerializedName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

@@ -5,3 +5,5 @@ import kotlinx.serialization.Serializable
 @Serializable object MyAccountGraph
 
 @Serializable object MyAccount
+
+@Serializable object UserDevicesCount

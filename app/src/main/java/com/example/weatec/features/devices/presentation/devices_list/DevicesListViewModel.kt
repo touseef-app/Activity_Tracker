@@ -7,11 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceListFilters
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
 import com.example.weatec.features.devices.domain.use_case.AddDeviceToUserUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetFilteredDevicesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow

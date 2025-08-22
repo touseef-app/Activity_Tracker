@@ -51,6 +51,7 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.apps.navigation.AppCategories
 import com.example.weatec.features.apps.navigation.AppsList
+import com.example.weatec.features.apps.navigation.CheckApps
 import com.example.weatec.features.categories.navigation.CategoriesList
 import com.example.weatec.features.congregation_groups.navigation.CongregationDefaults
 import com.example.weatec.features.congregation_groups.navigation.UserGroups
@@ -61,6 +62,7 @@ import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.features.installer_source.navigation.InstallerSource
 import com.example.weatec.features.my_account.navigation.MyAccount
+import com.example.weatec.features.my_account.navigation.UserDevicesCount
 import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
 import com.example.weatec.features.settings.navigation.ContactTypesList
@@ -115,6 +117,18 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         R.string.my_account,
         R.drawable.tab_my_account,
         com.example.weatec.features.my_account.navigation.MyAccount.toString().parseNavDestination()
+    )
+
+    object DeviceCount : DrawerItem(
+        R.string.device_count,
+        R.drawable.tab_devices,
+        UserDevicesCount.toString().parseNavDestination()
+    )
+
+    object CheckApps : DrawerItem(
+        R.string.check_apps,
+        R.drawable.tab_devices,
+        com.example.weatec.features.apps.navigation.CheckApps.toString().parseNavDestination()
     )
 
     object UnreviewedFlags : DrawerItem(
@@ -273,6 +287,10 @@ fun Drawer(
                 Module.MyAccount.List
             )
         ) DrawerItem.MyAccount else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.DeviceCount.List)) DrawerItem.DeviceCount else null
+    ) + listOfNotNull(
+        if (PermissionsManager.canViewModule(Module.CheckApps.List)) DrawerItem.CheckApps else null
     ) + listOf(
         DrawerItem.Logout
     )
@@ -482,6 +500,26 @@ private fun onDrawerItemSelection(
 
         DrawerItem.MyAccount -> {
             navController.navigate(MyAccount) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.DeviceCount -> {
+            navController.navigate(UserDevicesCount) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.CheckApps -> {
+            navController.navigate(CheckApps) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

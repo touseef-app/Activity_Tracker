@@ -29,6 +29,7 @@ import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilt
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterViewModel
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListScreen
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
+import com.example.weatec.features.apps.presentation.check_apps.CheckAppsScreen
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
 import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
@@ -407,6 +408,11 @@ fun NavGraphBuilder.appsNavGraph(
                     navController.popBackStack()
                 }
             )
+        }
+
+        composable<CheckApps> { backStackEntry ->
+
+            CheckAppsScreen()
         }
 
     }

@@ -1,7 +1,6 @@
 package com.example.weatec.features.my_account.domain.use_case
 
-import com.example.weatec.core.data.api.User
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.my_account.domain.repository.MyAccountRepository
 
 

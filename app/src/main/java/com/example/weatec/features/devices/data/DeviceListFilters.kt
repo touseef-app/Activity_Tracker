@@ -1,5 +1,7 @@
 package com.example.weatec.features.devices.data
 
+import com.example.weatec.core.data.DropdownItem
+
 data class DeviceListFilters(
     var deviceName: String? = null,
     var deviceSource: DropdownItem? = null,

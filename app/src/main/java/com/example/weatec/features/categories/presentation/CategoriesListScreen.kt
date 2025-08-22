@@ -191,7 +191,7 @@ fun CategoriesListScreen(
                 items(list) { item ->
                     CategoryCard(item,
                         onClick = {
-                            if (PermissionsManager.canViewModule(Module.Categories.Update)) {
+                            if (PermissionsManager.canViewModule(Module.Categories.View)) {
                                 onCategoryClick(item)
                             } else {
                                 Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()

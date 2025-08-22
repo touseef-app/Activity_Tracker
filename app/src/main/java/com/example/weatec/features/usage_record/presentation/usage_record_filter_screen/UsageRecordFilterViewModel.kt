@@ -6,7 +6,7 @@ import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.utils.usageTypesList
 import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.devices.domain.use_case.GetAllDevicesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetUserDevicesUseCase

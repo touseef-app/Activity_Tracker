@@ -16,6 +16,7 @@ import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.my_account.navigation.MyAccountGraph
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.my_account.presentation.MyAccountScreen
+import com.example.weatec.features.my_account.presentation.user_devices_count.UserDevicesCountScreen
 
 fun NavGraphBuilder.myAccountNavGraph(
     navController: NavHostController
@@ -33,6 +34,21 @@ fun NavGraphBuilder.myAccountNavGraph(
                 }
             } else {
                 MyAccountScreen()
+            }
+        }
+
+        composable<UserDevicesCount> { backStackEntry ->
+            if (!PermissionsManager.canViewModule(Module.DeviceCount.List)) {
+                val drawerController = LocalDrawerController.current
+                Column {
+                    NavBar(
+                        title = stringResource(R.string.dashboard),
+                        leftIcon = painterResource(R.drawable.hamburger),
+                        onLeftClick = { drawerController.open() })
+                    NoAccessView()
+                }
+            } else {
+                UserDevicesCountScreen()
             }
         }
     }

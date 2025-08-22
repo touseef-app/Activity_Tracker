@@ -6,6 +6,8 @@ import com.google.gson.annotations.SerializedName
 data class GetAppsRequest(
     @SerializedName("app_platform_tx")
     val appPlatform: String? = null,
+    @SerializedName("app_hash")
+    val appHash: String? = null,
     @SerializedName("app_name_tx")
     val appName: String? = null,
     @SerializedName("app_package_name")

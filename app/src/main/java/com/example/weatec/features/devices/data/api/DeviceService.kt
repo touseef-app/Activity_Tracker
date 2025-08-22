@@ -5,7 +5,7 @@ import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceType
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE

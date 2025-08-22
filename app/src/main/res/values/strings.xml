@@ -359,4 +359,10 @@
     <string name="get_app_list_report">Get App List Report</string>
     <string name="urls_vs_incidents">URLs VS Incidents</string>
 
+    <string name="device_count">Device Count</string>
+    <string name="device_count_message">Your current device count is %1$d. Please update below.</string>
+    <string name="check_apps">Check Apps</string>
+    <string name="enter_app_name_keyword">Enter App Name/App Package name/Keyword</string>
+    <string name="type_phone_other_device">Type\nPhone | Other Device</string>
+
 </resources>

@@ -1,14 +1,14 @@
 package com.example.weatec.features.my_account.data
 
-import android.R.attr.data
 import android.content.Context
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.contacts.data.Contact
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.my_account.data.api.MyAccountService
 import com.example.weatec.features.my_account.data.api.UpdateMyDetailsRequest
+import com.example.weatec.features.my_account.data.api.UpdateUserDevicesCountRequest
 import com.example.weatec.features.my_account.domain.repository.MyAccountRepository
 import kotlin.collections.first
 
@@ -49,4 +49,22 @@ class MyAccountRepositoryImpl(
                 it.data.data?.firstOrNull()?.contacts ?: emptyList()
             })
     }
+
+    override suspend fun getUserDevicesCount(userId: Int): Result<Int> {
+        return getResult(
+            apiCall = { service.getUserDevicesCount(userId) },
+            mapper = { it.data.count ?: -1 }
+        )
+    }
+
+    override suspend fun updateUserDevicesCount(userId: Int, count: Int): Result<String> {
+        return getResult(
+            apiCall = { service.updateUserDevicesCount(
+                userId = userId,
+                body = UpdateUserDevicesCountRequest(count = count)
+            ) },
+            mapper = { it.message }
+        )
+    }
+
 }

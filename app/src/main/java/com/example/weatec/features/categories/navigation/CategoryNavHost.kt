@@ -36,13 +36,11 @@ fun NavGraphBuilder.categoryNavGraph(
                 viewModel,
                 onFilterClick = { navController.navigate(CategoryListFilter) },
                 onCategoryClick = { category ->
-                    if (PermissionsManager.canViewModule(Module.Categories.Update)) {
-                        navController.navigate(
-                            UpdateCategory(
-                                category = Json.encodeToString(Category.serializer(), category)
-                            )
+                    navController.navigate(
+                        UpdateCategory(
+                            category = Json.encodeToString(Category.serializer(), category)
                         )
-                    }
+                    )
             },
                 onAddClick = { navController.navigate(AddCategory) }
             )

@@ -16,9 +16,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -142,15 +145,31 @@ fun ContactDetailsScreen(
             ) {
                 Spacer(modifier = Modifier.weight(1f))
                 if (PermissionsManager.canViewModule(Module.Contacts.Delete)) {
-                    Image(
-                        painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                        modifier = Modifier
-                            .clickable(onClick = {
-                                showDeleteDialog.value = true
-                            }),
+                    IconButton(
+                        onClick = {
+                            showDeleteDialog.value = true
+                        },
+                        modifier = Modifier.size(24.dp),
+                        content = {
+                            Image(
+                                painterResource(R.drawable.ic_trash),
+                                modifier = Modifier
+                                    .width(20.dp)
+                                    .height(20.dp),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                            )
+                        }
                     )
+//                    Image(
+//                        painterResource(R.drawable.ic_trash),
+//                        contentDescription = null,
+//                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+//                        modifier = Modifier
+//                            .clickable(onClick = {
+//                                showDeleteDialog.value = true
+//                            }),
+//                    )
                 }
             }
         })

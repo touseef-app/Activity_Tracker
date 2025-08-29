@@ -83,24 +83,49 @@ fun AdjustScoreDialog(
 
         val context = LocalContext.current
 
-        LaunchedEffect(dataState.updateScoreState) {
-            if (dataState.updateScoreState == DataState.Success) {
-                Toast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
-                onUpdate()
-            }
-        }
+//        LaunchedEffect(dataState.updateScoreState) {
+//            if (dataState.updateScoreState == DataState.Success) {
+//                Toast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
+//                onUpdate()
+//            }
+//        }
 
         LaunchedEffect(Unit) {
             snapshotFlow { dataState.unreviewedRuleAndScoreAdjState }
                 .collect { dataState ->
                     when (dataState) {
-                        is DataState.Loading -> { }
+                        is DataState.Loading -> { viewModel.showLoader.value = true }
                         is DataState.SuccessWithMessage -> {
+                            viewModel.showLoader.value = false
                             Toast.makeText(context, dataState.message, Toast.LENGTH_LONG).show()
                             onUpdate()
+                            viewModel.setUnreviewedRuleAndScoreAdjState(DataState.Idle)
                         }
                         is DataState.Error -> {
+                            viewModel.showLoader.value = false
                             Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                            viewModel.setUnreviewedRuleAndScoreAdjState(DataState.Idle)
+                        }
+                        else -> {}
+                    }
+                }
+        }
+
+        LaunchedEffect(Unit) {
+            snapshotFlow { dataState.updateScoreState }
+                .collect { dataState ->
+                    when (dataState) {
+                        is DataState.Loading -> { viewModel.showLoader.value = true }
+                        is DataState.Success -> {
+                            viewModel.showLoader.value = false
+                            Toast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
+                            onUpdate()
+                            viewModel.setUpdateScoreState(DataState.Idle)
+                        }
+                        is DataState.Error -> {
+                            viewModel.showLoader.value = false
+                            Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                            viewModel.setUpdateScoreState(DataState.Idle)
                         }
                         else -> {}
                     }
@@ -358,24 +383,26 @@ fun AdjustScoreDialog(
 
                 TonalButton(
                     text = stringResource(R.string.save), icon = {
-                        if (dataState.updateScoreState == DataState.Loading || dataState.unreviewedRuleAndScoreAdjState == DataState.Loading ) {
+                        if (viewModel.showLoader.value) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp), color = Color.White
                             )
                         }
                     }, iconAlignment = Alignment.CenterEnd
                 ) {
-                    when {
-                        adjustingRuleForUnreviewedFlag -> {
-                            viewModel.adjustUnreviewedRuleAndScore(incident.incidentId ?: -1, true)
-                        }
+                    if (!viewModel.showLoader.value){
+                        when {
+                            adjustingRuleForUnreviewedFlag -> {
+                                viewModel.adjustUnreviewedRuleAndScore(incident.incidentId ?: -1, true)
+                            }
 
-                        viewModel.validateForm() && adjustingRuleAndScoreForUnreviewedFlag -> {
-                            viewModel.adjustUnreviewedRuleAndScore(incident.incidentId ?: -1, false)
-                        }
+                            viewModel.validateForm() && adjustingRuleAndScoreForUnreviewedFlag -> {
+                                viewModel.adjustUnreviewedRuleAndScore(incident.incidentId ?: -1, false)
+                            }
 
-                        viewModel.validateForm() -> {
-                            viewModel.updateScore(incident.incidentId ?: 0)
+                            viewModel.validateForm() -> {
+                                viewModel.updateScore(incident.incidentId ?: 0)
+                            }
                         }
                     }
                 }

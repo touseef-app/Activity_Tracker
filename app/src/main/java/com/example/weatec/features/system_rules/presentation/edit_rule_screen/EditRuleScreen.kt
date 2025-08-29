@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -21,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -174,26 +177,58 @@ fun EditRuleScreen(
                     ) {
                         Spacer(modifier = Modifier.weight(1f))
                         if (PermissionsManager.canViewModule(Module.Rules.Clone)) {
-                            Image(
-                                painterResource(R.drawable.ic_clone),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                                modifier = Modifier
-                                    .clickable(onClick = {
-                                        showCloneDialog.value = true
-                                    }),
+                            IconButton(
+                                onClick = {
+                                    showCloneDialog.value = true
+                                },
+                                modifier = Modifier.size(24.dp),
+                                content = {
+                                    Image(
+                                        painterResource(R.drawable.ic_clone),
+                                        modifier = Modifier
+                                            .width(20.dp)
+                                            .height(20.dp),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                                    )
+                                }
                             )
+//                            Image(
+//                                painterResource(R.drawable.ic_clone),
+//                                contentDescription = null,
+//                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+//                                modifier = Modifier
+//                                    .clickable(onClick = {
+//                                        showCloneDialog.value = true
+//                                    }),
+//                            )
                         }
                         if (PermissionsManager.canViewModule(Module.Rules.Delete)) {
-                            Image(
-                                painterResource(R.drawable.ic_trash),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                                modifier = Modifier
-                                    .clickable(onClick = {
-                                        showDeleteDialog.value = true
-                                    }),
+                            IconButton(
+                                onClick = {
+                                    showDeleteDialog.value = true
+                                },
+                                modifier = Modifier.size(24.dp),
+                                content = {
+                                    Image(
+                                        painterResource(R.drawable.ic_trash),
+                                        modifier = Modifier
+                                            .width(20.dp)
+                                            .height(20.dp),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                    )
+                                }
                             )
+//                            Image(
+//                                painterResource(R.drawable.ic_trash),
+//                                contentDescription = null,
+//                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+//                                modifier = Modifier
+//                                    .clickable(onClick = {
+//                                        showDeleteDialog.value = true
+//                                    }),
+//                            )
                         }
                     }
                 }

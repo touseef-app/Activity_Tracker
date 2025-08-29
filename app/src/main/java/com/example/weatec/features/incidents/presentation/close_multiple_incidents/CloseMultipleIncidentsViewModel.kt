@@ -91,20 +91,19 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
                     userName = if (_selectedFilters.value?.user?.userId == -1) "IS_NULL" else _selectedFilters.value?.user?.name,
 //                    userId = _userId,
                     offset = offset,
-                    // Todo uncomment GetIncidentsRequest params to get incidents
-//                    congregationGroupName = _selectedFilters.value?.congregation?.name,
-//                    scoreNr =
-//                        when {
-//                            _selectedFilters.value?.scoreFrom != null && _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}||>=::${_selectedFilters.value?.scoreFrom}"
-//                            _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}"
-//                            _selectedFilters.value?.scoreFrom != null -> ">=::${_selectedFilters.value?.scoreFrom}"
-//                            else -> null
-//                        },
-//                    appName = _selectedFilters.value?.appName,
-//                    deviceCd = _selectedFilters.value?.device?.deviceId,
-//                    usageTypeCd = _selectedFilters.value?.usageType?.value,
-//                    deviceCategoryTypeNr = _selectedFilters.value?.deviceType?.typeId,
-//                    source = _selectedFilters.value?.source,
+                    congregationGroupName = _selectedFilters.value?.congregation?.name,
+                    scoreNr =
+                        when {
+                            _selectedFilters.value?.scoreFrom != null && _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}||>=::${_selectedFilters.value?.scoreFrom}"
+                            _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}"
+                            _selectedFilters.value?.scoreFrom != null -> ">=::${_selectedFilters.value?.scoreFrom}"
+                            else -> null
+                        },
+                    appName = _selectedFilters.value?.appName,
+                    deviceCd = _selectedFilters.value?.device?.deviceId,
+                    usageTypeCd = _selectedFilters.value?.usageType?.value,
+                    deviceCategoryTypeNr = _selectedFilters.value?.deviceType?.typeId,
+                    source = _selectedFilters.value?.source,
                 )
             ).onSuccess { result ->
                 _incidents.value += result.data ?: emptyList()

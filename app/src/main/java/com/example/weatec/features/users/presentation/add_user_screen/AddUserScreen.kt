@@ -45,6 +45,7 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.ProgressDialog
 
 @Composable
 fun AddUserScreen(
@@ -160,12 +161,13 @@ fun AddUserScreen(
     }
 
     if (viewModel.showLoader.value) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Loader()
-        }
+        ProgressDialog()
+//        Box(
+//            modifier = Modifier.fillMaxSize(),
+//            contentAlignment = Alignment.Center
+//        ) {
+//            Loader()
+//        }
     }
 }
 

@@ -1,5 +1,7 @@
 package com.example.weatec.features.dashboard.presentation.openIncidents
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +38,7 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.features.dashboard.data.api.OpenIncident
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.NoContentView
 
 @Composable
 fun OpenIncidentsScreen(
@@ -84,6 +87,16 @@ fun OpenIncidentsScreen(
             }
         }
 
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = (openIncidentState.openIncidentsUiState != DataState.Loading && openIncidentState.openIncidentsList.isEmpty()),
+        enter = fadeIn(),
+        exit = fadeOut()
+    ) {
+        NoContentView(
+            "There are no records to display",
+            icon = null,
+        )
     }
 }
 

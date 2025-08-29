@@ -212,23 +212,26 @@ private fun ContactInfoCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(40.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                AppCheckbox(
-                    checked = (contact.smsAlertYN == "Y"),
-                    enabled = (contact.contactId != 0),
-                     onCheckedChange = {
-                         onSmsCheckChange(category, contact)
-                     },
-                    label = "SMS",
-                    labelStyle = TextStyle(
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 10.sp,
+                if(category == ContactCategory.PRIMARY){
+                    AppCheckbox(
+                        checked = (contact.smsAlertYN == "Y"),
+                        enabled = (contact.contactId != 0),
+                        onCheckedChange = {
+                            onSmsCheckChange(category, contact)
+                        },
+                        label = "SMS",
+                        labelStyle = TextStyle(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 10.sp,
+                        )
                     )
-                )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
 
                 if(contact.contactId != 0){
                 AppOutlinedFilledButton(
@@ -250,7 +253,9 @@ private fun ContactInfoCard(
                     )
                 ) {
                     onEditContactClick(category, contact)
-                }}
+                }
+                    Spacer(modifier = Modifier.weight(1f))
+                }
 
                 if (category != ContactCategory.PRIMARY && contact.contactId != 0){
                     AppOutlinedFilledButton(
@@ -277,6 +282,7 @@ private fun ContactInfoCard(
                     ) {
                         onRemoveContactClick(category, contact.contactId)
                     }
+                    Spacer(modifier = Modifier.weight(1f))
                 }
 
 

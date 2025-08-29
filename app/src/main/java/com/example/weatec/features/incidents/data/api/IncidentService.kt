@@ -9,7 +9,6 @@ import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.users.data.api.UserContactData
-import com.example.weatec.features.users.data.api.UsersService.EndPoint
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -70,7 +69,7 @@ interface IncidentService {
     suspend fun skipIncident(@Path("incident_id") incidentId: Int): Response<ApiResponse<NoData>>
 
     @POST(EndPoint.UNREVIEWED_FLAG_RULE_ADJUSTMENT)
-    suspend fun requestRuleAndScoreAdjustment(@Path("incident_id") incidentId: Int, body: RuleAndScoreAdjustmentRequest): Response<ApiResponse<NoData>>
+    suspend fun requestRuleAndScoreAdjustment(@Path("incident_id") incidentId: Int, @Body body: RuleAndScoreAdjustmentRequest): Response<ApiResponse<NoData>>
 
     @GET(EndPoint.GET_GUIDELINE_CATEGORIES)
     suspend fun getGuidelineCategories(): Response<ApiResponse<List<GuidelineCategory>>>

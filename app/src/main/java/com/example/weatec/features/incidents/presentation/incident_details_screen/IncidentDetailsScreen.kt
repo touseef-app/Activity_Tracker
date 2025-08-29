@@ -267,9 +267,10 @@ fun IncidentDetailsScreen(
                         provider[EventUsageInfoViewModel::class.java]
                     }
 
-                    EventCard(
+                    com.example.weatec.features.incidents.presentation.components.EventCard(
                         viewModel,
                         tintColor = tintColor,
+                        showEventLogs = true,
                         onEventLogsClick = { showEventLogsDialog.value = it },
                         onEventClick = { showInfoDialog.value = it })
                 }
@@ -1008,7 +1009,7 @@ private fun CommentsView(viewModel: IncidentDetailsViewModel, tintColor: Color) 
     }
 }
 
-@Composable
+/*@Composable
 private fun EventCard(
     viewModel: EventUsageInfoViewModel,
     tintColor: Color,
@@ -1252,7 +1253,7 @@ private fun EventCard(
             }
         }
     }
-}
+}*/
 
 @Preview(showBackground = true)
 @Composable

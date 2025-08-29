@@ -194,11 +194,13 @@ fun AddAppCategoryDialog(
                     }
                 }, iconAlignment = Alignment.CenterEnd
             ) {
-                validateForm.value = true
-                if (isUpdating){
-                    viewModel.updateAppCategory()
-                }else {
-                    viewModel.createNewAppCategory()
+                if(!viewModel.showLoader.value){
+                    validateForm.value = true
+                    if (isUpdating) {
+                        viewModel.updateAppCategory()
+                    } else {
+                        viewModel.createNewAppCategory()
+                    }
                 }
             }
         }

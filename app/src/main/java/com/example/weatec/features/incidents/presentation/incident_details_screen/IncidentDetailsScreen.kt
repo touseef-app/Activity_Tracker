@@ -1,7 +1,6 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
-import android.util.Log.d
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -38,22 +37,17 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,21 +55,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,7 +79,6 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
-import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.CustomElevatedCard
@@ -108,11 +95,8 @@ import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.FlagColor
-import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.UrlValidator
-import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
-import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
@@ -121,9 +105,7 @@ import com.example.weatec.features.incidents.presentation.adjust_score_dialog.Ad
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
 import com.example.weatec.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
 import com.example.weatec.features.incidents.presentation.preset_comments.PresetCommentsViewModel
-import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
 import com.example.weatec.features.usage_record.presentation.components.EventLogsDialog
-import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoDialog
 import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoViewModel
 import com.example.weatec.ui.theme.LocalColors
@@ -156,6 +138,32 @@ fun IncidentDetailsScreen(
     var showPresetCommentsDialog = remember { mutableStateOf(false) }
     var showAdjustScoreDialog = remember { mutableStateOf(false) }
     var showImagePreviewDialog = remember { mutableStateOf(false) }
+
+    val canUpdate = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.Update)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.Update)
+    }
+    val canUpdateScore = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.UpdateIncidentScore)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.UpdateIncidentScore)
+    }
+    val canCreateCommentPreset = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.CreateCommentPreset)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.CreateCommentPreset)
+    }
+    val canAddComment = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.AddComments)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.AddComments)
+    }
+    val canViewComment = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.ViewComments)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.ViewComments)
+    }
 
     val factory = remember {
         EntryPointAccessors.fromApplication(
@@ -267,17 +275,15 @@ fun IncidentDetailsScreen(
                         provider[EventUsageInfoViewModel::class.java]
                     }
 
-                    EventCard(
+                    com.example.weatec.features.incidents.presentation.components.EventCard(
                         viewModel,
                         tintColor = tintColor,
+                        showEventLogs = true,
                         onEventLogsClick = { showEventLogsDialog.value = it },
                         onEventClick = { showInfoDialog.value = it })
                 }
 
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.ViewComments)) || PermissionsManager.canViewModule(
-                        Module.LocalIncidents.ViewComments
-                    )
-                ) {
+                if (canViewComment) {
                     item {
                         CommentsView(viewModel, tintColor = tintColor)
                     }
@@ -285,6 +291,10 @@ fun IncidentDetailsScreen(
 
                 item {
                     ActionsView(
+                        canUpdate = canUpdate,
+                        canUpdateScore = canUpdateScore,
+                        canCreateCommentPreset = canCreateCommentPreset,
+                        canAddComment = canAddComment,
                         viewModel,
                         presetCommentsViewModel,
                         tintColor,
@@ -381,9 +391,12 @@ fun IncidentDetailsScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ActionsView(
+    canUpdate: Boolean,
+    canUpdateScore: Boolean,
+    canCreateCommentPreset: Boolean,
+    canAddComment: Boolean,
     viewModel: IncidentDetailsViewModel,
     presetCommentsViewModel: PresetCommentsViewModel,
     tintColor: Color,
@@ -407,10 +420,7 @@ private fun ActionsView(
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.AddComments)) || PermissionsManager.canViewModule(
-                    Module.LocalIncidents.AddComments
-                )
-            ) {
+            if (canAddComment) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -441,10 +451,7 @@ private fun ActionsView(
 //                        modifier = Modifier.weight(1f)
                         )
 
-                        if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.CreateCommentPreset)) || PermissionsManager.canViewModule(
-                                Module.LocalIncidents.CreateCommentPreset
-                            )
-                        ) {
+                        if (canCreateCommentPreset) {
                             Box(
                                 modifier = Modifier.fillMaxWidth(),
                                 contentAlignment = Alignment.Center
@@ -522,20 +529,14 @@ private fun ActionsView(
                                 Text("save", style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                        if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.CreateCommentPreset)) || PermissionsManager.canViewModule(
-                                Module.LocalIncidents.CreateCommentPreset
-                            )
-                        ) {
+                        if (canCreateCommentPreset) {
                             Spacer(modifier = Modifier.height(30.dp))
                         }
                     }
                 }
             }
 
-            if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.LocalIncidents.Update)) || PermissionsManager.canViewModule(
-                    Module.LocalIncidents.Update
-                )
-            ) {
+            if (canUpdate) {
                 Text(
                     "Select Recipient", style = titleStyle
                 )
@@ -595,20 +596,14 @@ private fun ActionsView(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.UpdateIncidentScore)) || PermissionsManager.canViewModule(
-                        Module.LocalIncidents.UpdateIncidentScore
-                    )
-                ) {
+                if (canUpdateScore) {
                     AppOutlinedFilledButton(
                         text = stringResource(R.string.adjust_Score), modifier = Modifier.weight(1f)
                     ) {
                         onAdjustScore()
                     }
                 }
-                if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.Update)) || PermissionsManager.canViewModule(
-                        Module.LocalIncidents.Update
-                    )
-                ) {
+                if (canUpdate) {
                     Box(
                         modifier = Modifier.weight(1f)
                     ) {
@@ -1008,7 +1003,7 @@ private fun CommentsView(viewModel: IncidentDetailsViewModel, tintColor: Color) 
     }
 }
 
-@Composable
+/*@Composable
 private fun EventCard(
     viewModel: EventUsageInfoViewModel,
     tintColor: Color,
@@ -1252,7 +1247,7 @@ private fun EventCard(
             }
         }
     }
-}
+}*/
 
 @Preview(showBackground = true)
 @Composable

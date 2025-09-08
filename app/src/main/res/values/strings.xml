@@ -87,6 +87,7 @@
     <string name="edit_contact_type">Edit Contact Type</string>
     <string name="edit_header_link">Edit Header Link</string>
     <string name="create_header_link">Create Header Link</string>
+    <string name="edit_score_adjustment_reason">Edit Score Adjustment Reason</string>
     <string name="edit_score_adjustment_flag">Edit Score Adjustment Flag</string>
     <string name="create_score_adjustment_flag">Create Score Adjustment Flag</string>
     <string name="system_setting">System Setting</string>

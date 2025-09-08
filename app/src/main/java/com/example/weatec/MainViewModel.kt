@@ -5,15 +5,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.state.AppState
-import com.example.weatec.core.domain.state.AppState.userToken
+import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.domain.use_case.LogoutUseCase
 import com.example.weatec.features.auth.domain.use_case.GetCurrentUserUseCase
+import com.example.weatec.features.drawer.presentation.DrawerItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
@@ -31,6 +34,15 @@ class MainViewModel @Inject constructor(
     private var _mainViewState: MutableStateFlow<MainViewState> =
         MutableStateFlow(MainViewState.Default)
     var mainViewState: MutableStateFlow<MainViewState> = _mainViewState
+
+    private val _drawerItems = MutableStateFlow<List<DrawerItem>>(emptyList())
+    val drawerItems: StateFlow<List<DrawerItem>> = _drawerItems.asStateFlow()
+
+    private val _adminPanelItems = MutableStateFlow<List<DrawerItem>>(emptyList())
+    val adminPanelItems: StateFlow<List<DrawerItem>> = _adminPanelItems.asStateFlow()
+
+    private val _settingsItems = MutableStateFlow<List<DrawerItem>>(emptyList())
+    val settingsItems: StateFlow<List<DrawerItem>> = _settingsItems.asStateFlow()
 
     init {
         println("MainViewModel init")
@@ -107,6 +119,77 @@ class MainViewModel @Inject constructor(
             .launchIn(_scope)*/
     }
 
+    private fun generateDrawerItems() {
+        viewModelScope.launch(Dispatchers.Default) {
+            val drawerItemsList = listOf(
+                DrawerItem.Dashboard,
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.UnreviewedFlags.List)) DrawerItem.UnreviewedFlags else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.MyIncidents.List)) DrawerItem.MyIncidents else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Contacts.List)) DrawerItem.Contacts else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Reports.List)) DrawerItem.Reports else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Dashboard.List) && PermissionsManager.canViewModule(
+                        Module.MyAccount.List
+                    )
+                ) DrawerItem.MyAccount else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.DeviceCount.List)) DrawerItem.DeviceCount else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.CheckApps.List)) DrawerItem.CheckApps else null
+            ) + listOf(
+                DrawerItem.Logout
+            )
+            _drawerItems.value = drawerItemsList
+
+
+            val adminPanelList = listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.DevicesHighScoring.List)) DrawerItem.DevicesHighScoring else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Groups.List)) DrawerItem.UserGroups else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.InstallerSource.List)) DrawerItem.InstallerSource else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.AppCategory.List)) DrawerItem.AppCategoriesList else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.CloseMultipleIncidents.List)) DrawerItem.CloseMultipleIncident else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Categories.List)) DrawerItem.Categories else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
+            )
+
+            _adminPanelItems.value = adminPanelList
+
+            val settingsList = listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) DrawerItem.SystemSettings else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.RefLevels.List)) DrawerItem.RefLevels else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.RefCategoryLevels.List)) DrawerItem.RefCategoryLevels else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.List)) DrawerItem.ScoreAdjustmentReasons else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.ContactTypes.List)) DrawerItem.ContactTypes else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.HeaderQuickLinks.List)) DrawerItem.HeaderLinks else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.QuickScoreAdjustments.List)) DrawerItem.ScoreAdjustmentFlags else null
+            )
+
+            _settingsItems.value = settingsList
+        }
+    }
+
     private fun updateMainViewState(state: MainViewState) {
         val current = _mainViewState.value
         if (current != state) {
@@ -127,6 +210,7 @@ class MainViewModel @Inject constructor(
                     }
                     it.permissions?.let {
                         PermissionsManager.setCurrentUserPermissions(it)
+                        generateDrawerItems()
                     }
                     updateMainViewState(MainViewState.LoggedIn)
                 }

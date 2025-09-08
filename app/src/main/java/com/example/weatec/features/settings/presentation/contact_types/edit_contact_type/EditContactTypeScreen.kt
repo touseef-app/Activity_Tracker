@@ -116,7 +116,7 @@ fun EditContactTypeScreen(
                         )
                     }
                 }
-                if (PermissionsManager.canViewModule(Module.RefLevels.Update)) {
+                if (PermissionsManager.canViewModule(Module.ContactTypes.Update)) {
                     item {
                         AppFilledButton(
                             text = stringResource(id = R.string.save),

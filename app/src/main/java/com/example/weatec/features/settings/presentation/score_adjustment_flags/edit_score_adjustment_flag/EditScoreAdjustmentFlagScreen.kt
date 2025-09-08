@@ -111,7 +111,7 @@ fun EditScoreAdjustmentFlagScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    if (PermissionsManager.canViewModule(Module.QuickScoreAdjustments.Delete)) {
+                    if ( viewModel.id != null && PermissionsManager.canViewModule(Module.QuickScoreAdjustments.Delete)) {
                         IconButton(
                             onClick = {
                                 showDeleteDialog.value = true

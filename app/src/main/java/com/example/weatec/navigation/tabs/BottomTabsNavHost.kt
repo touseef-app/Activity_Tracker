@@ -42,10 +42,10 @@ import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.features.dashboard.navigation.DashboardGraph
+import com.example.weatec.features.my_account.navigation.MyAccountGraph
 import com.example.weatec.features.dashboard.navigation.dashboardTabNavGraph
 import com.example.weatec.features.devices.navigation.devicesTabNavGraph
 import com.example.weatec.features.incidents.navigation.incidentsTabNavGraph
-import com.example.weatec.features.my_account.navigation.MyAccountGraph
 import com.example.weatec.features.my_account.navigation.myAccountNavGraph
 import com.example.weatec.features.usage_record.navigation.usageRecordTabNavGraph
 import com.example.weatec.features.users.navigation.usersTabNavGraph
@@ -70,13 +70,29 @@ fun BottomTabsNavigation(tabsNavController: NavHostController, rootController: N
                     .padding(end = padding.calculateRightPadding(layoutDirection))
                     .padding(bottom = padding.calculateBottomPadding())
             ) {
-                Navigation(rootController, tabsNavController)
+                NavHost(
+                    navController = tabsNavController,
+                    startDestination = if (PermissionsManager.canViewModule(Module.Dashboard.List)) DashboardGraph else MyAccountGraph,
+                ) {
+                    // All tab-related graphs are directly in this NavHost.
+                    if (PermissionsManager.canViewModule(Module.Dashboard.List)) {
+                        dashboardTabNavGraph(rootController, tabsNavController)
+                    } else {
+                        myAccountNavGraph(rootController)
+                    }
+                    incidentsTabNavGraph(rootController, tabsNavController)
+                    usageRecordTabNavGraph(rootController, tabsNavController)
+                    devicesTabNavGraph(rootController, tabsNavController)
+                    usersTabNavGraph(rootController, tabsNavController)
+                }
+
+//                Navigation(rootController, tabsNavController)
             }
         },
     )
 }
 
-@Composable
+/*@Composable
 private fun Navigation(rootController: NavHostController, navController: NavHostController) {
 
 
@@ -99,7 +115,7 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
         usersTabNavGraph(rootController, navController)
 
     }
-}
+}*/
 
 @Composable
 private fun BottomNavigationBar(navController: NavController) {

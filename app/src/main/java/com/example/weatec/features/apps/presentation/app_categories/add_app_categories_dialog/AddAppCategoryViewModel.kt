@@ -11,7 +11,7 @@ import com.example.weatec.features.settings.data.RefCategoryLevel
 import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
 import com.example.weatec.features.apps.domain.usecase.CreateAppCategoryUseCase
 import com.example.weatec.features.apps.domain.usecase.UpdateAppGuidelineCategoryUseCase
-import com.example.weatec.features.apps.navigation.UpdateAppGuidelineCategory
+import com.example.weatec.features.apps.navigation.ViewAndUpdateAppGuidelineCategory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -40,7 +40,7 @@ class AddAppCategoryViewModel @Inject constructor(
     val uiEvent = _uiEvent.asSharedFlow()
 
     fun populate(categoryLevelList: List<RefCategoryLevel>){
-        val updateAppGuidelineCategory: UpdateAppGuidelineCategory = savedStateHandle.toRoute<UpdateAppGuidelineCategory>()
+        val updateAppGuidelineCategory: ViewAndUpdateAppGuidelineCategory = savedStateHandle.toRoute<ViewAndUpdateAppGuidelineCategory>()
         appGuidelineCategory = Json.decodeFromString(AppGuidelineCategory.serializer(), updateAppGuidelineCategory.appGuideLine)
 
 

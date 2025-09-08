@@ -224,13 +224,15 @@ fun UserGroupDetailsScreen(
                                 isFormSubmit = viewModel.validateForm.value,
                             )
 
-                            AppFilledButton(
-                                text = stringResource(id = R.string.save),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                viewModel.validateForm.value = true
-                                viewModel.onSave()
-                                focusManager.clearFocus()
+                            if(PermissionsManager.canViewModule(Module.Groups.Update)){
+                                AppFilledButton(
+                                    text = stringResource(id = R.string.save),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    viewModel.validateForm.value = true
+                                    viewModel.onSave()
+                                    focusManager.clearFocus()
+                                }
                             }
                         }
                     }
@@ -433,7 +435,9 @@ fun UserCard(groupUser: GroupUser) {
             }
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.padding_cards_content)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_cards_content)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(

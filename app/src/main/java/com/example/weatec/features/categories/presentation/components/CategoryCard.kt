@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -25,14 +24,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.IconAndTextRow
-import com.example.weatec.features.incidents.data.Incident
-import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
 import com.example.weatec.core.presentation.HeadingWithText
-import com.example.weatec.core.utils.FlagColor
-import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.categories.data.Category
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -44,8 +38,8 @@ import com.example.weatec.ui.theme.WeatecTheme
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(top = 2.dp, bottom = dimensionResource(R.dimen.padding_between_form_components))
                 .padding(
-                    vertical = 2.dp,
                     horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
         ) {

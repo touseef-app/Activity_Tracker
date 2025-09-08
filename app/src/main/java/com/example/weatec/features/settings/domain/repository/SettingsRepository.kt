@@ -73,4 +73,6 @@ interface SettingsRepository {
     suspend fun updateHeaderLink(params: HeaderLink): Result<NoData>
 
     suspend fun createHeaderLink(params: HeaderLink): Result<NoData>
+
+    suspend fun deleteHeaderLink(id: Int): Result<String>
 }

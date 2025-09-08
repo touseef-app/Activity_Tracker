@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object AppNewCategory
 
-@Serializable data class UpdateAppGuidelineCategory(val appGuideLine: String)
+@Serializable data class ViewAndUpdateAppGuidelineCategory(val appGuideLine: String)
 
 @Serializable object UnacceptableIncidentSetting
 

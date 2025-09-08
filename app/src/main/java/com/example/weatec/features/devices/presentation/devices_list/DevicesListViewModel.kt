@@ -53,6 +53,7 @@ class DevicesListViewModel @Inject constructor(
                 GetDevicesRequest(
                     platform = if (_selectedFilters.value?.devicePlatform != null) _selectedFilters.value?.devicePlatform?.value else null,
                     source = if (_selectedFilters.value?.deviceSource != null) _selectedFilters.value?.deviceSource?.value else null,
+                    deviceType = if (_selectedFilters.value?.deviceType != null) _selectedFilters.value?.deviceType?.typeId else null,
                     assignment = if (_selectedFilters.value?.deviceAssignment != null) _selectedFilters.value?.deviceAssignment?.value else null,
                     name = if (_selectedFilters.value?.deviceName != null) "like:" + _selectedFilters.value?.deviceName else null,
                     currentPage = page,

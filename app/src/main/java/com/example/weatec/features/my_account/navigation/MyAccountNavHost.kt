@@ -12,8 +12,6 @@ import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoAccessView
-import com.example.weatec.features.my_account.navigation.MyAccount
-import com.example.weatec.features.my_account.navigation.MyAccountGraph
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.my_account.presentation.MyAccountScreen
 import com.example.weatec.features.my_account.presentation.user_devices_count.UserDevicesCountScreen
@@ -23,7 +21,7 @@ fun NavGraphBuilder.myAccountNavGraph(
 ) {
     navigation<MyAccountGraph>(startDestination = MyAccount) {
         composable<MyAccount> { backStackEntry ->
-            if (!PermissionsManager.canViewModule(Module.MyAccount.List)) {
+            if (!PermissionsManager.canViewModule(Module.MyAccount.List) || !PermissionsManager.canViewModule(Module.MyAccount.View)) {
                 val drawerController = LocalDrawerController.current
                 Column {
                     NavBar(

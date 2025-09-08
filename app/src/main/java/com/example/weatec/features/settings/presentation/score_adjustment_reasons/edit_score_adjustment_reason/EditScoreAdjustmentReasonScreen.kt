@@ -93,7 +93,7 @@ fun EditScoreAdjustmentReasonScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-        NavBar(stringResource(R.string.edit_ref_level), onLeftClick = {
+        NavBar(stringResource(R.string.edit_score_adjustment_reason), onLeftClick = {
             onBackClick()
         }, rightView = {
             Row(
@@ -104,7 +104,7 @@ fun EditScoreAdjustmentReasonScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(modifier = Modifier.weight(1f))
-                if (PermissionsManager.canViewModule(Module.Contacts.Delete)) {
+                if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.Delete)) {
                     IconButton(
                         onClick = {
                             viewModel.showDeleteDialog.value = true
@@ -160,7 +160,7 @@ fun EditScoreAdjustmentReasonScreen(
                         )
                     }
                 }
-                if (PermissionsManager.canViewModule(Module.RefCategoryLevels.Update)) {
+                if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.Update)) {
                     item {
                         AppFilledButton(
                             text = stringResource(id = R.string.save),

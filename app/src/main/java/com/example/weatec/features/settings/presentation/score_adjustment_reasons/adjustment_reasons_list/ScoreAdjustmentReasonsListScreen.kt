@@ -126,7 +126,7 @@ fun ScoreAdjustmentReasonsListScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    if (PermissionsManager.canViewModule(Module.Groups.Create)) {
+                    if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.Store)) {
                         IconButton(
                             {
                                 viewModel.showAddDialog.value = true

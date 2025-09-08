@@ -66,6 +66,7 @@ import com.example.weatec.features.my_account.navigation.MyAccount
 import com.example.weatec.features.my_account.navigation.UserDevicesCount
 import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
+import com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard
 import com.example.weatec.features.settings.navigation.ContactTypesList
 import com.example.weatec.features.settings.navigation.HeaderLinksList
 import com.example.weatec.features.settings.navigation.QuickScoreAdjustmentFlagsList
@@ -152,7 +153,7 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         R.string.reports,
         R.drawable.drawer_apps,
 //        ReportTypesList.toString().parseNavDestination()
-                "ReportTypesList"
+        "ReportTypesList"
     )
 
     object AdminPanel : DrawerItem(
@@ -279,6 +280,14 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         "DevicesHighScoring"
     )
 
+    object ScoringDashboard : DrawerItem(
+        R.string.scoring_dashboard,
+        R.drawable.ic_scoring_dash,
+//                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
+        "ScoringDashboard"
+    )
+
+
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
 
@@ -300,7 +309,6 @@ fun Drawer(
     val drawerController = remember(drawerState, scope) {
         DrawerController(drawerState, scope)
     }
-
 
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -675,6 +683,17 @@ private fun onDrawerItemSelection(
                 restoreState = true
             }
         }
+
+        DrawerItem.ScoringDashboard -> {
+            navController.navigate(ScoringDashboard) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
 
         DrawerItem.DevicesHighScoring -> {
             navController.navigate(DevicesHighScoring) {

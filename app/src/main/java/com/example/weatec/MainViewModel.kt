@@ -166,7 +166,10 @@ class MainViewModel @Inject constructor(
                 if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
+            )  + listOfNotNull(
+            if (PermissionsManager.canViewModule(Module.ScoringDashboard.List)) DrawerItem.ScoringDashboard else null
             )
+
 
             _adminPanelItems.value = adminPanelList
 

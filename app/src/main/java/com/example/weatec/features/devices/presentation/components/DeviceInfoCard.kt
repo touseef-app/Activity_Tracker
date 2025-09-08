@@ -5,7 +5,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -104,12 +108,19 @@ private fun GreetingPreview() {
             DeviceInfoCard(
                 device = Device(name = "asdasd\nsdsdfreferf\nreferf", _status = "Online"),
                 rightView = {
-                    Image(
-                        painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                        modifier = Modifier
-                            .clickable(onClick = {}),
+                    IconButton(
+                        onClick = {},
+                        modifier = Modifier.size(24.dp),
+                        content = {
+                            Image(
+                                painterResource(R.drawable.ic_trash),
+                                modifier = Modifier
+                                    .width(20.dp)
+                                    .height(20.dp),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                            )
+                        }
                     )
                 }
             )

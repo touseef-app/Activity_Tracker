@@ -1,7 +1,7 @@
 package com.example.weatec.features.devices.domain.use_case
 
 import com.example.weatec.features.dashboard.domain.repository.DeviceRepository
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 
 
 class GetDeviceSourcesUseCase(private val deviceRepository: DeviceRepository) {

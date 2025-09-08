@@ -134,6 +134,11 @@ interface SettingsService {
         @Body body: HeaderLink
     ): Response<ApiResponse<NoData>>
 
+    @DELETE(EndPoint.DELETE_HEADER_LINK)
+    suspend fun deleteHeaderLink(
+        @Path("id") id: Int,
+    ): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val GET_SETTINGS_LIST = "settings/filter"
         const val GET_UNACCEPTABLE_INCIDENT_SETTING = "settings/84"
@@ -162,6 +167,7 @@ interface SettingsService {
         const val GET_HEADER_LINKS = "header_quick_links?order=desc&pagination=false"
         const val GET_HEADER_LINK = "header_quick_links/{id}"
         const val UPDATE_HEADER_LINK = "header_quick_links/{id}"
+        const val DELETE_HEADER_LINK = "header_quick_links/{id}"
         const val CREATE_HEADER_LINK = "header_quick_links"
     }
 }

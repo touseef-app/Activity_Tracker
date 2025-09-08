@@ -41,6 +41,7 @@ class AdjustScoreViewModel @Inject constructor(
     val dataState = _dataState.asStateFlow()
     private val dataStateMutex = Mutex()
 
+    val showLoader = mutableStateOf(false)
     val validateForm = mutableStateOf(false)
     var newScore = mutableStateOf("")
     var explanationText = mutableStateOf("")
@@ -173,7 +174,7 @@ class AdjustScoreViewModel @Inject constructor(
         }
     }
 
-    private suspend fun setUpdateScoreState(state: DataState) {
+    suspend fun setUpdateScoreState(state: DataState) {
         dataStateMutex.withLock {
             _dataState.update {
                 it.copy(updateScoreState = state)
@@ -195,6 +196,11 @@ class AdjustScoreViewModel @Inject constructor(
                     flag = if (adjustOnlyRule) null else selectedScoreAdjustmentFlag.value?.flagScoreNr
                 )
             ).onSuccess {
+                newScore.value = ""
+                explanationText.value = ""
+                selectedScoreAdjustmentFlag.value = null
+                selectedScoreAdjustmentReason.value = null
+                selectedGuideLineCategory.value = null
                 setUnreviewedRuleAndScoreAdjState(DataState.SuccessWithMessage(it))
             }.onFailure {
                 setUnreviewedRuleAndScoreAdjState(DataState.Error(it.message ?: ""))
@@ -202,7 +208,7 @@ class AdjustScoreViewModel @Inject constructor(
         }
     }
 
-    private suspend fun setUnreviewedRuleAndScoreAdjState(state: DataState) {
+    suspend fun setUnreviewedRuleAndScoreAdjState(state: DataState) {
         dataStateMutex.withLock {
             _dataState.update {
                 it.copy(unreviewedRuleAndScoreAdjState = state)

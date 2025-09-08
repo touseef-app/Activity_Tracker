@@ -20,7 +20,7 @@ import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.utils.IntValidator
 import com.example.weatec.features.apps.data.AppsListFilters
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable

@@ -227,4 +227,11 @@ class SettingsRepositoryImpl(
             mapper = { it.data }
         )
     }
+
+    override suspend fun deleteHeaderLink(id: Int): Result<String> {
+        return getResult(
+            apiCall = { service.deleteHeaderLink(id) },
+            mapper = { it.message }
+        )
+    }
 }

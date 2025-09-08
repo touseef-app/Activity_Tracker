@@ -36,8 +36,8 @@ class UnreviewedFlagsViewModel @Inject constructor(
     private val skipIncidentUseCase: SkipIncidentUseCase,
     private val updateIncidentUseCase: UpdateIncidentUseCase,
     private val getFilteredEventsUseCase: GetFilteredEventsUseCase,
-    private val getEventRulesUseCase: GetEventRulesUseCase,
-    private val getEventCategoriesUseCase: GetEventCategoriesUseCase,
+//    private val getEventRulesUseCase: GetEventRulesUseCase,
+//    private val getEventCategoriesUseCase: GetEventCategoriesUseCase,
     private val clearIncidentUseCase: ClearIncidentUseCase,
 ) : ViewModel() {
 
@@ -92,7 +92,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
         }
     }
 
-    fun getUnreviewedIncidents() {
+    private fun getUnreviewedIncidents() {
         viewModelScope.launch(Dispatchers.IO) {
             setUnreviewedFlagsState(DataState.Loading, null)
             getUnreviewedFlagsUseCase.invoke().onSuccess {
@@ -120,7 +120,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
             setSkipIncidentState(DataState.Loading)
             skipIncidentUseCase.invoke(incidentId).onSuccess {
                 setSkipIncidentState(DataState.SuccessWithMessage(it))
-                getUnreviewedIncidents()
+//                getUnreviewedIncidents()
                 getIncidentStatusWise()
             }.onFailure {
                 setSkipIncidentState(DataState.Error(it.message ?: ""))
@@ -149,7 +149,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
             ).onSuccess {
                 comment.value = ""
                 setUpdateIncidentState(DataState.Success)
-                getUnreviewedIncidents()
+//                getUnreviewedIncidents()
                 getIncidentStatusWise()
             }.onFailure {
                 setUpdateIncidentState(DataState.Error(it.message ?: ""))
@@ -181,47 +181,47 @@ class UnreviewedFlagsViewModel @Inject constructor(
         }
     }
 
-    private suspend fun setUsageRulesState(state: DataState, data: List<Rule>) {
-        dataStateMutex.withLock {
-            _unreviewedIncidentStateState.update {
-                it.copy(usageRulesState = state, usageRulesList = data)
-            }
-        }
-    }
-
-    fun getUsageRules(eventId: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            setUsageRulesState(DataState.Loading, emptyList())
-            getEventRulesUseCase.invoke(
-                eventId
-            ).onSuccess {
-                setUsageRulesState(DataState.Success, it)
-            }.onFailure {
-                setUsageRulesState(DataState.Error(it.message ?: ""), emptyList())
-            }
-        }
-    }
-
-    private suspend fun setUsageCategoriesState(state: DataState, data: List<EventCategory>) {
-        dataStateMutex.withLock {
-            _unreviewedIncidentStateState.update {
-                it.copy(usageCategoriesState = state, usageCategoriesList = data)
-            }
-        }
-    }
-
-    fun getUsageCategories(eventId: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            setUsageCategoriesState(DataState.Loading, emptyList())
-            getEventCategoriesUseCase.invoke(
-                eventId
-            ).onSuccess {
-                setUsageCategoriesState(DataState.Success, it)
-            }.onFailure {
-                setUsageCategoriesState(DataState.Error(it.message ?: ""), emptyList())
-            }
-        }
-    }
+//    private suspend fun setUsageRulesState(state: DataState, data: List<Rule>) {
+//        dataStateMutex.withLock {
+//            _unreviewedIncidentStateState.update {
+//                it.copy(usageRulesState = state, usageRulesList = data)
+//            }
+//        }
+//    }
+//
+//    fun getUsageRules(eventId: Int) {
+//        viewModelScope.launch(Dispatchers.IO) {
+//            setUsageRulesState(DataState.Loading, emptyList())
+//            getEventRulesUseCase.invoke(
+//                eventId
+//            ).onSuccess {
+//                setUsageRulesState(DataState.Success, it)
+//            }.onFailure {
+//                setUsageRulesState(DataState.Error(it.message ?: ""), emptyList())
+//            }
+//        }
+//    }
+//
+//    private suspend fun setUsageCategoriesState(state: DataState, data: List<EventCategory>) {
+//        dataStateMutex.withLock {
+//            _unreviewedIncidentStateState.update {
+//                it.copy(usageCategoriesState = state, usageCategoriesList = data)
+//            }
+//        }
+//    }
+//
+//    fun getUsageCategories(eventId: Int) {
+//        viewModelScope.launch(Dispatchers.IO) {
+//            setUsageCategoriesState(DataState.Loading, emptyList())
+//            getEventCategoriesUseCase.invoke(
+//                eventId
+//            ).onSuccess {
+//                setUsageCategoriesState(DataState.Success, it)
+//            }.onFailure {
+//                setUsageCategoriesState(DataState.Error(it.message ?: ""), emptyList())
+//            }
+//        }
+//    }
 
     private suspend fun setClearIncidentState(state: DataState) {
         dataStateMutex.withLock {
@@ -238,7 +238,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
                 eventId
             ).onSuccess {
                 setClearIncidentState(DataState.SuccessWithMessage(it))
-                getUnreviewedIncidents()
+//                getUnreviewedIncidents()
                 getIncidentStatusWise()
             }.onFailure {
                 setClearIncidentState(DataState.Error(it.message ?: ""))
@@ -263,11 +263,11 @@ data class UnreviewedIncidentState(
     val usageState: DataState = DataState.Loading,
     val usageOnIncidentList: List<Event> = emptyList(),
 
-    val usageRulesState: DataState = DataState.Idle,
-    val usageRulesList: List<Rule> = emptyList(),
-
-    val usageCategoriesState: DataState = DataState.Idle,
-    val usageCategoriesList: List<EventCategory> = emptyList(),
+//    val usageRulesState: DataState = DataState.Idle,
+//    val usageRulesList: List<Rule> = emptyList(),
+//
+//    val usageCategoriesState: DataState = DataState.Idle,
+//    val usageCategoriesList: List<EventCategory> = emptyList(),
 
     val clearIncidentState: DataState = DataState.Idle,
 

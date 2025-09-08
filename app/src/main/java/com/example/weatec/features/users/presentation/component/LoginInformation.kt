@@ -106,7 +106,7 @@ fun LoginInformation(
 
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.SpaceAround//spacedBy(10.dp)
+                horizontalArrangement = Arrangement.SpaceBetween/* SpaceAround*///spacedBy(10.dp)
             ) {
 
                 AppUnderlineButton(
@@ -114,10 +114,12 @@ fun LoginInformation(
                 ) {
 
                 }
-                AppUnderlineButton(
-                    text = stringResource(R.string.email_new_password),
-                ) {
+                if (PermissionsManager.canViewModule(Module.Users.EmailPasswordAccess)){
+                    AppUnderlineButton(
+                        text = stringResource(R.string.email_new_password),
+                    ) {
 
+                    }
                 }
             }
 
@@ -141,7 +143,7 @@ fun LoginInformation(
                 isLoading = showUserTypesListLoading.value,
                 validator = DropDownValidator(stringResource(R.string.user_type)),
                 isFormSubmit = viewModel.validateForm.value,
-                isEnabled = PermissionsManager.canViewModule(Module.Users.AssignRole)
+                isEnabled = if (isAddingUser) true else PermissionsManager.canViewModule(Module.Users.AssignRole)
             )
 
             if (!isAddingUser){

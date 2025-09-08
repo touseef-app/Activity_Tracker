@@ -29,6 +29,7 @@ import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilt
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterViewModel
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListScreen
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
+import com.example.weatec.features.apps.presentation.check_apps.CheckAppsScreen
 import com.example.weatec.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.example.weatec.features.apps.presentation.edit_app_screen.EditAppScreen
 import com.example.weatec.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
@@ -222,22 +223,14 @@ fun NavGraphBuilder.appsNavGraph(
                 onAddClick = {
                     navController.navigate(AppNewCategory)
                 },
-                onCategoryClick = {
+                onCategoryClick = { appCategoryGuideline ->
                     if (PermissionsManager.canViewModule(Module.AppCategory.View)) {
+                        navController.navigate(ViewAndUpdateAppGuidelineCategory(appGuideLine = Json.encodeToString(AppGuidelineCategory.serializer(), appCategoryGuideline)))
                     } else {
                         Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
-                },
-                onUpdateClick = { appCategoryGuideline ->
-
-                    if (PermissionsManager.canViewModule(Module.AppCategory.Update)) {
-                        navController.navigate(UpdateAppGuidelineCategory(appGuideLine = Json.encodeToString(AppGuidelineCategory.serializer(), appCategoryGuideline)))
-                    } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                },
+                }
             )
         }
 
@@ -299,7 +292,7 @@ fun NavGraphBuilder.appsNavGraph(
                 })
         }
 
-        dialog<UpdateAppGuidelineCategory>(
+        dialog<ViewAndUpdateAppGuidelineCategory>(
             dialogProperties = DialogProperties(
                 usePlatformDefaultWidth = false,
                 dismissOnClickOutside = false,
@@ -407,6 +400,11 @@ fun NavGraphBuilder.appsNavGraph(
                     navController.popBackStack()
                 }
             )
+        }
+
+        composable<CheckApps> { backStackEntry ->
+
+            CheckAppsScreen()
         }
 
     }

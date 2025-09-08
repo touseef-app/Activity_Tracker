@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,7 +93,7 @@ fun EditScoreAdjustmentReasonScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-        NavBar(stringResource(R.string.edit_ref_level), onLeftClick = {
+        NavBar(stringResource(R.string.edit_score_adjustment_reason), onLeftClick = {
             onBackClick()
         }, rightView = {
             Row(
@@ -101,16 +104,32 @@ fun EditScoreAdjustmentReasonScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(modifier = Modifier.weight(1f))
-                if (PermissionsManager.canViewModule(Module.Contacts.Delete)) {
-                    Image(
-                        painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                        modifier = Modifier
-                            .clickable(onClick = {
-                                viewModel.showDeleteDialog.value = true
-                            }),
+                if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.Delete)) {
+                    IconButton(
+                        onClick = {
+                            viewModel.showDeleteDialog.value = true
+                        },
+                        modifier = Modifier.size(24.dp),
+                        content = {
+                            Image(
+                                painterResource(R.drawable.ic_trash),
+                                modifier = Modifier
+                                    .width(20.dp)
+                                    .height(20.dp),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                            )
+                        }
                     )
+//                    Image(
+//                        painterResource(R.drawable.ic_trash),
+//                        contentDescription = null,
+//                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+//                        modifier = Modifier
+//                            .clickable(onClick = {
+//                                viewModel.showDeleteDialog.value = true
+//                            }),
+//                    )
                 }
             }
         })
@@ -141,7 +160,7 @@ fun EditScoreAdjustmentReasonScreen(
                         )
                     }
                 }
-                if (PermissionsManager.canViewModule(Module.RefCategoryLevels.Update)) {
+                if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.Update)) {
                     item {
                         AppFilledButton(
                             text = stringResource(id = R.string.save),

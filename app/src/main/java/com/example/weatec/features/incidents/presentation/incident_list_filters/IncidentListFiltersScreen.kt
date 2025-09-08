@@ -25,7 +25,7 @@ import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceType
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.incidents.data.IncidentListFilters
 import com.example.weatec.features.incidents.data.IncidentStatus
 
@@ -289,7 +289,7 @@ fun IncidentListFiltersScreen(
                 FormTextField(
                     modifier = Modifier.weight(1f),
                     value = incidentId ?: "",
-                    onValueChange = { incidentId = it.filter { it.isDigit() } },
+                    onValueChange = { it -> incidentId = it.filter { it.isDigit() }.ifEmpty { null }},
                     label = stringResource(R.string.incident_id) + ":",
                     keyboardType = KeyboardType.Number,
                 )

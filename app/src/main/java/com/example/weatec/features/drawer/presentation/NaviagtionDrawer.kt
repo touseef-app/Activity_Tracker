@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,6 +52,7 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.features.apps.navigation.AppCategories
 import com.example.weatec.features.apps.navigation.AppsList
+import com.example.weatec.features.apps.navigation.CheckApps
 import com.example.weatec.features.categories.navigation.CategoriesList
 import com.example.weatec.features.congregation_groups.navigation.CongregationDefaults
 import com.example.weatec.features.congregation_groups.navigation.UserGroups
@@ -61,9 +63,9 @@ import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
 import com.example.weatec.features.installer_source.navigation.InstallerSource
 import com.example.weatec.features.my_account.navigation.MyAccount
+import com.example.weatec.features.my_account.navigation.UserDevicesCount
 import com.example.weatec.features.reports.navigation.ReportTypesList
 import com.example.weatec.features.roles.navigation.RolesList
-import com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard
 import com.example.weatec.features.settings.navigation.ContactTypesList
 import com.example.weatec.features.settings.navigation.HeaderLinksList
 import com.example.weatec.features.settings.navigation.QuickScoreAdjustmentFlagsList
@@ -78,57 +80,79 @@ import kotlinx.coroutines.launch
 import kotlin.collections.plus
 import kotlin.text.split
 
-fun String.parseNavDestination(): String {
-    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
-}
+//fun String.parseNavDestination(): String {
+//    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
+//}
 
 sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: String) {
     object Dashboard : DrawerItem(
         R.string.home,
         R.drawable.drawer_dshboard,
-        TabsNav.toString().parseNavDestination()
+//        TabsNav.toString().parseNavDestination()
+        "TabsNav"
     )
 
     object MyIncidents : DrawerItem(
         R.string.my_incidents, R.drawable.drawer_incidents,
-        MyIncidentsList.toString().parseNavDestination()
+//        MyIncidentsList.toString().parseNavDestination()
+        "MyIncidentsList"
     )
 
     object Contacts : DrawerItem(
         R.string.contacts,
         R.drawable.drawer_contacts,
-        ContactsList.toString().parseNavDestination()
+//        ContactsList.toString().parseNavDestination()
+        "ContactsList"
     )
 
     object Apps : DrawerItem(
         R.string.apps,
         R.drawable.drawer_apps,
-        AppsList.toString().parseNavDestination()
+//        AppsList.toString().parseNavDestination()
+        "AppsList"
     )
 
     object Roles : DrawerItem(
         R.string.roles,
         R.drawable.ic_role_setting,
-        RolesList.toString().parseNavDestination()
+//        RolesList.toString().parseNavDestination()
+        "RolesList"
     )
 
     object MyAccount : DrawerItem(
         R.string.my_account,
         R.drawable.tab_my_account,
-        com.example.weatec.features.my_account.navigation.MyAccount.toString().parseNavDestination()
+//        com.example.weatec.features.my_account.navigation.MyAccount.toString().parseNavDestination()
+        "MyAccount"
+    )
+
+    object DeviceCount : DrawerItem(
+        R.string.device_count,
+        R.drawable.tab_devices,
+//        UserDevicesCount.toString().parseNavDestination()
+        "UserDevicesCount"
+    )
+
+    object CheckApps : DrawerItem(
+        R.string.check_apps,
+        R.drawable.tab_devices,
+//        com.example.weatec.features.apps.navigation.CheckApps.toString().parseNavDestination()
+        "CheckApps"
     )
 
     object UnreviewedFlags : DrawerItem(
         R.string.unreviewed_flags_drawer,
         R.drawable.drawer_apps,
-        com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
-            .parseNavDestination()
+//        com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
+//            .parseNavDestination()
+        "UnreviewedFlags"
     )
 
     object Reports : DrawerItem(
         R.string.reports,
         R.drawable.drawer_apps,
-        ReportTypesList.toString().parseNavDestination()
+//        ReportTypesList.toString().parseNavDestination()
+                "ReportTypesList"
     )
 
     object AdminPanel : DrawerItem(
@@ -141,37 +165,42 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         DrawerItem(
             R.string.congregation_defaults,
             R.drawable.ic_congregation,
-            com.example.weatec.features.congregation_groups.navigation.CongregationDefaults.toString()
-                .parseNavDestination()
+//            com.example.weatec.features.congregation_groups.navigation.CongregationDefaults.toString()
+//                .parseNavDestination()
+            "CongregationDefaults"
         )
 
     object InstallerSource :
         DrawerItem(
             R.string.installer_source,
             R.drawable.ic_tools,
-            com.example.weatec.features.installer_source.navigation.InstallerSource.toString()
-                .parseNavDestination()
+//            com.example.weatec.features.installer_source.navigation.InstallerSource.toString()
+//                .parseNavDestination()
+            "InstallerSource"
         )
 
     object AppCategoriesList :
         DrawerItem(
             R.string.app_categories,
             R.drawable.drawer_apps,
-            AppCategories.toString().parseNavDestination()
+//            AppCategories.toString().parseNavDestination()
+            "AppCategories"
         )
 
     object CloseMultipleIncident :
         DrawerItem(
             R.string.close_multiple_incidents,
             R.drawable.ic_cross,
-            CloseMultipleIncidents.toString().parseNavDestination()
+//            CloseMultipleIncidents.toString().parseNavDestination()
+            "CloseMultipleIncidents"
         )
 
     object Categories :
         DrawerItem(
             R.string.categories,
             R.drawable.drawer_dshboard,
-            CategoriesList.toString().parseNavDestination()
+//            CategoriesList.toString().parseNavDestination()
+            "CategoriesList"
         )
 
     object Settings : DrawerItem(
@@ -183,67 +212,71 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
     object SystemSettings : DrawerItem(
         R.string.system_settings,
         R.drawable.ic_system_settings,
-        SettingsList.toString().parseNavDestination(),
+//        SettingsList.toString().parseNavDestination(),
+        "SettingsList"
     )
 
     object RefLevels : DrawerItem(
         R.string.ref_levels,
         R.drawable.ic_flag,
-        RefLevelsList.toString().parseNavDestination(),
+//        RefLevelsList.toString().parseNavDestination(),
+        "RefLevelsList"
     )
 
     object RefCategoryLevels : DrawerItem(
         R.string.ref_category_levels,
         R.drawable.ic_category_levels,
-        RefCategoryLevelsList.toString().parseNavDestination(),
+//        RefCategoryLevelsList.toString().parseNavDestination(),
+        "RefCategoryLevelsList"
     )
 
     object ScoreAdjustmentReasons : DrawerItem(
         R.string.score_adjustment_reasons,
         R.drawable.ic_score_adjustment_reasons,
-        ScoreAdjustmentReasonsList.toString().parseNavDestination(),
+//        ScoreAdjustmentReasonsList.toString().parseNavDestination(),
+        "ScoreAdjustmentReasonsList"
     )
 
     object SystemRules : DrawerItem(
         R.string.system_rules,
         R.drawable.ic_system_rules,
-        RulesList.toString().parseNavDestination(),
+//        RulesList.toString().parseNavDestination(),
+        "RulesList"
     )
 
     object UserGroups : DrawerItem(
         R.string.user_groups,
         R.drawable.ic_user_groups,
-        com.example.weatec.features.congregation_groups.navigation.UserGroups.toString().parseNavDestination(),
+//        com.example.weatec.features.congregation_groups.navigation.UserGroups.toString().parseNavDestination(),
+        "UserGroups"
     )
 
     object ContactTypes : DrawerItem(
         R.string.contact_types,
         R.drawable.tab_my_account,
-        ContactTypesList.toString().parseNavDestination(),
+//        ContactTypesList.toString().parseNavDestination(),
+        "ContactTypesList"
     )
 
     object HeaderLinks : DrawerItem(
         R.string.header_quick_links,
         R.drawable.ic_link,
-        HeaderLinksList.toString().parseNavDestination(),
+//        HeaderLinksList.toString().parseNavDestination(),
+        "HeaderLinksList"
     )
 
     object ScoreAdjustmentFlags : DrawerItem(
         R.string.quick_score_adjustments,
         R.drawable.ic_score_flag,
-        QuickScoreAdjustmentFlagsList.toString().parseNavDestination(),
+//        QuickScoreAdjustmentFlagsList.toString().parseNavDestination(),
+        "QuickScoreAdjustmentFlagsList"
     )
 
     object DevicesHighScoring : DrawerItem(
         R.string.devices_high_scoring,
         R.drawable.ic_user_devices,
-        com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring.toString().parseNavDestination(),
-    )
-
-    object ScoringDashboard : DrawerItem(
-        R.string.scoring_dashboard,
-        R.drawable.ic_scoring_dash,
-        com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
+//        com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring.toString().parseNavDestination(),
+        "DevicesHighScoring"
     )
 
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
@@ -256,6 +289,11 @@ fun Drawer(
     content: @Composable () -> Unit
 ) {
 
+    // Collect the pre-calculated lists from the ViewModel
+    val drawerItems by mainViewModel.drawerItems.collectAsState()
+    val adminPanelItems by mainViewModel.adminPanelItems.collectAsState()
+    val settingsItems by mainViewModel.settingsItems.collectAsState()
+
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -263,66 +301,7 @@ fun Drawer(
         DrawerController(drawerState, scope)
     }
 
-    val drawerItems = listOf(
-        DrawerItem.Dashboard,
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.UnreviewedFlags.List)) DrawerItem.UnreviewedFlags else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.MyIncidents.List)) DrawerItem.MyIncidents else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Contacts.List)) DrawerItem.Contacts else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Reports.List)) DrawerItem.Reports else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Dashboard.List) && PermissionsManager.canViewModule(
-                Module.MyAccount.List
-            )
-        ) DrawerItem.MyAccount else null
-    ) + listOf(
-        DrawerItem.Logout
-    )
 
-    val adminPanelItems = listOf<DrawerItem>(
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.DevicesHighScoring.List)) DrawerItem.DevicesHighScoring else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Groups.List)) DrawerItem.UserGroups else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.InstallerSource.List)) DrawerItem.InstallerSource else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.AppCategory.List)) DrawerItem.AppCategoriesList else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.CloseMultipleIncidents.List)) DrawerItem.CloseMultipleIncident else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Categories.List)) DrawerItem.Categories else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.ScoringDashboard.List)) DrawerItem.ScoringDashboard else null
-    )
-
-    val settingsItems = listOf<DrawerItem>(
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.SystemSettings.List)) DrawerItem.SystemSettings else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.RefLevels.List)) DrawerItem.RefLevels else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.RefCategoryLevels.List)) DrawerItem.RefCategoryLevels else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.ScoreAdjustmentReasons.List)) DrawerItem.ScoreAdjustmentReasons else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.ContactTypes.List)) DrawerItem.ContactTypes else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.HeaderQuickLinks.List)) DrawerItem.HeaderLinks else null
-    ) + listOfNotNull(
-        if (PermissionsManager.canViewModule(Module.QuickScoreAdjustments.List)) DrawerItem.ScoreAdjustmentFlags else null
-    )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: ""
@@ -491,6 +470,26 @@ private fun onDrawerItemSelection(
 
         DrawerItem.MyAccount -> {
             navController.navigate(MyAccount) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.DeviceCount -> {
+            navController.navigate(UserDevicesCount) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.CheckApps -> {
+            navController.navigate(CheckApps) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }
@@ -679,16 +678,6 @@ private fun onDrawerItemSelection(
 
         DrawerItem.DevicesHighScoring -> {
             navController.navigate(DevicesHighScoring) {
-                popUpTo(navController.graph.startDestinationId) {
-                    saveState = true
-                }
-                launchSingleTop = true
-                restoreState = true
-            }
-        }
-
-        DrawerItem.ScoringDashboard -> {
-            navController.navigate(ScoringDashboard) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

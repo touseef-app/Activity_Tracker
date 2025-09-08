@@ -48,4 +48,6 @@ interface ReportsRepository {
 
     suspend fun getAppListReport(request: DetailedReportRequest): Result<PaginationResponse<List<App>>>
 
+    suspend fun getUrlsVsIncidentsReport(request: BasicReportRequest): Result<ReportData>
+
 }

@@ -24,44 +24,29 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -73,37 +58,35 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.EmptyRecordsView
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.Loader
-import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.presentation.TonalButton
-import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.FlagColor
 import com.example.weatec.core.utils.SideBorder
-import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.drawer.presentation.DrawerController
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.incidents.data.Incident
-import com.example.weatec.features.incidents.presentation.UsageInfoDialog
+import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.example.weatec.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
-import com.example.weatec.features.system_rules.data.Rule
-import com.example.weatec.features.usage_record.data.Event
-import com.example.weatec.features.usage_record.data.EventCategory
-import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
-import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
+import com.example.weatec.features.usage_record.presentation.components.EventLogsDialog
+import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoDialog
+import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoViewModel
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
-import kotlin.collections.firstOrNull
+import dagger.hilt.android.EntryPointAccessors
 
 @Composable
 fun UnreviewedFlagsScreen(
@@ -116,10 +99,17 @@ fun UnreviewedFlagsScreen(
     val listState = rememberLazyListState()
     val showAdjustRuleDialog = remember { mutableStateOf(false) }
     val showAdjustScoreDialog = remember { mutableStateOf(false) }
-    val showUsageInfoDialog = remember { mutableStateOf(false) }
-    val titles = listOf("Rules for Usage", "Category for Usage")
-    val tabIndex = remember { mutableIntStateOf(0) }
+//    val showUsageInfoDialog = remember { mutableStateOf(false) }
+//    val titles = listOf("Rules for Usage", "Category for Usage")
+//    val tabIndex = remember { mutableIntStateOf(0) }
 
+    val showEventUsageInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
+    val tintColor = LocalColors.current.textFieldHint
+    val factory = remember {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext, IncidentUsageInfoViewModelFactoryEntryPoint::class.java
+        ).incidentUsageInfoViewModelFactory()
+    }
 
     val viewState by viewModel.unreviewedIncidentState.collectAsState()
 
@@ -127,6 +117,29 @@ fun UnreviewedFlagsScreen(
     LaunchedEffect(Unit) {
 
         snapshotFlow { viewState.statusWiseIncidentState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.updateIncidentState }
             .collect { dataState ->
                 when (dataState) {
                     is DataState.Loading -> {
@@ -265,6 +278,7 @@ fun UnreviewedFlagsScreen(
 
                 }
                 if (viewState.unreviewedIncident != null) {
+                    val viewModelMap = remember { mutableStateMapOf<String, EventUsageInfoViewModel>() }
                     LazyColumn(
                         state = listState,
                         modifier = Modifier
@@ -303,6 +317,7 @@ fun UnreviewedFlagsScreen(
                                                 )
                                             },
                                             onClick = {
+                                                PermissionsManager.canViewModule(Module.Dashboard.Statistics)
                                                 viewModel.updateIncident("WaitingForWMRC")
                                             }
                                         )
@@ -409,44 +424,61 @@ fun UnreviewedFlagsScreen(
                             }
                         }
                         items(viewState.usageOnIncidentList) { item ->
-                            UsageOnIncidentCard(
-                                titles = titles,
-                                item.eventId == viewModel.selectedEventIdToExpandCard.value,
-                                tabIndex = tabIndex,
-                                rulesState = viewState.usageRulesState,
-                                rulesList = viewState.usageRulesList,
-                                categoryState = viewState.usageCategoriesState,
-                                categoriesList = viewState.usageCategoriesList,
-                                event = item,
-                                onSearchClick = {
-                                    viewModel.selectedEventForDialogue.value = item
-                                    showUsageInfoDialog.value = true
+                            val vm = viewModelMap.getOrPut(item.eventId.toString()) {
+                                val store = ViewModelStore()
+                                val provider = ViewModelProvider(store, object : ViewModelProvider.Factory {
+                                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                                        @Suppress("UNCHECKED_CAST") return factory.create(item) as T
+                                    }
+                                })
+                                provider[EventUsageInfoViewModel::class.java]
+                            }
 
-                                    // call api only if we already have no data for the selected eventId
-                                    if (item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId) {
-                                        viewModel.getUsageRules(item.eventRulesEventId ?: -1)
-                                        viewModel.getUsageCategories(
-                                            item.eventCategoryEventId ?: -1
-                                        )
-                                    }
-                                },
-                                onExpandClick = { isExpanding ->
-                                    if (isExpanding) {
-                                        viewModel.selectedEventIdToExpandCard.value = item.eventId
-                                    } else {
-                                        viewModel.selectedEventIdToExpandCard.value = null
-                                    }
+                            com.example.weatec.features.incidents.presentation.components.EventCard(
+                                vm,
+                                tintColor = tintColor,
+                                showEventLogs = false,
+                                onEventLogsClick = { showEventUsageInfoDialog.value = it },
+                                onEventClick = { showEventUsageInfoDialog.value = it })
 
-                                    // call api only if we already have no data for the selected eventId
-                                    if (item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId) {
-                                        viewModel.getUsageRules(item.eventRulesEventId ?: -1)
-                                        viewModel.getUsageCategories(
-                                            item.eventCategoryEventId ?: -1
-                                        )
-                                    }
-                                },
-                                onClick = {}
-                            )
+//                            UsageOnIncidentCard(
+//                                titles = titles,
+//                                item.eventId == viewModel.selectedEventIdToExpandCard.value,
+//                                tabIndex = tabIndex,
+//                                rulesState = viewState.usageRulesState,
+//                                rulesList = viewState.usageRulesList,
+//                                categoryState = viewState.usageCategoriesState,
+//                                categoriesList = viewState.usageCategoriesList,
+//                                event = item,
+//                                onSearchClick = {
+//                                    viewModel.selectedEventForDialogue.value = item
+//                                    showUsageInfoDialog.value = true
+//
+//                                    // call api only if we already have no data for the selected eventId
+//                                    if (item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId) {
+//                                        viewModel.getUsageRules(item.eventRulesEventId ?: -1)
+//                                        viewModel.getUsageCategories(
+//                                            item.eventCategoryEventId ?: -1
+//                                        )
+//                                    }
+//                                },
+//                                onExpandClick = { isExpanding ->
+//                                    if (isExpanding) {
+//                                        viewModel.selectedEventIdToExpandCard.value = item.eventId
+//                                    } else {
+//                                        viewModel.selectedEventIdToExpandCard.value = null
+//                                    }
+//
+//                                    // call api only if we already have no data for the selected eventId
+//                                    if (item.eventRulesEventId != viewState.usageRulesList.firstOrNull()?.eventId) {
+//                                        viewModel.getUsageRules(item.eventRulesEventId ?: -1)
+//                                        viewModel.getUsageCategories(
+//                                            item.eventCategoryEventId ?: -1
+//                                        )
+//                                    }
+//                                },
+//                                onClick = {}
+//                            )
                         }
 
                         item {
@@ -501,6 +533,19 @@ fun UnreviewedFlagsScreen(
     )
 
     AnimatedVisibility(
+        visible = showEventUsageInfoDialog.value != null, enter = fadeIn(), exit = fadeOut()
+    ) {
+        val vm = showEventUsageInfoDialog.value
+        if (vm != null) {
+            EventUsageInfoDialog(
+                vm
+            ) {
+                showEventUsageInfoDialog.value = null
+            }
+        }
+    }
+
+    AnimatedVisibility(
         visible = showAdjustRuleDialog.value, enter = fadeIn(), exit = fadeOut()
     ) {
         AdjustScoreDialog(
@@ -513,7 +558,7 @@ fun UnreviewedFlagsScreen(
             },
             onUpdate = {
                 showAdjustRuleDialog.value = false
-                viewModel.getUnreviewedIncidents()
+//                viewModel.getUnreviewedIncidents()
                 viewModel.getIncidentStatusWise()
             })
     }
@@ -531,28 +576,28 @@ fun UnreviewedFlagsScreen(
             },
             onUpdate = {
                 showAdjustScoreDialog.value = false
-                viewModel.getUnreviewedIncidents()
+//                viewModel.getUnreviewedIncidents()
                 viewModel.getIncidentStatusWise()
             })
     }
 
-    AnimatedVisibility(
-        visible = showUsageInfoDialog.value, enter = fadeIn(), exit = fadeOut()
-    ) {
-        UsageInfoDialog(
-            dialogLabel = stringResource(R.string.usage_info),
-            titles = titles,
-            tabIndex = tabIndex,
-            rulesState = viewState.usageRulesState,
-            rulesList = viewState.usageRulesList,
-            categoryState = viewState.usageCategoriesState,
-            categoriesList = viewState.usageCategoriesList,
-            event = viewModel.selectedEventForDialogue.value,
-            onBackClick = {
-                showUsageInfoDialog.value = false
-            }
-        )
-    }
+//    AnimatedVisibility(
+//        visible = showUsageInfoDialog.value, enter = fadeIn(), exit = fadeOut()
+//    ) {
+//        UsageInfoDialog(
+//            dialogLabel = stringResource(R.string.usage_info),
+//            titles = titles,
+//            tabIndex = tabIndex,
+//            rulesState = viewState.usageRulesState,
+//            rulesList = viewState.usageRulesList,
+//            categoryState = viewState.usageCategoriesState,
+//            categoriesList = viewState.usageCategoriesList,
+//            event = viewModel.selectedEventForDialogue.value,
+//            onBackClick = {
+//                showUsageInfoDialog.value = false
+//            }
+//        )
+//    }
 
 }
 
@@ -652,463 +697,162 @@ fun IncidentInfoCard(incident: Incident? = null, onClick: () -> Unit) {
 }
 
 
-@Composable
-fun UsageOnIncidentCard(
-    titles: List<String>,
-    isExpanded: Boolean,
-
-    tabIndex: MutableIntState,
-    rulesState: DataState,
-    rulesList: List<Rule>,
-    categoryState: DataState,
-    categoriesList: List<EventCategory>,
-    event: Event,
-    onClick: () -> Unit,
-    onSearchClick: () -> Unit,
-    onExpandClick: (Boolean) -> Unit,
-) {
-    val showMore = remember { mutableStateOf(false) }
-    val maxLine = if (showMore.value) Int.MAX_VALUE else 2
-    val backgroundColor = MaterialTheme.colorScheme.secondaryContainer.toArgb()
-    val elevation = 1.dp
-    val shadowColor = Color.Black.copy(alpha = 0.2f)
-    val pxElevation = with(LocalDensity.current) { elevation.toPx() }
-
-    Column(
-        Modifier.drawBehind {
-            if (isExpanded) {
-                val cornerRadius = 12.dp.toPx()
-                val paint = Paint().asFrameworkPaint().apply {
-                    isAntiAlias = true
-                    color = backgroundColor
-                    setShadowLayer(pxElevation, 0f, pxElevation / 2, shadowColor.toArgb())
-                }
-                this.drawContext.canvas.nativeCanvas.apply {
-                    save()
-                    drawRoundRect(
-                        0f, 0f, size.width, size.height, cornerRadius, cornerRadius, paint
-                    )
-                    restore()
-                }
-            }
-        }
-    ) {
-        CustomElevatedCard(
-            onClick = onClick
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        vertical = 2.dp,
-                        horizontal = dimensionResource(R.dimen.padding_cards_content)
-                    )
-            ) {
-                Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
-
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                )
-                {
-                    Text(
-                        event.title ?: "",
-                        style = TextStyle(
-                            fontFamily = primaryFontFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onBackground
-                        ),
-                        modifier = Modifier.weight(1f),
-                        maxLines = maxLine,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    IconButton(
-                        onClick = {
-                            showMore.value = !showMore.value
-                        }) {
-                        Icon(
-                            imageVector = if (showMore.value) Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                }
-                Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 2.dp),
-                    color = LocalColors.current.horizontalDivider,
-                    thickness = 1.0.dp
-                )
-
-                Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-                ) {
-                    HeadingWithText(
-                        modifier = Modifier.weight(1f),
-                        headingText = "Type",
-                        text = event.type ?: "",
-                    )
-                    HeadingWithText(
-                        modifier = Modifier.weight(1f),
-                        headingText = "Score",
-                        text = event.score ?: "",
-                    )
-                }
-                Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
-
-                HeadingWithText(
-                    modifier = Modifier.fillMaxWidth(),
-                    headingText = "URL",
-                    text = event.url ?: "N/A",
-                )
-                Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 2.dp),
-                    color = LocalColors.current.horizontalDivider,
-                    thickness = 1.0.dp
-                )
-
-                IconAndTextRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = if (event.createdAt != null) formatDateString(
-                        event.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                    icon = painterResource(R.drawable.ic_clock),
-                    rightView = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            IconButton(
-                                onClick = { onSearchClick() }) {
-                                Icon(
-                                    imageVector = Icons.Default.Search,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            IconButton(
-                                onClick = { onExpandClick(!isExpanded) }) {
-                                Icon(
-                                    imageVector = if (isExpanded) Icons.Default.Add else Icons.Default.Add,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                )
-
-            }
-        }
-
-        AnimatedVisibility(visible = isExpanded) {
-            Column {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 2.dp),
-                    color = LocalColors.current.horizontalDivider,
-                    thickness = 1.0.dp
-                )
-
-                TabRow(
-                    selectedTabIndex = tabIndex.intValue,
-                    containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    titles.forEachIndexed { index, title ->
-                        Tab(
-                            text = { Text(title) },
-                            selected = tabIndex.intValue == index,
-                            onClick = { tabIndex.intValue = index })
-                    }
-                }
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-                ) {
-                    when (tabIndex.intValue) {
-                        0 -> {
-                            when (rulesState) {
-                                DataState.Loading -> {
-                                    LoadingRecordsView()
-                                }
-
-                                is DataState.Idle -> {}
-
-                                DataState.Success -> {
-                                    if (rulesList.isEmpty()) {
-                                        EmptyRecordsView()
-                                    } else {
-                                        rulesList.forEach { item ->
-                                            EventRulesCard(
-                                                info = item,
-                                                colors = CardDefaults.elevatedCardColors(
-                                                    containerColor = Color.Transparent
-                                                ),
-                                                elevation = CardDefaults.cardElevation(
-                                                    defaultElevation = 0.dp
-                                                ),
-                                                addShadow = false
-                                            )
-                                        }
-                                    }
-                                }
-
-                                else -> {}
-
-                            }
-                        }
-
-                        1 -> {
-                            when (categoryState) {
-                                DataState.Loading -> {
-                                    LoadingRecordsView()
-                                }
-
-                                is DataState.Idle -> {}
-
-                                DataState.Success -> {
-                                    if (categoriesList.isEmpty()) {
-                                        EmptyRecordsView()
-                                    } else {
-                                        categoriesList.forEach { item ->
-                                            EventCategoryCard(
-                                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
-                                                item = item
-                                            )
-//                                            CategoryInfoCard(
-//                                                info = item,
-//                                                colors = CardDefaults.elevatedCardColors(
-//                                                    containerColor = Color.Transparent
-//                                                ),
-//                                                elevation = CardDefaults.cardElevation(
-//                                                    defaultElevation = 0.dp
-//                                                ),
-//                                                addShadow = false
-//                                            )
-                                        }
-                                    }
-                                }
-
-                                else -> {}
-
-                            }
-                        }
-
-                    }
-                }
-            }
-        }
-    }
-    /*CustomElevatedCard(
-        onClick = onClick
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    vertical = 2.dp,
-                    horizontal = dimensionResource(R.dimen.padding_cards_content)
-                )
-                .drawBehind {
-                if (isExpanded) {
-                    val cornerRadius = 12.dp.toPx()
-                    val paint = Paint().asFrameworkPaint().apply {
-                        isAntiAlias = true
-                        color = backgroundColor
-                        setShadowLayer(pxElevation, 0f, pxElevation / 2, shadowColor.toArgb())
-                    }
-                    this.drawContext.canvas.nativeCanvas.apply {
-                        save()
-                        drawRoundRect(
-                            0f, 0f, size.width, size.height, cornerRadius, cornerRadius, paint
-                        )
-                        restore()
-                    }
-                }
-            }
-        ) {
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
-
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically)
-            {
-                Text(
-                    event.title ?: "",
-                    style = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onBackground
-                    ),
-                    modifier = Modifier.weight(1f),
-                    maxLines = maxLine,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                IconButton(
-                    onClick = {
-                    showMore.value = !showMore.value
-                }) {
-                    Icon(
-                        imageVector = if(showMore.value)Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-            }
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 2.dp),
-                color = LocalColors.current.horizontalDivider,
-                thickness = 1.0.dp
-            )
-
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Type",
-                    text = event.type ?: "",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Score",
-                    text = event.score ?: "",
-                )
-            }
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
-
-            HeadingWithText(
-                modifier = Modifier.fillMaxWidth(),
-                headingText = "URL",
-                text = event.url ?: "N/A",
-            )
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 2.dp),
-                color = LocalColors.current.horizontalDivider,
-                thickness = 1.0.dp
-            )
-
-            IconAndTextRow(
-                modifier = Modifier.fillMaxWidth(),
-                text = if (event.createdAt != null) formatDateString(
-                    event.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                ) else "N/A",
-                icon = painterResource(R.drawable.ic_clock),
-                rightView = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        IconButton(
-                            onClick = { onSearchClick() }) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        IconButton(
-                            onClick = { onExpandClick(!isExpanded) }) {
-                            Icon(
-                                imageVector = if(isExpanded) Icons.Default.Add else Icons.Default.Add,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-            )
-
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 2.dp),
-                        color = LocalColors.current.horizontalDivider,
-                        thickness = 1.0.dp
-                    )
-
-                    TabRow(
-                        selectedTabIndex = tabIndex.intValue,
-                        containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        titles.forEachIndexed { index, title ->
-                            Tab(
-                                text = { Text(title) },
-                                selected = tabIndex.intValue == index,
-                                onClick = { tabIndex.intValue = index })
-                        }
-                    }
-
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-                    ) {
-                        when (tabIndex.intValue) {
-                            0 -> {
-                                when (rulesState) {
-                                    DataState.Loading -> {
-                                        LoadingRecordsView()
-                                    }
-
-                                    is DataState.Idle -> {}
-
-                                    DataState.Success -> {
-                                        if (rulesList.isEmpty()) {
-                                            EmptyRecordsView()
-                                        } else {
-                                            rulesList.forEach { item ->
-                                                EventRulesCard(info = item)
-                                            }
-                                        }
-                                    }
-
-                                    else -> {}
-
-                                }
-                            }
-
-                            1 -> {
-                                when (categoryState) {
-                                    DataState.Loading -> {
-                                        LoadingRecordsView()
-                                    }
-
-                                    is DataState.Idle -> {}
-
-                                    DataState.Success -> {
-                                        if (categoriesList.isEmpty()) {
-                                            EmptyRecordsView()
-                                        } else {
-                                            categoriesList.forEach { item ->
-                                                CategoryInfoCard(
-                                                    info = item,
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    else -> {}
-
-                                }
-                            }
-
-                        }
-                    }
-                }
-            }
-//            if(isExpanded){
+//@Composable
+//fun UsageOnIncidentCard(
+//    titles: List<String>,
+//    isExpanded: Boolean,
+//
+//    tabIndex: MutableIntState,
+//    rulesState: DataState,
+//    rulesList: List<Rule>,
+//    categoryState: DataState,
+//    categoriesList: List<EventCategory>,
+//    event: Event,
+//    onClick: () -> Unit,
+//    onSearchClick: () -> Unit,
+//    onExpandClick: (Boolean) -> Unit,
+//) {
+//    val showMore = remember { mutableStateOf(false) }
+//    val maxLine = if (showMore.value) Int.MAX_VALUE else 2
+//    val backgroundColor = MaterialTheme.colorScheme.secondaryContainer.toArgb()
+//    val elevation = 1.dp
+//    val shadowColor = Color.Black.copy(alpha = 0.2f)
+//    val pxElevation = with(LocalDensity.current) { elevation.toPx() }
+//
+//    Column(
+//        Modifier.drawBehind {
+//            if (isExpanded) {
+//                val cornerRadius = 12.dp.toPx()
+//                val paint = Paint().asFrameworkPaint().apply {
+//                    isAntiAlias = true
+//                    color = backgroundColor
+//                    setShadowLayer(pxElevation, 0f, pxElevation / 2, shadowColor.toArgb())
+//                }
+//                this.drawContext.canvas.nativeCanvas.apply {
+//                    save()
+//                    drawRoundRect(
+//                        0f, 0f, size.width, size.height, cornerRadius, cornerRadius, paint
+//                    )
+//                    restore()
+//                }
+//            }
+//        }
+//    ) {
+//        CustomElevatedCard(
+//            onClick = onClick
+//        ) {
+//            Column(
+//                modifier = Modifier
+//                    .fillMaxSize()
+//                    .padding(
+//                        vertical = 2.dp,
+//                        horizontal = dimensionResource(R.dimen.padding_cards_content)
+//                    )
+//            ) {
+//                Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+//
+//                Row(
+//                    Modifier.fillMaxWidth(),
+//                    verticalAlignment = Alignment.CenterVertically
+//                )
+//                {
+//                    Text(
+//                        event.title ?: "",
+//                        style = TextStyle(
+//                            fontFamily = primaryFontFamily,
+//                            fontWeight = FontWeight.SemiBold,
+//                            fontSize = 14.sp,
+//                            color = MaterialTheme.colorScheme.onBackground
+//                        ),
+//                        modifier = Modifier.weight(1f),
+//                        maxLines = maxLine,
+//                        overflow = TextOverflow.Ellipsis
+//                    )
+//
+//                    IconButton(
+//                        onClick = {
+//                            showMore.value = !showMore.value
+//                        }) {
+//                        Icon(
+//                            imageVector = if (showMore.value) Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
+//                            contentDescription = null,
+//                            tint = MaterialTheme.colorScheme.primary
+//                        )
+//                    }
+//
+//                }
+//                Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+//
+//                HorizontalDivider(
+//                    modifier = Modifier.padding(horizontal = 2.dp),
+//                    color = LocalColors.current.horizontalDivider,
+//                    thickness = 1.0.dp
+//                )
+//
+//                Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+//
+//                Row(
+//                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+//                ) {
+//                    HeadingWithText(
+//                        modifier = Modifier.weight(1f),
+//                        headingText = "Type",
+//                        text = event.type ?: "",
+//                    )
+//                    HeadingWithText(
+//                        modifier = Modifier.weight(1f),
+//                        headingText = "Score",
+//                        text = event.score ?: "",
+//                    )
+//                }
+//                Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+//
+//                HeadingWithText(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    headingText = "URL",
+//                    text = event.url ?: "N/A",
+//                )
+//                Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+//
+//                HorizontalDivider(
+//                    modifier = Modifier.padding(horizontal = 2.dp),
+//                    color = LocalColors.current.horizontalDivider,
+//                    thickness = 1.0.dp
+//                )
+//
+//                IconAndTextRow(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    text = if (event.createdAt != null) formatDateString(
+//                        event.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+//                    ) else "N/A",
+//                    icon = painterResource(R.drawable.ic_clock),
+//                    rightView = {
+//                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+//                            IconButton(
+//                                onClick = { onSearchClick() }) {
+//                                Icon(
+//                                    imageVector = Icons.Default.Search,
+//                                    contentDescription = null,
+//                                    tint = MaterialTheme.colorScheme.primary
+//                                )
+//                            }
+//                            IconButton(
+//                                onClick = { onExpandClick(!isExpanded) }) {
+//                                Icon(
+//                                    imageVector = if (isExpanded) Icons.Default.Add else Icons.Default.Add,
+//                                    contentDescription = null,
+//                                    tint = MaterialTheme.colorScheme.primary
+//                                )
+//                            }
+//                        }
+//                    }
+//                )
+//
+//            }
+//        }
+//
+//        AnimatedVisibility(visible = isExpanded) {
+//            Column {
 //                HorizontalDivider(
 //                    modifier = Modifier.padding(horizontal = 2.dp),
 //                    color = LocalColors.current.horizontalDivider,
@@ -1145,7 +889,16 @@ fun UsageOnIncidentCard(
 //                                        EmptyRecordsView()
 //                                    } else {
 //                                        rulesList.forEach { item ->
-//                                            EventRulesCard(info = item)
+//                                            EventRulesCard(
+//                                                info = item,
+//                                                colors = CardDefaults.elevatedCardColors(
+//                                                    containerColor = Color.Transparent
+//                                                ),
+//                                                elevation = CardDefaults.cardElevation(
+//                                                    defaultElevation = 0.dp
+//                                                ),
+//                                                addShadow = false
+//                                            )
 //                                        }
 //                                    }
 //                                }
@@ -1168,9 +921,20 @@ fun UsageOnIncidentCard(
 //                                        EmptyRecordsView()
 //                                    } else {
 //                                        categoriesList.forEach { item ->
-//                                            CategoryInfoCard(
-//                                                info = item,
+//                                            EventCategoryCard(
+//                                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
+//                                                item = item
 //                                            )
+////                                            CategoryInfoCard(
+////                                                info = item,
+////                                                colors = CardDefaults.elevatedCardColors(
+////                                                    containerColor = Color.Transparent
+////                                                ),
+////                                                elevation = CardDefaults.cardElevation(
+////                                                    defaultElevation = 0.dp
+////                                                ),
+////                                                addShadow = false
+////                                            )
 //                                        }
 //                                    }
 //                                }
@@ -1183,10 +947,291 @@ fun UsageOnIncidentCard(
 //                    }
 //                }
 //            }
-
-        }
-    }*/
-}
+//        }
+//    }
+//    /*CustomElevatedCard(
+//        onClick = onClick
+//    ) {
+//        Column(
+//            modifier = Modifier
+//                .fillMaxSize()
+//                .padding(
+//                    vertical = 2.dp,
+//                    horizontal = dimensionResource(R.dimen.padding_cards_content)
+//                )
+//                .drawBehind {
+//                if (isExpanded) {
+//                    val cornerRadius = 12.dp.toPx()
+//                    val paint = Paint().asFrameworkPaint().apply {
+//                        isAntiAlias = true
+//                        color = backgroundColor
+//                        setShadowLayer(pxElevation, 0f, pxElevation / 2, shadowColor.toArgb())
+//                    }
+//                    this.drawContext.canvas.nativeCanvas.apply {
+//                        save()
+//                        drawRoundRect(
+//                            0f, 0f, size.width, size.height, cornerRadius, cornerRadius, paint
+//                        )
+//                        restore()
+//                    }
+//                }
+//            }
+//        ) {
+//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+//
+//            Row(
+//                Modifier.fillMaxWidth(),
+//                verticalAlignment = Alignment.CenterVertically)
+//            {
+//                Text(
+//                    event.title ?: "",
+//                    style = TextStyle(
+//                        fontFamily = primaryFontFamily,
+//                        fontWeight = FontWeight.SemiBold,
+//                        fontSize = 14.sp,
+//                        color = MaterialTheme.colorScheme.onBackground
+//                    ),
+//                    modifier = Modifier.weight(1f),
+//                    maxLines = maxLine,
+//                    overflow = TextOverflow.Ellipsis
+//                )
+//
+//                IconButton(
+//                    onClick = {
+//                    showMore.value = !showMore.value
+//                }) {
+//                    Icon(
+//                        imageVector = if(showMore.value)Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
+//                        contentDescription = null,
+//                        tint = MaterialTheme.colorScheme.primary
+//                    )
+//                }
+//
+//            }
+//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+//
+//            HorizontalDivider(
+//                modifier = Modifier.padding(horizontal = 2.dp),
+//                color = LocalColors.current.horizontalDivider,
+//                thickness = 1.0.dp
+//            )
+//
+//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
+//
+//            Row(
+//                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+//            ) {
+//                HeadingWithText(
+//                    modifier = Modifier.weight(1f),
+//                    headingText = "Type",
+//                    text = event.type ?: "",
+//                )
+//                HeadingWithText(
+//                    modifier = Modifier.weight(1f),
+//                    headingText = "Score",
+//                    text = event.score ?: "",
+//                )
+//            }
+//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+//
+//            HeadingWithText(
+//                modifier = Modifier.fillMaxWidth(),
+//                headingText = "URL",
+//                text = event.url ?: "N/A",
+//            )
+//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+//
+//            HorizontalDivider(
+//                modifier = Modifier.padding(horizontal = 2.dp),
+//                color = LocalColors.current.horizontalDivider,
+//                thickness = 1.0.dp
+//            )
+//
+//            IconAndTextRow(
+//                modifier = Modifier.fillMaxWidth(),
+//                text = if (event.createdAt != null) formatDateString(
+//                    event.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+//                ) else "N/A",
+//                icon = painterResource(R.drawable.ic_clock),
+//                rightView = {
+//                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+//                        IconButton(
+//                            onClick = { onSearchClick() }) {
+//                            Icon(
+//                                imageVector = Icons.Default.Search,
+//                                contentDescription = null,
+//                                tint = MaterialTheme.colorScheme.primary
+//                            )
+//                        }
+//                        IconButton(
+//                            onClick = { onExpandClick(!isExpanded) }) {
+//                            Icon(
+//                                imageVector = if(isExpanded) Icons.Default.Add else Icons.Default.Add,
+//                                contentDescription = null,
+//                                tint = MaterialTheme.colorScheme.primary
+//                            )
+//                        }
+//                    }
+//                }
+//            )
+//
+//
+//            AnimatedVisibility(visible = isExpanded) {
+//                Column {
+//                    HorizontalDivider(
+//                        modifier = Modifier.padding(horizontal = 2.dp),
+//                        color = LocalColors.current.horizontalDivider,
+//                        thickness = 1.0.dp
+//                    )
+//
+//                    TabRow(
+//                        selectedTabIndex = tabIndex.intValue,
+//                        containerColor = Color.Transparent,
+//                        contentColor = MaterialTheme.colorScheme.surfaceVariant
+//                    ) {
+//                        titles.forEachIndexed { index, title ->
+//                            Tab(
+//                                text = { Text(title) },
+//                                selected = tabIndex.intValue == index,
+//                                onClick = { tabIndex.intValue = index })
+//                        }
+//                    }
+//
+//                    Column(
+//                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+//                    ) {
+//                        when (tabIndex.intValue) {
+//                            0 -> {
+//                                when (rulesState) {
+//                                    DataState.Loading -> {
+//                                        LoadingRecordsView()
+//                                    }
+//
+//                                    is DataState.Idle -> {}
+//
+//                                    DataState.Success -> {
+//                                        if (rulesList.isEmpty()) {
+//                                            EmptyRecordsView()
+//                                        } else {
+//                                            rulesList.forEach { item ->
+//                                                EventRulesCard(info = item)
+//                                            }
+//                                        }
+//                                    }
+//
+//                                    else -> {}
+//
+//                                }
+//                            }
+//
+//                            1 -> {
+//                                when (categoryState) {
+//                                    DataState.Loading -> {
+//                                        LoadingRecordsView()
+//                                    }
+//
+//                                    is DataState.Idle -> {}
+//
+//                                    DataState.Success -> {
+//                                        if (categoriesList.isEmpty()) {
+//                                            EmptyRecordsView()
+//                                        } else {
+//                                            categoriesList.forEach { item ->
+//                                                CategoryInfoCard(
+//                                                    info = item,
+//                                                )
+//                                            }
+//                                        }
+//                                    }
+//
+//                                    else -> {}
+//
+//                                }
+//                            }
+//
+//                        }
+//                    }
+//                }
+//            }
+////            if(isExpanded){
+////                HorizontalDivider(
+////                    modifier = Modifier.padding(horizontal = 2.dp),
+////                    color = LocalColors.current.horizontalDivider,
+////                    thickness = 1.0.dp
+////                )
+////
+////                TabRow(
+////                    selectedTabIndex = tabIndex.intValue,
+////                    containerColor = Color.Transparent,
+////                    contentColor = MaterialTheme.colorScheme.surfaceVariant
+////                ) {
+////                    titles.forEachIndexed { index, title ->
+////                        Tab(
+////                            text = { Text(title) },
+////                            selected = tabIndex.intValue == index,
+////                            onClick = { tabIndex.intValue = index })
+////                    }
+////                }
+////
+////                Column(
+////                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+////                ) {
+////                    when (tabIndex.intValue) {
+////                        0 -> {
+////                            when (rulesState) {
+////                                DataState.Loading -> {
+////                                    LoadingRecordsView()
+////                                }
+////
+////                                is DataState.Idle -> {}
+////
+////                                DataState.Success -> {
+////                                    if (rulesList.isEmpty()) {
+////                                        EmptyRecordsView()
+////                                    } else {
+////                                        rulesList.forEach { item ->
+////                                            EventRulesCard(info = item)
+////                                        }
+////                                    }
+////                                }
+////
+////                                else -> {}
+////
+////                            }
+////                        }
+////
+////                        1 -> {
+////                            when (categoryState) {
+////                                DataState.Loading -> {
+////                                    LoadingRecordsView()
+////                                }
+////
+////                                is DataState.Idle -> {}
+////
+////                                DataState.Success -> {
+////                                    if (categoriesList.isEmpty()) {
+////                                        EmptyRecordsView()
+////                                    } else {
+////                                        categoriesList.forEach { item ->
+////                                            CategoryInfoCard(
+////                                                info = item,
+////                                            )
+////                                        }
+////                                    }
+////                                }
+////
+////                                else -> {}
+////
+////                            }
+////                        }
+////
+////                    }
+////                }
+////            }
+//
+//        }
+//    }*/
+//}
 
 @Preview(showBackground = true)
 @Composable

@@ -1,0 +1,96 @@
+package com.example.weatec.features.my_account.presentation.user_devices_count
+
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.weatec.core.data.DataState
+import com.example.weatec.core.domain.state.AppState
+import com.example.weatec.features.my_account.domain.use_case.GetUserDevicesCountUseCase
+import com.example.weatec.features.my_account.domain.use_case.UpdateUserDevicesCountUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class UserDevicesCountViewModel @Inject constructor(
+    private val getUserDevicesCountUseCase: GetUserDevicesCountUseCase,
+    private val updateUserDevicesCountUseCase: UpdateUserDevicesCountUseCase,
+    ) : ViewModel() {
+
+    val showLoader = mutableStateOf(true)
+    val validateForm = mutableStateOf(false)
+    val countValue = mutableStateOf("")
+
+    private var _userDevicesCountState = MutableStateFlow(UserDevicesCountState())
+    val userDevicesCountState = _userDevicesCountState.asStateFlow()
+
+    init {
+        getUserDevicesCount(
+            AppState.currentUser.value?.userId ?: -1
+        )
+    }
+
+    private fun getUserDevicesCount(userId: Int) {
+        viewModelScope.launch {
+            setDevicesCountState(DataState.Loading, null)
+            getUserDevicesCountUseCase.invoke(
+                userId
+            ).onSuccess {
+                setDevicesCountState(DataState.Success, it)
+                countValue.value = it.toString()
+            }.onFailure { error ->
+                setDevicesCountState(DataState.Error(error.message.toString()), null)
+            }
+        }
+    }
+
+    private fun setDevicesCountState(state: DataState, data: Int?) {
+        _userDevicesCountState.update {
+            it.copy(getState = state, count = data)
+        }
+    }
+
+    fun validateAndUpdate() {
+        if (countValue.value != ""){
+            updateUserDevicesCount(
+                userId = AppState.currentUser.value?.userId ?: -1,
+                count = countValue.value.toInt()
+            )
+        }
+    }
+
+    private fun updateUserDevicesCount(userId: Int, count: Int) {
+        viewModelScope.launch {
+            setUpdateDevicesCountState(DataState.Loading)
+            updateUserDevicesCountUseCase.invoke(
+                userId = userId,
+                count = count
+            ).onSuccess {
+                setDevicesCountState(DataState.Success, count)
+                setUpdateDevicesCountState(DataState.SuccessWithMessage(it))
+            }.onFailure { error ->
+                setUpdateDevicesCountState(DataState.Error(error.message.toString()))
+            }
+        }
+    }
+
+    private fun setUpdateDevicesCountState(state: DataState) {
+        _userDevicesCountState.update {
+            it.copy(updateState = state)
+        }
+    }
+
+}
+
+
+data class UserDevicesCountState(
+
+    val getState: DataState = DataState.Loading,
+    val count: Int? = null,
+
+    val updateState: DataState = DataState.Loading,
+
+    )

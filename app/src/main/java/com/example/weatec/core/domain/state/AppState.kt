@@ -216,6 +216,7 @@ sealed class Module(val name: String, val capability: String) {
         object View : Module("header_quick_links", "view")
         object Store : Module("header_quick_links", "store")
         object Update : Module("header_quick_links", "update")
+        object Delete : Module("header_quick_links", "delete")
         object DisplayInHeader : Module("header_quick_links", "display_in_header")
     }
 

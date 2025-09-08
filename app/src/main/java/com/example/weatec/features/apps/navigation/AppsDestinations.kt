@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object AppNewCategory
 
-@Serializable data class UpdateAppGuidelineCategory(val appGuideLine: String)
+@Serializable data class ViewAndUpdateAppGuidelineCategory(val appGuideLine: String)
 
 @Serializable object UnacceptableIncidentSetting
 
@@ -30,3 +30,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class UserAppsFilter(val userAppList: Boolean? = null)
 
 @Serializable data class EditAppGroup(val appGroupId: Int)
+
+@Serializable object CheckApps

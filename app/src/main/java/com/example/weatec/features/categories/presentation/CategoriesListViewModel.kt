@@ -31,6 +31,9 @@ class CategoriesListViewModel @Inject constructor(
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
+    private val _deleteUiEvent = MutableSharedFlow<DefaultUiEvent>()
+    val deleteUiEvent = _deleteUiEvent.asSharedFlow()
+
     private val _selectedFilters = mutableStateOf<CategoriesListFilters?>(null)
     val selectedFilters = _selectedFilters
 
@@ -98,14 +101,14 @@ class CategoriesListViewModel @Inject constructor(
     fun deleteCategory(category: Category) {
         viewModelScope.launch {
             showLoader.value = true
-            _uiEvent.emit(DefaultUiEvent.Loading)
+            _deleteUiEvent.emit(DefaultUiEvent.Loading)
             deleteCategoryUseCase.invoke(
                 category.categoryId ?: -1
             ).onSuccess { result ->
                 _categories.value = _categories.value - category
-                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
+                _deleteUiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
             }.onFailure { error ->
-                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+                _deleteUiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }
     }

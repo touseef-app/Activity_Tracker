@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -108,16 +111,32 @@ fun EditScoreAdjustmentFlagScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    if (PermissionsManager.canViewModule(Module.QuickScoreAdjustments.Delete)) {
-                        Image(
-                            painterResource(R.drawable.ic_trash),
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                            modifier = Modifier
-                                .clickable(onClick = {
-                                    showDeleteDialog.value = true
-                                }),
+                    if ( viewModel.id != null && PermissionsManager.canViewModule(Module.QuickScoreAdjustments.Delete)) {
+                        IconButton(
+                            onClick = {
+                                showDeleteDialog.value = true
+                            },
+                            modifier = Modifier.size(24.dp),
+                            content = {
+                                Image(
+                                    painterResource(R.drawable.ic_trash),
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .height(20.dp),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                )
+                            }
                         )
+//                        Image(
+//                            painterResource(R.drawable.ic_trash),
+//                            contentDescription = null,
+//                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+//                            modifier = Modifier
+//                                .clickable(onClick = {
+//                                    showDeleteDialog.value = true
+//                                }),
+//                        )
                     }
                 }
             })

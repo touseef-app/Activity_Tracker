@@ -11,4 +11,11 @@ data class ReportData(
     val code: String? = null,
     @SerializedName("shortName")
     val shortName: String? = null,
+    @SerializedName("eventcount")
+    val eventCount: Int? = null,
+    @SerializedName("incidentcount")
+    val incidentCount: Int? = null,
+    @SerializedName("percentage")
+    val percentage: Double? = null,
+
 )

@@ -88,6 +88,7 @@
     <string name="edit_contact_type">Edit Contact Type</string>
     <string name="edit_header_link">Edit Header Link</string>
     <string name="create_header_link">Create Header Link</string>
+    <string name="edit_score_adjustment_reason">Edit Score Adjustment Reason</string>
     <string name="edit_score_adjustment_flag">Edit Score Adjustment Flag</string>
     <string name="create_score_adjustment_flag">Create Score Adjustment Flag</string>
     <string name="system_setting">System Setting</string>
@@ -360,5 +361,12 @@
     <string name="specific_app_user_report">Specific App User Report</string>
     <string name="app_list_report">App List Report</string>
     <string name="get_app_list_report">Get App List Report</string>
+    <string name="urls_vs_incidents">URLs VS Incidents</string>
+
+    <string name="device_count">Device Count</string>
+    <string name="device_count_message">Your current device count is %1$d. Please update below.</string>
+    <string name="check_apps">Check Apps</string>
+    <string name="enter_app_name_keyword">Enter App Name/App Package name/Keyword</string>
+    <string name="type_phone_other_device">Type\nPhone | Other Device</string>
 
 </resources>

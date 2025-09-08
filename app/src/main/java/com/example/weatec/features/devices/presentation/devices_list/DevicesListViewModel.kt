@@ -7,11 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceListFilters
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.devices.data.api.GetDevicesRequest
 import com.example.weatec.features.devices.domain.use_case.AddDeviceToUserUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
-import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.example.weatec.features.devices.domain.use_case.GetFilteredDevicesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -55,6 +53,7 @@ class DevicesListViewModel @Inject constructor(
                 GetDevicesRequest(
                     platform = if (_selectedFilters.value?.devicePlatform != null) _selectedFilters.value?.devicePlatform?.value else null,
                     source = if (_selectedFilters.value?.deviceSource != null) _selectedFilters.value?.deviceSource?.value else null,
+                    deviceType = if (_selectedFilters.value?.deviceType != null) _selectedFilters.value?.deviceType?.typeId else null,
                     assignment = if (_selectedFilters.value?.deviceAssignment != null) _selectedFilters.value?.deviceAssignment?.value else null,
                     name = if (_selectedFilters.value?.deviceName != null) "like:" + _selectedFilters.value?.deviceName else null,
                     currentPage = page,

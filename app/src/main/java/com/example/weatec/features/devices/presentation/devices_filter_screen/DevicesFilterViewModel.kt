@@ -3,9 +3,12 @@ package com.example.weatec.features.devices.presentation.devices_filter_screen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.data.DropdownItem
+import com.example.weatec.features.devices.data.DeviceType
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import com.example.weatec.features.devices.domain.use_case.GetDeviceSourcesUseCase
+import com.example.weatec.features.devices.domain.use_case.GetDeviceTypesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +22,7 @@ import javax.inject.Inject
 class DevicesFilterViewModel @Inject constructor(
     private val getDeviceSourcesUseCase: GetDeviceSourcesUseCase,
     private val getDevicePlatformsUseCase: GetDevicePlatformsUseCase,
+    private val getDeviceTypesUSeCase: GetDeviceTypesUseCase,
 ) : ViewModel() {
 
     private var _filtersState = MutableStateFlow(DevicesFilterState())
@@ -28,10 +32,11 @@ class DevicesFilterViewModel @Inject constructor(
     init {
         getDeviceSources()
         getDevicePlatforms()
+        getDeviceTypes()
     }
 
 
-    fun getDeviceSources() {
+    private fun getDeviceSources() {
         viewModelScope.launch {
             setSourcesState(DataState.Loading, emptyList())
             getDeviceSourcesUseCase.invoke().onSuccess {
@@ -42,7 +47,7 @@ class DevicesFilterViewModel @Inject constructor(
         }
     }
 
-    fun getDevicePlatforms() {
+    private fun getDevicePlatforms() {
         viewModelScope.launch {
             setPlatformsState(DataState.Loading, emptyList())
             getDevicePlatformsUseCase.invoke().onSuccess {
@@ -69,6 +74,25 @@ class DevicesFilterViewModel @Inject constructor(
         }
     }
 
+    private fun getDeviceTypes() {
+        viewModelScope.launch {
+            setDevicesState(DataState.Idle, emptyList())
+            getDeviceTypesUSeCase.invoke().onSuccess {
+                setDevicesState(DataState.Success, it)
+            }.onFailure {
+                setDevicesState(DataState.Error(it.message ?: "No device types found."), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setDevicesState(state: DataState, data: List<DeviceType>) {
+        dataStateMutex.withLock {
+            _filtersState.update {
+                it.copy(devicesState = state, devicesList = data)
+            }
+        }
+    }
+
 }
 
 data class DevicesFilterState(
@@ -78,6 +102,9 @@ data class DevicesFilterState(
 
     val sourcesState: DataState = DataState.Loading,
     val sourcesList: List<DropdownItem> = emptyList(),
+
+    val devicesState: DataState = DataState.Loading,
+    val devicesList: List<DeviceType> = emptyList(),
 
     val deviceAssignments: List<DropdownItem> = listOf(
         DropdownItem(label = "ALL", value = ""),

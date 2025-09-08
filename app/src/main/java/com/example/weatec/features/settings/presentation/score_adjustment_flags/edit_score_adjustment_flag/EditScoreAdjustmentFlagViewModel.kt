@@ -32,6 +32,7 @@ class EditScoreAdjustmentFlagViewModel @Inject constructor(
     private val createScoreAdjustmentFlagUseCase: CreateScoreAdjustmentFlagUseCase,
     private val deleteScoreAdjustmentFlagUseCase: DeleteScoreAdjustmentFlagUseCase,
 ) : ViewModel() {
+    val id = savedStateHandle.toRoute<EditScoreAdjustmentFlag>().id
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -45,7 +46,6 @@ class EditScoreAdjustmentFlagViewModel @Inject constructor(
     val scoreFlag = _scoreFlag
 
     init {
-        val id = savedStateHandle.toRoute<EditScoreAdjustmentFlag>().id
         if (id != null) {
             getDetails(id)
         }

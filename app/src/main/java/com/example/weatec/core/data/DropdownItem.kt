@@ -1,4 +1,4 @@
-package com.example.weatec.features.devices.data
+package com.example.weatec.core.data
 
 data class DropdownItem(
      val label: String = "",

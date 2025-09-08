@@ -152,10 +152,12 @@ fun AddAppGroupDialog(
                         }
                     }, iconAlignment = Alignment.CenterEnd
                 ) {
-                    vaidateForm.value = true
-                    if (!name.value.isEmpty()) {
-                        viewModel.createNewAppGroup(name.value) {
-                            onCreate()
+                    if(!viewModel.showLoader.value){
+                        vaidateForm.value = true
+                        if (name.value.isNotEmpty()) {
+                            viewModel.createNewAppGroup(name.value) {
+                                onCreate()
+                            }
                         }
                     }
                 }

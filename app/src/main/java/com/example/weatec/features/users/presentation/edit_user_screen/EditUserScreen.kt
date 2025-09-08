@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -172,12 +173,15 @@ fun EditUserScreen(
                     if (PermissionsManager.canViewModule(Module.Users.Delete)) {
                         IconButton(
                             onClick = {
-                                showDeleteDialog.value = true
+                                if(!viewModel.showLoader.value){ showDeleteDialog.value = true }
                             },
-                            modifier = Modifier.size(30.dp),
+                            modifier = Modifier.size(24.dp),
                             content = {
                                 Image(
                                     painterResource(R.drawable.ic_trash),
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .height(20.dp),
                                     contentDescription = null,
                                     colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
                                 )
@@ -235,7 +239,8 @@ fun EditUserScreen(
             if (viewModel.showLoader.value) {
                 Box(
                     modifier = Modifier
-                        .matchParentSize().pointerInput(Unit) {}
+                        .matchParentSize()
+                        .pointerInput(Unit) {}
                         .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -679,7 +684,8 @@ fun RelocateDialog(
 
                 AppFilledButton(
                     modifier = Modifier
-                        .height(40.dp).fillMaxWidth(),
+                        .height(40.dp)
+                        .fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = actionColor
                     ),

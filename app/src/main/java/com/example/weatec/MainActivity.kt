@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
-import com.example.weatec.core.presentation.Loader
 import com.example.weatec.features.drawer.presentation.Drawer
 import com.example.weatec.navigation.AuthNav
 import com.example.weatec.navigation.RootNavHost
@@ -46,6 +44,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewState by mainViewModel.mainViewState.collectAsState()
             val insets = WindowInsets.navigationBars.asPaddingValues()
+            val navController = rememberNavController() // Create a single NavController here
 
             CompositionLocalProvider(LocalActivity provides this@MainActivity) {
                 WeatecTheme {
@@ -65,7 +64,6 @@ class MainActivity : ComponentActivity() {
                                     }
 
                                     MainViewState.LoggedIn -> {
-                                        val navController = rememberNavController()
                                         Drawer(navController, mainViewModel) {
                                             RootNavHost(
                                                 navController = navController,
@@ -76,7 +74,6 @@ class MainActivity : ComponentActivity() {
                                     }
 
                                     MainViewState.LoggedOut -> {
-                                        val navController = rememberNavController()
                                         Drawer(navController, mainViewModel) {
                                             RootNavHost(
                                                 navController = navController,

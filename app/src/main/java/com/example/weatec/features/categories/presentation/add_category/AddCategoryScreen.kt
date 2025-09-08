@@ -26,6 +26,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -195,7 +197,8 @@ fun AddCategoryScreen(
                     item {
                         AppFilledButton(
                             modifier = Modifier.fillMaxWidth(),
-                            text = stringResource(R.string.save)
+                            text = stringResource(R.string.save),
+                            enabled = if(!isUpdating) true else PermissionsManager.canViewModule(Module.Categories.Update)
                         ) {
                             if (!isUpdating){
                                 viewModel.addCategory()

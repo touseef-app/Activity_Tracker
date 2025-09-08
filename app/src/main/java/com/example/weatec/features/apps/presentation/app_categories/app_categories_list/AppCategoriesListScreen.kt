@@ -56,7 +56,6 @@ fun AppCategoriesListScreen(
     onFilterClick: () -> Unit,
     onBackClick: () -> Unit,
     onCategoryClick: (AppGuidelineCategory) -> Unit,
-    onUpdateClick: (AppGuidelineCategory) -> Unit,
     onAddClick: () -> Unit,
 ) {
 
@@ -192,8 +191,7 @@ fun AppCategoriesListScreen(
             val apps = viewModel.categories.value
             items(apps) { item ->
                 AppGuidelineCategoryCard(item) {
-                    onUpdateClick(item)
-//                    onCategoryClick(item)
+                    onCategoryClick(item)
                 }
             }
 

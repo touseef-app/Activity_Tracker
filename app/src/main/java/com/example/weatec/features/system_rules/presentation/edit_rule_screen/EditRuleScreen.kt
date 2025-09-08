@@ -1,7 +1,5 @@
 package com.example.weatec.features.system_rules.presentation.edit_rule_screen
 
-import android.R.attr.enabled
-import android.R.attr.label
 import android.icu.util.TimeZone
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -11,13 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -26,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,19 +43,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.core.data.api.User
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppCheckbox
@@ -66,7 +59,6 @@ import com.example.weatec.core.presentation.AppRadioButton
 import com.example.weatec.core.presentation.AppTextField
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.DatePickerTextField
 import com.example.weatec.core.presentation.DateTimePickerTextField
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -75,20 +67,13 @@ import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.DropDownValidator
-import com.example.weatec.core.utils.IntValidator
 import com.example.weatec.core.utils.NumberValidator
-import com.example.weatec.core.utils.ScoreValidator
-import com.example.weatec.core.utils.Validator
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGroup
-import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
-import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.DeviceType
-import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.features.incidents.data.IncidentListFilters
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.system_rules.data.Rule
 import com.example.weatec.features.system_rules.data.RuleDevice
 import com.example.weatec.features.system_rules.data.RuleType
@@ -192,26 +177,58 @@ fun EditRuleScreen(
                     ) {
                         Spacer(modifier = Modifier.weight(1f))
                         if (PermissionsManager.canViewModule(Module.Rules.Clone)) {
-                            Image(
-                                painterResource(R.drawable.ic_clone),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                                modifier = Modifier
-                                    .clickable(onClick = {
-                                        showCloneDialog.value = true
-                                    }),
+                            IconButton(
+                                onClick = {
+                                    showCloneDialog.value = true
+                                },
+                                modifier = Modifier.size(24.dp),
+                                content = {
+                                    Image(
+                                        painterResource(R.drawable.ic_clone),
+                                        modifier = Modifier
+                                            .width(20.dp)
+                                            .height(20.dp),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                                    )
+                                }
                             )
+//                            Image(
+//                                painterResource(R.drawable.ic_clone),
+//                                contentDescription = null,
+//                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+//                                modifier = Modifier
+//                                    .clickable(onClick = {
+//                                        showCloneDialog.value = true
+//                                    }),
+//                            )
                         }
                         if (PermissionsManager.canViewModule(Module.Rules.Delete)) {
-                            Image(
-                                painterResource(R.drawable.ic_trash),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                                modifier = Modifier
-                                    .clickable(onClick = {
-                                        showDeleteDialog.value = true
-                                    }),
+                            IconButton(
+                                onClick = {
+                                    showDeleteDialog.value = true
+                                },
+                                modifier = Modifier.size(24.dp),
+                                content = {
+                                    Image(
+                                        painterResource(R.drawable.ic_trash),
+                                        modifier = Modifier
+                                            .width(20.dp)
+                                            .height(20.dp),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                    )
+                                }
                             )
+//                            Image(
+//                                painterResource(R.drawable.ic_trash),
+//                                contentDescription = null,
+//                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+//                                modifier = Modifier
+//                                    .clickable(onClick = {
+//                                        showDeleteDialog.value = true
+//                                    }),
+//                            )
                         }
                     }
                 }

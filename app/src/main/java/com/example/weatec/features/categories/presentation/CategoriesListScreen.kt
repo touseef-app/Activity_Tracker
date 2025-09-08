@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -68,6 +70,7 @@ fun CategoriesListScreen(
     val drawerController = LocalDrawerController.current
     val showDeleteDeviceDialog = remember { mutableStateOf(false) }
     val categoryToDelete = remember { mutableStateOf<Category?>(null) }
+    val deleteLoader = remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val listState = rememberLazyListState()
@@ -89,6 +92,28 @@ fun CategoriesListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+
+                else -> {}
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.deleteUiEvent.collectLatest { event ->
+            when (event) {
+                is DefaultUiEvent.Loading -> {
+                    deleteLoader.value = true
+                }
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    deleteLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+
+                is DefaultUiEvent.Error -> {
+                    deleteLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
@@ -191,7 +216,7 @@ fun CategoriesListScreen(
                 items(list) { item ->
                     CategoryCard(item,
                         onClick = {
-                            if (PermissionsManager.canViewModule(Module.Categories.Update)) {
+                            if (PermissionsManager.canViewModule(Module.Categories.View)) {
                                 onCategoryClick(item)
                             } else {
                                 Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
@@ -229,6 +254,18 @@ fun CategoriesListScreen(
             if (viewModel.showLoader.value && viewModel.currentPage == 1) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Loader()
+                }
+            }
+
+            if (deleteLoader.value) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {}
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Loader()

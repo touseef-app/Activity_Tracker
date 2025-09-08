@@ -17,7 +17,8 @@ import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.features.devices.data.DeviceListFilters
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
+import com.example.weatec.features.devices.data.DeviceType
 import com.example.weatec.ui.theme.WeatecTheme
 
 @Composable
@@ -35,15 +36,17 @@ fun DevicesFilterScreen(
     var source = remember { mutableStateOf(filters.deviceSource) }
     var platform = remember { mutableStateOf(filters.devicePlatform) }
     var assignment = remember { mutableStateOf(filters.deviceAssignment) }
+    val deviceType = remember { mutableStateOf(filters.deviceType) }
 
     CustomDialog(
         primaryButtonTitle = "Search", onPrimaryClick = {
             onActionClick(
                 DeviceListFilters(
-                    name.value,
-                    source.value,
-                    platform.value,
-                    assignment.value
+                    deviceName = name.value,
+                    deviceSource = source.value,
+                    devicePlatform = platform.value,
+                    deviceAssignment = assignment.value,
+                    deviceType = deviceType.value
                 )
             )
         }, secondaryButtonTitle = "Reset", onSecondaryClick = {
@@ -99,6 +102,19 @@ fun DevicesFilterScreen(
                 validator = null,
             )
 //            }
+
+            FormDropdown<DeviceType>(
+                modifier = Modifier,//.weight(1f),
+                options = filtersState.devicesList,
+                selectedOption = deviceType.value,
+                onOptionSelected = { deviceType.value = it },
+                getLabel = { it.name ?: "" },
+                label = stringResource(R.string.device_type) + ":",
+                placeholder = if (deviceType.value == null) "Select..." else "",
+                showClearButton = deviceType.value != null,
+                onClearDropDown = { deviceType.value = null },
+                validator = null,
+            )
         }
     }
 

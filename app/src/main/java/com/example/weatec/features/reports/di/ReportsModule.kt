@@ -15,6 +15,7 @@ import com.example.weatec.features.reports.domain.usecase.GetReviewsByCongregati
 import com.example.weatec.features.reports.domain.usecase.GetScoreAdjReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetSpecificAppUserReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetSystemReportUseCase
+import com.example.weatec.features.reports.domain.usecase.GetUrlsVsIncidentsReportUseCase
 import com.example.weatec.features.reports.domain.usecase.GetUsersWithDevicesUseCase
 import com.example.weatec.features.reports.domain.usecase.GetWmrcResponseTimeUseCase
 import com.example.weatec.features.reports.domain.usecase.UpdateContactNotificationUseCase
@@ -118,6 +119,11 @@ object ReportsModule {
     @Provides
     fun provideGetAppListReportUseCase(repository: ReportsRepository): GetAppListReportUseCase {
         return GetAppListReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetUrlsVsIncidentsReportUseCase(repository: ReportsRepository): GetUrlsVsIncidentsReportUseCase {
+        return GetUrlsVsIncidentsReportUseCase(repository = repository)
     }
 
 }

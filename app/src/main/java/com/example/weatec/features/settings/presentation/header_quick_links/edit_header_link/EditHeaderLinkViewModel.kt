@@ -1,6 +1,5 @@
 package com.example.weatec.features.settings.presentation.header_quick_links.edit_header_link
 
-import android.R.attr.type
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -8,17 +7,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.UiEvent
-import com.example.weatec.features.settings.data.ContactType
 import com.example.weatec.features.settings.data.HeaderLink
 import com.example.weatec.features.settings.domain.usecase.CreateHeaderLinkUseCase
-import com.example.weatec.features.settings.domain.usecase.GetContactTypeUseCase
+import com.example.weatec.features.settings.domain.usecase.DeleteHeaderLinkUseCase
 import com.example.weatec.features.settings.domain.usecase.GetHeaderLinkUseCase
-import com.example.weatec.features.settings.domain.usecase.UpdateContactTypeUseCase
 import com.example.weatec.features.settings.domain.usecase.UpdateHeaderLinkUseCase
-import com.example.weatec.features.settings.navigation.EditContactTypeDetails
 import com.example.weatec.features.settings.navigation.EditHeaderLinkDetails
-import com.example.weatec.features.system_rules.data.Rule
-import com.example.weatec.features.system_rules.data.RuleUpdateRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -31,7 +25,10 @@ class EditHeaderLinkViewModel @Inject constructor(
     private val getHeaderLinkUseCase: GetHeaderLinkUseCase,
     private val updateHeaderLinkUseCase: UpdateHeaderLinkUseCase,
     private val createHeaderLinkUseCase: CreateHeaderLinkUseCase,
+    private val deleteHeaderLinkUseCase: DeleteHeaderLinkUseCase
 ) : ViewModel() {
+    val id = savedStateHandle.toRoute<EditHeaderLinkDetails>().id
+    val showDeleteDialog = mutableStateOf(false)
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -46,7 +43,6 @@ class EditHeaderLinkViewModel @Inject constructor(
     val headerLink = _headerLink
 
     init {
-        val id = savedStateHandle.toRoute<EditHeaderLinkDetails>().id
         if (id != null) {
             getDetails(id)
         }
@@ -130,6 +126,19 @@ class EditHeaderLinkViewModel @Inject constructor(
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
             }
+        }
+    }
+
+    fun onDelete() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            deleteHeaderLinkUseCase.invoke(id ?: -1)
+                .onSuccess {
+                    _uiEvent.emit(DefaultUiEvent.RecordDeleted(it))
+                }
+                .onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))
+                }
         }
     }
 

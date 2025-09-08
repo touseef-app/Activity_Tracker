@@ -19,6 +19,7 @@ import com.example.weatec.features.reports.presentation.reviews_by_congregation.
 import com.example.weatec.features.reports.presentation.score_adjustment_analysis.ScoreAdjAnalysisScreen
 import com.example.weatec.features.reports.presentation.specific_app_user_report.SpecificAppUserReportScreen
 import com.example.weatec.features.reports.presentation.system_report.SystemReportScreen
+import com.example.weatec.features.reports.presentation.urls_vs_incidents_report.UrlsVsIncidentsScreen
 import com.example.weatec.features.reports.presentation.users_list.UsersListScreen
 import com.example.weatec.features.reports.presentation.wmrc_time_report.WmrcResponseTimeScreen
 import kotlinx.serialization.json.Json
@@ -34,6 +35,9 @@ fun NavGraphBuilder.reportsNavGraph(
             ReportsListScreen(
                 viewIncidentReport = { request ->
                     navController.navigate(IncidentAnalysis(requestData = Json.encodeToString(BasicReportRequest.serializer(), request)))
+                },
+                viewUrlsVsIncidentsReport = { request ->
+                    navController.navigate(UrlsVsIncidentsReport(requestData = Json.encodeToString(BasicReportRequest.serializer(), request)))
                 },
                 viewScoreAdjReport = { request ->
                     navController.navigate(ScoreAdjustmentAnalysis(requestData = Json.encodeToString(DetailedReportRequest.serializer(), request)))
@@ -149,6 +153,12 @@ fun NavGraphBuilder.reportsNavGraph(
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
             AppListReportScreen(
                 commonDataViewModel = commonDataViewModel,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable<UrlsVsIncidentsReport> { backStackEntry ->
+            UrlsVsIncidentsScreen(
                 onBackClick = { navController.popBackStack() }
             )
         }

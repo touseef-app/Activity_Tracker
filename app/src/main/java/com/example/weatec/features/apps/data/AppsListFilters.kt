@@ -1,6 +1,6 @@
 package com.example.weatec.features.apps.data
 
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 
 data class AppsListFilters(
     val appName: String? = null,

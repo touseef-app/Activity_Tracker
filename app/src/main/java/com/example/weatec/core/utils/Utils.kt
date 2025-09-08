@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.weatec.features.devices.data.Device
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.reports.data.api.UserWithDevices
 import com.google.gson.annotations.SerializedName
 import com.itextpdf.text.BaseColor

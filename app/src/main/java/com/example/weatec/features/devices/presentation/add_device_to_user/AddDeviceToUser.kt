@@ -21,17 +21,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,12 +50,11 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.AppFilledButton
 import com.example.weatec.core.presentation.AppOutlinedFilledButton
-import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.SearchTextField
 import com.example.weatec.core.utils.getStatusBarHeight
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceListFilters
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.devices.presentation.components.DeviceInfoCard
 import com.example.weatec.features.devices.presentation.devices_list.DeviceType
 import com.example.weatec.features.devices.presentation.devices_list.DevicesListViewModel
@@ -67,7 +63,6 @@ import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader
-import com.example.weatec.core.utils.NotEmptyValidator
 
 @Composable
 fun AddDeviceToUserScreen(

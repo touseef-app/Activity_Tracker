@@ -14,8 +14,7 @@ import com.example.weatec.core.utils.NotEmptyValidator
 import com.example.weatec.core.utils.formatPhoneNumber
 import com.example.weatec.core.utils.unformatPhoneNumber
 import com.example.weatec.features.contacts.data.Contact
-import com.example.weatec.features.devices.data.DropdownItem
-import com.example.weatec.features.devices.domain.use_case.GetUserDevicesUseCase
+import com.example.weatec.core.data.DropdownItem
 import com.example.weatec.features.my_account.data.api.UpdateMyDetailsRequest
 import com.example.weatec.features.my_account.domain.use_case.GetBillTypesUseCase
 import com.example.weatec.features.my_account.domain.use_case.GetMyContactsUseCase

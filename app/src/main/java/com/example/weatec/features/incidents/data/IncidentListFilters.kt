@@ -4,7 +4,7 @@ import com.example.weatec.core.data.api.User
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.devices.data.Device
 import com.example.weatec.features.devices.data.DeviceType
-import com.example.weatec.features.devices.data.DropdownItem
+import com.example.weatec.core.data.DropdownItem
 
 data class IncidentListFilters(
     val incidentId: String? = null,

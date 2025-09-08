@@ -7,7 +7,9 @@ import com.example.weatec.features.my_account.domain.repository.MyAccountReposit
 import com.example.weatec.features.my_account.domain.use_case.GetBillTypesUseCase
 import com.example.weatec.features.my_account.domain.use_case.GetMyContactsUseCase
 import com.example.weatec.features.my_account.domain.use_case.GetUserDetailsUseCase
+import com.example.weatec.features.my_account.domain.use_case.GetUserDevicesCountUseCase
 import com.example.weatec.features.my_account.domain.use_case.UpdateUserDetailsUseCase
+import com.example.weatec.features.my_account.domain.use_case.UpdateUserDevicesCountUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -58,4 +60,15 @@ object MyAccountModule {
     fun provideGetMyContactsUseCase(repository: MyAccountRepository): GetMyContactsUseCase {
         return GetMyContactsUseCase(repository = repository)
     }
+
+    @Provides
+    fun provideGetUserDevicesCountUseCase(repository: MyAccountRepository): GetUserDevicesCountUseCase {
+        return GetUserDevicesCountUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateUserDevicesCountUseCase(repository: MyAccountRepository): UpdateUserDevicesCountUseCase {
+        return UpdateUserDevicesCountUseCase(repository = repository)
+    }
+
 }

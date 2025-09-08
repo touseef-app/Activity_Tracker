@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -155,15 +156,31 @@ fun UserGroupDetailsScreen(
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
                     if (PermissionsManager.canViewModule(Module.Groups.Delete)) {
-                        Image(
-                            painterResource(R.drawable.ic_trash),
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                            modifier = Modifier
-                                .clickable(onClick = {
-                                    showDeleteDialog.value = true
-                                }),
+                        IconButton(
+                            onClick = {
+                                showDeleteDialog.value = true
+                            },
+                            modifier = Modifier.size(24.dp),
+                            content = {
+                                Image(
+                                    painterResource(R.drawable.ic_trash),
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .height(20.dp),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                )
+                            }
                         )
+//                        Image(
+//                            painterResource(R.drawable.ic_trash),
+//                            contentDescription = null,
+//                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+//                            modifier = Modifier
+//                                .clickable(onClick = {
+//                                    showDeleteDialog.value = true
+//                                }),
+//                        )
                     }
                 }
             })
@@ -207,13 +224,15 @@ fun UserGroupDetailsScreen(
                                 isFormSubmit = viewModel.validateForm.value,
                             )
 
-                            AppFilledButton(
-                                text = stringResource(id = R.string.save),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                viewModel.validateForm.value = true
-                                viewModel.onSave()
-                                focusManager.clearFocus()
+                            if(PermissionsManager.canViewModule(Module.Groups.Update)){
+                                AppFilledButton(
+                                    text = stringResource(id = R.string.save),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    viewModel.validateForm.value = true
+                                    viewModel.onSave()
+                                    focusManager.clearFocus()
+                                }
                             }
                         }
                     }
@@ -416,7 +435,9 @@ fun UserCard(groupUser: GroupUser) {
             }
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.padding_cards_content)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_cards_content)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(

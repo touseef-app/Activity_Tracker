@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -63,7 +65,7 @@ fun AddAppCategoryDialog(
     val paddingTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val paddingBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    var validateForm = remember { mutableStateOf(false) }
+    val validateForm = remember { mutableStateOf(false) }
 
     val filtersState by commonDataViewModel.filtersState.collectAsState()
 
@@ -185,20 +187,24 @@ fun AddAppCategoryDialog(
                 isFormSubmit = validateForm.value
             )
 
-            TonalButton(
-                text = if (isUpdating) "Save" else "Create", icon = {
-                    if (viewModel.showLoader.value) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp), color = Color.White
-                        )
+            if(!isUpdating || PermissionsManager.canViewModule(Module.AppCategory.Update)){
+                TonalButton(
+                    text = if (isUpdating) "Save" else "Create", icon = {
+                        if (viewModel.showLoader.value) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp), color = Color.White
+                            )
+                        }
+                    }, iconAlignment = Alignment.CenterEnd
+                ) {
+                    if(!viewModel.showLoader.value){
+                        validateForm.value = true
+                        if (isUpdating) {
+                            viewModel.updateAppCategory()
+                        } else {
+                            viewModel.createNewAppCategory()
+                        }
                     }
-                }, iconAlignment = Alignment.CenterEnd, isEnabled = !viewModel.showLoader.value
-            ) {
-                validateForm.value = true
-                if (isUpdating){
-                    viewModel.updateAppCategory()
-                }else {
-                    viewModel.createNewAppCategory()
                 }
             }
         }

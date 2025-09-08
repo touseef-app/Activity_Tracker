@@ -1,29 +1,42 @@
 package com.example.weatec.features.settings.presentation.header_quick_links.edit_header_link
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppFilledButton
+import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.NavBar
@@ -76,9 +89,38 @@ fun EditHeaderLinkScreen(
     ) {
 
         NavBar(
-            stringResource(if (viewModel.headerLink.value?.linkId != null) R.string.edit_header_link else R.string.create_header_link),
+            stringResource(if (viewModel.id != null) R.string.edit_header_link else R.string.create_header_link),
             onLeftClick = {
                 onBackClick()
+            },
+            rightView = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(40.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    if (viewModel.id != null && PermissionsManager.canViewModule(Module.HeaderQuickLinks.Delete)) {
+                        IconButton(
+                            onClick = {
+                                viewModel.showDeleteDialog.value = true
+                            },
+                            modifier = Modifier.size(24.dp),
+                            content = {
+                                Image(
+                                    painterResource(R.drawable.ic_trash),
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .height(20.dp),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                )
+                            }
+                        )
+                    }
+                }
             })
 
         Column(
@@ -132,7 +174,9 @@ fun EditHeaderLinkScreen(
                         )
                     }
                 }
-                if (PermissionsManager.canViewModule(Module.HeaderQuickLinks.Update)) {
+                // if user wants to add viewModel.id will be null so button will be visible,
+                // if user wants to update we will check update permission
+                if (viewModel.id == null || PermissionsManager.canViewModule(Module.HeaderQuickLinks.Update)) {
                     item {
                         AppFilledButton(
                             text = stringResource(id = R.string.save),
@@ -149,5 +193,21 @@ fun EditHeaderLinkScreen(
     }
     if (viewModel.showLoader.value) {
         ProgressDialog()
+    }
+
+    if (viewModel.showDeleteDialog.value) {
+        CustomAlertDialog(
+            title = "Are you sure?",
+            message = "You won't be able to revert this!",
+            actionTitle = "Delete",
+            cancelTitle = "Cancel",
+            actionColor = MaterialTheme.colorScheme.error,
+            onAction = {
+                viewModel.showDeleteDialog.value = false
+                viewModel.onDelete()
+            },
+            onCancel = {
+                viewModel.showDeleteDialog.value = false
+            })
     }
 }

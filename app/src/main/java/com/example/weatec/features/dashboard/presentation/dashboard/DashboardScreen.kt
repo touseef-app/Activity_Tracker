@@ -3,6 +3,9 @@ package com.example.weatec.features.dashboard.presentation.dashboard
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -83,6 +86,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.dashboard.data.api.ChartData
 import com.example.weatec.features.dashboard.data.api.DaySeries
 import com.example.weatec.features.dashboard.data.api.UnreviewedIncidentsReportResponse
@@ -191,7 +195,7 @@ fun DashboardScreen(
             }
 
             item {
-                CommentsHeaderView(onViewCommentsClick)
+                CommentsHeaderView(onViewCommentsClick, dashboardState.commentsList.isNotEmpty())
             }
 
             if (dashboardState.commentsState == DataState.Loading) {
@@ -208,6 +212,18 @@ fun DashboardScreen(
             } else {
                 items(dashboardState.commentsList) { item ->
                     CommentCard(item)
+                }
+            }
+            item {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = (dashboardState.commentsState != DataState.Loading && dashboardState.commentsList.isEmpty()),
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    NoContentView(
+                        "There are no records to display",
+                        icon = null,
+                    )
                 }
             }
 
@@ -246,7 +262,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun CommentsHeaderView(onViewCommentsClick: () -> Unit) {
+private fun CommentsHeaderView(onViewCommentsClick: () -> Unit, showViewMore: Boolean) {
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -263,12 +279,14 @@ private fun CommentsHeaderView(onViewCommentsClick: () -> Unit) {
                 )
             )
 
-            AppTextButton(
-                text = stringResource(id = R.string.view_more),
-                onClick = {
-                    onViewCommentsClick()
-                }
-            )
+            if (showViewMore){
+                AppTextButton(
+                    text = stringResource(id = R.string.view_more),
+                    onClick = {
+                        onViewCommentsClick()
+                    }
+                )
+            }
 
         }
 

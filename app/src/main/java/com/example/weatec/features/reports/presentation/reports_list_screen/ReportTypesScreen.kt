@@ -60,6 +60,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 fun ReportsListScreen(
     viewModel: ReportsListViewModel = hiltViewModel(),
     viewIncidentReport: (BasicReportRequest) -> Unit = {},
+    viewUrlsVsIncidentsReport: (BasicReportRequest) -> Unit = {},
     viewScoreAdjReport: (DetailedReportRequest) -> Unit = {},
     viewWmrcResponseTimeReport: (BasicReportRequest) -> Unit = {},
     viewUsersList: (DetailedReportRequest) -> Unit = {},
@@ -235,6 +236,15 @@ fun ReportsListScreen(
                                     startDate = viewModel.startDate.value,
                                     endDate = viewModel.endDate.value,
                                     export = "N"
+                                )
+                            )
+                        },
+                        viewUrlsVsIncidentsReport = {
+                            viewUrlsVsIncidentsReport(
+                                BasicReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
                                 )
                             )
                         },
@@ -436,6 +446,7 @@ fun ReportFiltersView(
     onDeviceTypeSelected: (DeviceType) -> Unit,
 
     getIncidentAnalysisReport: () -> Unit,
+    viewUrlsVsIncidentsReport: () -> Unit,
     viewScoreAdjReport: () -> Unit,
     viewWmrcResponseTimeReport: () -> Unit,
     viewUsersList: () -> Unit,
@@ -707,6 +718,8 @@ fun ReportFiltersView(
             ) {
                 if (selectedReportType?.code == "incidentAnalysis"){
                     getIncidentAnalysisReport()
+                } else if (selectedReportType?.code == "urlsVsIncidents"){
+                    viewUrlsVsIncidentsReport()
                 } else if(selectedReportType?.code == "scoreChangeAnalysis"){
                     viewScoreAdjReport()
                 } else if(selectedReportType?.code == "wmrcResponseTimes"){

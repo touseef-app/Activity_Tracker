@@ -148,6 +148,13 @@ class ReportsRepositoryImpl(
         )
     }
 
+    override suspend fun getUrlsVsIncidentsReport(request: BasicReportRequest): Result<ReportData> {
+        return getResult(
+            apiCall = { service.getUrlsVsIncidentsReport(request) },
+            mapper = { it.data }
+        )
+    }
+
     private fun getAllowedReportTypes(
         reportTypes: List<ReportType>
     ): List<ReportType> {

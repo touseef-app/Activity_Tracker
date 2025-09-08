@@ -144,8 +144,13 @@ fun DeviceHighScoringListScreen(
             DatePickerTextField(
                 value = viewModel.selectedDate.value,
                 onValueChange = {
-                    viewModel.selectedDate.value = it
-                    viewModel.resetList()
+                    if(PermissionsManager.canViewModule(Module.DevicesHighScoring.View)){
+                        viewModel.selectedDate.value = it
+                        viewModel.resetList()
+                    }else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
                 },
                 label = stringResource(R.string.select_month),
                 placeholder = "dd/mm/yyyy",

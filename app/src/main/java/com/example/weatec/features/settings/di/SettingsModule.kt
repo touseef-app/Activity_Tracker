@@ -1,14 +1,13 @@
 package com.example.weatec.features.settings.di
 
 import android.content.Context
-import com.example.weatec.features.apps.domain.repository.AppsRepository
-import com.example.weatec.features.incidents.domain.repository.IncidentRepository
 import com.example.weatec.features.settings.data.SettingsRepositoryImpl
 import com.example.weatec.features.settings.data.api.SettingsService
 import com.example.weatec.features.settings.domain.repository.SettingsRepository
 import com.example.weatec.features.settings.domain.usecase.CreateHeaderLinkUseCase
 import com.example.weatec.features.settings.domain.usecase.CreateScoreAdjustmentFlagUseCase
 import com.example.weatec.features.settings.domain.usecase.CreateScoreAdjustmentReasonUseCase
+import com.example.weatec.features.settings.domain.usecase.DeleteHeaderLinkUseCase
 import com.example.weatec.features.settings.domain.usecase.DeleteScoreAdjustmentFlagUseCase
 import com.example.weatec.features.settings.domain.usecase.DeleteScoreAdjustmentReasonUseCase
 import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseCase
@@ -43,7 +42,6 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import retrofit2.Retrofit
 import javax.inject.Named
-import javax.inject.Singleton
 import kotlin.jvm.java
 
 
@@ -219,6 +217,11 @@ object SettingsModule {
     @Provides
     fun provideUpdateScoreAdjustmentFlagUseCase(repository: SettingsRepository): UpdateScoreAdjustmentFlagUseCase {
         return UpdateScoreAdjustmentFlagUseCase(repository)
+    }
+
+    @Provides
+    fun provideDeleteHeaderLinkUseCase(repository: SettingsRepository): DeleteHeaderLinkUseCase {
+        return DeleteHeaderLinkUseCase(repository)
     }
 
 }

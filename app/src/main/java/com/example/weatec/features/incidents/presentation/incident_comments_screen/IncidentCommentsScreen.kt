@@ -1,5 +1,7 @@
 package com.example.weatec.features.incidents.presentation.incident_comments_screen
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +55,7 @@ import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.core.presentation.Loader
+import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.formatDateString
 
@@ -132,6 +135,16 @@ fun IncidentCommentsScreen(
             }
 
             item {}
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = (state.commentsState != DataState.Loading && state.commentsList.isEmpty()),
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            NoContentView(
+                "There are no records to display",
+                icon = null,
+            )
         }
 
         if (!openedFromDashboard){

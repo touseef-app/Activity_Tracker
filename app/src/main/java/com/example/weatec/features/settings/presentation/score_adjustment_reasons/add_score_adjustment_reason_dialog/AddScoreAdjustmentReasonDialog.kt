@@ -151,8 +151,10 @@ fun AddScoreAdjustmentReasonDialog(
                         }
                     }, iconAlignment = Alignment.CenterEnd
                 ) {
-                    validateForm.value = true
-                    viewModel.createNewGroup()
+                    if(!viewModel.showLoader.value){
+                        validateForm.value = true
+                        viewModel.createNewGroup()
+                    }
                 }
             }
         }

@@ -13,6 +13,7 @@ import androidx.navigation.navigation
 import com.example.weatec.R
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.features.categories.navigation.CategoriesList
 import com.example.weatec.features.system_rules.presentation.CommonDataViewModel
 import com.example.weatec.features.system_rules.presentation.edit_rule_screen.EditRuleScreen
 import com.example.weatec.features.system_rules.presentation.rules_list_filters.RulesListFiltersScreen
@@ -88,6 +89,16 @@ fun NavGraphBuilder.rulesNavGraph(
             }, onRuleDelete = {}, onRuleUpdate = {
                 viewModel.presetFilters()
                 navController.popBackStack()
+            }, onAllCategoryDetails = {
+                navController.navigate(
+                    CategoriesList
+                ) {
+                    popUpTo(navController.graph.startDestinationId) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
             })
         }
 

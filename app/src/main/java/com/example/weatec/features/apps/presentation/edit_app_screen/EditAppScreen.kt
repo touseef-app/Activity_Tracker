@@ -1,15 +1,20 @@
 package com.example.weatec.features.apps.presentation.edit_app_screen
 
+import android.R.attr.visible
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -73,11 +78,16 @@ import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
+import com.example.weatec.features.apps.presentation.components.AppInfoCard
 import com.example.weatec.features.apps.presentation.components.DeviceCategorizationInfo
 import com.example.weatec.features.usage_record.presentation.components.UsageRecordCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
+import com.itextpdf.text.pdf.PdfFileSpecification.url
 import kotlinx.coroutines.flow.collectLatest
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import androidx.core.net.toUri
 
 @Composable
 fun EditAppScreen(
@@ -85,12 +95,14 @@ fun EditAppScreen(
     commonDataViewModel: CommonDataViewModel,
     onBackClick: () -> Unit,
     onAppDelete: (App) -> Unit,
-    onAppUpdate: () -> Unit
+    onAppUpdate: () -> Unit,
+    onSearchNewAppClick: () -> Unit
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
     val commonDataState by commonDataViewModel.dataState.collectAsState()
     val isShowingUserAppList by viewModel.isShowingUserAppList.collectAsState()
+    val isFromNewAppSearch by viewModel.isFromNewAppSearch.collectAsState()
     val context = LocalContext.current
     var showLoader by remember { mutableStateOf(true) }
     var showAddDialog = remember { mutableStateOf(false) }
@@ -144,7 +156,9 @@ fun EditAppScreen(
 
         NavBar(
             stringResource(
-                id = if (viewModel.isNewApp) R.string.categorize_new_app else R.string.edit_app_list
+                id = if (isShowingUserAppList) R.string.edit_app_list_specific_user else {
+                    if (viewModel.isNewApp) R.string.categorize_new_app else R.string.edit_app_list
+                }
             ), leftIcon = painterResource(R.drawable.ic_back), onLeftClick = {
                 onBackClick()
             }, rightView = {
@@ -211,6 +225,54 @@ fun EditAppScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.padding(0.dp))
+            }
+            if ((viewModel.isNewApp && !isShowingUserAppList) || (!isShowingUserAppList && dataState.appInfo.appName?.isNotEmpty() == true)) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                    ) {
+                        if (viewModel.isNewApp && !isFromNewAppSearch) {
+                            AppOutlinedFilledButton(
+                                text = "Search New Apps",
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(30.dp),
+                                contentPadding = PaddingValues(vertical = 0.dp, horizontal = 4.dp),
+                                textStyle = TextStyle(fontSize = 12.sp),
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                ),
+                            ) {
+                                onSearchNewAppClick()
+                            }
+                        }
+
+                        if (dataState.appInfo.appName?.isNotEmpty() == true && PermissionsManager.canViewModule(Module.Apps.SearchForApp)) {
+                            AppOutlinedFilledButton(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(30.dp),
+                                text = "Search For This App",
+                                contentPadding = PaddingValues(vertical = 0.dp, horizontal = 4.dp),
+                                textStyle = TextStyle(fontSize = 12.sp),
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                ),
+                            ) {
+                                val encodedQuery = URLEncoder.encode(
+                                    dataState.appInfo.appName,
+                                    StandardCharsets.UTF_8.toString()
+                                )
+                                val url = "https://alternativeto.net/browse/search/?q=$encodedQuery"
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                context.startActivity(intent)
+                            }
+                        }
+                    }
+                }
             }
 
             item {
@@ -393,7 +455,7 @@ private fun AppInfoCard(
                 FormTextField(
                     if (info.firstSeenDate != null) formatDateString(
                         info.firstSeenDate, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "",
+                    ) else info.createdAt ?: "",
                     { },
                     label = stringResource(R.string.first_seen_date) + ":",
                     isEnabled = false,
@@ -434,27 +496,30 @@ private fun AppInfoCard(
                     showClearButton = viewModel.selectedUser.value != null,
                     onClearDropDown = { viewModel.selectedUser.value = null },
                     validator = null,
+                    isLoading = dataState.usersListState == DataState.Loading
                 )
             }
 
-            MultiSelectDropDown<InstallerSource>(
-                minHeight = 40.dp,
-                options = viewModel.tempInstallerSourcesList,
-                selectedOptions = viewModel.selectedInstallerSources,
-                onOptionSelected = { selectedItem ->
-                    viewModel.selectedInstallerSources.add(selectedItem)
-                    viewModel.updateTempInstallerSourcesList()
-                },
-                onOptionRemoved = { removedItem ->
-                    viewModel.selectedInstallerSources.remove(removedItem)
-                    viewModel.updateTempInstallerSourcesList()
-                },
-                modifier = Modifier.fillMaxWidth(),
-                getLabel = { it.packageName ?: "" },
-                label = "Enable/Disable Installer Source For App",
-                placeholder = "Select",
-                validator = null,
-            )
+            if (!isShowingUserAppList) {
+                MultiSelectDropDown<InstallerSource>(
+                    minHeight = 40.dp,
+                    options = viewModel.tempInstallerSourcesList,
+                    selectedOptions = viewModel.selectedInstallerSources,
+                    onOptionSelected = { selectedItem ->
+                        viewModel.selectedInstallerSources.add(selectedItem)
+                        viewModel.updateTempInstallerSourcesList()
+                    },
+                    onOptionRemoved = { removedItem ->
+                        viewModel.selectedInstallerSources.remove(removedItem)
+                        viewModel.updateTempInstallerSourcesList()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    getLabel = { it.packageName ?: "" },
+                    label = "Enable/Disable Installer Source For App",
+                    placeholder = "Select",
+                    validator = null,
+                )
+            }
         }
     }
 }

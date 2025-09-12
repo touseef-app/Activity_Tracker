@@ -108,9 +108,9 @@ fun formatDateString(
         }
         to.format(date)
     } catch (e: ParseException) {
-        "" // Return empty string or fallback value on error
+        input // Return empty string or fallback value on error
     } catch (e: Exception) {
-        "" // Handles unexpected errors like null input, etc.
+        input // Handles unexpected errors like null input, etc.
     }
 }
 

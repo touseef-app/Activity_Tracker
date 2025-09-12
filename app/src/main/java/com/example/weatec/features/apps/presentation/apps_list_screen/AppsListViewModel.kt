@@ -12,7 +12,7 @@ import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.domain.usecase.GetAppsUseCase
 import com.example.weatec.features.apps.data.AppsListFilters
 import com.example.weatec.features.apps.domain.usecase.GetUserAssignedAppsUseCase
-import com.example.weatec.features.apps.navigation.UserAppsList
+import com.example.weatec.features.apps.navigation.FilteredAppsList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -33,6 +33,7 @@ class AppsListViewModel @Inject constructor(
 
     var currentPage: Int = 1
     var totalPages: Int = 1
+    var totalRecords: Int? = null
 
     private var _apps = mutableStateOf<List<App>>(emptyList())
     val apps: State<List<App>> = _apps
@@ -44,9 +45,16 @@ class AppsListViewModel @Inject constructor(
     val isShowingUserAppList: Boolean
         get() = _isShowingUserAppList
 
+    private var _isShowingNewAppList = false
+    val isShowingNewAppList: Boolean
+        get() = _isShowingNewAppList
+
     init {
-        if (savedStateHandle.toRoute<UserAppsList>().userAppList != null) {
+        if (savedStateHandle.toRoute<FilteredAppsList>().userAppList != null) {
             _isShowingUserAppList = true
+        }
+        if (savedStateHandle.toRoute<FilteredAppsList>().newAppList != null) {
+            _isShowingNewAppList = true
         }
         getAppsList(currentPage)
     }
@@ -106,6 +114,11 @@ class AppsListViewModel @Inject constructor(
             )
             if (_isShowingUserAppList) {
                 getUserAssignedApps(req)
+            } else if (isShowingNewAppList) {
+                getApps(req.copy(
+                    categorization = "JSONLIKE:1:category_name_tx:NewApp",
+                    order = null
+                ))
             } else {
                 getApps(req)
             }
@@ -120,6 +133,7 @@ class AppsListViewModel @Inject constructor(
                 _apps.value += result.data ?: emptyList()
                 currentPage = result.currentPage
                 totalPages = result.totalPages
+                totalRecords = result.totalRecords
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->

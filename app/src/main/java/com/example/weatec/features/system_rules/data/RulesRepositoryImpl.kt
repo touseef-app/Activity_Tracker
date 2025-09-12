@@ -4,11 +4,11 @@ import android.content.Context
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.repository.BaseRepository
-import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.system_rules.data.api.GetRuleCommentsRequest
 import com.example.weatec.features.system_rules.data.api.GetRulesRequest
 import com.example.weatec.features.system_rules.data.api.RulesService
 import com.example.weatec.features.system_rules.domain.repository.RulesRepository
+import okhttp3.ResponseBody
 
 
 class RulesRepositoryImpl(
@@ -32,7 +32,7 @@ class RulesRepositoryImpl(
 
     override suspend fun updateRule(request: RuleUpdateRequest): Result<NoData> {
         return getResult(
-            apiCall = { service.updateRule(request.pointsRuleId ?: 0,request) },
+            apiCall = { service.updateRule(request.pointsRuleId ?: 0, request) },
             mapper = { it.data }
         )
     }
@@ -70,6 +70,34 @@ class RulesRepositoryImpl(
             apiCall = { service.getRuleTypes(ruleId) },
             mapper = { it.data.firstOrNull() ?: Rule() }
         )
+    }
+
+    //    override suspend fun exportRules(): Result<String?> {
+//        return try {
+//            val response = service.exportRules()
+//            if (response.isSuccessful) {
+//                val csvString = response.body()?.string()
+//                Result.success(csvString)
+//            } else {
+//                Result.failure(Exception("Export failed: ${response.code()} ${response.message()}"))
+//            }
+//        } catch (e: Exception) {
+//            Result.failure(e)
+//        }
+//    }
+    override suspend fun exportRules(): Result<ResponseBody> {
+        return try {
+            val response = service.exportRules()
+            if (response.isSuccessful) {
+                response.body()?.let { body ->
+                    Result.success(body)
+                } ?: Result.failure(Exception("Empty CSV body"))
+            } else {
+                Result.failure(Exception("Export failed: ${response.code()} ${response.message()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
 }

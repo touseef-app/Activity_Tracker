@@ -7,6 +7,7 @@ import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
+import com.example.weatec.features.apps.data.AppUsage
 import com.example.weatec.features.apps.data.InstallerSource
 import retrofit2.Response
 import retrofit2.http.Body
@@ -94,7 +95,7 @@ interface AppsService {
     suspend fun ungroupApp(@Path("app_id") appId: Int): Response<ApiResponse<NoData>>
 
     @GET(EndPoint.GET_UNIQUE_NEW_APP)
-    suspend fun getUniqueApp(): Response<ApiResponse<App>>
+    suspend fun getUniqueApp(@Path("app_id") appId: Int = 0): Response<ApiResponse<App>>
 
     @POST(EndPoint.SKIP_NEW_APP)
     suspend fun skipNewApp(@Path("app_id") appId: Int): Response<ApiResponse<NoData>>
@@ -111,13 +112,16 @@ interface AppsService {
     @POST(EndPoint.APP_GROUP)
     suspend fun updateAppGroup(@Path("group_id") groupId: Int, @Body body: UpdateAppGroupRequest): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.APP_USAGE_LENGTH)
+    suspend fun getAppUsageLength(@Body body: GetAppUsageLengthRequest): Response<ApiResponse<PaginationResponse<List<AppUsage>>>>
+
     private object EndPoint {
         const val ASSIGN_APP_TO_USER = "app_list_user"
         const val GET_USER_ASSIGNED_APP_DETAILS = "app_list_user/{app_id}"
         const val GET_USER_ASSIGNED_APPS = "app_list_user/filter"
         const val CATEGORIZE_NEW_APP = "app_list/categorize_new_app/{app_id}"
         const val SKIP_NEW_APP = "app_list/skip_new_app/{app_id}"
-        const val GET_UNIQUE_NEW_APP = "app_list/get_unique_new_app/0"
+        const val GET_UNIQUE_NEW_APP = "app_list/get_unique_new_app/{app_id}"
         const val GET_APP_TYPES = "app_types?pagination=false"
         const val GET_APPS = "app_list/filter"
         const val GET_APP_GROUPS = "app_groups/filter"
@@ -137,5 +141,6 @@ interface AppsService {
         const val CREATE_APP_CATEGORY = "guidelines_category"
         const val GET_SAME_CATEGORY_APPS = "app_list/get_same_category_apps/{app_id}"
         const val APP_GROUP = "app_groups/{group_id}"
+        const val APP_USAGE_LENGTH = "app_usage_length/filter"
     }
 }

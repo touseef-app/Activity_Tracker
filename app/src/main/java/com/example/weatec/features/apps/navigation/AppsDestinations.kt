@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object AppGroupsFilter
 
-@Serializable data class EditApp(val id: Int?, val userAppList: Boolean? = null)
+@Serializable data class EditApp(val id: Int?, val userAppList: Boolean? = null, val isUnCategorizedApp: Boolean = false, val isFromNewAppSearch: Boolean = false)
 
 @Serializable data class AppCategories(val fromDrawer: Boolean? = null)
 
@@ -25,10 +25,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable object UnacceptableIncidentSetting
 
-@Serializable data class UserAppsList(val userAppList: Boolean? = null)
+@Serializable data class FilteredAppsList(val userAppList: Boolean? = null, val newAppList: Boolean? = null)
 
-@Serializable data class UserAppsFilter(val userAppList: Boolean? = null)
+@Serializable data class FilteredAppsFilter(val userAppList: Boolean? = null, val newAppList: Boolean? = null)
 
 @Serializable data class EditAppGroup(val appGroupId: Int)
 
 @Serializable object CheckApps
+
+@Serializable object AppUsageLengthPanel
+
+@Serializable object AppUsageLengthPanelFilters

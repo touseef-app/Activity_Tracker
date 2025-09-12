@@ -7,6 +7,8 @@ data class PaginationResponse<T>(
     val currentPage: Int = 1,
     @SerializedName("last_page")
     val totalPages: Int = 1,
+    @SerializedName("total")
+    val totalRecords: Int? = null,
     @SerializedName("data")
     val data: T? = null,
 )

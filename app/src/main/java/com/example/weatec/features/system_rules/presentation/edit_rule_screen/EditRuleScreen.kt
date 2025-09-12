@@ -2,6 +2,7 @@ package com.example.weatec.features.system_rules.presentation.edit_rule_screen
 
 import android.icu.util.TimeZone
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +75,7 @@ import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.core.data.DropdownItem
+import com.example.weatec.core.presentation.AppOutlinedFilledButton
 import com.example.weatec.features.system_rules.data.Rule
 import com.example.weatec.features.system_rules.data.RuleDevice
 import com.example.weatec.features.system_rules.data.RuleType
@@ -90,7 +92,8 @@ fun EditRuleScreen(
     appsListViewModel: AppsListViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
     onRuleDelete: (Rule?) -> Unit = {},
-    onRuleUpdate: () -> Unit = {}
+    onRuleUpdate: () -> Unit = {},
+    onAllCategoryDetails: () -> Unit = {},
 ) {
 
     val context = LocalContext.current
@@ -263,6 +266,20 @@ fun EditRuleScreen(
                     if (viewModel.rule.value?.pointsRuleId != null) {
                         item {
                             RuleCommentsCard(viewModel)
+                        }
+                    }
+
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                        ) {
+                                AppOutlinedFilledButton(
+                                    text = "All Category Details",
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    onAllCategoryDetails()
+                                }
                         }
                     }
 

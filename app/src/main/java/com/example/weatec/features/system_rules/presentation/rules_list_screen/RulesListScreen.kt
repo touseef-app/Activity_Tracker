@@ -1,10 +1,15 @@
 package com.example.weatec.features.system_rules.presentation.rules_list_screen
 
-import android.R.attr.maxLines
+import android.content.Context
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +32,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -43,12 +51,11 @@ import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
-import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.AppConstants
-import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
 import com.example.weatec.features.system_rules.data.Rule
@@ -64,6 +71,20 @@ fun RulesListScreen(
     val drawerController = LocalDrawerController.current
     val context = LocalContext.current
     val listState = rememberLazyListState()
+
+    val createFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.saveExportedCsv(context, uri)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.exportRequest.collect {
+            createFileLauncher.launch("rules.csv")
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -164,6 +185,18 @@ fun RulesListScreen(
                             )
                         }
                     }
+                    if (PermissionsManager.canViewModule(Module.Rules.ExportRules)) {
+                        Image(
+                            painterResource(R.drawable.ic_export),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clickable(onClick = {
+                                    viewModel.requestExport()
+                                }),
+                        )
+                    }
                     if (PermissionsManager.canViewModule(Module.Rules.Store)) {
                         IconButton(
                             {
@@ -217,6 +250,16 @@ fun RulesListScreen(
         }
     }
 
+    if (viewModel.showExportLoader.value) {
+        ProgressDialog()
+    }
+
+}
+
+private fun saveCsvToUri(context: Context, uri: Uri, csvData: String) {
+    context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+        outputStream.write(csvData.toByteArray())
+    }
 }
 
 @Composable

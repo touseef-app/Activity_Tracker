@@ -99,6 +99,9 @@ class EditAppViewModel @Inject constructor(
     private val _isShowingUserAppList = MutableStateFlow(false)
     val isShowingUserAppList: StateFlow<Boolean> = _isShowingUserAppList.asStateFlow()
 
+    private val _isFromNewAppSearch = MutableStateFlow(false)
+    val isFromNewAppSearch: StateFlow<Boolean> = _isFromNewAppSearch.asStateFlow()
+
     init {
 
         viewModelScope.launch {
@@ -113,12 +116,23 @@ class EditAppViewModel @Inject constructor(
         if (savedStateHandle.toRoute<EditApp>().userAppList != null) {
             _isShowingUserAppList.value = true
         }
+        if (savedStateHandle.toRoute<EditApp>().isFromNewAppSearch) {
+            _isFromNewAppSearch.value = true
+        }
         val appId: Int? = if (savedStateHandle.get<EditApp>("route") != null) {
             savedStateHandle.get<EditApp>("route")?.id
         } else {
             savedStateHandle.toRoute<EditApp>().id
         }
-        if (appId != null) {
+        val isUnCategorizedApp = if (savedStateHandle.get<EditApp>("route") != null) {
+            savedStateHandle.get<EditApp>("route")?.isUnCategorizedApp
+        } else {
+            savedStateHandle.toRoute<EditApp>().isUnCategorizedApp
+        }
+        if (isUnCategorizedApp == true) {
+            isNewApp = true
+            getUniqueNewApp(appId ?: 0)
+        } else if (appId != null) {
             isNewApp = false
             if (_isShowingUserAppList.value) {
                 getUserAssignedAppDetails(appId)
@@ -129,7 +143,7 @@ class EditAppViewModel @Inject constructor(
 //            getSameCategoryApps(appId)
         } else {
             isNewApp = true
-            getUniqueNewApp()
+            getUniqueNewApp(0)
         }
     }
 
@@ -286,26 +300,23 @@ class EditAppViewModel @Inject constructor(
 
     fun updateOtherDeviceState(deviceState: DeviceState?) {
         otherDevicesState.value = deviceState
-        if (enableOtherMDMTraffic.value == false) {
+        if (!enableOtherMDMTraffic.value) {
             otherMDMState.value = deviceState
         }
-        if (enablePhonesTraffic.value == false) {
-            phonesState.value = deviceState
-        }
-        if (enablePhonesMDMTraffic.value == false) {
-            phonesMDMState.value = deviceState
+        if (!enablePhonesTraffic.value) {
+            updatePhoneState(deviceState)
         }
     }
 
     fun updatePhoneState(deviceState: DeviceState?) {
         phonesState.value = deviceState
+        if (!enablePhonesMDMTraffic.value) {
+            updatePhonesMDMState(deviceState)
+        }
     }
 
     fun updateOtherMDMState(deviceState: DeviceState?) {
         otherMDMState.value = deviceState
-        if (enablePhonesMDMTraffic.value == false) {
-            phonesMDMState.value = deviceState
-        }
     }
 
     fun updatePhonesMDMState(deviceState: DeviceState?) {
@@ -315,21 +326,21 @@ class EditAppViewModel @Inject constructor(
     fun enableDisablePhonesTraffic(enable: Boolean) {
         enablePhonesTraffic.value = enable
         if (!enable) {
-            phonesState.value = otherDevicesState.value
+            updatePhoneState(otherDevicesState.value)
         }
     }
 
     fun enableDisablePhonesMDMTraffic(enable: Boolean) {
         enablePhonesMDMTraffic.value = enable
         if (!enable) {
-            phonesMDMState.value = otherMDMState.value
+            updatePhonesMDMState(phonesState.value)
         }
     }
 
     fun enableDisableOtherMDMTraffic(enable: Boolean) {
         enableOtherMDMTraffic.value = enable
         if (!enable) {
-            otherMDMState.value = otherDevicesState.value
+            updateOtherMDMState(otherDevicesState.value)
         }
     }
 
@@ -387,17 +398,17 @@ class EditAppViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             skipNewAppUseCase.invoke(_dataState.value.appInfo.id ?: 0).onSuccess {
-                getUniqueNewApp()
+                getUniqueNewApp(0)
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
     }
 
-    private fun getUniqueNewApp() {
+    private fun getUniqueNewApp(appId: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-            getUniqueNewAppUseCase.invoke().onSuccess {
+            getUniqueNewAppUseCase.invoke(appId).onSuccess {
                 setAppDetailsState(it)
                 reviewerNotes.value = it.appDescription ?: ""
                 getEventsCount(1)
@@ -420,7 +431,7 @@ class EditAppViewModel @Inject constructor(
                 getEventsCount(2)
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
-                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+                _uiEvent.emit(DefaultUiEvent.Success)
             }
         }
     }

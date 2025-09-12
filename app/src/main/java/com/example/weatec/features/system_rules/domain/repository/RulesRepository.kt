@@ -9,6 +9,7 @@ import com.example.weatec.features.system_rules.data.RuleType
 import com.example.weatec.features.system_rules.data.RuleUpdateRequest
 import com.example.weatec.features.system_rules.data.api.GetRuleCommentsRequest
 import com.example.weatec.features.system_rules.data.api.GetRulesRequest
+import okhttp3.ResponseBody
 
 interface RulesRepository {
 
@@ -27,5 +28,7 @@ interface RulesRepository {
     suspend fun createRule(request: RuleUpdateRequest): Result<NoData>
 
     suspend fun deleteRule(request: Rule): Result<NoData>
+
+    suspend fun exportRules(): Result<ResponseBody>
 
 }

@@ -7,6 +7,7 @@ import com.example.weatec.features.system_rules.domain.repository.RulesRepositor
 import com.example.weatec.features.system_rules.domain.usecase.CreateRuleCommentUseCase
 import com.example.weatec.features.system_rules.domain.usecase.CreateRuleUseCase
 import com.example.weatec.features.system_rules.domain.usecase.DeleteRuleUseCase
+import com.example.weatec.features.system_rules.domain.usecase.ExportRulesUseCase
 import com.example.weatec.features.system_rules.domain.usecase.GetRuleCommentsUseCase
 import com.example.weatec.features.system_rules.domain.usecase.GetRuleDetailsUseCase
 import com.example.weatec.features.system_rules.domain.usecase.GetRuleTypesUseCase
@@ -83,6 +84,11 @@ object RulesModule {
     @Provides
     fun provideDeleteRuleUseCase(repository: RulesRepository): DeleteRuleUseCase {
         return DeleteRuleUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideExportRulesUseCase(repository: RulesRepository): ExportRulesUseCase {
+        return ExportRulesUseCase(repository = repository)
     }
 
 }

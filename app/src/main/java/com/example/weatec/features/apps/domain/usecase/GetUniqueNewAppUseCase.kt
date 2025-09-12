@@ -5,7 +5,7 @@ import com.example.weatec.features.apps.domain.repository.AppsRepository
 
 
 class GetUniqueNewAppUseCase(private val repository: AppsRepository) {
-    suspend operator fun invoke(): Result<App> {
-        return repository.getUniqueNewApp()
+    suspend operator fun invoke(appId: Int): Result<App> {
+        return repository.getUniqueNewApp(appId)
     }
 }

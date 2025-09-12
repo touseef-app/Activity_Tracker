@@ -46,6 +46,7 @@
 
     <string name="user_assigned_app_list">"User Assigned App List"</string>
     <string name="app_list">"App List"</string>
+    <string name="new_app_list">"New App List"</string>
     <string name="apps">"Apps"</string>
     <string name="home">"Home"</string>
     <string name="group">"Group"</string>
@@ -60,7 +61,9 @@
     <string name="group_rules">Rules Apply to Group</string>
     <string name="edit_app_list">"Edit App List"</string>
     <string name="categorize_new_app">"Categorize New App"</string>
+    <string name="edit_app_list_specific_user">"Edit App List For Specific User"</string>
     <string name="app_categories">"App Categories"</string>
+    <string name="app_usage_length">"Apps Usage Length"</string>
     <string name="Unacceptable_incident_setting">"Unacceptable App Incident Setting"</string>
     <string name="new_app_email_setting">"New App Notification Email Setting"</string>
     <string name="enable_disable_new_app_email_setting">"Enable/Disable New App Notification Email"</string>
@@ -250,6 +253,7 @@
     <string name="max_points">Max Points</string>
     <string name="total_points">Total Points</string>
     <string name="times_seen">Times Seen</string>
+    <string name="times_spent">Time Spent</string>
     <string name="points_type">Points Type</string>
     <string name="points_details">Points Info</string>
     <string name="day_of_week">Day of week</string>
@@ -295,6 +299,7 @@
     <string name="send_and_save">Send and Save</string>
     <string name="incident_logs">"Incident Logs"</string>
     <string name="event_logs">"Event Logs"</string>
+    <string name="event_date">"Event Date"</string>
     <string name="my_comments_preset">"My Comments Preset"</string>
     <string name="change_incident_score">"Change Incident Score"</string>
     <string name="incident_comments">"Incident Comments"</string>

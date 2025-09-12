@@ -8,6 +8,7 @@ import com.example.weatec.features.reports.data.api.ReportType
 import com.example.weatec.features.system_rules.data.RuleComment
 import com.example.weatec.features.system_rules.data.RuleType
 import com.example.weatec.features.system_rules.data.RuleUpdateRequest
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -41,6 +42,9 @@ interface RulesService {
     @POST(EndPoint.CREATE_RULE_COMMENT)
     suspend fun createRuleComments(@Body body: GetRuleCommentsRequest): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.EXPORT_RULE)
+    suspend fun exportRules(): Response<ResponseBody>
+
     private object EndPoint {
         const val GET_RULES = "rules/filter"
         const val GET_RULE_TYPES = "rule_type?pagination=false"
@@ -49,5 +53,6 @@ interface RulesService {
         const val CREATE_RULE_COMMENT = "rule_comments"
         const val CREATE_RULE = "rules"
         const val UPDATE_RULE = "rules/{rule_id}"
+        const val EXPORT_RULE = "rules/export_rules"
     }
 }

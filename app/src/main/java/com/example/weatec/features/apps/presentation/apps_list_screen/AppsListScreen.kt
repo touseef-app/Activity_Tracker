@@ -34,7 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
@@ -66,6 +68,7 @@ fun AppsListScreen(
     onNewAppEmailSettingClick: () -> Unit = {},
     onEnableDisableNewAppEmailSettingClick: () -> Unit = {},
     onUserAssignedAppLisClick: () -> Unit = {},
+    onAppUsageLengthClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
 ) {
 
@@ -136,13 +139,16 @@ fun AppsListScreen(
 
         NavBar(
             stringResource(
-                id = if (viewModel.isShowingUserAppList) R.string.user_assigned_app_list else R.string.app_list
+                id = if (viewModel.isShowingUserAppList) R.string.user_assigned_app_list else
+                    if (viewModel.isShowingNewAppList) R.string.new_app_list else R.string.app_list
             ),
-            leftIcon = if (viewModel.isShowingUserAppList) painterResource(R.drawable.ic_back) else painterResource(
+            leftIcon = if (viewModel.isShowingUserAppList || viewModel.isShowingNewAppList) painterResource(
+                R.drawable.ic_back
+            ) else painterResource(
                 R.drawable.hamburger
             ),
             onLeftClick = {
-                if (!viewModel.isShowingUserAppList) {
+                if (!viewModel.isShowingUserAppList && !viewModel.isShowingNewAppList) {
                     drawerController.open()
                 } else {
                     onBackClick()
@@ -178,7 +184,10 @@ fun AppsListScreen(
                             )
                         }
                     }
-                    if (!viewModel.isShowingUserAppList && PermissionsManager.canViewModule(Module.Apps.CategorizeApp)) {
+                    if (!viewModel.isShowingNewAppList && !viewModel.isShowingUserAppList && PermissionsManager.canViewModule(
+                            Module.Apps.CategorizeApp
+                        )
+                    ) {
                         IconButton(
                             {
                                 onAddClick()
@@ -196,7 +205,7 @@ fun AppsListScreen(
             }
         )
 
-        if (!viewModel.isShowingUserAppList && (
+        if (!viewModel.isShowingNewAppList && !viewModel.isShowingUserAppList && (
                     PermissionsManager.canViewModule(Module.Apps.AppListOptions)
                             || PermissionsManager.canViewModule(Module.AppGroup.List)
                     )
@@ -206,9 +215,9 @@ fun AppsListScreen(
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Unacceptable App Incident Setting" else null,
                 if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "New App Notification Email Setting" else null,
-                if (PermissionsManager.canViewModule(Module.SystemSettings.List))  "Enable/Disable New App Notification Email" else null,
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Enable/Disable New App Notification Email" else null,
             ) + listOf(
-//            "App Usage Length Panel",
+                "App Usage Length Panel",
                 "Users Assigned App List",
             )
 
@@ -228,6 +237,7 @@ fun AppsListScreen(
                                 "New App Notification Email Setting" -> onNewAppEmailSettingClick()
                                 "Enable/Disable New App Notification Email" -> onEnableDisableNewAppEmailSettingClick()
                                 "Users Assigned App List" -> onUserAssignedAppLisClick()
+                                "App Usage Length Panel" -> onAppUsageLengthClick()
                             }
                         },
                         getLabel = { it },
@@ -257,8 +267,19 @@ fun AppsListScreen(
             item {
                 Spacer(modifier = Modifier.padding(0.dp))
             }
-            val apps = viewModel.apps.value
 
+            if (viewModel.isShowingNewAppList && viewModel.totalRecords != null) {
+                item {
+                    Text(
+                        "${viewModel.totalRecords} Apps need categorizing",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+
+            val apps = viewModel.apps.value
             items(apps) { item ->
                 AppInfoCard(item, viewModel.isShowingUserAppList, commonDataViewModel) {
                     onAppClick(item)

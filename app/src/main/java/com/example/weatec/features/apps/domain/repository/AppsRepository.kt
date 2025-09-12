@@ -6,14 +6,17 @@ import com.example.weatec.features.apps.data.AppGroup
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.AppType
+import com.example.weatec.features.apps.data.AppUsage
 import com.example.weatec.features.apps.data.InstallerSource
 import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
 import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppGroupsRequest
 import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
+import com.example.weatec.features.apps.data.api.GetAppUsageLengthRequest
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
 import com.example.weatec.features.apps.data.api.UpdateAppGroupRequest
+import retrofit2.http.Body
 
 interface AppsRepository {
 
@@ -24,6 +27,8 @@ interface AppsRepository {
     suspend fun assignAppToUser(app: App): Result<NoData>
 
     suspend fun getAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>>
+
+    suspend fun getAppUsageLength(params: GetAppUsageLengthRequest): Result<PaginationResponse<List<AppUsage>>>
 
     suspend fun getAppGroups(params: GetAppGroupsRequest): Result<PaginationResponse<List<AppGroup>>>
 
@@ -45,7 +50,7 @@ interface AppsRepository {
 
     suspend fun getAppDetails(appId: Int): Result<App>
 
-    suspend fun getUniqueNewApp(): Result<App>
+    suspend fun getUniqueNewApp(appId: Int): Result<App>
 
     suspend fun skipNewApp(appId: Int): Result<NoData>
 

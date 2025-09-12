@@ -95,41 +95,43 @@ fun AppsFilterScreen(
                 label = stringResource(R.string.app_package_name) + ":",
             )
 
-            Row(
-                modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-            ) {
-                FormTextField(
-                    viewModel.otherDeviceCategoryName.value ?: "",
-                    { viewModel.otherDeviceCategoryName.value = it.ifEmpty { null } },
-                    label = stringResource(R.string.other_device_category_name) + ":",
-                    modifier = Modifier.weight(1f),
-                )
+            if (!viewModel.isShowingNewAppList) {
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+                    FormTextField(
+                        viewModel.otherDeviceCategoryName.value ?: "",
+                        { viewModel.otherDeviceCategoryName.value = it.ifEmpty { null } },
+                        label = stringResource(R.string.other_device_category_name) + ":",
+                        modifier = Modifier.weight(1f),
+                    )
 
-                FormTextField(
-                    viewModel.otherDeviceScoreLevel.value ?: "",
-                    { viewModel.otherDeviceScoreLevel.value = it.ifEmpty { null } },
-                    label = stringResource(R.string.other_device_score_level) + ":",
-                    modifier = Modifier.weight(1f),
-                )
-            }
+                    FormTextField(
+                        viewModel.otherDeviceScoreLevel.value ?: "",
+                        { viewModel.otherDeviceScoreLevel.value = it.ifEmpty { null } },
+                        label = stringResource(R.string.other_device_score_level) + ":",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-            ) {
-                FormTextField(
-                    viewModel.phoneCategoryName.value ?: "",
-                    { viewModel.phoneCategoryName.value = it.ifEmpty { null } },
-                    label = stringResource(R.string.phone_category_name) + ":",
-                    modifier = Modifier.weight(1f),
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                ) {
+                    FormTextField(
+                        viewModel.phoneCategoryName.value ?: "",
+                        { viewModel.phoneCategoryName.value = it.ifEmpty { null } },
+                        label = stringResource(R.string.phone_category_name) + ":",
+                        modifier = Modifier.weight(1f),
+                    )
 
-                FormTextField(
-                    viewModel.phoneScoreLevel.value ?: "",
-                    { viewModel.phoneScoreLevel.value = it.ifEmpty { null } },
-                    label = stringResource(R.string.phone_score_level) + ":",
-                    modifier = Modifier.weight(1f),
-                )
+                    FormTextField(
+                        viewModel.phoneScoreLevel.value ?: "",
+                        { viewModel.phoneScoreLevel.value = it.ifEmpty { null } },
+                        label = stringResource(R.string.phone_score_level) + ":",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

@@ -8,8 +8,9 @@ import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
 import com.example.weatec.features.apps.data.AppDeviceCategory
 import com.example.weatec.features.apps.data.AppsListFilters
-import com.example.weatec.features.apps.navigation.UserAppsList
 import com.example.weatec.core.data.DropdownItem
+import com.example.weatec.features.apps.navigation.FilteredAppsFilter
+import com.example.weatec.features.apps.navigation.FilteredAppsList
 import com.example.weatec.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,9 +43,16 @@ class AppsFilterViewModel @Inject constructor(
     val isShowingUserAppList: Boolean
         get() = _isShowingUserAppList
 
+    private var _isShowingNewAppList = false
+    val isShowingNewAppList: Boolean
+        get() = _isShowingNewAppList
+
     init {
-        if (savedStateHandle.toRoute<UserAppsList>().userAppList != null) {
+        if (savedStateHandle.toRoute<FilteredAppsFilter>().userAppList != null) {
             _isShowingUserAppList = true
+        }
+        if (savedStateHandle.toRoute<FilteredAppsFilter>().newAppList != null) {
+            _isShowingNewAppList = true
         }
         getPlatformsList()
     }

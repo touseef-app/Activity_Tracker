@@ -9,6 +9,7 @@ import com.example.weatec.features.apps.data.api.CreateAppCategoryRequest
 import com.example.weatec.features.apps.data.api.CreateAppGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppGroupsRequest
 import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
+import com.example.weatec.features.apps.data.api.GetAppUsageLengthRequest
 import com.example.weatec.features.apps.data.api.GetAppsInGroupRequest
 import com.example.weatec.features.apps.data.api.GetAppsRequest
 import com.example.weatec.features.apps.data.api.GetInstallerSourcesRequest
@@ -40,6 +41,14 @@ class AppsRepositoryImpl(
     override suspend fun getUserAssignedAppsList(params: GetAppsRequest): Result<PaginationResponse<List<App>>> {
         return getResult(
             apiCall = { service.getUserAssignedApps(params) },
+            mapper = {
+                it.data
+            })
+    }
+
+    override suspend fun getAppUsageLength(params: GetAppUsageLengthRequest): Result<PaginationResponse<List<AppUsage>>> {
+        return getResult(
+            apiCall = { service.getAppUsageLength(params) },
             mapper = {
                 it.data
             })
@@ -85,9 +94,9 @@ class AppsRepositoryImpl(
             })
     }
 
-    override suspend fun getUniqueNewApp(): Result<App> {
+    override suspend fun getUniqueNewApp(appId: Int): Result<App> {
         return getResult(
-            apiCall = { service.getUniqueApp() },
+            apiCall = { service.getUniqueApp(appId) },
             mapper = {
                 it.data
             })

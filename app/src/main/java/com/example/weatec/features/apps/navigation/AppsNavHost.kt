@@ -24,6 +24,9 @@ import com.example.weatec.features.apps.presentation.app_categories.add_app_cate
 import com.example.weatec.features.apps.presentation.app_groups.app_groups_list.AppGroupsListScreen
 import com.example.weatec.features.apps.presentation.app_groups.app_groups_list.AppGroupsListViewModel
 import com.example.weatec.features.apps.presentation.app_groups.edit_app_group.EditAppGroupScreen
+import com.example.weatec.features.apps.presentation.app_usage_length.app_usage_length_filters.AppUsageLengthFiltersScreen
+import com.example.weatec.features.apps.presentation.app_usage_length.app_usage_length_list.AppUsageLengthScreen
+import com.example.weatec.features.apps.presentation.app_usage_length.app_usage_length_list.AppUsageLengthViewModel
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppGroupsFilterScreen
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterScreen
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppsFilterViewModel
@@ -64,7 +67,12 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onAppClick = {
                     if (PermissionsManager.canViewModule(Module.Apps.View)) {
-                        navController.navigate(EditApp(it.id ?: 0))
+                        if (it.categorization?.otherDevice?.categoryName == "NewApp") {
+                            commonDataViewModel.getUsersForFilters()
+                            navController.navigate(EditApp(it.id ?: 0, isUnCategorizedApp = true))
+                        } else {
+                            navController.navigate(EditApp(it.id ?: 0))
+                        }
                     } else {
                         Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
@@ -94,7 +102,10 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onUserAssignedAppLisClick = {
                     commonDataViewModel.getUsersForFilters()
-                    navController.navigate(UserAppsList(userAppList = true))
+                    navController.navigate(FilteredAppsList(userAppList = true))
+                },
+                onAppUsageLengthClick = {
+                    navController.navigate(AppUsageLengthPanel)
                 })
         }
 
@@ -200,6 +211,9 @@ fun NavGraphBuilder.appsNavGraph(
             }, onAppUpdate = {
                 listViewModel.presetFilters()
                 navController.popBackStack()
+            }, onSearchNewAppClick = {
+                navController.popBackStack()
+                navController.navigate(FilteredAppsList(newAppList = true))
             })
         }
 
@@ -225,7 +239,14 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onCategoryClick = { appCategoryGuideline ->
                     if (PermissionsManager.canViewModule(Module.AppCategory.View)) {
-                        navController.navigate(ViewAndUpdateAppGuidelineCategory(appGuideLine = Json.encodeToString(AppGuidelineCategory.serializer(), appCategoryGuideline)))
+                        navController.navigate(
+                            ViewAndUpdateAppGuidelineCategory(
+                                appGuideLine = Json.encodeToString(
+                                    AppGuidelineCategory.serializer(),
+                                    appCategoryGuideline
+                                )
+                            )
+                        )
                     } else {
                         Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
@@ -326,15 +347,19 @@ fun NavGraphBuilder.appsNavGraph(
             })
         }
 
-        composable<UserAppsList> { backStackEntry ->
-
+        composable<FilteredAppsList> { backStackEntry ->
+            val context = LocalContext.current
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppsGraph)
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
 
             val parentEntry2 = remember(backStackEntry) {
-                navController.getBackStackEntry(UserAppsList(userAppList = true))
+                try {
+                    navController.getBackStackEntry(FilteredAppsList(userAppList = true))
+                } catch (e: IllegalArgumentException) {
+                    navController.getBackStackEntry(FilteredAppsList(newAppList = true))
+                }
             }
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry2)
 
@@ -342,18 +367,32 @@ fun NavGraphBuilder.appsNavGraph(
                 viewModel = viewModel,
                 commonDataViewModel = commonDataViewModel,
                 onFilterClick = {
-                    navController.navigate(UserAppsFilter(userAppList = true))
+                    val newAppList = parentEntry2.arguments?.get("newAppList") as? Boolean
+                    if (newAppList == true) {
+                        navController.navigate(FilteredAppsFilter(newAppList = true))
+                    } else {
+                        navController.navigate(FilteredAppsFilter(userAppList = true))
+                    }
                 },
                 onAppClick = {
-                    commonDataViewModel.getUsersForFilters()
-                    navController.navigate(EditApp(it.id ?: 0, userAppList = true))
+                    if (PermissionsManager.canViewModule(Module.Apps.View)) {
+                        commonDataViewModel.getUsersForFilters()
+                        if (it.categorization?.otherDevice?.categoryName == "NewApp") {
+                            navController.navigate(EditApp(it.id ?: 0, isUnCategorizedApp = true, isFromNewAppSearch = true))
+                        } else {
+                            navController.navigate(EditApp(it.id ?: 0, userAppList = true))
+                        }
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
                 },
                 onBackClick = {
                     navController.popBackStack()
                 })
         }
 
-        dialog<UserAppsFilter>(
+        dialog<FilteredAppsFilter>(
             dialogProperties = DialogProperties(
                 usePlatformDefaultWidth = false,
                 dismissOnClickOutside = false,
@@ -362,7 +401,11 @@ fun NavGraphBuilder.appsNavGraph(
         ) { backStackEntry ->
 
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(UserAppsList(userAppList = true))
+                try {
+                    navController.getBackStackEntry(FilteredAppsList(userAppList = true))
+                } catch (e: IllegalArgumentException) {
+                    navController.getBackStackEntry(FilteredAppsList(newAppList = true))
+                }
             }
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
             val filterViewModel: AppsFilterViewModel = hiltViewModel(parentEntry)
@@ -405,6 +448,52 @@ fun NavGraphBuilder.appsNavGraph(
         composable<CheckApps> { backStackEntry ->
 
             CheckAppsScreen()
+        }
+
+        composable<AppUsageLengthPanel> { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppUsageLengthPanel)
+            }
+
+            val viewModel: AppUsageLengthViewModel = hiltViewModel(parentEntry)
+
+            AppUsageLengthScreen(
+                viewModel = viewModel,
+                onFilterClick = {
+                    navController.navigate(AppUsageLengthPanelFilters)
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                })
+        }
+
+        dialog<AppUsageLengthPanelFilters>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppUsageLengthPanel)
+            }
+            val viewModel: AppUsageLengthViewModel = hiltViewModel(parentEntry)
+
+            AppUsageLengthFiltersScreen(
+                filters = viewModel.selectedFilters.value,
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onResetFiltersClick = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                },
+                onCloseClick = {
+                    navController.popBackStack()
+                })
         }
 
     }

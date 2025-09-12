@@ -1,5 +1,7 @@
 package com.example.weatec.features.system_rules.presentation.rules_list_screen
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -13,9 +15,13 @@ import com.example.weatec.features.settings.domain.usecase.GetCategoryLevelsUseC
 import com.example.weatec.features.system_rules.data.Rule
 import com.example.weatec.features.system_rules.data.RulesListFilters
 import com.example.weatec.features.system_rules.data.api.GetRulesRequest
+import com.example.weatec.features.system_rules.domain.usecase.ExportRulesUseCase
 import com.example.weatec.features.system_rules.domain.usecase.GetRulesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -23,7 +29,8 @@ import kotlin.collections.plus
 
 @HiltViewModel
 class RulesListViewModel @Inject constructor(
-    private val getRulesUseCase: GetRulesUseCase
+    private val getRulesUseCase: GetRulesUseCase,
+    private val exportRulesUseCase: ExportRulesUseCase
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -39,6 +46,10 @@ class RulesListViewModel @Inject constructor(
 
     private var _selectedFilters = mutableStateOf(RulesListFilters())
     val selectedFilters = _selectedFilters
+
+    var showExportLoader = mutableStateOf(false)
+    private val _exportRequest = MutableSharedFlow<Unit>()
+    val exportRequest: SharedFlow<Unit> = _exportRequest
 
     init {
         getList(currentPage)
@@ -108,4 +119,30 @@ class RulesListViewModel @Inject constructor(
             }
         }
     }
+
+    fun saveExportedCsv(context: Context, uri: Uri) {
+        viewModelScope.launch {
+            println(_uiEvent)
+            showExportLoader.value = true
+            exportRulesUseCase.invoke()
+                .onSuccess { result ->
+                    result.use { body ->
+                        context.contentResolver.openOutputStream(uri)?.use { output ->
+                            body.byteStream().copyTo(output)
+                        }
+                    }
+                    showExportLoader.value = false
+                }.onFailure { error ->
+                    showExportLoader.value = false
+                    _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+                }
+        }
+    }
+
+    fun requestExport() {
+        viewModelScope.launch {
+            _exportRequest.emit(Unit)
+        }
+    }
+
 }

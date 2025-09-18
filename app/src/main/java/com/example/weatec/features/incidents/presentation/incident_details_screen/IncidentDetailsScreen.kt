@@ -776,25 +776,24 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    incident.wwmrcDivision ?: "",
-                    painterResource(R.drawable.ic_congregation),
-                )
+//                IconAndTextRow(
+//                    modifier = Modifier.weight(1f),
+//                    incident.wwmrcDivision ?: "",
+//                    painterResource(R.drawable.ic_congregation),
+//                )
+                if (incident.score != null) {
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = incident.score,
+                        icon = painterResource(id = R.drawable.ic_flag),
+                        tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color
+                            ?: Color.Red,
+                    )
+                }
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
                     text = incident.statusDescription ?: "",
                     icon = painterResource(R.drawable.ic_info),
-                )
-            }
-
-            if (incident.score != null) {
-                IconAndTextRow(
-                    modifier = Modifier,
-                    text = incident.score,
-                    icon = painterResource(id = R.drawable.ic_flag),
-                    tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color
-                        ?: Color.Red,
                 )
             }
         }

@@ -125,6 +125,8 @@ class IncidentDetailsViewModel @Inject constructor(
             selectedContactRecipients.clear()
             includeAttachment.value = true
             newComment.value = ""
+            bitmapTitle.value = ""
+            bitmapDescription.value = ""
             setDetailsState(Incident())
             getDetails(id)
             getEvents(id)

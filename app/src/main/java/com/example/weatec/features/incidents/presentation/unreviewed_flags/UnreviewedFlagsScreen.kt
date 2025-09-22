@@ -147,7 +147,7 @@ fun UnreviewedFlagsScreen(
                     }
 
                     is DataState.Success -> {
-                        viewModel.showLoader.value = false
+//                        viewModel.showLoader.value = false
                     }
 
                     is DataState.Error -> {
@@ -192,7 +192,7 @@ fun UnreviewedFlagsScreen(
                     }
 
                     is DataState.SuccessWithMessage -> {
-                        viewModel.showLoader.value = false
+//                        viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
 
@@ -215,7 +215,7 @@ fun UnreviewedFlagsScreen(
                     }
 
                     is DataState.SuccessWithMessage -> {
-                        viewModel.showLoader.value = false
+//                        viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
 
@@ -611,6 +611,7 @@ fun IconTonalButton(
 ) {
     TonalButton(
         text = text,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W700, textAlign = TextAlign.Center),
         contentPadding = PaddingValues(4.dp),
         icon = icon,
         iconAlignment = Alignment.CenterEnd,

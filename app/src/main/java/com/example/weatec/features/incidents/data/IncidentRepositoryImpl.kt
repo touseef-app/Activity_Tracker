@@ -8,6 +8,7 @@ import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
+import com.example.weatec.features.incidents.data.api.ClearIncidentRequest
 import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.example.weatec.features.incidents.data.api.CombineIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
@@ -181,9 +182,9 @@ class IncidentRepositoryImpl(
         )
     }
 
-    override suspend fun clearIncident(incidentId: Int): Result<String> {
+    override suspend fun clearIncident(incidentId: Int, comment: String): Result<String> {
         return getResult(
-            apiCall = { service.clearIncident(incidentId) },
+            apiCall = { service.clearIncident(incidentId, body = ClearIncidentRequest(comment = comment)) },
             mapper = { it.message }
         )
     }

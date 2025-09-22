@@ -14,6 +14,7 @@ import com.example.weatec.features.users.data.api.UserContactData
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.Field
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -89,7 +90,10 @@ interface IncidentService {
     suspend fun getGuidelineCategories(): Response<ApiResponse<List<GuidelineCategory>>>
 
     @POST(EndPoint.CLEAR_INCIDENT)
-    suspend fun clearIncident(@Path("incident_id") incidentId: Int): Response<ApiResponse<NoData>>
+    suspend fun clearIncident(
+        @Path("incident_id") incidentId: Int,
+        @Body body: ClearIncidentRequest
+        ): Response<ApiResponse<NoData>>
 
     @PUT(EndPoint.CLOSE_MULTIPLE_INCIDENTS)
     suspend fun closeMultipleIncidents(@Body body: CloseMultipleIncidentsRequest): Response<ApiResponse<NoData>>

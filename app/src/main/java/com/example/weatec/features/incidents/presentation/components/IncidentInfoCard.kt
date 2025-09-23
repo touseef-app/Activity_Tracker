@@ -4,7 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,19 +23,28 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.weatec.R
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconAndTextRow
-import com.example.weatec.features.incidents.data.Incident
-import com.example.weatec.ui.theme.LocalColors
-import com.example.weatec.ui.theme.primaryFontFamily
-import com.example.weatec.R
+import com.example.weatec.core.utils.AppConstants
 import com.example.weatec.core.utils.FlagColor
 import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.drawBorder
+import com.example.weatec.core.utils.formatDateString
+import com.example.weatec.features.incidents.data.Incident
+import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
+import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
- fun IncidentInfoCard(incident: Incident, onClick: () -> Unit) {
+fun IncidentInfoCard(
+    incident: Incident,
+    hideCongregation: Boolean = false,
+    cardColors: CardColors = CardDefaults.elevatedCardColors(),
+    onClick: () -> Unit
+) {
     CustomElevatedCard(
+        colors = cardColors,
         onClick = onClick
     ) {
         Column(
@@ -49,8 +63,8 @@ import com.example.weatec.ui.theme.WeatecTheme
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                   text = incident.incidentId.toString(),
-                   icon = painterResource(R.drawable.comment_id),
+                    text = incident.incidentId.toString(),
+                    icon = painterResource(R.drawable.comment_id),
                     border = SideBorder.BOTTOM
                 )
                 IconAndTextRow(
@@ -87,40 +101,59 @@ import com.example.weatec.ui.theme.WeatecTheme
                 )
             }
 
-            Row(
+            LazyVerticalGrid(
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .heightIn(max = 500.dp)
+                    .drawBorder(
+                        SideBorder.BOTTOM,
+                        LocalColors.current.horizontalDivider
+                    ),
+                columns = GridCells.Fixed(2),
+                userScrollEnabled = false,
             ) {
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    incident.deviceName ?: "",
-                    painterResource(R.drawable.tab_devices),
-                )
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = incident.wwmrcDivision ?: "",
-                    icon = painterResource(R.drawable.ic_congregation),
-                )
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth(),
+//            ) {
+                item {
+                    IconAndTextRow(
+                        modifier = Modifier,//.weight(1f),
+                        incident.deviceName ?: "",
+                        painterResource(R.drawable.tab_devices),
+                    )
+                }
+                if (!hideCongregation) {
+                    item {
+                        IconAndTextRow(
+                            modifier = Modifier,//.weight(1f),
+                            text = incident.wwmrcDivision ?: "",
+                            icon = painterResource(R.drawable.ic_congregation),
+                        )
+                    }
+                }
+//            }
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth(),
+//            ) {
+                item {
+                    IconAndTextRow(
+                        modifier = Modifier.fillMaxWidth(),//.weight(1f),
+                        incident.statusDescription ?: "",
+                        painterResource(R.drawable.ic_info),
+//                        border = SideBorder.BOTTOM
+                    )
+                }
+//                item {
+//                    IconAndTextRow(
+//                        modifier = Modifier,//.weight(1f),
+//                        text = "   ",
+//                        icon = painterResource(R.drawable.tab_dummy),
+//                        border = SideBorder.BOTTOM
+//                    )
+//                }
+//            }
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-            ) {
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    incident.statusDescription ?: "",
-                    painterResource(R.drawable.ic_info),
-                    border = SideBorder.BOTTOM
-                )
-
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = "   ",
-                    icon = painterResource(R.drawable.tab_dummy),
-                    border = SideBorder.BOTTOM
-                )
-            }
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -134,7 +167,9 @@ import com.example.weatec.ui.theme.WeatecTheme
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.createdAt ?: "",
+                    text = if (incident.eventDate != null) formatDateString(
+                        incident.eventDate, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    ) else "",
                     icon = painterResource(R.drawable.ic_clock),
                 )
             }
@@ -147,6 +182,9 @@ import com.example.weatec.ui.theme.WeatecTheme
 @Composable
 private fun GreetingPreview() {
     WeatecTheme {
-        IncidentInfoCard(Incident(), onClick = {})
+        Column {
+            IncidentInfoCard(Incident(), onClick = {})
+            IncidentInfoCard(Incident(), hideCongregation = true, onClick = {})
+        }
     }
 }

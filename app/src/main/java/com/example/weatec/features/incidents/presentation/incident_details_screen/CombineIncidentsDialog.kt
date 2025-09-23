@@ -1,5 +1,6 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardDefaults.cardColors
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,9 +53,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun CombineIncidentsDialog(
-    incidents: List<Incident>,
-    onBackClick: () -> Unit,
-    onSaveClick: (List<Incident>) -> Unit
+    incidents: List<Incident>, onBackClick: () -> Unit, onSaveClick: (List<Incident>) -> Unit
 ) {
 
 
@@ -66,7 +68,7 @@ fun CombineIncidentsDialog(
         }) {
 
         val selectedIncidents = remember { mutableStateListOf<Incident>() }
-
+        val isDarkTheme = isSystemInDarkTheme()
         val showLoading = remember { mutableStateOf(false) }
 
         CustomElevatedCard(
@@ -74,10 +76,8 @@ fun CombineIncidentsDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
                 .padding(
-                    top = paddingTop,
-                    bottom = paddingBottom.times(2.0f) + paddingTop
-                ),
-            shape = RoundedCornerShape(24.dp)
+                    top = paddingTop, bottom = paddingBottom.times(2.0f) + paddingTop
+                ), shape = RoundedCornerShape(24.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -139,7 +139,15 @@ fun CombineIncidentsDialog(
                                         }
                                     })
 
-                                IncidentInfoCard(item) {
+                                val cardColors =
+                                    if (isDarkTheme)
+                                        CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                                    else CardDefaults.elevatedCardColors()
+                                IncidentInfoCard(
+                                    item,
+                                    hideCongregation = true,
+                                    cardColors = cardColors
+                                ) {
                                     if (item in selectedIncidents) {
                                         selectedIncidents.remove(item)
                                     } else {
@@ -159,8 +167,7 @@ fun CombineIncidentsDialog(
                 }
 
                 TonalButton(
-                    text = stringResource(R.string.save),
-                    icon = {
+                    text = stringResource(R.string.save), icon = {
                         if (showLoading.value) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp), color = Color.White

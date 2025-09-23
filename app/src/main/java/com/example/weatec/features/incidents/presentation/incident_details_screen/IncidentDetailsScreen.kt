@@ -412,7 +412,8 @@ fun IncidentDetailsScreen(
         }, onSaveClick = {
             viewModel.combineSelectedIncidents(it) {
                 showCombineIncidentsDialog.value = false
-                viewModel.getIncidentsToCombine()
+                viewModel.loadIncidentsToCombine()
+                Toast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG).show()
             }
         })
     }
@@ -587,17 +588,15 @@ private fun IncidentImage(
     val url: String? = when {
         dataState.incidentAppState == DataState.Idle -> null
 
-        dataState.incidentApp != null ->
-            "https://play.google.com/store/apps/details?id=${dataState.incidentApp!!.appPackageName}"
+        dataState.incidentApp != null -> "https://play.google.com/store/apps/details?id=${dataState.incidentApp!!.appPackageName}"
 
-        dataState.incidentAppState == DataState.Success ->
-            if (UrlValidator().validate(name).isValid) {
-                name
-            } else {
-                "https://www.google.com/search?q=${
-                    URLEncoder.encode(name, StandardCharsets.UTF_8.toString())
-                }"
-            }
+        dataState.incidentAppState == DataState.Success -> if (UrlValidator().validate(name).isValid) {
+            name
+        } else {
+            "https://www.google.com/search?q=${
+                URLEncoder.encode(name, StandardCharsets.UTF_8.toString())
+            }"
+        }
 
         else -> null
     }
@@ -698,9 +697,7 @@ private fun IncidentImage(
                 if (viewModel.bitmapDescription.value != null && viewModel.bitmapDescription.value!!.isNotEmpty()) {
                     Text(
                         viewModel.bitmapDescription.value ?: "", style = TextStyle(
-                            fontFamily = primaryFontFamily,
-                            fontSize = 16.sp,
-                            color = tintColor
+                            fontFamily = primaryFontFamily, fontSize = 16.sp, color = tintColor
                         )
                     )
                 }
@@ -716,7 +713,7 @@ private fun IncidentImage(
 
                 if (canCombineIncidents) {
                     AppUnderlineButton(
-                        text = stringResource(R.string.combine_incidents) + " (${dataState.combineIncidents.size})",
+                        text = stringResource(R.string.combine_incidents) + " (${if (dataState.combineIncidentsState == DataState.Loading) "?" else dataState.combineIncidents.size})",
                         style = TextStyle(fontSize = 14.sp, color = tintColor)
                     ) {
                         showCombineIncidentsDialog.value = true
@@ -784,10 +781,9 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
                 if (incident.score != null) {
                     IconAndTextRow(
                         modifier = Modifier.weight(1f),
-                        text = incident.score,
+                        text = incident.score!!,
                         icon = painterResource(id = R.drawable.ic_flag),
-                        tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color
-                            ?: Color.Red,
+                        tint = FlagColor.fromString(incident.refLevelDisplayCd)?.color ?: Color.Red,
                     )
                 }
                 IconAndTextRow(
@@ -829,16 +825,16 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                 )
             )
 
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.date) + ":",
-                text = if (incident.createdAt != null) formatDateString(
-                    incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                ) else "N/A",
-                textStyle = TextStyle(
-                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
-                )
-            )
+//            HeadingWithText(
+//                modifier = Modifier,
+//                headingText = stringResource(R.string.date) + ":",
+//                text = if (incident.createdAt != null) formatDateString(
+//                    incident.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+//                ) else "N/A",
+//                textStyle = TextStyle(
+//                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+//                )
+//            )
 
         }
     }
@@ -1044,8 +1040,7 @@ private fun CommentsView(
                                                 contentDescription = null,
                                             )
                                             Text(
-                                                "save",
-                                                style = MaterialTheme.typography.labelSmall
+                                                "save", style = MaterialTheme.typography.labelSmall
                                             )
                                         }
                                     }

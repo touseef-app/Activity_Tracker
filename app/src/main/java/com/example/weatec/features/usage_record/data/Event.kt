@@ -2,6 +2,7 @@ package com.example.weatec.features.usage_record.data
 
 import com.example.weatec.features.apps.data.App
 import com.google.gson.annotations.SerializedName
+import kotlin.math.ceil
 
 data class Event(
     @SerializedName("event_id")
@@ -11,7 +12,7 @@ data class Event(
     @SerializedName("description_tx")
     val description: String? = null,
     @SerializedName("score_nr")
-    val score: String? = null,
+    private val _score: String? = null,
     @SerializedName("type_cd")
     val type: String? = null,
     val unScoreAble: String? = null,
@@ -42,6 +43,8 @@ data class Event(
     @SerializedName("event_rules_event_id")
     val eventRulesEventId: Int? = null,
 ) {
+    val score: String?
+        get() = if (_score != null) ceil(_score.toDouble()).toInt().toString() else null
     val title: String?
         get() = _title?.replace("\n", " ")
 }

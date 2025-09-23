@@ -2,6 +2,7 @@ package com.example.weatec.features.incidents.data
 
 import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable
+import kotlin.math.ceil
 
 @Serializable
 data class Incident(
@@ -12,7 +13,7 @@ data class Incident(
     @SerializedName("description_tx")
     private val _description: String? = null,
     @SerializedName("score_nr")
-    val score: String? = null,
+    private val _score: String? = null,
     @SerializedName("score_change_total")
     val scoreChangeTotal: String? = null,
     @SerializedName("ref_status_description_tx")
@@ -37,9 +38,13 @@ data class Incident(
     val activeYn: String? = null,
     @SerializedName("creat_dt")
     val createdAt: String? = null,
+    @SerializedName("event_dt")
+    val eventDate: String? = null,
     @SerializedName("image")
     val image: String? = null
 ) {
+    val score: String?
+        get() = if (_score != null) ceil(_score.toDouble()).toInt().toString() else null
     val description: String?
         get() = _description?.replace("\n", " ")
 }

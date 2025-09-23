@@ -121,15 +121,16 @@ class IncidentDetailsViewModel @Inject constructor(
 
     fun loadIncident(id: Int) {
         viewModelScope.launch {
-            bitmap.value = null
             selectedContactRecipients.clear()
             includeAttachment.value = true
             newComment.value = ""
+            bitmap.value = null
             bitmapTitle.value = ""
             bitmapDescription.value = ""
             setDetailsState(Incident())
             getDetails(id)
             getEvents(id)
+            getIncidentApp(id)
         }
     }
 
@@ -139,7 +140,7 @@ class IncidentDetailsViewModel @Inject constructor(
             getIncidentDetailsUseCase.invoke(id).onSuccess {
                 setDetailsState(it)
                 getUserContacts()
-                getIncidentsToCombine()
+                loadIncidentsToCombine()
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
@@ -236,8 +237,15 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
-    fun getIncidentsToCombine() {
-        if (_dataState.value.commentsState == DataState.Idle) {
+    fun loadIncidentsToCombine() {
+        viewModelScope.launch {
+            setCombineIncidentsState(DataState.Idle, emptyList())
+            getIncidentsToCombine()
+        }
+    }
+
+    private fun getIncidentsToCombine() {
+        if (_dataState.value.combineIncidentsState == DataState.Idle) {
             viewModelScope.launch {
                 setCombineIncidentsState(DataState.Loading, emptyList())
                 getIncidentsToCombineUseCase.invoke(

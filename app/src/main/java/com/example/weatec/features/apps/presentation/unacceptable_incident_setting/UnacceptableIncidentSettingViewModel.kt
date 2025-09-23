@@ -134,7 +134,7 @@ class UnacceptableIncidentSettingViewModel @Inject constructor(
                 incident?.copy(
                     name = name.value,
                     _description = description.value,
-                    score = score.value,
+                    _score = score.value,
                     status = status.value?.description,
                     refLevelCd = level.value?.levelDisplayCd
                 )

@@ -46,6 +46,8 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.core.domain.state.Module
+import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
@@ -208,60 +210,89 @@ private fun ContactInfoCard(
                 border = SideBorder.BOTTOM
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                if(category == ContactCategory.PRIMARY){
-                    AppCheckbox(
-                        checked = (contact.smsAlertYN == "Y"),
-                        enabled = (contact.contactId != 0),
-                        onCheckedChange = {
-                            onSmsCheckChange(category, contact)
-                        },
-                        label = "SMS",
-                        labelStyle = TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 10.sp,
-                        )
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-
-                if(contact.contactId != 0){
-                AppOutlinedFilledButton(
-                    modifier = Modifier.height(25.dp),
-//                    enabled = contact.contactId != 0,
-                    text = "Edit",
-                    contentPadding = PaddingValues(0.dp),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = LocalColors.current.tabItemSelected,
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    ),
-                    textStyle = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+            if(PermissionsManager.canViewModule(Module.Users.Update)){
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(40.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    onEditContactClick(category, contact)
-                }
-                    Spacer(modifier = Modifier.weight(1f))
-                }
 
-                if (category != ContactCategory.PRIMARY && contact.contactId != 0){
+                    if (category == ContactCategory.PRIMARY) {
+                        AppCheckbox(
+                            checked = (contact.smsAlertYN == "Y"),
+                            enabled = (contact.contactId != 0),
+                            onCheckedChange = {
+                                onSmsCheckChange(category, contact)
+                            },
+                            label = "SMS",
+                            labelStyle = TextStyle(
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 10.sp,
+                            )
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+                    if (contact.contactId != 0) {
+                        AppOutlinedFilledButton(
+                            modifier = Modifier.height(25.dp),
+//                    enabled = contact.contactId != 0,
+                            text = "Edit",
+                            contentPadding = PaddingValues(0.dp),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = LocalColors.current.tabItemSelected,
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                            ),
+                            textStyle = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            onEditContactClick(category, contact)
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+                    if (category != ContactCategory.PRIMARY && contact.contactId != 0) {
+                        AppOutlinedFilledButton(
+                            modifier = Modifier.height(25.dp),
+//                        enabled = contact.contactId != 0,
+                            text = "Remove",
+                            contentPadding = PaddingValues(0.dp),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = ColorType.Orange.fill,
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = ColorType.Orange.fill
+                            ),
+                            /*colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = ColorType.Orange.fill,
+                                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                            ),*/
+                            textStyle = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontSize = 12.sp,
+                                color = ColorType.Orange.text
+                            )
+                        ) {
+                            onRemoveContactClick(category, contact.contactId)
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+
                     AppOutlinedFilledButton(
                         modifier = Modifier.height(25.dp),
-//                        enabled = contact.contactId != 0,
-                        text = "Remove",
+                        textModifier = Modifier.padding(horizontal = 5.dp),
+                        text = "Select New",
                         contentPadding = PaddingValues(0.dp),
                         border = BorderStroke(
                             width = 1.dp,
@@ -270,41 +301,14 @@ private fun ContactInfoCard(
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = ColorType.Orange.fill
                         ),
-                        /*colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = ColorType.Orange.fill,
-                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
-                        ),*/
                         textStyle = TextStyle(
                             fontFamily = primaryFontFamily,
                             fontSize = 12.sp,
                             color = ColorType.Orange.text
                         )
                     ) {
-                        onRemoveContactClick(category, contact.contactId)
+                        onAssignContactClick(category)
                     }
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-
-
-                AppOutlinedFilledButton(
-                    modifier = Modifier.height(25.dp),
-                    textModifier = Modifier.padding(horizontal = 5.dp),
-                    text = "Select New",
-                    contentPadding = PaddingValues(0.dp),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = ColorType.Orange.fill,
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = ColorType.Orange.fill
-                    ),
-                    textStyle = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontSize = 12.sp,
-                        color = ColorType.Orange.text
-                    )
-                ) {
-                    onAssignContactClick(category)
                 }
             }
         }

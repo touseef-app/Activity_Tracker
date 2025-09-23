@@ -325,7 +325,7 @@ fun EditAppScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                 ) {
-                    if (!viewModel.isNewApp) {
+                    if (!viewModel.isNewApp && !isShowingUserAppList) {
                         AppOutlinedFilledButton(
                             text = "Ungroup",
                             modifier = Modifier

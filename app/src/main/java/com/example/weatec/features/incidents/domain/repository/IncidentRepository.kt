@@ -1,10 +1,8 @@
 package com.example.weatec.features.incidents.domain.repository
 
-import android.R
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
 import com.example.weatec.core.domain.ContactCategory
-import com.example.weatec.features.apps.data.App
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.dashboard.data.api.CommentData
 import com.example.weatec.features.incidents.data.GuidelineCategory
@@ -14,8 +12,6 @@ import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.incidents.data.PresetComment
 import com.example.weatec.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.example.weatec.features.incidents.data.api.CombineIncidentsRequest
-import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
-import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 import com.example.weatec.features.incidents.data.api.GetIncidentsRequest
 import com.example.weatec.features.incidents.data.api.GetIncidentsResponse
 import com.example.weatec.features.incidents.data.api.RuleAndScoreAdjustmentRequest
@@ -64,7 +60,7 @@ interface IncidentRepository {
 
     suspend fun getGuidelineCategories(): Result<List<GuidelineCategory>>
 
-    suspend fun clearIncident(incidentId: Int): Result<String>
+    suspend fun clearIncident(incidentId: Int, comment:String): Result<String>
 
     suspend fun closeMultipleIncidents(body: CloseMultipleIncidentsRequest): Result<String>
 

@@ -9,3 +9,10 @@ data class Username(
     @SerializedName("username_tx")
     val userName: String? = null,
 )
+
+data class Phones(
+    @SerializedName("user_id,1,phone_tx")
+    val phone: String? = null,
+    @SerializedName("contact_id,29,cell_tx")
+    val cell: String? = null,
+)

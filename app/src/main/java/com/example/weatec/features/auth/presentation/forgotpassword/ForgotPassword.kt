@@ -141,7 +141,14 @@ fun ForgotPassword(
                 FormDropdown(
                     viewModel.recoveryOptions,
                     selectedOption = viewModel.forgotPasswordInfo.recoveryOption,
-                    onOptionSelected = { viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(recoveryOption = it) },
+                    onOptionSelected = {
+                        if(viewModel.forgotPasswordInfo.recoveryOption != it){
+                            viewModel.updateUsernamesState(DataState.Success, emptyList())
+                            viewModel.updatePhonesState(DataState.Success, emptyList())
+                            viewModel.username.value = null
+                            viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(recoveryOption = it, email = "", userName = "", phone = null)
+                        }
+                                       },
                     getLabel = { it },
                     placeholder = stringResource(R.string.select_a_recovery_option),
                     showClearButton = true,
@@ -154,7 +161,7 @@ fun ForgotPassword(
 
                 if(viewModel.forgotPasswordInfo.recoveryOption == "Email"){
                     FormTextField(
-                        value = viewModel.forgotPasswordInfo.email,
+                        value = viewModel.forgotPasswordInfo.email ?:"",
                         onValueChange = {
                             viewModel.onEmailChanged(it)
                         },
@@ -168,7 +175,7 @@ fun ForgotPassword(
 
                 if (viewModel.forgotPasswordInfo.recoveryOption == "Username" || viewModel.forgotPasswordInfo.recoveryOption.isNullOrEmpty()){
                     FormTextField(
-                        value = viewModel.forgotPasswordInfo.userName,
+                        value = viewModel.forgotPasswordInfo.userName ?: "",
                         onValueChange = {
                             viewModel.onUsernameChanged(it)
                         },
@@ -180,10 +187,12 @@ fun ForgotPassword(
                     FormDropdown<Username>(
                         forgotPassState.usernamesList,
                         selectedOption = viewModel.username.value,
-                        onOptionSelected = {
-                            viewModel.username.value = it
-                            viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(userName = it.userName ?: "")
-                            viewModel.getPhones()
+                        onOptionSelected = { selectedValue ->
+                            if (viewModel.forgotPasswordInfo.userName != selectedValue.userName){
+                                viewModel.username.value = selectedValue
+                                viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(userName = selectedValue.userName ?: "", phone = null)
+                                viewModel.getPhones()
+                            }
                                            },
                         getLabel = { it.userName ?: "" },
                         placeholder = stringResource(R.string.username),

@@ -98,7 +98,7 @@ fun AddCategoryScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             NavBar(
-                stringResource(id = if (category != null) R.string.edit_category else R.string.add_category),
+                stringResource(id = if (isUpdating)R.string.edit_category else R.string.add_category),
                 leftIcon = painterResource(R.drawable.ic_back),
                 onLeftClick = { onBackClick() }
             )

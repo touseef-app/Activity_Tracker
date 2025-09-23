@@ -58,7 +58,7 @@ class VerifyOtpViewModel @Inject constructor(
         if (OtpValidator().validate(otpValue.value).isValid){
             updateOtpState(DataState.Loading)
             viewModelScope.launch {
-                verifyOtpUseCase.invoke( username = forgotPasswordInfo.userName, otp = otpValue.value )
+                verifyOtpUseCase.invoke( username = forgotPasswordInfo.userName ?: "", otp = otpValue.value )
                     .onSuccess {
                         updateOtpState(DataState.SuccessWithMessage(it))
                     }
@@ -77,7 +77,7 @@ class VerifyOtpViewModel @Inject constructor(
         updateReSendOtpState(DataState.Loading)
         viewModelScope.launch {
             forgotPasswordUseCase.invoke(
-                username = forgotPasswordInfo.userName,
+                username = forgotPasswordInfo.userName ?: "",
                 phone = forgotPasswordInfo.phone ?: "",
                 email = forgotPasswordInfo.email,
                 resendToken = true

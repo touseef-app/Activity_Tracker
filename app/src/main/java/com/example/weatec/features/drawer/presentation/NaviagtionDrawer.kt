@@ -418,7 +418,7 @@ fun Drawer(
     }
 }
 
-private fun onDrawerItemSelection(
+fun onDrawerItemSelection(
     item: DrawerItem,
     navController: NavHostController,
     mainViewModel: MainViewModel,

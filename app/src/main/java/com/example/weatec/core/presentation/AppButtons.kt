@@ -139,6 +139,7 @@ fun TonalButton(
     modifier: Modifier = Modifier.height(dimensionResource(id = R.dimen.button_large_height)),
     textModifier: Modifier = Modifier,
     text: String,
+    textStyle: TextStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700, textAlign = TextAlign.Center),
     icon: @Composable (() -> Unit)? = null,
     iconAlignment: Alignment = Alignment.CenterStart,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
@@ -175,7 +176,7 @@ fun TonalButton(
             modifier = textModifier,
             text = text,
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700, textAlign = TextAlign.Center)
+            style = textStyle/*MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.W700, textAlign = TextAlign.Center)*/
         )
     }
 }

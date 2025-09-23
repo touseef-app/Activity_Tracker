@@ -235,7 +235,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             setClearIncidentState(DataState.Loading)
             clearIncidentUseCase.invoke(
-                eventId
+                eventId, comment = comment.value
             ).onSuccess {
                 setClearIncidentState(DataState.SuccessWithMessage(it))
 //                getUnreviewedIncidents()

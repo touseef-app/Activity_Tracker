@@ -65,7 +65,16 @@ class AuthRepositoryImpl(
     override suspend fun getPhonesList(username: String): Result<List<String>> {
         return getResult(
             apiCall = { authService.getPhonesList(username) },
-            mapper = { it.data}
+            mapper = {
+                val phones = mutableListOf<String>()
+                it.data.phone?.let { phone ->
+                    phones.add(phone)
+                }
+                it.data.cell?.let { cell ->
+                    phones.add(cell)
+                }
+                phones
+            }
         )
     }
 

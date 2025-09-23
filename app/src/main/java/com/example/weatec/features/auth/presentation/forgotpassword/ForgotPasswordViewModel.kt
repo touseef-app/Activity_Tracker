@@ -61,7 +61,7 @@ class ForgotPasswordViewModel @Inject constructor(
         updateSendOtpState(DataState.Loading)
         viewModelScope.launch {
             forgotPasswordUseCase.invoke(
-                username = forgotPasswordInfo.userName,
+                username = forgotPasswordInfo.userName ?: "",
                 phone = forgotPasswordInfo.phone ?: "",
                 email = forgotPasswordInfo.email,
                 resendToken = false
@@ -106,7 +106,7 @@ class ForgotPasswordViewModel @Inject constructor(
         isLoadingUsername.value = true
         viewModelScope.launch {
             getUsernamesUseCase.invoke(
-                email = forgotPasswordInfo.email,
+                email = forgotPasswordInfo.email ?: "",
                 )
                 .onSuccess {
                     isLoadingUsername.value = false
@@ -120,7 +120,7 @@ class ForgotPasswordViewModel @Inject constructor(
         }
     }
 
-    private fun updateUsernamesState(state: DataState, data: List<Username>) {
+    fun updateUsernamesState(state: DataState, data: List<Username>) {
         _forgotPassState.update { it.copy(usernameDataState = state, usernamesList = data) }
     }
 
@@ -128,7 +128,7 @@ class ForgotPasswordViewModel @Inject constructor(
         updatePhonesState(DataState.Loading, emptyList())
         viewModelScope.launch {
             getPhonesListUseCase.invoke(
-                username = forgotPasswordInfo.userName,
+                username = forgotPasswordInfo.userName ?: "",
                 )
                 .onSuccess {
                     updatePhonesState(DataState.Success, it)
@@ -140,7 +140,7 @@ class ForgotPasswordViewModel @Inject constructor(
         }
     }
 
-    private fun updatePhonesState(state: DataState, data: List<String>) {
+    fun updatePhonesState(state: DataState, data: List<String>) {
         _forgotPassState.update { it.copy(phonesListState = state, phonesList = data) }
     }
 

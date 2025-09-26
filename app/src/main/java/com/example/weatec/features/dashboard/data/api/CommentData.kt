@@ -14,6 +14,8 @@ data class CommentData(
     val createByUserId: Int? = null,
     @SerializedName("creat_by")
     val createdBy: Int? = null,
+    @SerializedName("user_name")
+    val commentedBy: String? = null,
     @SerializedName("activ_yn")
     val activeYN: String? = null,
     @SerializedName("comment_tx")

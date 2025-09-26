@@ -107,7 +107,7 @@ interface IncidentService {
     @GET(EndPoint.GET_INCIDENTS_TO_COMBINE)
     suspend fun getIncidentsToCombine(
         @Path("incident_id") incidentId: Int,
-        @Query("user_id") userId: Int,
+        @Query("user_id") userId: Int?,
         @Query("creat_dt") createdDate: String,
     ): Response<ApiResponse<List<Incident>>>
 

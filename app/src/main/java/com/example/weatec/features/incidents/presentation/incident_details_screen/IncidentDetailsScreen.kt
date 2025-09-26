@@ -133,6 +133,7 @@ fun IncidentDetailsScreen(
     val tintColor = LocalColors.current.textFieldHint
     val context = LocalContext.current
 
+    var showCombineSystemIncidentsDialog = remember { mutableStateOf(false) }
     var showCombineIncidentsDialog = remember { mutableStateOf(false) }
     var showDeviceUsageDialog = remember { mutableStateOf(false) }
     var showInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
@@ -171,6 +172,13 @@ fun IncidentDetailsScreen(
     } else {
         PermissionsManager.canViewModule(
             Module.LocalIncidents.CombineIncidents
+        )
+    }
+    val canCombineSystemIncidents = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.CombineSystemIncidents)
+    } else {
+        PermissionsManager.canViewModule(
+            Module.LocalIncidents.CombineSystemIncidents
         )
     }
 
@@ -262,7 +270,9 @@ fun IncidentDetailsScreen(
                         showImagePreviewDialog,
                         showDeviceUsageDialog = showDeviceUsageDialog,
                         showCombineIncidentsDialog = showCombineIncidentsDialog,
-                        canCombineIncidents
+                        showCombineSystemIncidentsDialog = showCombineSystemIncidentsDialog,
+                        canCombineIncidents,
+                        canCombineSystemIncidents
                     )
                 }
 
@@ -336,7 +346,10 @@ fun IncidentDetailsScreen(
         val vm = showInfoDialog.value
         if (vm != null) {
             EventUsageInfoDialog(
-                vm
+                vm,
+                image = viewModel.bitmap.value,
+                imageTitle = viewModel.bitmapTitle.value,
+                imageDescription = viewModel.bitmapDescription.value
             ) {
                 showInfoDialog.value = null
             }
@@ -407,15 +420,45 @@ fun IncidentDetailsScreen(
     AnimatedVisibility(
         visible = showCombineIncidentsDialog.value, enter = fadeIn(), exit = fadeOut()
     ) {
-        CombineIncidentsDialog(incidents = dataState.combineIncidents, {
-            showCombineIncidentsDialog.value = false
-        }, onSaveClick = {
-            viewModel.combineSelectedIncidents(it) {
+        CombineIncidentsDialog(
+            stringResource(R.string.combine_incidents),
+            isLoading = dataState.combineIncidentsState == DataState.Loading,
+            incidents = dataState.combineIncidents,
+            {
                 showCombineIncidentsDialog.value = false
-                viewModel.loadIncidentsToCombine()
-                Toast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG).show()
+            },
+            onSaveClick = {
+                viewModel.combineSelectedIncidents(it) {
+                    showCombineIncidentsDialog.value = false
+                    viewModel.loadIncidentsToCombine()
+                    Toast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG)
+                        .show()
+                }
+            })
+    }
+
+    AnimatedVisibility(
+        visible = showCombineSystemIncidentsDialog.value, enter = fadeIn(), exit = fadeOut()
+    ) {
+        LaunchedEffect(showCombineSystemIncidentsDialog) {
+            if (showCombineSystemIncidentsDialog.value) {
+                viewModel.loadSystemIncidentsToCombine()
             }
-        })
+        }
+        CombineIncidentsDialog(
+            stringResource(R.string.combine_system_incidents),
+            isLoading = dataState.combineSystemIncidentsState == DataState.Loading,
+            incidents = dataState.combineSystemIncidents,
+            {
+                showCombineSystemIncidentsDialog.value = false
+            },
+            onSaveClick = {
+//            viewModel.combineSelectedIncidents(it) {
+//                showCombineSystemIncidentsDialog.value = false
+//                viewModel.loadIncidentsToCombine()
+//                Toast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG).show()
+//            }
+            })
     }
 
 }
@@ -579,7 +622,9 @@ private fun IncidentImage(
     showPreview: MutableState<Boolean>,
     showDeviceUsageDialog: MutableState<Boolean>,
     showCombineIncidentsDialog: MutableState<Boolean>,
-    canCombineIncidents: Boolean
+    showCombineSystemIncidentsDialog: MutableState<Boolean>,
+    canCombineIncidents: Boolean,
+    canCombineSystemIncidents: Boolean,
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
@@ -704,11 +749,24 @@ private fun IncidentImage(
 
                 Text("")
 
-                AppUnderlineButton(
-                    text = stringResource(R.string.device_usage),
-                    style = TextStyle(fontSize = 14.sp, color = tintColor)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    showDeviceUsageDialog.value = true
+                    AppUnderlineButton(
+                        text = stringResource(R.string.device_usage),
+                        style = TextStyle(fontSize = 14.sp, color = tintColor)
+                    ) {
+                        showDeviceUsageDialog.value = true
+                    }
+                    if (canCombineSystemIncidents) {
+                        AppUnderlineButton(
+                            text = stringResource(R.string.combine_system_incidents),
+                            style = TextStyle(fontSize = 14.sp, color = tintColor)
+                        ) {
+                            showCombineSystemIncidentsDialog.value = true
+                        }
+                    }
                 }
 
                 if (canCombineIncidents) {
@@ -816,14 +874,33 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                 )
             )
 
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.description) + ":",
-                text = incident.description ?: "N/A",
-                textStyle = TextStyle(
-                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+            var isExpanded by remember { mutableStateOf(false) }
+            Column {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.description) + ":",
+                    text = incident.description ?: "N/A",
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    ),
+                    maxLines = if (isExpanded) Int.MAX_VALUE else 2
                 )
-            )
+                if ((incident.description?.length ?: 0) > 200) {
+                    Text(
+                        text = if (isExpanded) stringResource(R.string.show_less) else stringResource(
+                            R.string.read_more
+                        ),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontSize = 12.sp,
+                        ),
+                        modifier = Modifier
+                            .clickable { isExpanded = !isExpanded }
+                            .padding(top = 4.dp)
+                    )
+                }
+            }
 
 //            HeadingWithText(
 //                modifier = Modifier,

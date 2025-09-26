@@ -16,6 +16,8 @@ import com.example.weatec.features.incidents.domain.use_case.GetFilteredIncident
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -103,6 +105,19 @@ class IncidentsListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }
+    }
+
+    // Expose target index (could also be SharedFlow if it's one-time event)
+    private val _scrollToIndex = MutableStateFlow<Int?>(null)
+    val scrollToIndex: StateFlow<Int?> = _scrollToIndex
+
+    fun requestScrollTo(index: Int) {
+        _scrollToIndex.value = index
+    }
+
+    // optional: clear after consumed if you don’t want repeated scrolls
+    fun clearScrollRequest() {
+        _scrollToIndex.value = null
     }
 
 }

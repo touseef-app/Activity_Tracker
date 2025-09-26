@@ -122,6 +122,7 @@ fun NavGraphBuilder.incidentsNavGraph(
                 val list = viewModel.incidents.value
                 val nextIndex = list.indexOf(currentIncident) + 1
                 if (nextIndex < list.size) {
+                    viewModel.requestScrollTo(nextIndex)
                     return@IncidentDetailsScreen list[nextIndex].incidentId
                 }
                 navController.popBackStack()

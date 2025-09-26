@@ -44,7 +44,7 @@ class IncidentRepositoryImpl(
 
     override suspend fun getIncidentsToCombine(
         incidentId: Int,
-        userId: Int,
+        userId: Int?,
         createdDate: String
     ): Result<List<Incident>> {
         return getResult(

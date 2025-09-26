@@ -2,11 +2,13 @@ package com.example.weatec.features.incidents.presentation.incident_details_scre
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -46,6 +48,7 @@ import com.example.weatec.R
 import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.EmptyRecordsView
+import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.TonalButton
 import com.example.weatec.features.incidents.data.Incident
 import com.example.weatec.features.incidents.presentation.components.IncidentInfoCard
@@ -53,6 +56,8 @@ import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun CombineIncidentsDialog(
+    dialogTitle: String,
+    isLoading: Boolean,
     incidents: List<Incident>, onBackClick: () -> Unit, onSaveClick: (List<Incident>) -> Unit
 ) {
 
@@ -95,7 +100,7 @@ fun CombineIncidentsDialog(
                     Spacer(modifier = Modifier.width(40.dp))
 
                     Text(
-                        stringResource(R.string.combine_incidents),
+                        dialogTitle,
                         modifier = Modifier,
                         style = TextStyle(
                             fontFamily = primaryFontFamily,
@@ -116,54 +121,63 @@ fun CombineIncidentsDialog(
                     }
                 }
 
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-                ) {
-                    item {}
+                if (isLoading) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Loader()
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                    ) {
+                        item {}
 
-                    if (incidents.isNotEmpty()) {
-                        items(incidents) { item ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                val isSelected = (item in selectedIncidents)
-                                AppCheckbox(
-                                    isSelected, onCheckedChange = {
+                        if (incidents.isNotEmpty()) {
+                            items(incidents) { item ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val isSelected = (item in selectedIncidents)
+                                    AppCheckbox(
+                                        isSelected, onCheckedChange = {
+                                            if (item in selectedIncidents) {
+                                                selectedIncidents.remove(item)
+                                            } else {
+                                                selectedIncidents.add(item)
+                                            }
+                                        })
+
+                                    val cardColors =
+                                        if (isDarkTheme)
+                                            CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                                        else CardDefaults.elevatedCardColors()
+                                    IncidentInfoCard(
+                                        item,
+                                        hideCongregation = true,
+                                        cardColors = cardColors
+                                    ) {
                                         if (item in selectedIncidents) {
                                             selectedIncidents.remove(item)
                                         } else {
                                             selectedIncidents.add(item)
                                         }
-                                    })
-
-                                val cardColors =
-                                    if (isDarkTheme)
-                                        CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                                    else CardDefaults.elevatedCardColors()
-                                IncidentInfoCard(
-                                    item,
-                                    hideCongregation = true,
-                                    cardColors = cardColors
-                                ) {
-                                    if (item in selectedIncidents) {
-                                        selectedIncidents.remove(item)
-                                    } else {
-                                        selectedIncidents.add(item)
                                     }
                                 }
                             }
+                        } else {
+                            item {
+                                EmptyRecordsView()
+                            }
                         }
-                    } else {
-                        item {
-                            EmptyRecordsView()
-                        }
+
+                        item {}
+
                     }
-
-                    item {}
-
                 }
 
                 TonalButton(

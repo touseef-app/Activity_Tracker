@@ -85,6 +85,7 @@
     <string name="quick_score_adjustments">Quick Score Adjustments</string>
     <string name="devices_high_scoring">Devices High Scoring</string>
     <string name="scoring_dashboard">Scoring Dashboard</string>
+    <string name="email_templates">Email Templates</string>
     <string name="create_score_adjustment_reason">Create Score Adjustment Reason</string>
     <string name="incident_score_adjustment_reasons">Incident Score Adjustment Reasons</string>
     <string name="edit_ref_level">Edit Ref Level</string>
@@ -101,6 +102,7 @@
     <string name="group_details">Group Details</string>
     <string name="event_details">Event Details</string>
     <string name="usage_info">Usage Info</string>
+    <string name="preview_email_template">Preview Email Template</string>
     <string name="users">Users</string>
     <string name="user">User</string>
     <string name="full_name">"Full Name"</string>
@@ -180,6 +182,7 @@
     <string name="the_verification_code_has_been_sent">The verification code has been sent. Check the code on your email sent to claudiaalves@mail.com</string>
     <string name="verification">Verification</string>
     <string name="combine_incidents">Combine Incidents</string>
+    <string name="combine_system_incidents">Combine System Incidents</string>
     <string name="did_not_receive_code">Didn\'t receive code?</string>
     <string name="resend">Resend</string>
     <string name="reset_password">Reset Password</string>

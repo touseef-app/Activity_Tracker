@@ -241,6 +241,11 @@ fun CommentCard(commentData: CommentData) {
                 )
                 IconAndTextRow(
                     modifier = Modifier,
+                    text = commentData.commentedBy.toString(),
+                    icon = painterResource(id = R.drawable.ic_name)
+                )
+                IconAndTextRow(
+                    modifier = Modifier,
                     text = if (commentData.createdAt != null) formatDateString(
                         commentData.createdAt,
                         outputFormat = AppConstants.DATE_DISPLAY_FORMAT

@@ -1,7 +1,12 @@
 package com.example.weatec.features.drawer.presentation
 
+import android.R.attr.onClick
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,23 +20,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +51,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -49,7 +62,10 @@ import com.example.weatec.R
 import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
-import com.example.weatec.core.presentation.CustomElevatedCard
+import com.example.weatec.core.presentation.IconAndTextRow
+import com.example.weatec.core.presentation.InitialsAvatar
+import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.apps.navigation.AppCategories
 import com.example.weatec.features.apps.navigation.AppsList
 import com.example.weatec.features.apps.navigation.CheckApps
@@ -58,6 +74,7 @@ import com.example.weatec.features.congregation_groups.navigation.CongregationDe
 import com.example.weatec.features.congregation_groups.navigation.UserGroups
 import com.example.weatec.features.contacts.navigation.ContactsList
 import com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring
+import com.example.weatec.features.email_templates.navigation.EmailTemplates
 import com.example.weatec.features.incidents.navigation.CloseMultipleIncidents
 import com.example.weatec.features.incidents.navigation.MyIncidentsList
 import com.example.weatec.features.incidents.navigation.UnreviewedFlags
@@ -76,10 +93,10 @@ import com.example.weatec.features.settings.navigation.ScoreAdjustmentReasonsLis
 import com.example.weatec.features.settings.navigation.SettingsList
 import com.example.weatec.features.system_rules.navigation.RulesList
 import com.example.weatec.navigation.TabsNav
+import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import kotlin.collections.plus
-import kotlin.text.split
 
 //fun String.parseNavDestination(): String {
 //    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
@@ -287,9 +304,19 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         "ScoringDashboard"
     )
 
+    object EmailTemplates : DrawerItem(
+        R.string.email_templates,
+        R.drawable.ic_email_templates,
+//                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
+        "EmailTemplates"
+    )
+
 
     object Logout : DrawerItem(R.string.logout, R.drawable.drawer_logout, "Logout")
 }
+
+fun String.capitalizeWords(): String =
+    split(" ").joinToString(" ") { it.replaceFirstChar { c -> c.uppercaseChar() } }
 
 @Composable
 fun Drawer(
@@ -314,6 +341,10 @@ fun Drawer(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: ""
     val selectedItemIndex = currentRoute.toString().split(".").last().substringBeforeLast('?')
+    val selectedSection = remember { mutableStateOf<DrawerItem?>(null) }
+    var showSubMenu by remember { mutableStateOf(false) }
+    val itemSelectedFromMain = drawerItems.firstOrNull { it.route == selectedItemIndex }
+    val scrollState = rememberScrollState()
 //        drawerItems.indexOfFirst {
 //        currentRoute.contains(
 //            it.route.substringAfterLast('$').substringBefore('@')
@@ -335,15 +366,12 @@ fun Drawer(
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxHeight()
-                            .padding(end = 80.dp)
+                            .padding(end = 170.dp)
                     ) {
                         ModalDrawerSheet(drawerState, Modifier.fillMaxHeight()) {
                             Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .verticalScroll(rememberScrollState()),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(20.dp)
+                                modifier = Modifier.fillMaxWidth().drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider),
+                                horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Image(
                                     painterResource(R.drawable.logo_drawer),
@@ -353,60 +381,196 @@ fun Drawer(
                                         .fillMaxWidth(),
                                     contentScale = ContentScale.FillHeight
                                 )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    InitialsAvatar("Admin")
+                                    Column {
+                                        Text(
+                                            (AppState.currentUser.value?.name
+                                                ?: "Admin").capitalizeWords()
+                                        )
+                                        Text(
+                                            AppState.currentUser.value?.email ?: "",
+                                            style = TextStyle(
+                                                fontSize = 12.sp,
+                                                color = LocalColors.current.textFieldHint
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+//                            Spacer(modifier = Modifier.height(20.dp))
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .verticalScroll(scrollState),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                AnimatedContent(
+                                    targetState = showSubMenu,
+                                    transitionSpec = {
+                                        if (targetState) {
+                                            slideIntoContainer(
+                                                AnimatedContentTransitionScope.SlideDirection.Left
+                                            ) togetherWith slideOutOfContainer(
+                                                AnimatedContentTransitionScope.SlideDirection.Left
+                                            )
+                                        } else {
+                                            slideIntoContainer(
+                                                AnimatedContentTransitionScope.SlideDirection.Right
+                                            ) togetherWith slideOutOfContainer(
+                                                AnimatedContentTransitionScope.SlideDirection.Right
+                                            )
+                                        }
+                                    },
+                                    label = "SlideSwap"
+                                ) { target ->
+                                    if (target) {
+                                        Column {
+                                            if (selectedSection.value != null) {
+                                                NavigationDrawerSectionItem(
+                                                    selectedSection.value!!,
+                                                    {
+                                                        selectedSection.value = null
+                                                        showSubMenu = false
+                                                        if (itemSelectedFromMain == null) {
+                                                            onDrawerItemSelection(
+                                                                drawerItems[0],
+                                                                navController,
+                                                                mainViewModel,
+                                                                drawerState,
+                                                                scope,
+                                                                false
+                                                            )
+                                                        }
+                                                    })
+                                            }
 
-                                drawerItems.forEachIndexed { index, item ->
-                                    NavigationDrawerItem(
-                                        item,
-                                        item.route == selectedItemIndex
-                                    ) {
+                                            val items =
+                                                if (selectedSection.value?.title == DrawerItem.AdminPanel.title) adminPanelItems else settingsItems
+                                            items.forEachIndexed { subIndex, subItem ->
+                                                NavigationDrawerItem(
+                                                    subItem,
+                                                    subItem.route == selectedItemIndex,
+                                                ) {
+                                                    onDrawerItemSelection(
+                                                        items[subIndex],
+                                                        navController,
+                                                        mainViewModel,
+                                                        drawerState,
+                                                        scope
+                                                    )
+                                                }
+                                            }
+
+                                            Spacer(Modifier.height(20.dp))
+                                        }
+                                    } else {
+                                        Column {
+                                            drawerItems.forEachIndexed { index, item ->
+                                                NavigationDrawerItem(
+                                                    item,
+                                                    item.route == selectedItemIndex
+                                                ) {
+                                                    onDrawerItemSelection(
+                                                        drawerItems[index],
+                                                        navController,
+                                                        mainViewModel,
+                                                        drawerState,
+                                                        scope
+                                                    )
+                                                }
+                                            }
+
+                                            if (PermissionsManager.canViewModule(Module.AdminPanel.List)) {
+                                                NavigationDrawerItem(DrawerItem.AdminPanel, false, {
+                                                    selectedSection.value = DrawerItem.AdminPanel
+                                                    showSubMenu = true
+                                                    if (itemSelectedFromMain != null) {
+                                                        onDrawerItemSelection(
+                                                            adminPanelItems[0],
+                                                            navController,
+                                                            mainViewModel,
+                                                            drawerState,
+                                                            scope,
+                                                            false
+                                                        )
+                                                    }
+                                                    scope.launch {
+                                                        scrollState.scrollTo(0)
+                                                    }
+                                                })
+                                            }
+
+                                            if (PermissionsManager.canViewModule(Module.Settings.List)) {
+                                                NavigationDrawerItem(DrawerItem.Settings, false, {
+                                                    selectedSection.value = DrawerItem.Settings
+                                                    showSubMenu = true
+                                                    if (itemSelectedFromMain != null) {
+                                                        onDrawerItemSelection(
+                                                            settingsItems[0],
+                                                            navController,
+                                                            mainViewModel,
+                                                            drawerState,
+                                                            scope,
+                                                            false
+                                                        )
+                                                    }
+                                                    scope.launch {
+                                                        scrollState.scrollTo(0)
+                                                    }
+                                                })
+                                            }
+
+                                            Spacer(Modifier.height(20.dp))
+                                        }
+                                    }
+                                }
+                            }
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .drawBorder(SideBorder.TOP, LocalColors.current.horizontalDivider)
+                                    .padding(bottom = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                NavigationDrawerItem(
+                                    label = { Text(stringResource(DrawerItem.Logout.title)) },
+                                    selected = false,
+                                    icon = {
+                                        Icon(
+                                            painterResource(DrawerItem.Logout.icon),
+                                            contentDescription = null,
+                                            modifier = Modifier
+                                                .width(20.dp)
+                                                .height(20.dp)
+                                        )
+                                    },
+                                    shape = RectangleShape,
+                                    colors = NavigationDrawerItemDefaults.colors(
+                                        selectedContainerColor = Color.Transparent,
+                                        unselectedContainerColor = Color.Transparent,//MaterialTheme.colorScheme.surface,
+                                        selectedIconColor = LocalColors.current.textFieldHint,
+                                        unselectedIconColor = LocalColors.current.textFieldHint,
+                                        selectedTextColor = LocalColors.current.textFieldHint,
+                                        unselectedTextColor = LocalColors.current.textFieldHint
+                                    ),
+                                    onClick = {
                                         onDrawerItemSelection(
-                                            drawerItems[index],
+                                            DrawerItem.Logout,
                                             navController,
                                             mainViewModel,
                                             drawerState,
                                             scope
                                         )
-                                    }
-                                }
-                                if (PermissionsManager.canViewModule(Module.AdminPanel.List)) {
-
-                                    NavigationDrawerSectionItem(DrawerItem.AdminPanel)
-
-                                    adminPanelItems.forEachIndexed { subIndex, subItem ->
-                                        NavigationDrawerItem(
-                                            subItem,
-                                            subItem.route == selectedItemIndex,
-                                        ) {
-                                            onDrawerItemSelection(
-                                                adminPanelItems[subIndex],
-                                                navController,
-                                                mainViewModel,
-                                                drawerState,
-                                                scope
-                                            )
-                                        }
-                                    }
-                                }
-
-                                if (PermissionsManager.canViewModule(Module.Settings.List)) {
-                                    NavigationDrawerSectionItem(DrawerItem.Settings)
-                                    settingsItems.forEachIndexed { subIndex, subItem ->
-                                        NavigationDrawerItem(
-                                            subItem,
-                                            subItem.route == selectedItemIndex,
-                                        ) {
-                                            onDrawerItemSelection(
-                                                settingsItems[subIndex],
-                                                navController,
-                                                mainViewModel,
-                                                drawerState,
-                                                scope
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Spacer(Modifier.height(20.dp))
+                                    },
+                                )
                             }
                         }
                     }
@@ -423,7 +587,8 @@ fun onDrawerItemSelection(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     drawerState: DrawerState,
-    scope: CoroutineScope
+    scope: CoroutineScope,
+    closeDrawer: Boolean = true
 ) {
     when (item) {
         DrawerItem.Dashboard -> {
@@ -705,6 +870,16 @@ fun onDrawerItemSelection(
             }
         }
 
+        DrawerItem.EmailTemplates -> {
+            navController.navigate(EmailTemplates) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
         DrawerItem.Logout -> {
             mainViewModel.logOutUser()
         }
@@ -713,7 +888,9 @@ fun onDrawerItemSelection(
             return
         }
     }
-    scope.launch { drawerState.close() }
+    if (closeDrawer) {
+        scope.launch { drawerState.close() }
+    }
 }
 
 @Composable
@@ -721,61 +898,64 @@ private fun NavigationDrawerItem(
     item: DrawerItem, selected: Boolean,
     onItemSelected: () -> Unit
 ) {
-    CustomElevatedCard(
-        modifier = Modifier.padding(horizontal = 20.dp)
-    ) {
-        NavigationDrawerItem(
-            label = { Text(stringResource(item.title)) },
-            selected = selected,
-            icon = {
-                Icon(
-                    painterResource(item.icon),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .width(20.dp)
-                        .height(20.dp)
-                )
-            },
-            shape = RectangleShape,
-            colors = NavigationDrawerItemDefaults.colors(
-                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                selectedIconColor = Color.White,
-                unselectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = Color.White
-            ),
-            onClick = { onItemSelected() },
-        )
-    }
-}
-
-@Composable
-private fun NavigationDrawerSectionItem(item: DrawerItem) {
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 20.dp)
-            .padding(top = 20.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+//    CustomElevatedCard(
+//        modifier = Modifier//.padding(horizontal = 20.dp)
+//    ) {
+    NavigationDrawerItem(
+        label = { Text(stringResource(item.title)) },
+        selected = selected,
+        icon = {
             Icon(
                 painterResource(item.icon),
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primary
+                modifier = Modifier
+                    .width(20.dp)
+                    .height(20.dp)
             )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                stringResource(item.title),
-                fontSize = 15.sp,
-                color = MaterialTheme.colorScheme.surfaceVariant
+        },
+        shape = RectangleShape,
+        colors = NavigationDrawerItemDefaults.colors(
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            unselectedContainerColor = Color.Transparent,//MaterialTheme.colorScheme.surface,
+            selectedIconColor = Color.White,
+            unselectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = Color.White
+        ),
+        onClick = { onItemSelected() },
+    )
+//    }
+}
+
+@Composable
+private fun NavigationDrawerSectionItem(item: DrawerItem, onItemSelected: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .padding(start = 16.dp, end = 20.dp),
+//            .drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(
+            onItemSelected,
+            modifier = Modifier.size(20.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_back),
+                contentDescription = "",
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
+        Text(
+            stringResource(item.title),
+            style = TextStyle(
+                fontFamily = primaryFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        )
     }
 }
 

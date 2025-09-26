@@ -16,6 +16,7 @@ import com.example.weatec.features.contacts.navigation.contactsNavGraph
 import com.example.weatec.features.dashboard.navigation.dashboardNavGraph
 import com.example.weatec.features.device_high_scoring.navigation.deviceHighScoringNavGraph
 import com.example.weatec.features.devices.navigation.devicesNavGraph
+import com.example.weatec.features.email_templates.navigation.emailTemplatesNavGraph
 import com.example.weatec.features.incidents.navigation.incidentsNavGraph
 import com.example.weatec.features.installer_source.navigation.installerSourceNavGraph
 import com.example.weatec.features.my_account.navigation.myAccountNavGraph
@@ -76,6 +77,8 @@ fun RootNavHost(
         deviceHighScoringNavGraph(navController)
 
         scoringDashboardNavGraph(navController)
+
+        emailTemplatesNavGraph(navController)
 
     }
 

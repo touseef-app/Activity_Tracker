@@ -126,6 +126,14 @@ fun IncidentsListScreen(
         }
     }
 
+    val scrollToIndex by viewModel.scrollToIndex.collectAsState()
+    LaunchedEffect(scrollToIndex) {
+        scrollToIndex?.let { index ->
+            listState.animateScrollToItem(index)
+            viewModel.clearScrollRequest()
+        }
+    }
+
     if (viewModel.showLoader.value && viewModel.offset == 0) {
         Box(
             modifier = Modifier.fillMaxSize(),

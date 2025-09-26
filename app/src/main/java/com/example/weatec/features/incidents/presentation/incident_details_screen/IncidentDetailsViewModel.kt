@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import kotlinx.coroutines.CancellationException
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.ContactCategory
@@ -30,6 +31,7 @@ import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.data.api.GetEventsRequest
 import com.example.weatec.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -128,6 +130,8 @@ class IncidentDetailsViewModel @Inject constructor(
             bitmapTitle.value = ""
             bitmapDescription.value = ""
             setDetailsState(Incident())
+            setCommentsState(DataState.Idle, emptyList())
+            setCombineSystemIncidentsState(DataState.Idle, emptyList())
             getDetails(id)
             getEvents(id)
             getIncidentApp(id)
@@ -191,8 +195,10 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
+    private var eventsJob: Job? = null
     private fun getEvents(id: Int) {
-        viewModelScope.launch {
+        eventsJob?.cancel()
+        eventsJob = viewModelScope.launch {
             setEventsState(DataState.Loading, emptyList())
             getFilteredEventsUseCase.invoke(
                 GetEventsRequest(
@@ -201,7 +207,9 @@ class IncidentDetailsViewModel @Inject constructor(
             ).onSuccess {
                 setEventsState(DataState.Success, it.data ?: emptyList())
             }.onFailure {
-                setEventsState(DataState.Error(it.message ?: ""), emptyList())
+                if (it !is CancellationException) {
+                    setEventsState(DataState.Error(it.message ?: ""), emptyList())
+                }
             }
         }
     }
@@ -214,16 +222,20 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
+    private var commentsJob: Job? = null
     fun getComments() {
         if (_dataState.value.commentsState == DataState.Idle) {
-            viewModelScope.launch {
+            commentsJob?.cancel()
+            commentsJob = viewModelScope.launch {
                 setCommentsState(DataState.Loading, emptyList())
                 getIncidentCommentsUseCase.invoke(
                     _dataState.value.incident.incidentId ?: 0
                 ).onSuccess {
                     setCommentsState(DataState.Success, it)
                 }.onFailure {
-                    setCommentsState(DataState.Error(it.message ?: ""), emptyList())
+                    if (it !is CancellationException) {
+                        setCommentsState(DataState.Error(it.message ?: ""), emptyList())
+                    }
                 }
             }
         }
@@ -244,9 +256,11 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
+    private var incidentToCombineJob: Job? = null
     private fun getIncidentsToCombine() {
         if (_dataState.value.combineIncidentsState == DataState.Idle) {
-            viewModelScope.launch {
+            incidentToCombineJob?.cancel()
+            incidentToCombineJob = viewModelScope.launch {
                 setCombineIncidentsState(DataState.Loading, emptyList())
                 getIncidentsToCombineUseCase.invoke(
                     _dataState.value.incident.incidentId ?: 0,
@@ -255,7 +269,9 @@ class IncidentDetailsViewModel @Inject constructor(
                 ).onSuccess {
                     setCombineIncidentsState(DataState.Success, it)
                 }.onFailure {
-                    setCombineIncidentsState(DataState.Error(it.message ?: ""), emptyList())
+                    if (it !is CancellationException) {
+                        setCombineIncidentsState(DataState.Error(it.message ?: ""), emptyList())
+                    }
                 }
             }
         }
@@ -305,6 +321,40 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
+    fun loadSystemIncidentsToCombine() {
+        viewModelScope.launch {
+            getSystemIncidentsToCombine()
+        }
+    }
+
+    private var systemIncidentToCombineJob: Job? = null
+    private fun getSystemIncidentsToCombine() {
+        if (_dataState.value.combineSystemIncidentsState == DataState.Idle) {
+            systemIncidentToCombineJob?.cancel()
+            systemIncidentToCombineJob = viewModelScope.launch {
+                setCombineSystemIncidentsState(DataState.Loading, emptyList())
+                getIncidentsToCombineUseCase.invoke(
+                    _dataState.value.incident.incidentId ?: 0,
+                    userId = null,
+                    createdDate = _dataState.value.incident.createdAt ?: ""
+                ).onSuccess {
+                    setCombineSystemIncidentsState(DataState.Success, it)
+                }.onFailure {
+                    if (it !is CancellationException) {
+                        setCombineSystemIncidentsState(DataState.Error(it.message ?: ""), emptyList())
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun setCombineSystemIncidentsState(state: DataState, data: List<Incident>) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(combineSystemIncidentsState = state, combineSystemIncidents = data)
+            }
+        }
+    }
 }
 
 data class IncidentDetailsState(
@@ -327,5 +377,8 @@ data class IncidentDetailsState(
 
     val combineIncidentsState: DataState = DataState.Idle,
     val combineIncidents: List<Incident> = emptyList(),
+
+    val combineSystemIncidentsState: DataState = DataState.Idle,
+    val combineSystemIncidents: List<Incident> = emptyList(),
 
     )

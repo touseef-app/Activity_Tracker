@@ -1,5 +1,6 @@
 package com.example.weatec.features.incidents.presentation.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,13 +11,19 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,16 +96,35 @@ fun IncidentInfoCard(
             )
 
             if (incident.description?.isNotEmpty() == true) {
-                Text(
-                    incident.description ?: "", style = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 12.sp
-                    ),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
-                )
+                var isExpanded by remember { mutableStateOf(false) }
+                Column(
+                    modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
+                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                ) {
+                    Text(
+                        incident.description ?: "",
+                        style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 12.sp
+                        ),
+                        maxLines = if (isExpanded) Int.MAX_VALUE else 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if ((incident.description?.length ?: 0) > 200) {
+                        Text(
+                            text = if (isExpanded) stringResource(R.string.show_less) else stringResource(R.string.read_more),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontSize = 12.sp,
+                            ),
+                            modifier = Modifier
+                                .clickable { isExpanded = !isExpanded }
+                                .padding(top = 4.dp)
+                        )
+                    }
+                }
             }
 
             LazyVerticalGrid(

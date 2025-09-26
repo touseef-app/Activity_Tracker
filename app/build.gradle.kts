@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
     implementation(libs.coil.compose)
+    implementation(libs.richeditor.compose)
     ksp(libs.hilt.android.compiler)
     implementation(libs.image.viewer)
     implementation(libs.sampling.decoder)

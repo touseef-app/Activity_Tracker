@@ -30,7 +30,7 @@ interface IncidentRepository {
 
     suspend fun getIncidentApp(incidentId: Int):Result<IncidentApp?>
 
-    suspend fun getIncidentsToCombine(incidentId: Int, userId: Int, createdDate: String):Result<List<Incident>>
+    suspend fun getIncidentsToCombine(incidentId: Int, userId: Int?, createdDate: String):Result<List<Incident>>
 
     suspend fun getIncidentDetails(incidentId: Int):Result<Incident>
 

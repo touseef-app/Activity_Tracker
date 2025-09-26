@@ -142,28 +142,28 @@ class MainViewModel @Inject constructor(
                 if (PermissionsManager.canViewModule(Module.DeviceCount.List)) DrawerItem.DeviceCount else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.CheckApps.List)) DrawerItem.CheckApps else null
-            ) + listOf(
-                DrawerItem.Logout
             )
             _drawerItems.value = drawerItemsList
 
 
             val adminPanelList = listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.AppCategory.List)) DrawerItem.AppCategoriesList else null
+            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.DevicesHighScoring.List)) DrawerItem.DevicesHighScoring else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
             ) + listOfNotNull(
-                if (PermissionsManager.canViewModule(Module.Groups.List)) DrawerItem.UserGroups else null
-            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.InstallerSource.List)) DrawerItem.InstallerSource else null
             ) + listOfNotNull(
-                if (PermissionsManager.canViewModule(Module.AppCategory.List)) DrawerItem.AppCategoriesList else null
-            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.EmailTemplates.List)) DrawerItem.EmailTemplates else null
+            )  + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.CloseMultipleIncidents.List)) DrawerItem.CloseMultipleIncident else null
+            )  + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Groups.List)) DrawerItem.UserGroups else null
+            )  + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Categories.List)) DrawerItem.Categories else null
-            ) + listOfNotNull(
-                if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
             )  + listOfNotNull(

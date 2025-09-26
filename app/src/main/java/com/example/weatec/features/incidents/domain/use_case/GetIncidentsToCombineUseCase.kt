@@ -6,7 +6,7 @@ import com.example.weatec.features.incidents.domain.repository.IncidentRepositor
 class GetIncidentsToCombineUseCase(private val repository: IncidentRepository) {
     suspend operator fun invoke(
         incidentId: Int,
-        userId: Int,
+        userId: Int?,
         createdDate: String
     ): Result<List<Incident>> {
         return repository.getIncidentsToCombine(incidentId, userId, createdDate)

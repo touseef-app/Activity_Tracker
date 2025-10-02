@@ -1,49 +1,28 @@
 package com.example.weatec.features.email_templates.presentation
 
-import android.R.attr.data
-import android.graphics.Bitmap
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,26 +30,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.R
-import com.example.weatec.core.data.DataState
 import com.example.weatec.core.presentation.CustomElevatedCard
-import com.example.weatec.core.presentation.EmptyRecordsView
-import com.example.weatec.core.presentation.FormTextField
-import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
-import com.example.weatec.features.usage_record.presentation.components.EventCategoryCard
-import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
-import com.example.weatec.features.usage_record.presentation.components.EventUsageInfoViewModel
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
-import com.mohamedrejeb.richeditor.model.rememberRichTextState
-import com.mohamedrejeb.richeditor.ui.material3.RichText
-import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
-import com.mohamedrejeb.richeditor.ui.material3.RichTextEditorDefaults
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,7 +75,9 @@ fun PreviewEmailTemplateDialog(
             ) {
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -136,12 +106,56 @@ fun PreviewEmailTemplateDialog(
                     }
                 }
 
-                val state = rememberRichTextState().apply {
-                    setHtml(html)
-                }
-                RichText(
-                    state = state,
-                    modifier = Modifier.fillMaxWidth(),
+//                val state = rememberRichTextState().apply {
+//                    setHtml(html)
+//                }
+//                RichText(
+//                    state = state,
+//                    modifier = Modifier.fillMaxWidth(),
+//                )
+                val isDarkTheme = isSystemInDarkTheme()
+
+                val styledHtml = """
+    <html>
+    <head>
+        <style>
+            body {
+                color: ${if (isDarkTheme) "#FFFFFF" else "#000000"};
+                background-color: transparent;
+                font-family: sans-serif;
+            }
+            a {
+                color: ${if (isDarkTheme) "#1668E3" else "#0066CC"};
+                text-decoration: none;
+            }
+            a:visited {
+                color: ${if (isDarkTheme) "#FF80AB" else "#800080"};
+            }
+        </style>
+    </head>
+    <body>
+        $html
+    </body>
+    </html>
+""".trimIndent()
+                AndroidView(
+                    modifier = Modifier,
+                    factory = { context ->
+                        WebView(context).apply {
+                            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                            webViewClient = WebViewClient()
+                            settings.javaScriptEnabled = false // optional
+                        }
+                    },
+                    update = { webView ->
+                        webView.loadDataWithBaseURL(
+                            null,
+                            styledHtml,
+                            "text/html",
+                            "utf-8",
+                            null
+                        )
+                    }
                 )
             }
         }

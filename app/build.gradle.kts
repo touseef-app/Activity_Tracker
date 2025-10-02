@@ -74,6 +74,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.coil.compose)
     implementation(libs.richeditor.compose)
+    implementation(libs.androidx.compose.material.icons.extended)
     ksp(libs.hilt.android.compiler)
     implementation(libs.image.viewer)
     implementation(libs.sampling.decoder)

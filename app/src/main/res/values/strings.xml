@@ -86,6 +86,9 @@
     <string name="devices_high_scoring">Devices High Scoring</string>
     <string name="scoring_dashboard">Scoring Dashboard</string>
     <string name="email_templates">Email Templates</string>
+    <string name="email_history">Email History</string>
+    <string name="edit_email_template">Edit Email Template</string>
+    <string name="new_email_template">Add New Email Template</string>
     <string name="create_score_adjustment_reason">Create Score Adjustment Reason</string>
     <string name="incident_score_adjustment_reasons">Incident Score Adjustment Reasons</string>
     <string name="edit_ref_level">Edit Ref Level</string>
@@ -103,6 +106,7 @@
     <string name="event_details">Event Details</string>
     <string name="usage_info">Usage Info</string>
     <string name="preview_email_template">Preview Email Template</string>
+    <string name="edit_link">Edit Link</string>
     <string name="users">Users</string>
     <string name="user">User</string>
     <string name="full_name">"Full Name"</string>
@@ -131,6 +135,12 @@
     <string name="insert_random_password">"Insert Random Password"</string>
     <string name="email_new_password">"Email New Password"</string>
     <string name="personal_info">"Personal Information"</string>
+    <string name="short_codes">"Short Codes"</string>
+    <string name="sender_name">"Sender Name"</string>
+    <string name="subject">"Subject"</string>
+    <string name="emails_sent">"Emails Sent"</string>
+    <string name="template_description">"Template Description"</string>
+    <string name="template_name">"Template Name"</string>
     <string name="system_uptime">System Uptime</string>
     <string name="billing_info">"Biling Information"</string>
     <string name="login_info">"Login Information"</string>
@@ -150,6 +160,7 @@
     <string name="device_source">"Device Source"</string>
     <string name="description">"Description"</string>
     <string name="reference">"Reference"</string>
+    <string name="recipient">"Recipient"</string>
     <string name="action">"Action"</string>
     <string name="os_version">"OS Version"</string>
     <string name="device_platform">"Device Platform"</string>

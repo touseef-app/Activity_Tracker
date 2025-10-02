@@ -5,3 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable object EmailTemplatesGraph
 
 @Serializable object EmailTemplates
+
+@Serializable data class EditEmailTemplate(val templateJson: String?)
+
+@Serializable object EmailHistoryList

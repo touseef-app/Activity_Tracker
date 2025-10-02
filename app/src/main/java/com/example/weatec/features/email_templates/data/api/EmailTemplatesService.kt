@@ -3,12 +3,13 @@ package com.example.weatec.features.email_templates.data.api
 import com.example.weatec.core.data.api.ApiResponse
 import com.example.weatec.core.data.api.NoData
 import com.example.weatec.core.data.api.PaginationResponse
-import com.example.weatec.features.device_high_scoring.data.api.GetDevicesHighScoringResponse
+import com.example.weatec.features.email_templates.data.EmailHistory
 import com.example.weatec.features.email_templates.data.EmailTemplate
-import com.example.weatec.features.incidents.data.api.IncidentService
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -25,8 +26,24 @@ interface EmailTemplatesService {
     @DELETE(EndPoint.DELETE_EMAIL_TEMPLATE)
     suspend fun deleteEmailTemplate(@Path("id") id: Int): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.UPDATE_EMAIL_TEMPLATE)
+    suspend fun updateEmailTemplate(@Path("id") id: Int, @Body body: EmailTemplate): Response<ApiResponse<NoData>>
+
+    @POST(EndPoint.CREATE_EMAIL_TEMPLATE)
+    suspend fun createEmailTemplate(@Body body: EmailTemplate): Response<ApiResponse<NoData>>
+
+    @GET(GET_EMAIL_HISTORY)
+    suspend fun getEmailHistory(
+        @Query("per_page") perPage: Int,
+        @Query("page") page: Int,
+        @Query("order") order: String = "desc",
+    ): Response<ApiResponse<PaginationResponse<List<EmailHistory>>>>
+
     companion object EndPoint {
         const val GET_EMAIL_TEMPLATES = "email_templates"
         const val DELETE_EMAIL_TEMPLATE = "email_templates/{id}"
+        const val UPDATE_EMAIL_TEMPLATE = "email_templates/{id}"
+        const val CREATE_EMAIL_TEMPLATE = "email_templates"
+        const val GET_EMAIL_HISTORY = "email_history"
     }
 }

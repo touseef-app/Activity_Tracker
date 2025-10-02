@@ -2,6 +2,7 @@
 accompanistReorderable = "<latest_version>"
 agp = "8.9.1"
 coilCompose = "2.4.0"
+composequill = "1.0.4"
 coreSplashscreen = "1.0.1"
 hiltAndroid = "2.56.1"
 hiltNavigationCompose = "1.2.0"
@@ -17,6 +18,7 @@ kotlinxSerializationJsonVersion = "1.7.3"
 lifecycleRuntimeKtx = "2.6.1"
 activityCompose = "1.8.0"
 composeBom = "2024.09.00"
+materialIconsExtended = "<version>"
 navigationCompose = "2.8.9"
 reorderable = "2.4.3"
 richeditorCompose = "1.0.0-rc13"
@@ -34,6 +36,8 @@ version = "1.1.0-alpha.5"
 poi = "3.17"
 
 [libraries]
+androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
+composequill = { module = "io.github.the-best-is-best:composequill", version.ref = "composequill" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 itextg = { group = "com.itextpdf", name = "itextg", version = "5.5.10" }
 poi = { module = "org.apache.poi:poi", version.ref = "poi" }

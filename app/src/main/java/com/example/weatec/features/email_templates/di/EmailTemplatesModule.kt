@@ -9,7 +9,9 @@ import com.example.weatec.features.email_templates.data.EmailTemplatesRepository
 import com.example.weatec.features.email_templates.data.api.EmailTemplatesService
 import com.example.weatec.features.email_templates.domain.repository.EmailTemplatesRepository
 import com.example.weatec.features.email_templates.domain.use_case.DeleteEmailTemplateUseCase
+import com.example.weatec.features.email_templates.domain.use_case.GetEmailHistoryUseCase
 import com.example.weatec.features.email_templates.domain.use_case.GetEmailTemplatesUseCase
+import com.example.weatec.features.email_templates.domain.use_case.UpdateEmailTemplateUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -46,6 +48,16 @@ object EmailTemplatesModule {
     @Provides
     fun provideDeleteEmailTemplateUseCase(repository: EmailTemplatesRepository): DeleteEmailTemplateUseCase {
         return DeleteEmailTemplateUseCase(repository)
+    }
+
+    @Provides
+    fun provideUpdateEmailTemplateUseCase(repository: EmailTemplatesRepository): UpdateEmailTemplateUseCase {
+        return UpdateEmailTemplateUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetEmailHistoryUseCase(repository: EmailTemplatesRepository): GetEmailHistoryUseCase {
+        return GetEmailHistoryUseCase(repository)
     }
 
 }

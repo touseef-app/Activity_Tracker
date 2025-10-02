@@ -1,19 +1,14 @@
-package com.example.weatec.features.email_templates.presentation
+package com.example.weatec.features.email_templates.presentation.email_templates_list
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatec.core.data.DefaultUiEvent
-import com.example.weatec.features.device_high_scoring.data.DeviceHighScoring
-import com.example.weatec.features.device_high_scoring.data.api.GetDevicesHighScoringRequest
-import com.example.weatec.features.device_high_scoring.domain.use_case.GetDevicesHighScoringUseCase
 import com.example.weatec.features.email_templates.data.EmailTemplate
 import com.example.weatec.features.email_templates.data.api.GetEmailTemplatesRequest
 import com.example.weatec.features.email_templates.domain.use_case.DeleteEmailTemplateUseCase
 import com.example.weatec.features.email_templates.domain.use_case.GetEmailTemplatesUseCase
-import com.example.weatec.features.installer_source.domain.use_case.UpdateInstallerSourceUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -27,7 +22,7 @@ class EmailTemplatesListViewModel @Inject constructor(
     private val deleteEmailTemplateUseCase: DeleteEmailTemplateUseCase,
 ) : ViewModel() {
 
-    val showLoader = mutableStateOf(false)
+    val showLoader = mutableStateOf(true)
     val selectedTemplate = mutableStateOf<EmailTemplate?>(null)
 
     var currentPage: Int = 1
@@ -41,7 +36,9 @@ class EmailTemplatesListViewModel @Inject constructor(
     val emailTemplatesList: State<List<EmailTemplate>> = _emailTemplatesList
 
     init {
-        resetList()
+        viewModelScope.launch {
+            resetList()
+        }
     }
 
     fun deleteTemplate() {

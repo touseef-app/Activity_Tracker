@@ -542,7 +542,7 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
                 onValueChange = {
                     viewModel.alarmThreshould.value = if (it.isEmpty()) null else it
                 },
-                label = stringResource(R.string.alarm_threshould) + ":",
+                label = stringResource(R.string.alarm_threshold) + ":",
                 keyboardType = KeyboardType.Number
             )
 
@@ -552,7 +552,7 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
                 onValueChange = {
                     viewModel.prevAlarmThreshould.value = if (it.isEmpty()) null else it
                 },
-                label = stringResource(R.string.previous_alarm_threshould) + ":",
+                label = stringResource(R.string.previous_alarm_threshold) + ":",
                 keyboardType = KeyboardType.Number
             )
         }

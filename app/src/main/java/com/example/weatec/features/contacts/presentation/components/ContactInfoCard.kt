@@ -21,7 +21,9 @@ import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.R
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.contacts.data.Contact
+import com.example.weatec.ui.theme.LocalColors
 
 @Composable
 fun ContactInfoCard(
@@ -51,22 +53,26 @@ fun ContactInfoCard(
                     border = SideBorder.BOTTOM
                 )
 
+                contact.companyName?.let {
+                    IconAndTextRow(
+                        text = it,
+                        icon = painterResource(R.drawable.ic_company),
+                    )
+                }
 
-                IconAndTextRow(
-                    text = contact.companyName ?: "N/A",
-                    icon = painterResource(R.drawable.ic_company),
-                )
-
-                IconAndTextRow(
-                    text = contact.email ?: "N/A",
-                    icon = painterResource(R.drawable.ic_email),
-                )
-
-                IconAndTextRow(
-                    text = contact.fullAddress,
-                    icon = painterResource(R.drawable.ic_location),
-                    border = SideBorder.BOTTOM
-                )
+                contact.email?.let {
+                    IconAndTextRow(
+                        text = it,
+                        icon = painterResource(R.drawable.ic_email),
+                    )
+                }
+                if (contact.fullAddress.isNotEmpty()) {
+                    IconAndTextRow(
+                        text = contact.fullAddress,
+                        icon = painterResource(R.drawable.ic_location),
+//                    border = SideBorder.BOTTOM
+                    )
+                }
             } else{
 
                 HeadingWithText(
@@ -75,11 +81,13 @@ fun ContactInfoCard(
                     text = contact.name ?: "N/A",
                 )
 
-                HeadingWithText(
-                    modifier = Modifier.fillMaxWidth(),
-                    headingText = "Email",
-                    text = contact.email ?: "N/A",
-                )
+                contact.email?.let {
+                    HeadingWithText(
+                        modifier = Modifier.fillMaxWidth(),
+                        headingText = "Email",
+                        text = it,
+                    )
+                }
 
                 HeadingWithText(
                     modifier = Modifier.fillMaxWidth(),
@@ -127,37 +135,44 @@ fun ContactInfoCard(
                 }
             }
 
-            if (!showingFromReport) {
+            if (!showingFromReport && (contact.phone != null || contact.cell != null)) {
 
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .drawBorder(SideBorder.TOP, LocalColors.current.horizontalDivider),
                     horizontalArrangement = Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        IconAndTextRow(
-                            modifier = Modifier,
-                            text = contact.phone ?: "N/A",
-                            icon = painterResource(R.drawable.ic_call)
+                    contact.phone?.let {
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            IconAndTextRow(
+                                modifier = Modifier,
+                                text = it,
+                                icon = painterResource(R.drawable.ic_call)
+                            )
+                        }
+                    }
+                    if (contact.phone != null && contact.cell != null) {
+                        VerticalDivider(
+                            modifier = Modifier.height(20.dp),
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    VerticalDivider(
-                        modifier = Modifier.height(20.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        IconAndTextRow(
-                            modifier = Modifier,
-                            text = contact.cell ?: "N/A",
-                            icon = painterResource(R.drawable.ic_call)
-                        )
+                    contact.cell?.let {
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            IconAndTextRow(
+                                modifier = Modifier,
+                                text = it,
+                                icon = painterResource(R.drawable.ic_call)
+                            )
+                        }
                     }
                 }
             }

@@ -169,8 +169,8 @@
     <string name="device_assignment">"Device Assignment"</string>
     <string name="device_type">"Device Type"</string>
     <string name="mdm_device_id">"MDM Device ID"</string>
-    <string name="alarm_threshould">"Alarm Threshould"</string>
-    <string name="previous_alarm_threshould">"Previous Alarm Threshould"</string>
+    <string name="alarm_threshold">"Alarm Threshold"</string>
+    <string name="previous_alarm_threshold">"Previous Alarm Threshold"</string>
     <string name="total_incidents">"Total Incidents"</string>
     <string name="subscription_name">"Subscription Name"</string>
     <string name="subscription">"Subscription"</string>

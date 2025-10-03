@@ -93,10 +93,10 @@ fun <T> AppDropdown(
         if (label != null) {
             Text(
                 label, style = TextStyle(
-                    color = LocalColors.current.dialogColor,
+                    color = if (isEnabled) LocalColors.current.dialogColor else LocalColors.current.dialogColor.copy(alpha = 0.5f),
                     fontFamily = primaryFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 11.sp
                 )
             )
         }

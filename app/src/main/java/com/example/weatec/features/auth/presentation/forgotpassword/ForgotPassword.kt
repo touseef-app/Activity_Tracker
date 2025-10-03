@@ -32,6 +32,7 @@ import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.features.auth.data.api.PhoneDetail
 import com.example.weatec.features.auth.data.api.Username
 import com.example.weatec.features.auth.domain.ForgotPasswordInfo
 import com.example.weatec.ui.theme.WeatecTheme
@@ -205,11 +206,11 @@ fun ForgotPassword(
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_10)))
 
 
-                FormDropdown(
+                FormDropdown<PhoneDetail>(
                     forgotPassState.phonesList,
                     selectedOption = viewModel.forgotPasswordInfo.phone,
                     onOptionSelected = { viewModel.forgotPasswordInfo = viewModel.forgotPasswordInfo.copy(phone = it) },
-                    getLabel = { it },
+                    getLabel = { it.phoneValue ?: "" },
                     placeholder = stringResource(R.string.select_a_phone),
                     validator = DropDownValidator(stringResource(R.string.select_a_phone)),
                     isFormSubmit = viewModel.validateForm.value

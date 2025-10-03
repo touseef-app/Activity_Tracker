@@ -6,6 +6,7 @@ import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.repository.BaseRepository
 import com.example.weatec.features.auth.data.api.AuthService
 import com.example.weatec.features.auth.data.api.ForgotPasswordRequest
+import com.example.weatec.features.auth.data.api.PhoneDetail
 import com.example.weatec.features.auth.data.api.ResetPasswordRequest
 import com.example.weatec.features.auth.data.api.SignInInfo
 import com.example.weatec.features.auth.data.api.SignInResponse
@@ -62,19 +63,10 @@ class AuthRepositoryImpl(
         )
     }
 
-    override suspend fun getPhonesList(username: String): Result<List<String>> {
+    override suspend fun getPhonesList(username: String): Result<List<PhoneDetail>> {
         return getResult(
             apiCall = { authService.getPhonesList(username) },
-            mapper = {
-                val phones = mutableListOf<String>()
-                it.data.phone?.let { phone ->
-                    phones.add(phone)
-                }
-                it.data.cell?.let { cell ->
-                    phones.add(cell)
-                }
-                phones
-            }
+            mapper = { it.data }
         )
     }
 

@@ -76,6 +76,9 @@ interface AppsService {
         @Path("category_id") categoryId : Int,
         @Body body: AppGuidelineCategory): Response<ApiResponse<NoData>>
 
+    @DELETE(EndPoint.UPDATE_GUIDELINE_CATEGORY)
+    suspend fun deleteGuidelineCategory(@Path("category_id") categoryId : Int): Response<ApiResponse<NoData>>
+
     @GET(EndPoint.GET_ALL_GUIDELINE_CATEGORIES)
     suspend fun getAllGuidelineCategories(): Response<ApiResponse<List<AppGuidelineCategory>>>
 

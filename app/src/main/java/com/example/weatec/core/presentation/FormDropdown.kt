@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -21,6 +22,7 @@ fun <T> FormDropdown(
     onOptionSelected: (T) -> Unit,
     getLabel: (T) -> String,
     placeholder: String = "",
+    selectedOptionColor: Color? = null,
     modifier: Modifier = Modifier,
     label: String? = null,
     isLoading: Boolean = false,
@@ -58,7 +60,7 @@ fun <T> FormDropdown(
         borderColor = if (!errorMessage.isNullOrEmpty()) MaterialTheme.colorScheme.error else LocalColors.current.textFieldHint,
         textStyle = TextStyle(
             fontSize = 12.sp,
-            color = if (isEnabled) LocalColors.current.textFieldHint else LocalColors.current.textFieldHint.copy(alpha = 0.5f)
+            color = if (isEnabled) selectedOptionColor ?: LocalColors.current.textFieldHint else LocalColors.current.textFieldHint.copy(alpha = 0.5f)
         ),
         placeholderTextStyle = TextStyle(
             fontSize = 12.sp

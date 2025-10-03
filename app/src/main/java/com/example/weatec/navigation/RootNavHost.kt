@@ -44,7 +44,7 @@ fun RootNavHost(
             BottomTabsNavigation(tabsNavController, navController)
         }
 
-        dashboardNavGraph(navController)
+        dashboardNavGraph(navController, tabsNavController = tabsNavController)
 
         incidentsNavGraph(navController)
 

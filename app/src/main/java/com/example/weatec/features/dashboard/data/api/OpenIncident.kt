@@ -7,7 +7,7 @@ import com.google.gson.annotations.SerializedName
  */
 data class OpenIncident(
     @SerializedName("user_id")
-    val userId: String? = null,
+    val userId: Int? = null,
     @SerializedName("name_tx")
     val userName: String? = null,
     @SerializedName("incidentscount")

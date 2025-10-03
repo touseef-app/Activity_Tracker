@@ -27,7 +27,7 @@ interface AuthService {
     @GET(EndPoint.GET_USER_INFO)
     suspend fun getPhonesList(
         @Query("username_tx") userName: String?,
-    ): Response<ApiResponse<Phones>>
+    ): Response<ApiResponse<List<PhoneDetail>>>
 
     @POST(EndPoint.VERIFY_OTP)
     suspend fun verifyOtp(

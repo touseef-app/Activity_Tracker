@@ -1,5 +1,6 @@
 package com.example.weatec.features.dashboard.navigation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
@@ -96,13 +97,24 @@ fun NavGraphBuilder.dashboardTabNavGraph(
 
 }
 
-fun NavGraphBuilder.dashboardNavGraph(navController: NavHostController) {
+fun NavGraphBuilder.dashboardNavGraph(navController: NavHostController, tabsNavController: NavHostController) {
     navigation<DashboardGraph>(startDestination = OpenIncidents) {
         composable<OpenIncidents> {
             OpenIncidentsScreen(
                 onBackClick = {
                     navController.popBackStack()
-                })
+                },
+                onOpenUserIncidents = { id, userName ->
+                    navController.popBackStack()
+                    tabsNavController.navigate(
+                        IncidentsList(filterStatus = "WaitingForWMRC",userId = id , name = userName)
+                    ) {
+                        popUpTo(0) {
+                            inclusive = false
+                        }
+                    }
+                }
+            )
         }
     }
 

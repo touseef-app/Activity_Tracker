@@ -1,5 +1,6 @@
 package com.example.weatec.features.auth.domain
 
+import com.example.weatec.features.auth.data.api.PhoneDetail
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -7,7 +8,7 @@ data class ForgotPasswordInfo(
     val recoveryOption: String? = null,
     val email: String? = null,
     val userName: String? = null,
-    val phone: String? = null,
+    val phone: PhoneDetail? = null,
 ){
     fun validateMe(): ForgotPasswordInfo?{
         if ( recoveryOption == null || userName.isNullOrEmpty() || phone == null ){

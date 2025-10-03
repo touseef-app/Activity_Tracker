@@ -4,6 +4,8 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,27 +28,36 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.state.Module
 import com.example.weatec.core.domain.state.PermissionsManager
+import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.features.apps.data.AppGuidelineCategory
+import com.example.weatec.features.categories.data.Category
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
+import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -62,6 +73,8 @@ fun AppCategoriesListScreen(
     val drawerController = LocalDrawerController.current
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    val showDeleteDialog = remember { mutableStateOf(false) }
+    val idToDelete = remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -72,6 +85,11 @@ fun AppCategoriesListScreen(
 
                 is DefaultUiEvent.Success -> {
                     viewModel.showLoader.value = false
+                }
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -190,9 +208,11 @@ fun AppCategoriesListScreen(
 
             val apps = viewModel.categories.value
             items(apps) { item ->
-                AppGuidelineCategoryCard(item) {
-                    onCategoryClick(item)
-                }
+                AppGuidelineCategoryCard(item,
+                    onClick = { onCategoryClick(item) },
+                    onDeleteClick = { id ->
+                        idToDelete.value = id
+                        showDeleteDialog.value = true })
             }
 
             item {
@@ -212,12 +232,32 @@ fun AppCategoriesListScreen(
                 }
             }
         }
+        // Dialog
+        if (showDeleteDialog.value) {
+            CustomAlertDialog(
+                title = "Are you sure?",
+                message = "You won't be able to revert this!",
+                actionTitle = "Delete",
+                cancelTitle = "Cancel",
+                actionColor = MaterialTheme.colorScheme.error,
+                onAction = {
+                    showDeleteDialog.value = false
+                    idToDelete.value?.let { id ->
+                        viewModel.deleteAppCategory(id)
+                    }
+                },
+                onCancel = {
+                    showDeleteDialog.value = false
+                    idToDelete.value = null
+                }
+            )
+        }
     }
 
 }
 
 @Composable
-private fun AppGuidelineCategoryCard(category: AppGuidelineCategory, onClick: () -> Unit) {
+private fun AppGuidelineCategoryCard(category: AppGuidelineCategory, onClick: () -> Unit, onDeleteClick: (id : Int) -> Unit) {
     CustomElevatedCard(onClick = onClick) {
         Column(
             modifier = Modifier
@@ -225,6 +265,20 @@ private fun AppGuidelineCategoryCard(category: AppGuidelineCategory, onClick: ()
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
+            if (PermissionsManager.canViewModule(Module.AppCategory.Delete)){
+                Row(verticalAlignment = Alignment.Top) {
+                    Spacer(Modifier.weight(1f))
+                    Image(
+                        modifier = Modifier
+                            .clickable(onClick = { onDeleteClick(category.id ?: 0) })
+                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
+                            .size(15.dp),
+                        painter = painterResource(R.drawable.ic_trash),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                    )
+                }
+            }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))

@@ -78,7 +78,7 @@ class VerifyOtpViewModel @Inject constructor(
         viewModelScope.launch {
             forgotPasswordUseCase.invoke(
                 username = forgotPasswordInfo.userName ?: "",
-                phone = forgotPasswordInfo.phone ?: "",
+                phone = forgotPasswordInfo.phone?.phoneKey ?: "",
                 email = forgotPasswordInfo.email,
                 resendToken = true
             )

@@ -8,7 +8,9 @@ import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.features.apps.data.AppCategoriesFilters
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.apps.data.api.GetAppGuidelineCategoriesRequest
+import com.example.weatec.features.apps.domain.usecase.DeleteAppGuidelineCategoryUseCase
 import com.example.weatec.features.apps.domain.usecase.GetAppGuidelineCategoriesUseCase
+import com.example.weatec.features.apps.domain.usecase.UpdateAppGuidelineCategoryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -18,6 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AppCategoriesListViewModel @Inject constructor(
     val getAppGuidelineCategoriesUseCase: GetAppGuidelineCategoriesUseCase,
+    private val deleteAppGuidelineCategoryUseCase: DeleteAppGuidelineCategoryUseCase
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -78,6 +81,20 @@ class AppCategoriesListViewModel @Inject constructor(
                 currentPage = result.currentPage
                 totalPages = result.totalPages
                 _uiEvent.emit(DefaultUiEvent.Success)
+
+            }.onFailure { error ->
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
+
+    fun deleteAppCategory(id: Int) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            deleteAppGuidelineCategoryUseCase.invoke(
+                id
+            ).onSuccess { result ->
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
 
             }.onFailure { error ->
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))

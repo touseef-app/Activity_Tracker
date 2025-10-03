@@ -444,7 +444,7 @@ class EditAppViewModel @Inject constructor(
                 reviewerNotes.value = it.appDescription ?: ""
                 getEventsCount(1)
                 getEventsCount(2)
-                getAppEvents()
+                getAppEvents(5)
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
@@ -501,7 +501,7 @@ class EditAppViewModel @Inject constructor(
         }
     }
 
-    private fun getAppEvents() {
+    fun getAppEvents(limit: Int) {
         viewModelScope.launch {
             setAppEventsState(DataState.Loading, emptyList())
             getAppEventsUseCase.invoke(
@@ -509,7 +509,7 @@ class EditAppViewModel @Inject constructor(
                     appTitle = _dataState.value.appInfo.appTitle ?: "",
                     appPackageName = _dataState.value.appInfo.appPackageName ?: "",
                     appPlatform = _dataState.value.appInfo.appPlatform ?: "",
-                    limit = 5
+                    limit = limit
                 )
             ).onSuccess { result ->
                 val state = if (result.isEmpty()) DataState.NoDataFound else DataState.Success

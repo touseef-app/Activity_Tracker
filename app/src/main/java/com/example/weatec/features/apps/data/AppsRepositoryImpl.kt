@@ -170,6 +170,13 @@ class AppsRepositoryImpl(
         )
     }
 
+    override suspend fun deleteGuidelineCategory(id: Int): Result<String> {
+        return getResult(
+            apiCall = { service.deleteGuidelineCategory(categoryId = id) },
+            mapper = { it.message }
+        )
+    }
+
     override suspend fun getCategoryTypes(): Result<List<String>> {
         return getResult(
             apiCall = { service.getCategoryTypes() },

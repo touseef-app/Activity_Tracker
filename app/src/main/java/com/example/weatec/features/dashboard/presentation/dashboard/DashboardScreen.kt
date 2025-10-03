@@ -79,6 +79,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rotate
@@ -91,6 +92,7 @@ import com.example.weatec.features.dashboard.data.api.ChartData
 import com.example.weatec.features.dashboard.data.api.DaySeries
 import com.example.weatec.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.example.weatec.features.incidents.presentation.incident_comments_screen.CommentCard
+import com.example.weatec.ui.theme.DeepAquaText
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -666,12 +668,7 @@ private fun ActionButton(
 fun LineGraph(
     modifier: Modifier = Modifier,
     listData: List<DaySeries>,
-//    data: List<Float> // Must be size 12
 ) {
-    /*require(data.size == 12) { "Data must contain exactly 12 values (one for each month)" }*/
-
-//    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun",
-//        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
     val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
 
     val labelPaint = Paint().asFrameworkPaint().apply {
@@ -680,10 +677,17 @@ fun LineGraph(
         color = MaterialTheme.colorScheme.onSurface.toArgb()/*android.graphics.Color.BLACK*/
         textAlign = android.graphics.Paint.Align.RIGHT
     }
+    val valuePaint = Paint().asFrameworkPaint().apply {
+        isAntiAlias = true
+        textSize = 28f
+        color = Color.Blue.toArgb()
+        textAlign = android.graphics.Paint.Align.RIGHT
+    }
 
     val cellWidth = 80.dp
     val graphHeight = 340.dp
     val yAxisLabelWidth = 40.dp
+    val bottomLabelSpace = 50.dp
 
     val canvasWidth =
         with(LocalDensity.current) { yAxisLabelWidth + (cellWidth * listData.size/*12*/) + 1.dp }
@@ -691,7 +695,7 @@ fun LineGraph(
     Box(
         modifier = modifier
             .horizontalScroll(rememberScrollState())
-            .height(graphHeight)
+            .height(graphHeight + bottomLabelSpace)
     ) {
         Canvas(
             modifier = Modifier
@@ -705,7 +709,7 @@ fun LineGraph(
 
             val xStep = cellWidth.toPx()
             val xOffset = yAxisLabelWidth.toPx()
-            val graphRight = xOffset + listData.size/*12*/ * xStep
+            val graphRight = xOffset + listData.size * xStep
 
             // Y-axis grid lines and labels
             ySteps.forEach { value ->
@@ -740,60 +744,80 @@ fun LineGraph(
             }
 
             // Right border line at end of December
-            val decRightX = xOffset + listData.size/*12*/ * xStep - 0.5f // draw inside canvas
+            val rightBorderX = xOffset + listData.size * xStep - 0.5f
             drawLine(
                 color = Color.LightGray,
-                start = Offset(decRightX, spacing),
-                end = Offset(decRightX, graphBottom),
+                start = Offset(rightBorderX, spacing),
+                end = Offset(rightBorderX, graphBottom),
                 strokeWidth = 1.dp.toPx()
             )
 
-            // Bottom border line
+            // ---- Bottom border ----
             drawLine(
                 color = Color.LightGray,
                 start = Offset(xOffset, graphBottom),
-                end = Offset(decRightX, graphBottom),
+                end = Offset(rightBorderX, graphBottom),
                 strokeWidth = 1.dp.toPx()
             )
 
-            // Data points centered between month lines
-            val points = listData.mapIndexed { index, value ->
-                val data: Float = value.processedAverage?.toFloat() ?: 0.0f
+            // ==== BAR GRAPH (processed_average) ====
+            listData.forEachIndexed { index, value ->
+                val avg = /*value.processedAverage?.toFloatOrNull() ?: */0f
+                val barHeight = (avg / yRange) * graphHeightPx
+
+                val left = xOffset + index * xStep + (xStep * 0.25f)
+                val right = xOffset + (index + 1) * xStep - (xStep * 0.25f)
+                val top = graphBottom - barHeight
+                val bottom = graphBottom
+
+                drawRect(
+                    color = DeepAquaText/*.copy(alpha = 0.4f)*/,
+                    topLeft = Offset(left, top),
+                    size = Size(right - left, barHeight)
+                )
+            }
+
+            // ==== LINE GRAPH (processed) ====
+            val processedPoints = listData.mapIndexed { index, value ->
+                val data = value.processed?.toFloat() ?: 0f
                 val x = xOffset + (index + 0.5f) * xStep
                 val y = graphBottom - (data / yRange * graphHeightPx)
                 Offset(x, y)
             }
 
-            // Connecting lines
-            for (i in 0 until points.size - 1) {
+            // Connecting line
+            for (i in 0 until processedPoints.size - 1) {
                 drawLine(
                     color = Color.Blue,
-                    start = points[i],
-                    end = points[i + 1],
+                    start = processedPoints[i],
+                    end = processedPoints[i + 1],
                     strokeWidth = 3.dp.toPx()
                 )
             }
 
-            // Dots and data values
-            points.forEachIndexed { index, point ->
+            // Dots
+            processedPoints.forEachIndexed { index, point ->
                 drawCircle(
                     color = Color.Red,
                     radius = 5.dp.toPx(),
                     center = point
                 )
+                // Show value above dot
                 drawContext.canvas.nativeCanvas.drawText(
                     String.format("%.1f", listData[index].processed?.toFloat() ?: 0.0f),
                     point.x,
                     point.y - 15f,
-                    labelPaint
+                    valuePaint
                 )
             }
 
             // Tilted month labels centered between lines
+            val fm = labelPaint.fontMetrics
             listData.forEachIndexed { index, data ->
                 val x = xOffset + (index + 0.5f) * xStep
                 drawIntoCanvas { canvas ->
                     canvas.save()
+                    val pivotY = size.height - 5.dp.toPx()
                     canvas.rotate(
                         degrees = -45f,
                         pivotX = x,
@@ -802,7 +826,7 @@ fun LineGraph(
                     canvas.nativeCanvas.drawText(
                         data.createDate ?: "",
                         x,
-                        size.height,
+                        pivotY - fm.ascent, // shift baseline so nothing cuts
                         labelPaint
                     )
                     canvas.restore()

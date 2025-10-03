@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.features.auth.data.api.PhoneDetail
 import com.example.weatec.features.auth.data.api.Username
 import com.example.weatec.features.auth.domain.ForgotPasswordInfo
 import com.example.weatec.features.auth.domain.use_case.ForgotPasswordUseCase
@@ -62,7 +63,7 @@ class ForgotPasswordViewModel @Inject constructor(
         viewModelScope.launch {
             forgotPasswordUseCase.invoke(
                 username = forgotPasswordInfo.userName ?: "",
-                phone = forgotPasswordInfo.phone ?: "",
+                phone = forgotPasswordInfo.phone?.phoneKey ?: "",
                 email = forgotPasswordInfo.email,
                 resendToken = false
                 )
@@ -140,7 +141,7 @@ class ForgotPasswordViewModel @Inject constructor(
         }
     }
 
-    fun updatePhonesState(state: DataState, data: List<String>) {
+    fun updatePhonesState(state: DataState, data: List<PhoneDetail>) {
         _forgotPassState.update { it.copy(phonesListState = state, phonesList = data) }
     }
 
@@ -154,6 +155,6 @@ data class ForgotPassState(
     val usernamesList: List<Username> = emptyList(),
 
     val phonesListState: DataState = DataState.Idle,
-    val phonesList: List<String> = emptyList(),
+    val phonesList: List<PhoneDetail> = emptyList(),
 
     )

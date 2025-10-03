@@ -207,9 +207,33 @@ fun CommentCard(commentData: CommentData) {
         Column(
             modifier = Modifier
                 .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
-                .padding(top = dimensionResource(R.dimen.padding_cards_content)),
+                .padding(top = dimensionResource(R.dimen.padding_cards_content), bottom = dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconAndTextRow(
+                    modifier = Modifier.weight(1f),
+                    text = commentData.incidentName ?: "",
+                    icon = painterResource(id = R.drawable.ic_device_organization)
+                )
+                commentData.name?.let { name ->
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = name,
+                        icon = painterResource(id = R.drawable.ic_name)
+                    )
+                }
+                /*IconAndTextRow(
+                    modifier = Modifier,
+                    text = if (commentData.createdAt != null) formatDateString(
+                        commentData.createdAt,
+                        outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                    ) else "N/A",
+                    icon = painterResource(id = R.drawable.ic_clock)
+                )*/
+            }
             Text(
                 commentData.comment ?: "",
                 maxLines = if (isExpanded) Int.MAX_VALUE else 3,
@@ -229,23 +253,6 @@ fun CommentCard(commentData: CommentData) {
                     modifier = Modifier
                         .clickable { isExpanded = !isExpanded }
                         .padding(top = 4.dp)
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                IconAndTextRow(
-                    modifier = Modifier,
-                    text = commentData.commentId.toString(),
-                    icon = painterResource(id = R.drawable.comment_id)
-                )
-                IconAndTextRow(
-                    modifier = Modifier,
-                    text = if (commentData.createdAt != null) formatDateString(
-                        commentData.createdAt,
-                        outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                    icon = painterResource(id = R.drawable.ic_clock)
                 )
             }
         }

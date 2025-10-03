@@ -44,6 +44,8 @@ interface AppsRepository {
 
     suspend fun updateGuidelineCategory(body: AppGuidelineCategory): Result<String>
 
+    suspend fun deleteGuidelineCategory(id: Int): Result<String>
+
     suspend fun getAllGuidelineCategories(): Result<List<AppGuidelineCategory>>
 
     suspend fun getCategoryTypes(): Result<List<String>>

@@ -1,6 +1,7 @@
 package com.example.weatec.features.auth.domain.repository
 
 import com.example.weatec.core.data.api.NoData
+import com.example.weatec.features.auth.data.api.PhoneDetail
 import com.example.weatec.features.auth.data.api.SignInInfo
 import com.example.weatec.features.auth.data.api.SignInResponse
 import com.example.weatec.features.auth.data.api.Username
@@ -12,7 +13,7 @@ interface AuthRepository {
 
     suspend fun getUsernames(email: String): Result<List<Username>>
 
-    suspend fun getPhonesList(username: String): Result<List<String>>
+    suspend fun getPhonesList(username: String): Result<List<PhoneDetail>>
 
     suspend fun verifyOtp(username: String, otp: String): Result<String>
 

@@ -43,7 +43,8 @@ import com.example.weatec.core.presentation.NoContentView
 @Composable
 fun OpenIncidentsScreen(
     viewModel: OpenIncidentsViewModel = hiltViewModel(),
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onOpenUserIncidents: (Int, String) -> Unit,
 ) {
     var showLoader by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -78,7 +79,8 @@ fun OpenIncidentsScreen(
         ) {
 //            val commentsList = viewModel.users.value
             items(openIncidentState.openIncidentsList) { item ->
-                IncidentRow(item) {
+                IncidentRow(item) { id, userName ->
+                    onOpenUserIncidents(id, userName)
                 }
             }
 
@@ -101,11 +103,11 @@ fun OpenIncidentsScreen(
 }
 
 @Composable
-private fun IncidentRow(item: OpenIncident,onClick: () -> Unit) {
+private fun IncidentRow(item: OpenIncident,onClick: (Int, String) -> Unit) {
     CustomElevatedCard(
         modifier = Modifier
             .fillMaxWidth(),
-        onClick = onClick,
+        onClick = { item.userName?.let { onClick(item.userId ?: 0, it) } },
     ) {
         Row(
             modifier = Modifier
@@ -139,6 +141,6 @@ private fun IncidentRow(item: OpenIncident,onClick: () -> Unit) {
 @Composable
 private fun OpenIncidentsPreview() {
     WeatecTheme {
-        OpenIncidentsScreen()
+//        OpenIncidentsScreen(onOpenUserIncidents = {})
     }
 }

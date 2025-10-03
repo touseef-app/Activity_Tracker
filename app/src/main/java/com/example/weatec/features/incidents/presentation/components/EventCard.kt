@@ -65,6 +65,7 @@ import com.example.weatec.features.usage_record.presentation.components.EventUsa
 fun EventCard(
     viewModel: EventUsageInfoViewModel,
     tintColor: Color,
+    flagTintColor: Color? = null,
     showEventLogs: Boolean,
     onEventLogsClick: (EventUsageInfoViewModel) -> Unit,
     onEventClick: (EventUsageInfoViewModel) -> Unit
@@ -154,7 +155,7 @@ fun EventCard(
                                 modifier = Modifier.weight(2f),
                                 text = dataState.event.score ?: "",
                                 icon = painterResource(id = R.drawable.ic_flag),
-                                tint = tintColor,
+                                tint = flagTintColor ?: tintColor,
                                 textStyle = TextStyle(
                                     color = tintColor
                                 ),

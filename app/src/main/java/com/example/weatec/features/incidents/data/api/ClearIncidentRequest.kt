@@ -6,5 +6,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ClearIncidentRequest(
     @SerializedName("comment_tx")
-    val comment: String,
+    val comment: String?,
 )

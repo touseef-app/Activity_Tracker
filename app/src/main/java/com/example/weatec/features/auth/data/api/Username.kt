@@ -1,6 +1,7 @@
 package com.example.weatec.features.auth.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 30/05/2025
@@ -10,9 +11,10 @@ data class Username(
     val userName: String? = null,
 )
 
-data class Phones(
-    @SerializedName("user_id,1,phone_tx")
-    val phone: String? = null,
-    @SerializedName("contact_id,29,cell_tx")
-    val cell: String? = null,
+@Serializable
+data class PhoneDetail(
+    @SerializedName("key")
+    val phoneKey: String? = null,
+    @SerializedName("value")
+    val phoneValue: String? = null,
 )

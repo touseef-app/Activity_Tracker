@@ -57,6 +57,7 @@ import com.example.weatec.features.incidents.data.IncidentStatus
 import com.example.weatec.features.settings.data.ScoreAdjustmentFlag
 import com.example.weatec.features.settings.data.ScoreAdjustmentReason
 import com.example.weatec.ui.theme.primaryFontFamily
+import kotlin.math.roundToInt
 
 @Composable
 fun AdjustScoreDialog(
@@ -269,6 +270,7 @@ fun AdjustScoreDialog(
                                 },
                                 placeholder = "Select...",
                                 validator = null,
+                                selectedOptionColor = MaterialTheme.colorScheme.onSurface,
                             )
                         } else{
                             Row(
@@ -294,6 +296,7 @@ fun AdjustScoreDialog(
                                     },
                                     placeholder = "Select...",
                                     validator = null,
+                                    selectedOptionColor = MaterialTheme.colorScheme.onSurface,
                                 )
 
                                 if (adjustingRuleAndScoreForUnreviewedFlag){
@@ -307,6 +310,7 @@ fun AdjustScoreDialog(
                                         isLoading = dataState.guidelineCategoryState == DataState.Loading,
                                         placeholder = "Select...",
                                         validator = null,
+                                        selectedOptionColor = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }else{
                                     FormDropdown<IncidentStatus>(
@@ -319,6 +323,7 @@ fun AdjustScoreDialog(
                                         isLoading = dataState.statusesState == DataState.Loading,
                                         placeholder = "Select...",
                                         validator = null,
+                                        selectedOptionColor = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }
                             }
@@ -329,7 +334,7 @@ fun AdjustScoreDialog(
                             ) {
                                 FormTextField(
                                     modifier = Modifier.weight(1f),
-                                    value = viewModel.newScore.value,
+                                    value = viewModel.newScore.value.toDoubleOrNull()?.roundToInt()?.toString() ?: "",
                                     onValueChange = {
                                         val filtered = it.filterIndexed { index, c ->
                                             c.isDigit() ||
@@ -342,6 +347,7 @@ fun AdjustScoreDialog(
                                     keyboardType = KeyboardType.Number,
                                     validator = ScoreValidator(),
                                     isFormSubmit = viewModel.validateForm.value,
+                                    textColor = MaterialTheme.colorScheme.onSurface,
                                 )
 
                                 FormDropdown<ScoreAdjustmentReason>(
@@ -358,6 +364,7 @@ fun AdjustScoreDialog(
                                     placeholder = "Select...",
                                     validator = null,
                                     showClearButton = viewModel.selectedScoreAdjustmentReason.value != null,
+                                    selectedOptionColor = MaterialTheme.colorScheme.onSurface,
                                     onClearDropDown = {
                                         viewModel.selectedScoreAdjustmentReason.value = null
                                     }
@@ -374,6 +381,7 @@ fun AdjustScoreDialog(
                             multiLine = true,
                             validator = NotEmptyValidator("Comment"),
                             isFormSubmit = viewModel.validateForm.value,
+                            textColor = MaterialTheme.colorScheme.onSurface,
                         )
                     }
 

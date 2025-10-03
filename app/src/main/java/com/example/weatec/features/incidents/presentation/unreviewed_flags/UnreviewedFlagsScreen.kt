@@ -437,6 +437,7 @@ fun UnreviewedFlagsScreen(
                             com.example.weatec.features.incidents.presentation.components.EventCard(
                                 vm,
                                 tintColor = tintColor,
+                                flagTintColor = FlagColor.fromString(viewState.unreviewedIncident?.refLevelDisplayCd)?.color ?: Color.Red,
                                 showEventLogs = false,
                                 onEventLogsClick = { showEventUsageInfoDialog.value = it },
                                 onEventClick = { showEventUsageInfoDialog.value = it })

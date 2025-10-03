@@ -934,7 +934,7 @@ private fun UsageRecords(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "5 Usage Of App(s) ${dataState.appInfo.appName} Control within 30 days",
+                    "${if(dataState.appEventsList.isEmpty()) 5 else dataState.appEventsList.size} Usage Of App(s) ${dataState.appInfo.appName} Control within 30 days",
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = primaryFontFamily,
@@ -956,10 +956,18 @@ private fun UsageRecords(
                 DataState.NoDataFound ->
                     NoContentView("No Usage Found", null)
 
-                DataState.Success ->
+                DataState.Success -> {
                     dataState.appEventsList.forEach { event ->
                         UsageRecordCard(event, {})
                     }
+                    if (dataState.appEventsList.size == 5){
+                        AppOutlinedFilledButton(
+                            text = stringResource(R.string.more_app_usage),
+                        ) {
+                            viewModel.getAppEvents(30)
+                        }
+                    }
+                }
 
                 else -> {}
             }

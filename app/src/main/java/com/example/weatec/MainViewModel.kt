@@ -3,6 +3,7 @@ package com.example.weatec
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.PreferencesRepository
 import com.example.weatec.core.domain.state.AppState
 import com.example.weatec.core.domain.state.Module
@@ -10,6 +11,7 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.domain.use_case.LogoutUseCase
 import com.example.weatec.features.auth.domain.use_case.GetCurrentUserUseCase
 import com.example.weatec.features.drawer.presentation.DrawerItem
+import com.example.weatec.features.settings.domain.usecase.GetRefLevelsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +30,8 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val logoutUseCase: LogoutUseCase,
     private val preferencesRepository: PreferencesRepository,
-    private val getCurrentUserUseCase: GetCurrentUserUseCase
+    private val getCurrentUserUseCase: GetCurrentUserUseCase,
+    private val getRefLevelsUseCase: GetRefLevelsUseCase
 ) : ViewModel() {
     private val _scope: CoroutineScope = viewModelScope
     private var _mainViewState: MutableStateFlow<MainViewState> =
@@ -60,7 +63,7 @@ class MainViewModel @Inject constructor(
                 }
             }
             .launchIn(_scope)
-
+        getRefLevels()
 //        preferencesRepository.run {
 //            getUserToken()
 ////                .combine(getUser()) { userToken, currentUser ->
@@ -119,6 +122,15 @@ class MainViewModel @Inject constructor(
             .launchIn(_scope)*/
     }
 
+    private fun getRefLevels() {
+        viewModelScope.launch {
+            getRefLevelsUseCase.invoke().onSuccess { result ->
+                AppState.refLevels = result
+            }.onFailure { error ->
+            }
+        }
+    }
+
     private fun generateDrawerItems() {
         viewModelScope.launch(Dispatchers.Default) {
             val drawerItemsList = listOf(
@@ -156,18 +168,18 @@ class MainViewModel @Inject constructor(
                 if (PermissionsManager.canViewModule(Module.InstallerSource.List)) DrawerItem.InstallerSource else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.EmailTemplates.List)) DrawerItem.EmailTemplates else null
-            )  + listOfNotNull(
+            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.CloseMultipleIncidents.List)) DrawerItem.CloseMultipleIncident else null
-            )  + listOfNotNull(
+            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Groups.List)) DrawerItem.UserGroups else null
-            )  + listOfNotNull(
+            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Rules.List)) DrawerItem.SystemRules else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Categories.List)) DrawerItem.Categories else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Roles.List)) DrawerItem.Roles else null
-            )  + listOfNotNull(
-            if (PermissionsManager.canViewModule(Module.ScoringDashboard.List)) DrawerItem.ScoringDashboard else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.ScoringDashboard.List)) DrawerItem.ScoringDashboard else null
             )
 
 

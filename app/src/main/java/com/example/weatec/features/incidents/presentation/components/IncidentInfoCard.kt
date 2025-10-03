@@ -96,6 +96,7 @@ fun IncidentInfoCard(
             )
 
             if (incident.description?.isNotEmpty() == true) {
+                var isOverflow by remember { mutableStateOf(false) }
                 var isExpanded by remember { mutableStateOf(false) }
                 Column(
                     modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
@@ -110,8 +111,13 @@ fun IncidentInfoCard(
                         ),
                         maxLines = if (isExpanded) Int.MAX_VALUE else 2,
                         overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { textLayoutResult ->
+                            if (textLayoutResult.hasVisualOverflow) {
+                                isOverflow = true
+                            }
+                        }
                     )
-                    if ((incident.description?.length ?: 0) > 200) {
+                    if (isOverflow || isExpanded) {
                         Text(
                             text = if (isExpanded) stringResource(R.string.show_less) else stringResource(R.string.read_more),
                             color = MaterialTheme.colorScheme.primary,

@@ -41,6 +41,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -202,7 +203,7 @@ fun IncidentCommentsScreen(
 @Composable
 fun CommentCard(commentData: CommentData) {
     var isExpanded by remember { mutableStateOf(false) }
-
+    var isOverflow by remember { mutableStateOf(false) }
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -213,12 +214,18 @@ fun CommentCard(commentData: CommentData) {
             Text(
                 commentData.comment ?: "",
                 maxLines = if (isExpanded) Int.MAX_VALUE else 3,
+                overflow = TextOverflow.Ellipsis,
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontSize = 12.sp,
-                )
+                ),
+                onTextLayout = { textLayoutResult ->
+                    if (textLayoutResult.hasVisualOverflow) {
+                        isOverflow = true
+                    }
+                }
             )
-            if ((commentData.comment?.length ?: 0) > 200) {
+            if (isOverflow || isExpanded) {
                 Text(
                     text = if (isExpanded) stringResource(R.string.show_less) else stringResource(R.string.read_more),
                     color = MaterialTheme.colorScheme.primary,

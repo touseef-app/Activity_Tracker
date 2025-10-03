@@ -1,5 +1,8 @@
 package com.example.weatec.core.presentation
 
+import android.R.attr.maxLines
+import android.R.attr.text
+import android.R.attr.textStyle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
@@ -25,6 +30,7 @@ fun HeadingWithText(
     headingTextStyle: TextStyle? = null,
     textStyle: TextStyle? = null,
     maxLines: Int = Int.MAX_VALUE,
+    onTextOverflow: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -42,7 +48,12 @@ fun HeadingWithText(
                 .merge(textStyle),
             modifier = Modifier.fillMaxWidth(),
             maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { textLayoutResult ->
+                if (textLayoutResult.hasVisualOverflow) {
+                    onTextOverflow()
+                }
+            }
         )
     }
 }

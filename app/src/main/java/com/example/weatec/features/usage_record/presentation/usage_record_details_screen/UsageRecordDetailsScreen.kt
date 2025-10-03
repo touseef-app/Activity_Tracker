@@ -1,9 +1,11 @@
 package com.example.weatec.features.usage_record.presentation.usage_record_details_screen
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
@@ -55,6 +58,8 @@ import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.presentation.NavBar
+import com.example.weatec.core.utils.AppConstants
+import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.features.usage_record.presentation.components.CategoryInfoCard
@@ -62,6 +67,7 @@ import com.example.weatec.features.usage_record.data.EventLog
 import com.example.weatec.features.usage_record.presentation.components.EventRulesCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
+import com.example.weatec.ui.theme.primaryFontFamily
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
 
@@ -162,14 +168,15 @@ fun UsageRecordDetailsScreen(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer
                     )
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .padding(dimensionResource(R.dimen.padding_cards_content))
                             .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
                     ) {
+                        var isExpanded by remember { mutableStateOf(false) }
+                        var isOverflow by remember { mutableStateOf(false) }
                         HeadingWithText(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier,
                             headingText = stringResource(R.string.url) + ":",
                             text = dataState.record.url ?: "N/A",
                             headingTextStyle = TextStyle(
@@ -177,11 +184,29 @@ fun UsageRecordDetailsScreen(
                             ),
                             textStyle = TextStyle(
                                 color = MaterialTheme.colorScheme.onSurface
-                            )
+                            ),
+                            maxLines = if (isExpanded) Int.MAX_VALUE else 2,
+                            onTextOverflow = {
+                                isOverflow = true
+                            }
                         )
+                        if (isOverflow || isExpanded) {
+                            Text(
+                                text = if (isExpanded) stringResource(R.string.show_less) else stringResource(
+                                    R.string.read_more
+                                ),
+                                color = MaterialTheme.colorScheme.primary,
+                                style = TextStyle(
+                                    fontFamily = primaryFontFamily,
+                                    fontSize = 12.sp,
+                                ),
+                                modifier = Modifier
+                                    .clickable { isExpanded = !isExpanded }
+                                    .padding(top = 4.dp)
+                            )
+                        }
                     }
                 }
-
 
                 InfoCard(dataState.record)
 
@@ -338,42 +363,51 @@ private fun EventLogCard(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            FlowRow(
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.device_source),
-                    text = info.description ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.reference),
-                    text = info.reference ?: "N/A",
-                )
+                info.description?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.device_source),
+                        text = it,
+                    )
+                }
+                info.reference?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.reference),
+                        text = it,
+                    )
+                }
+
+
+                info.action?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.action),
+                        text = it
+                    )
+                }
+                info.source?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.source),
+                        text = it,
+                    )
+                }
+                info.createdDate?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.created_date),
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        )
+                    )
+                }
             }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.action),
-                    text = info.action ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.source),
-                    text = info.source ?: "N/A",
-                )
-            }
-
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.created_date),
-                text = info.createdDate ?: "N/A",
-            )
-
         }
     }
 }
@@ -399,81 +433,92 @@ private fun InfoCard(record: Event) {
                 )
             )
 
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.user_name) + ":",
-                text = record.userName ?: "N/A",
-                headingTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface
+            record.userName?.let {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.user_name) + ":",
+                    text = it,
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
-            )
+            }
 
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.app) + ":",
-                text = record.extra?.appTitle ?: "N/A",
-                headingTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface
+            record.extra?.appTitle?.let {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.app) + ":",
+                    text = it,
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
-            )
+            }
 
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.device) + ":",
-                text = record.device ?: "N/A",
-                headingTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface
+            record.device?.let {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.device) + ":",
+                    text = it,
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
-            )
+            }
 
             HorizontalDivider(
                 color = LocalColors.current.horizontalDivider, thickness = 1.0.dp
             )
 
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.source) + ":",
-                text = record.source ?: "N/A",
-                headingTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface
+            record.source?.let {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.source) + ":",
+                    text = it,
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
-            )
+            }
+            record.extra?.appPackageName?.let {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.app_package_name) + ":",
+                    text = record.extra?.appPackageName ?: "N/A",
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+            }
 
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.app_package_name) + ":",
-                text = record.extra?.appPackageName ?: "N/A",
-                headingTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface
+            record.extra?.appPackageName?.let {
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = stringResource(R.string.installer_source_name) + ":",
+                    text = record.extra?.appPackageName ?: "N/A",
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
-            )
-
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.installer_source_name) + ":",
-                text = record.extra?.appPackageName ?: "N/A",
-                headingTextStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            )
+            }
         }
     }
 }

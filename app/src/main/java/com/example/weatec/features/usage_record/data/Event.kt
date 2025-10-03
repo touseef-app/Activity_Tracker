@@ -15,7 +15,6 @@ data class Event(
     private val _score: String? = null,
     @SerializedName("type_cd")
     val type: String? = null,
-    val unScoreAble: String? = null,
     @SerializedName("url_tx")
     val url: String? = null,
     @SerializedName("user_name_tx")
@@ -43,6 +42,8 @@ data class Event(
     @SerializedName("event_rules_event_id")
     val eventRulesEventId: Int? = null,
 ) {
+    val unScoreAble: String
+        get() = if (_title?.contains("Unscorable") == true) "true" else "false"
     val score: String?
         get() = if (_score != null) ceil(_score.toDouble()).toInt().toString() else null
     val title: String?

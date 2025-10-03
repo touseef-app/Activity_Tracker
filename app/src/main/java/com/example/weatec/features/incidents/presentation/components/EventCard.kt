@@ -54,6 +54,7 @@ import com.example.weatec.core.presentation.AppTextButton
 import com.example.weatec.core.presentation.EmptyRecordsView
 import com.example.weatec.core.presentation.LoadingRecordsView
 import com.example.weatec.core.utils.AppConstants
+import com.example.weatec.core.utils.FlagColor
 import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
@@ -155,7 +156,7 @@ fun EventCard(
                                 modifier = Modifier.weight(2f),
                                 text = dataState.event.score ?: "",
                                 icon = painterResource(id = R.drawable.ic_flag),
-                                tint = flagTintColor ?: tintColor,
+                                tint = flagTintColor ?: FlagColor.fromScore(dataState.event.score)?.color ?: tintColor,
                                 textStyle = TextStyle(
                                     color = tintColor
                                 ),

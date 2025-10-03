@@ -3,12 +3,14 @@ package com.example.weatec.core.domain.state
 import android.R.attr.name
 import com.example.weatec.core.data.api.CurrentUser
 import com.example.weatec.features.auth.data.Permission
+import com.example.weatec.features.settings.data.RefLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 
 object AppState {
 
+    var refLevels: List<RefLevel>? = null
     var userToken: String = ""
     private val _currentUser = MutableStateFlow<CurrentUser?>(null)
     val currentUser: StateFlow<CurrentUser?> = _currentUser

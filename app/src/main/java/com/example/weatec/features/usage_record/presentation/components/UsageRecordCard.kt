@@ -1,7 +1,10 @@
 package com.example.weatec.features.usage_record.presentation.components
 
+import android.view.WindowInsets
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,12 +12,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.weatec.R
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,9 +37,11 @@ import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.usage_record.data.Event
 import com.example.weatec.ui.theme.LocalColors
+import com.example.weatec.ui.theme.primaryFontFamily
 
 @Composable
 fun UsageRecordCard(event: Event, onClick: () -> Unit) {
+    var isExpanded by remember { mutableStateOf(false) }
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -40,6 +51,7 @@ fun UsageRecordCard(event: Event, onClick: () -> Unit) {
                 .padding(
                     vertical = 2.dp, horizontal = dimensionResource(R.dimen.padding_cards_content)
                 ),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_10))
         ) {
             Row(
                 modifier = Modifier.drawBorder(
@@ -68,57 +80,79 @@ fun UsageRecordCard(event: Event, onClick: () -> Unit) {
                 )
             }
 
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
-
-            Row(
+            FlowRow(
+                maxItemsInEachRow = 2,
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "App Name",
-                    text = event.extra?.appTitle ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "App Package Name",
-                    text = event.extra?.appPackageName ?: "N/A",
-                )
-            }
-
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Type",
-                    text = event.type ?: "",
-                )
+                event.extra?.appTitle?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "App Name",
+                        text = it,
+                    )
+                }
+                event.extra?.appPackageName?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "App Package Name",
+                        text = it,
+                    )
+                }
+                event.type?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "Type",
+                        text = it,
+                    )
+                }
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "Unscorable",
-                    text = event.unScoreAble ?: "",
+                    text = event.unScoreAble,
                 )
             }
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
 
-            HeadingWithText(
-                modifier = Modifier.fillMaxWidth(),
-                headingText = "URL",
-                text = event.url ?: "N/A",
-            )
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+            if (event.url != null) {
+                Column {
+                    var isOverflow by remember { mutableStateOf(false) }
+                    HeadingWithText(
+                        modifier = Modifier.fillMaxWidth(),
+                        headingText = "URL",
+                        text = event.url,
+                        maxLines = if (isExpanded) Int.MAX_VALUE else 2,
+                        onTextOverflow = {
+                            isOverflow = true
+                        }
+                    )
+                    if (isOverflow || isExpanded) {
+                        Text(
+                            text = if (isExpanded) stringResource(R.string.show_less) else stringResource(
+                                R.string.read_more
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontSize = 12.sp,
+                            ),
+                            modifier = Modifier
+                                .clickable { isExpanded = !isExpanded }
+                                .padding(top = 4.dp)
+                        )
+                    }
+                }
+            }
 
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 2.dp),
-                color = LocalColors.current.horizontalDivider,
-                thickness = 1.0.dp
-            )
+//            HorizontalDivider(
+//                modifier = Modifier.padding(horizontal = 2.dp),
+//                color = LocalColors.current.horizontalDivider,
+//                thickness = 1.0.dp
+//            )
 
-//            Spacer(Modifier.height(dimensionResource(R.dimen.padding_10)))
             Row(
-                modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth()
+                    .drawBorder(SideBorder.TOP, LocalColors.current.horizontalDivider),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),

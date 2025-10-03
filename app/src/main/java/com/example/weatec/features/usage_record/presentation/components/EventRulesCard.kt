@@ -2,6 +2,7 @@ package com.example.weatec.features.usage_record.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,87 +41,92 @@ fun EventRulesCard(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            FlowRow(
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.url_keyword),
-                    text = info.valueTx ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.created_date),
-                    text = if (info.creatDt != null) formatDateString(
-                        info.creatDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
-            }
+                info.valueTx?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.url_keyword),
+                        text = it,
+                    )
+                }
+                info.creatDt?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.created_date),
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        ),
+                    )
+                }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.rule_type),
-                    text = info.refRuleTypeCd ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.each_rule_points),
-                    text = info.pointsAdjustNr ?: "N/A",
-                )
-            }
+                info.refRuleTypeCd?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.rule_type),
+                        text = it,
+                    )
+                }
+                info.pointsAdjustNr?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.each_rule_points),
+                        text = it,
+                    )
+                }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.max_points),
-                    text = info.maxScoreNr ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.total_points),
-                    text = info.totalPoints ?: "N/A",
-                )
-            }
+                info.maxScoreNr?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.max_points),
+                        text = it,
+                    )
+                }
+                info.totalPoints?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.total_points),
+                        text = it,
+                    )
+                }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.times_seen),
-                    text = info.timesSeen ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.points_type),
-                    text = info.adjustTypeCd ?: "N/A",
-                )
-            }
+                info.timesSeen?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.times_seen),
+                        text = it,
+                    )
+                }
+                info.adjustTypeCd?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.points_type),
+                        text = it,
+                    )
+                }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.start_time),
-                    text = if (info.startTimeDt != null) formatDateString(
-                        info.startTimeDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.end_time),
-                    text = if (info.endTimeDt != null) formatDateString(
-                        info.endTimeDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
+                info.startTimeDt?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.start_time),
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        ),
+                    )
+                }
+                info.endTimeDt?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.end_time),
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        ),
+                    )
+                }
             }
-
         }
     }
 }

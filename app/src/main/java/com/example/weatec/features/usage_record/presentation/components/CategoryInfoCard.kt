@@ -2,6 +2,7 @@ package com.example.weatec.features.usage_record.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,41 +43,47 @@ fun CategoryInfoCard(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            FlowRow(
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.name),
-                    text = info.name ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.level),
-                    text = info.level ?: "N/A",
-                )
-            }
+                info.name?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.name),
+                        text = it,
+                    )
+                }
+                info.level?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.level),
+                        text = it,
+                    )
+                }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.original_weight),
-                    text = info.originalWeight ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.created_date),
-                    text = if (info.createdAt != null) formatDateString(
-                        info.createdAt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
+                info.originalWeight?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.original_weight),
+                        text = it,
+                    )
+                }
+                info.createdAt?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.created_date),
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        ),
+                    )
+                }
             }
-
         }
     }
 }
+
 @Preview(showBackground = true)
 @Composable
 private fun GreetingPreview() {

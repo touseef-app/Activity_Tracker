@@ -874,6 +874,7 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                 )
             )
 
+            var isOverflow by remember { mutableStateOf(false) }
             var isExpanded by remember { mutableStateOf(false) }
             Column {
                 HeadingWithText(
@@ -883,9 +884,12 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
                     textStyle = TextStyle(
                         fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
                     ),
-                    maxLines = if (isExpanded) Int.MAX_VALUE else 2
+                    maxLines = if (isExpanded) Int.MAX_VALUE else 2,
+                    onTextOverflow = {
+                        isOverflow = true
+                    }
                 )
-                if ((incident.description?.length ?: 0) > 200) {
+                if (isOverflow || isExpanded) {
                     Text(
                         text = if (isExpanded) stringResource(R.string.show_less) else stringResource(
                             R.string.read_more

@@ -127,7 +127,7 @@ fun InstallerSourceScreen(
                 Modifier
                     .padding(paddingValues)
                     .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+                    .padding( dimensionResource(R.dimen.padding_screens)),
             ) {
                 /*Row(
                     modifier = Modifier
@@ -187,7 +187,7 @@ fun InstallerSourceScreen(
                             }
                         }
                     }
-
+                    item {  }
 //    AnimatedVisibility(
 //        visible = viewModel.showAddDialog.value, enter = fadeIn(), exit = fadeOut()
 //    ) {
@@ -221,8 +221,9 @@ private fun InstallerSourceCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    vertical = 2.dp, horizontal = dimensionResource(R.dimen.padding_cards_content)
+                    dimensionResource(R.dimen.padding_cards_content)
                 ),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -231,7 +232,6 @@ private fun InstallerSourceCard(
                     "Installed ID",
                     data.id.toString()
                 )
-
 
                 Column(
                     modifier = Modifier.weight(1f),
@@ -292,13 +292,21 @@ private fun InstallerSourceCard(
 //                }
             }
 
-            IconAndTextRow(
-                text = data.packageName ?: "N/A", icon = null, border = SideBorder.BOTTOM
-            )
+            data.packageName?.let {
+                HeadingWithText(
+                    Modifier,
+                    "Installer Name",
+                    it
+                )
+            }
 
-            IconAndTextRow(
-                text = data.createdDate ?: "N/A", icon = null, border = SideBorder.BOTTOM
-            )
+            data.createdDate?.let {
+                HeadingWithText(
+                    Modifier,
+                    "First Seen Date",
+                    it
+                )
+            }
 
         }
     }

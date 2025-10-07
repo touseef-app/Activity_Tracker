@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -341,57 +342,61 @@ fun RuleCard(info: Rule) {
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            FlowRow(
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.rule_type),
-                    text = info.refRuleTypeCd ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.points_type),
-                    text = info.adjustTypeCd ?: "N/A",
-                )
+                info.refRuleTypeCd?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.rule_type),
+                        text = it,
+                    )
+                }
+                info.adjustTypeCd?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.points_type),
+                        text = it,
+                    )
+                }
+                info.valueTx?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.url_keyword),
+                        text = it,
+                    )
+                }
+                info.pointsAdjustNr?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.points),
+                        text = it,
+                    )
+                }
+                info.user?.name?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.user_name),
+                        text = it,
+                    )
+                }
+                info.device?.name?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.device_name),
+                        text = it,
+                    )
+                }
+                info.finalYn?.let {
+                    HeadingWithText(
+                        modifier = Modifier,
+                        headingText = stringResource(R.string.final_),
+                        text = it,
+                    )
+                }
             }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.url_keyword),
-                    text = info.valueTx ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.points),
-                    text = info.pointsAdjustNr ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.user_name),
-                    text = info.user?.name ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.device_name),
-                    text = info.device?.name ?: "N/A",
-                )
-            }
-
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = stringResource(R.string.final_),
-                text = info.finalYn ?: "N/A",
-            )
-
         }
     }
 }
@@ -444,34 +449,39 @@ fun UserCard(groupUser: GroupUser) {
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                    FlowRow(
+                        maxItemsInEachRow = 2,
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
                     ) {
-                        HeadingWithText(
-                            modifier = Modifier.weight(1f),
-                            headingText = stringResource(R.string.user_name),
-                            text = groupUser.username ?: "N/A",
-                        )
-                        HeadingWithText(
-                            modifier = Modifier.weight(1f),
-                            headingText = stringResource(R.string.full_name),
-                            text = groupUser.fullName ?: "N/A",
-                        )
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-                    ) {
-                        HeadingWithText(
-                            modifier = Modifier.weight(1f),
-                            headingText = stringResource(R.string.user_type),
-                            text = groupUser.role?.name ?: "N/A",
-                        )
-                        HeadingWithText(
-                            modifier = Modifier.weight(1f),
-                            headingText = stringResource(R.string.company_name),
-                            text = groupUser.companyName ?: "N/A",
-                        )
+                        groupUser.username?.let {
+                            HeadingWithText(
+                                modifier = Modifier.weight(1f),
+                                headingText = stringResource(R.string.user_name),
+                                text = it,
+                            )
+                        }
+                        groupUser.fullName?.let {
+                            HeadingWithText(
+                                modifier = Modifier.weight(1f),
+                                headingText = stringResource(R.string.full_name),
+                                text = it,
+                            )
+                        }
+                        groupUser.role?.name?.let {
+                            HeadingWithText(
+                                modifier = Modifier.weight(1f),
+                                headingText = stringResource(R.string.user_type),
+                                text = it,
+                            )
+                        }
+                        groupUser.companyName?.let {
+                            HeadingWithText(
+                                modifier = Modifier.weight(1f),
+                                headingText = stringResource(R.string.company_name),
+                                text = it,
+                            )
+                        }
                     }
                 }
                 IconButton(
@@ -538,49 +548,53 @@ private fun DeviceCard(device: DevicesInfo) {
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            FlowRow(
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.name),
-                    text = device.name ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.device_id),
-                    text = device.deviceTx ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.platform),
-                    text = device.platform ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.subscription),
-                    text = device.subscription?.subscriptionTx ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.online),
-                    text = device.onlineYN ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.type),
-                    text = device.deviceType?.name ?: "N/A",
-                )
+                device.name?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.name),
+                        text = it,
+                    )
+                }
+                device.deviceTx?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.device_id),
+                        text = it,
+                    )
+                }
+                device.platform?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.platform),
+                        text = it,
+                    )
+                }
+                device.subscription?.subscriptionTx?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.subscription),
+                        text = it,
+                    )
+                }
+                device.onlineYN?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.online),
+                        text = it,
+                    )
+                }
+                device.deviceType?.name?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.type),
+                        text = it,
+                    )
+                }
             }
         }
     }

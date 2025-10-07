@@ -65,12 +65,14 @@ import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.ProgressDialog
 import com.example.weatec.core.utils.SideBorder
+import com.example.weatec.core.utils.drawBorder
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.congregation_groups.data.GroupContact
 import com.example.weatec.features.congregation_groups.data.GroupUser
 import com.example.weatec.features.congregation_groups.presentation.add_group_dialog.AddGroupDialog
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
+import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 
@@ -453,30 +455,36 @@ private fun ContactInfoCard(
                 border = SideBorder.BOTTOM
             )
 
-            IconAndTextRow(
-                text = groupContact.type ?: "",
-                icon = painterResource(R.drawable.ic_contact_type),
-            )
-
-            IconAndTextRow(
-                text = groupContact.contact?.email ?: "N/A",
-                icon = painterResource(R.drawable.ic_email),
-            )
-
-            IconAndTextRow(
-                text = groupContact.contact?.phone ?: "N/A",
-                icon = painterResource(R.drawable.ic_phone),
-            )
-            IconAndTextRow(
-                text = groupContact.contact?.cell ?: "N/A",
-                icon = painterResource(R.drawable.ic_call),
-                border = SideBorder.BOTTOM
-            )
+            groupContact.type?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_contact_type),
+                )
+            }
+            groupContact.contact?.email?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_email),
+                )
+            }
+            groupContact.contact?.phone?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_phone),
+                )
+            }
+            groupContact.contact?.cell?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_call),
+                )
+            }
             if (PermissionsManager.canViewModule(Module.CongregationDefaults.UpdateGroupContacts)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(40.dp),
+                        .height(40.dp)
+                        .drawBorder(SideBorder.TOP, LocalColors.current.horizontalDivider),
                     horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -546,7 +554,7 @@ private fun UserInfoCard(
         ) {
 
             IconAndTextRow(
-                text = groupUser.name ?: "",
+                text = groupUser.username ?: "",
                 icon = painterResource(R.drawable.ic_name),
                 border = SideBorder.BOTTOM,
                 rightView = {
@@ -562,21 +570,24 @@ private fun UserInfoCard(
                 text = groupName,
                 icon = painterResource(R.drawable.ic_congregation),
             )
-
-            IconAndTextRow(
-                text = groupUser.companyName ?: "N/A",
-                icon = painterResource(R.drawable.ic_company),
-            )
-
-            IconAndTextRow(
-                text = groupUser.email ?: "N/A",
-                icon = painterResource(R.drawable.ic_email),
-            )
-
-            IconAndTextRow(
-                text = groupUser.phone ?: "N/A",
-                icon = painterResource(R.drawable.ic_phone),
-            )
+            groupUser.companyName?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_company),
+                )
+            }
+            groupUser.email?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_email),
+                )
+            }
+            groupUser.phone?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_phone),
+                )
+            }
 
             IconAndTextRow(
                 text = "Online Devices (${groupUser.devices?.firstOrNull()?.onlineDevices ?: 0})",

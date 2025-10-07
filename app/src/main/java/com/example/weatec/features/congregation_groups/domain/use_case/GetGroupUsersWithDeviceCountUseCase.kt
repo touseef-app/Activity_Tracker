@@ -7,6 +7,6 @@ import com.example.weatec.features.congregation_groups.domain.repository.Congreg
 
 class GetGroupUsersWithDeviceCountUseCase(private val repository: CongregationRepository) {
     suspend operator fun invoke(groupId: Int): Result<List<GroupUser>> {
-        return repository.getGroupUsers(groupId)
+        return repository.getGroupUsersWithDeviceCount(groupId)
     }
 }

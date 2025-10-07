@@ -3,6 +3,7 @@ package com.example.weatec.features.devices.presentation.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,53 +45,62 @@ fun DeviceInfoCard(
                 border = SideBorder.BOTTOM
             )
 
-            Row {
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = device.subscription ?:"",
-                    icon = painterResource(R.drawable.ic_device_subscription),
-                )
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = device.deviceId.toString(),
-                    icon = painterResource(R.drawable.ic_device_code),
-                )
-            }
-            Row {
+            FlowRow(
+                maxItemsInEachRow = 2,
+            ) {
+                device.subscription?.let {
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = it,
+                        icon = painterResource(R.drawable.ic_device_subscription),
+                    )
+                }
+                device.deviceId?.let {
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = it.toString(),
+                        icon = painterResource(R.drawable.ic_device_code),
+                    )
+                }
+
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
                     text = device.status,
                     icon = painterResource(R.drawable.ic_device_online),
                 )
+                device.deviceTypeName?.let {
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = it,
+                        icon = painterResource(R.drawable.ic_device_type),
+                    )
+                }
+                device.platform?.let {
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = it,
+                        icon = painterResource(R.drawable.ic_device_platform),
+                    )
+                }
+                device.source?.let {
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = it,
+                        icon = painterResource(R.drawable.ic_device_organization),
+                    )
+                }
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = device.deviceTypeName ?:"",
-                    icon = painterResource(R.drawable.ic_device_type),
-                )
-            }
-            Row {
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = device.platform ?:"",
-                    icon = painterResource(R.drawable.ic_device_platform),
-                )
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = device.source ?:"",
-                    icon = painterResource(R.drawable.ic_device_organization),
-                )
-            }
-            Row {
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = device.activeState ?:"",
+                    text = device.activeState,
                     icon = painterResource(R.drawable.ic_device_state),
                 )
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = device.notes ?:"",
-                    icon = painterResource(R.drawable.ic_device_notes),
-                )
+                device.notes?.let {
+                    IconAndTextRow(
+                        modifier = Modifier.weight(1f),
+                        text = it,
+                        icon = painterResource(R.drawable.ic_device_notes),
+                    )
+                }
             }
 
         }

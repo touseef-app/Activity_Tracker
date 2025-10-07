@@ -1,5 +1,7 @@
 package com.example.weatec.features.apps.presentation.app_categories.app_categories_list
 
+import android.R.attr.contentDescription
+import android.R.attr.textStyle
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -44,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImagePainter.State.Empty.painter
 import com.example.weatec.R
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.domain.state.Module
@@ -51,9 +55,11 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.CustomAlertDialog
 import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.presentation.IconAndTextRow
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NavBar
 import com.example.weatec.core.presentation.NoContentView
+import com.example.weatec.core.utils.SideBorder
 import com.example.weatec.features.apps.data.AppGuidelineCategory
 import com.example.weatec.features.categories.data.Category
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
@@ -145,7 +151,8 @@ fun AppCategoriesListScreen(
             ),
             leftIcon = painterResource(
                 if (fromDrawer) R.drawable.hamburger
-                else R.drawable.ic_back),
+                else R.drawable.ic_back
+            ),
             onLeftClick = {
                 if (fromDrawer) drawerController.open()
                 else onBackClick()
@@ -208,11 +215,13 @@ fun AppCategoriesListScreen(
 
             val apps = viewModel.categories.value
             items(apps) { item ->
-                AppGuidelineCategoryCard(item,
+                AppGuidelineCategoryCard(
+                    item,
                     onClick = { onCategoryClick(item) },
                     onDeleteClick = { id ->
                         idToDelete.value = id
-                        showDeleteDialog.value = true })
+                        showDeleteDialog.value = true
+                    })
             }
 
             item {
@@ -257,28 +266,48 @@ fun AppCategoriesListScreen(
 }
 
 @Composable
-private fun AppGuidelineCategoryCard(category: AppGuidelineCategory, onClick: () -> Unit, onDeleteClick: (id : Int) -> Unit) {
+private fun AppGuidelineCategoryCard(
+    category: AppGuidelineCategory,
+    onClick: () -> Unit,
+    onDeleteClick: (id: Int) -> Unit
+) {
     CustomElevatedCard(onClick = onClick) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
+                .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
+                .padding(top = 2.dp)
+                .padding(bottom = dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if (PermissionsManager.canViewModule(Module.AppCategory.Delete)){
-                Row(verticalAlignment = Alignment.Top) {
-                    Spacer(Modifier.weight(1f))
-                    Image(
-                        modifier = Modifier
-                            .clickable(onClick = { onDeleteClick(category.id ?: 0) })
-                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
-                            .size(15.dp),
-                        painter = painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                    )
-                }
-            }
+
+            IconAndTextRow(
+                text = category.name ?: "",
+                icon = null,
+                rightView = {
+                    if (PermissionsManager.canViewModule(Module.AppCategory.Delete))
+                        IconButton(
+                            onClick = {
+                                onDeleteClick(category.id ?: 0)
+                            },
+                            modifier = Modifier.size(24.dp),
+                            content = {
+                                Image(
+                                    painterResource(R.drawable.ic_trash),
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .height(20.dp),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                                )
+                            }
+                        ) else null
+                },
+                border = SideBorder.BOTTOM,
+                textStyle = TextStyle(
+                    fontSize = 14.sp
+                )
+            )
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
@@ -290,19 +319,14 @@ private fun AppGuidelineCategoryCard(category: AppGuidelineCategory, onClick: ()
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.name),
-                    text = category.name ?: "",
+                    headingText = stringResource(R.string.type),
+                    text = category.categoryType ?: "N/A",
                 )
             }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.type),
-                    text = category.categoryType ?: "N/A",
-                )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = stringResource(R.string.level),

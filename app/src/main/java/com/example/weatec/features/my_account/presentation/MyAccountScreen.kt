@@ -373,32 +373,40 @@ private fun UserInfoCard(user: Contact /*onClick: () -> Unit*/) {
             )
 
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+            if (user.phone != null || user.cell != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = user.phone ?: "N/A",
-                        icon = painterResource(R.drawable.ic_call),
-                    )
-                }
-                VerticalDivider(
-                    modifier = Modifier.height(20.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Box(
-                    modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
-                ) {
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = user.cell ?: "N/A",
-                        icon = painterResource(R.drawable.ic_call),
-                    )
+                    user.phone?.let {
+                        Box(
+                            modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+                        ) {
+                            IconAndTextRow(
+                                modifier = Modifier,
+                                text = it,
+                                icon = painterResource(R.drawable.ic_call),
+                            )
+                        }
+                    }
+                    if (user.phone != null && user.cell != null) {
+                        VerticalDivider(
+                            modifier = Modifier.height(20.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    user.cell?.let {
+                        Box(
+                            modifier = Modifier.weight(1f), contentAlignment = Alignment.Center
+                        ) {
+                            IconAndTextRow(
+                                modifier = Modifier,
+                                text = it,
+                                icon = painterResource(R.drawable.ic_call),
+                            )
+                        }
+                    }
                 }
             }
         }

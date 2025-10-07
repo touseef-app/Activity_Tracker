@@ -12,4 +12,8 @@ data class GetCongregationGroupsRequest(
     val pagination: String? = "false",
     @SerializedName("ref_group_type_cd")
     val refGroupTypeCd: String?,
+    @SerializedName("order")
+    val order: String? = null,
+    @SerializedName("sort")
+    val sort: String? = null,
 )

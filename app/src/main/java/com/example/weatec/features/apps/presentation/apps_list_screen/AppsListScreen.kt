@@ -210,15 +210,16 @@ fun AppsListScreen(
                             || PermissionsManager.canViewModule(Module.AppGroup.List)
                     )
         ) {
-            val list = listOfNotNull(
-                if (PermissionsManager.canViewModule(Module.AppCategory.List)) "Manage Categories" else null
-            ) + listOfNotNull(
-                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Unacceptable App Incident Setting" else null,
-                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "New App Notification Email Setting" else null,
-                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Enable/Disable New App Notification Email" else null,
-            ) + listOf(
+            val list =listOf(
                 "App Usage Length Panel",
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.AppCategory.List)) "App Categories" else null
+            ) + listOf(
                 "Users Assigned App List",
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Enable/Disable New App Notification Email" else null,
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "New App Notification Email Setting" else null,
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Unacceptable App Incident Setting" else null,
             )
 
             Row(
@@ -232,7 +233,7 @@ fun AppsListScreen(
                         selectedOption = "App List Options",
                         onOptionSelected = {
                             when (it) {
-                                "Manage Categories" -> onAppCategoriesClick()
+                                "App Categories" -> onAppCategoriesClick()
                                 "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
                                 "New App Notification Email Setting" -> onNewAppEmailSettingClick()
                                 "Enable/Disable New App Notification Email" -> onEnableDisableNewAppEmailSettingClick()

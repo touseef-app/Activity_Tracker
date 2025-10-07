@@ -205,7 +205,7 @@ class CongregationDefaultsViewModel @Inject constructor(
             setGroupsListState(DataState.Loading, emptyList())
             getCongregationGroupsUseCase.invoke(
                 GetCongregationGroupsRequest(
-                    pagination = "false", activeYN = null, refGroupTypeCd = null
+                    pagination = "false", activeYN = null, refGroupTypeCd = null, order = "asc", sort = "name_tx"
                 )
             ).onSuccess {
                 setGroupsListState(DataState.Success, it)

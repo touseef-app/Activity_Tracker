@@ -1,5 +1,7 @@
 package com.example.weatec.features.users.domain
 
+import android.content.Context
+import com.example.weatec.R
 import com.example.weatec.features.congregation_groups.data.CongregationGroup
 import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 
@@ -17,6 +19,13 @@ data class OtherInfo(
             return null
         }
         return this
+    }
+    fun validateAndFindInvalidField(context: Context): ValidationResult<OtherInfo>{
+        return when {
+            congregationGroup?.name.isNullOrEmpty() -> ValidationResult(null,context.getString(R.string.congregation))
+            wmrcGroup?.type.isNullOrEmpty() -> ValidationResult(null,context.getString(R.string.wmrc_group))
+            else -> ValidationResult(this, null)
+        }
     }
 
 }

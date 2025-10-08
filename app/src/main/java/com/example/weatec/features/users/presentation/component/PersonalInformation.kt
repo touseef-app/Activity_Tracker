@@ -115,6 +115,8 @@ fun PersonalInformation(
                 label = stringResource(R.string.full_name) + " *",
                 validator = NotEmptyValidator(stringResource(R.string.full_name)),
                 isFormSubmit = viewModel.validateForm.value,
+                focusKey = stringResource(R.string.full_name),
+                focusField = viewModel.focusField
             )
 
             FormTextField(
@@ -134,6 +136,8 @@ fun PersonalInformation(
                 label = stringResource(R.string.email) + " *",
                 validator = EmailValidator(),
                 isFormSubmit = viewModel.validateForm.value,
+                focusKey = stringResource(R.string.email),
+                focusField = viewModel.focusField
             )
             FormTextField(
                 value = viewModel.userInfo.address,
@@ -143,6 +147,8 @@ fun PersonalInformation(
                 label = stringResource(R.string.address) + " *",
                 validator = NotEmptyValidator(stringResource(R.string.address)),
                 isFormSubmit = viewModel.validateForm.value,
+                focusKey = stringResource(R.string.address),
+                focusField = viewModel.focusField
             )
 
             FormDropdown(
@@ -150,9 +156,13 @@ fun PersonalInformation(
                 selectedOption = viewModel.userInfo.state,
                 onOptionSelected = { viewModel.userInfo = viewModel.userInfo.copy(state = it) },
                 getLabel = { it.name ?: "" },
-                label = stringResource(R.string.state),
+                label = stringResource(R.string.state)+ " *",
                 isLoading = showStatesListLoading.value,
                 validator = DropDownValidator(stringResource(R.string.state)),
+                focusKey = stringResource(R.string.state),
+                focusField = viewModel.focusField,
+                showClearButton = true,
+                onClearDropDown = { viewModel.userInfo = viewModel.userInfo.copy(state = null) },
                 isFormSubmit = viewModel.validateForm.value
             )
 
@@ -168,16 +178,20 @@ fun PersonalInformation(
                     modifier = Modifier.weight(1f),
                     validator = NotEmptyValidator(stringResource(R.string.city)),
                     isFormSubmit = viewModel.validateForm.value,
+                    focusKey = stringResource(R.string.city),
+                    focusField = viewModel.focusField
                 )
                 FormTextField(
                     value = viewModel.userInfo.zipCode,
                     onValueChange = {
                         viewModel.userInfo = viewModel.userInfo.copy(zipCode = it)
                     },
-                    label = stringResource(R.string.zip_code),
+                    label = stringResource(R.string.zip_code)+ " *",
                     modifier = Modifier.weight(1f),
                     validator = ZipCodeValidator(false),
                     isFormSubmit = viewModel.validateForm.value,
+                    focusKey = stringResource(R.string.zip_code),
+                    focusField = viewModel.focusField,
                     keyboardType = KeyboardType.Number
                 )
             }
@@ -190,24 +204,28 @@ fun PersonalInformation(
                     onValueChange = {
                         viewModel.userInfo = viewModel.userInfo.copy(primaryPhone = it)
                     },
-                    label = stringResource(R.string.phone),
+                    label = stringResource(R.string.primary)+" *",
                     modifier = Modifier.weight(1f),
                     validator = PhoneValidator(),
                     isFormSubmit = viewModel.validateForm.value,
                     visualTransformation = PhoneNumberVisualTransformation(),
                     keyboardType = KeyboardType.Phone,
+                    focusKey = stringResource(R.string.primary),
+                    focusField = viewModel.focusField,
                 )
                 FormTextField(
                     value = viewModel.userInfo.secondaryPhone,
                     onValueChange = {
                         viewModel.userInfo = viewModel.userInfo.copy(secondaryPhone = it)
                     },
-                    label = stringResource(R.string.cell),
+                    label = stringResource(R.string.secondary),
                     modifier = Modifier.weight(1f),
                     validator = PhoneValidator(true),
                     isFormSubmit = viewModel.validateForm.value,
                     visualTransformation = PhoneNumberVisualTransformation(),
                     keyboardType = KeyboardType.Phone,
+                    focusKey = stringResource(R.string.secondary),
+                    focusField = viewModel.focusField,
                 )
             }
         }

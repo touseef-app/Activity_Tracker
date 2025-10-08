@@ -253,6 +253,7 @@ fun EditUserScreen(
 
 @Composable
 private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, String) -> Unit, showDeleteDialog : MutableState<Boolean>) {
+    val context = LocalContext.current
     val reason = remember { mutableStateOf("") }
     val showReasonDialog = remember { mutableStateOf(false) }
 //    val showDeleteDialog = remember { mutableStateOf(false) }
@@ -312,6 +313,14 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                 {}
             )
         }
+//        items(8) { index ->
+//            Text(
+//                text = "Dummy item #${index + 1}",
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(8.dp)
+//            )
+//        }
 
         item {
             Row(
@@ -341,7 +350,7 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                     modifier = Modifier
                         .fillMaxWidth()
                 ) {
-                    viewModel.updateUser()
+                    viewModel.updateUser(context)
                 }
             }
         }

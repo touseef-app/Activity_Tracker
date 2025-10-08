@@ -177,6 +177,13 @@ fun String.toSnakeCase(): String {
         .lowercase()
 }
 
+fun generateRandomPassword(length: Int = 12): String {
+    val allowedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#\$%^&*()-_=+"
+    return (1..length)
+        .map { allowedChars.random() }
+        .joinToString("")
+}
+
 fun checkAndRequestStoragePermission(activity: Activity): Boolean {
     return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
         ContextCompat.checkSelfPermission(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE)

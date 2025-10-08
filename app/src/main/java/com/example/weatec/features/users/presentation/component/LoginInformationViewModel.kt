@@ -30,6 +30,7 @@ class LoginInformationViewModel @Inject constructor(
         }
     }
     val validateForm = mutableStateOf(false)
+    val focusField = mutableStateOf<String?>(null)
 
     var loginInfo by mutableStateOf(UserLoginInfo())
 

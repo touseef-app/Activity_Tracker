@@ -119,6 +119,8 @@
     <string name="city">"City"</string>
     <string name="zip_code">"Zip Code"</string>
     <string name="phone">"Phone"</string>
+    <string name="primary">"Primary"</string>
+    <string name="secondary">"Secondary"</string>
     <string name="phones">"Phones"</string>
     <string name="other_devices">"Other Devices"</string>
     <string name="other_mdm">"Other MDM"</string>

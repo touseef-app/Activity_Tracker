@@ -1,5 +1,7 @@
 package com.example.weatec.features.users.domain
 
+import android.content.Context
+import com.example.weatec.R
 import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.PhoneValidator
 import com.example.weatec.core.utils.ZipCodeValidator
@@ -33,4 +35,23 @@ data class UserPersonalInfo(
         }
         return this
     }
+
+    fun validateAndFindInvalidField(context: Context): ValidationResult<UserPersonalInfo> {
+        return when {
+            fullName.isEmpty() -> ValidationResult(null, context.getString(R.string.full_name))
+            !EmailValidator().validate(email).isValid -> ValidationResult(null, context.getString(R.string.email))
+            address.isEmpty() -> ValidationResult(null, context.getString(R.string.address))
+            state == null -> ValidationResult(null, context.getString(R.string.state))
+            city.isEmpty() -> ValidationResult(null, context.getString(R.string.city))
+            !ZipCodeValidator(false).validate(zipCode).isValid -> ValidationResult(null, context.getString(R.string.zip_code))
+            !PhoneValidator(false).validate(primaryPhone).isValid -> ValidationResult(null, context.getString(R.string.primary))
+            !PhoneValidator(true).validate(secondaryPhone).isValid -> ValidationResult(null, context.getString(R.string.secondary))
+            else -> ValidationResult(this, null)
+        }
+    }
 }
+
+data class ValidationResult<T>(
+    val user: T?,
+    val focusFieldKey: String?
+)

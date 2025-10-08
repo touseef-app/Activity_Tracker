@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -25,6 +28,7 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
@@ -66,6 +72,8 @@ fun <T> AppDropdown(
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
     isLoading: Boolean = false,
+    focusKey: String? = null,
+    focusField: MutableState<String?>? = null,
     showClearButton: Boolean = false,
     onClearDropDown: () -> Unit = {},
     limitDropDownSize: Boolean = true,
@@ -74,6 +82,17 @@ fun <T> AppDropdown(
     loadNextPage: () -> Unit = {},
 ) {
 
+
+    val focusRequester = remember { FocusRequester() }
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+
+    LaunchedEffect(focusField?.value) {
+//        Log.d("MainClass","AppDropdown focusKey = $focusKey focusField?.value = ${focusField?.value}, !errorMessage.isNullOrEmpty() =${!errorMessage.isNullOrEmpty()}")
+        if (focusField?.value == focusKey && !errorMessage.isNullOrEmpty()) {
+            bringIntoViewRequester.bringIntoView()
+            focusRequester.requestFocus()
+        }
+    }
 
     val size = height.div(2f)
     var expanded by remember { mutableStateOf(false) }
@@ -103,6 +122,9 @@ fun <T> AppDropdown(
 
         Box(
             contentAlignment = Alignment.CenterEnd
+            , modifier = Modifier
+                .focusRequester(focusRequester)
+                .bringIntoViewRequester(bringIntoViewRequester),
         ) {
             ExposedDropdownMenuBox(
                 expanded = expanded, onExpandedChange = { expanded = !expanded }) {

@@ -249,10 +249,12 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
                 border = SideBorder.BOTTOM
             )
 
-            IconAndTextRow(
-                text = user.companyName ?: "",
-                icon = painterResource(R.drawable.ic_company),
-            )
+            user.companyName?.let { companyName ->
+                IconAndTextRow(
+                    text = companyName,
+                    icon = painterResource(R.drawable.ic_company),
+                )
+            }
 
             IconAndTextRow(
                 text = user.email ?: "",
@@ -268,27 +270,31 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
             ) {
                 Box(
                     modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = user.cell ?: "",
-                        icon = painterResource(R.drawable.ic_call)
-                    )
-                }
-                VerticalDivider(
-                    modifier = Modifier.height(20.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = if(user.cell.isNullOrEmpty()) Alignment.CenterStart else Alignment.Center
                 ) {
                     IconAndTextRow(
                         modifier = Modifier,
                         text = user.phone ?: "",
                         icon = painterResource(R.drawable.ic_call)
                     )
+                }
+                user.cell?.takeIf { it.isNotEmpty() }?.let{
+                    VerticalDivider(
+                        modifier = Modifier.height(20.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                user.cell?.takeIf { it.isNotEmpty() }?.let{
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        IconAndTextRow(
+                            modifier = Modifier,
+                            text = user.cell,
+                            icon = painterResource(R.drawable.ic_call)
+                        )
+                    }
                 }
             }
         }

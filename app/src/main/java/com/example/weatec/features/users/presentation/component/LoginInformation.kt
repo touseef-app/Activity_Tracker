@@ -30,9 +30,12 @@ import com.example.weatec.core.domain.state.PermissionsManager
 import com.example.weatec.core.presentation.AppUnderlineButton
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
+import com.example.weatec.core.presentation.HeadingWithText
 import com.example.weatec.core.utils.ConfirmPasswordValidator
 import com.example.weatec.core.utils.DropDownValidator
 import com.example.weatec.core.utils.NotEmptyValidator
+import com.example.weatec.core.utils.generateRandomPassword
+import com.example.weatec.ui.theme.LocalColors
 
 @Composable
 fun LoginInformation(
@@ -92,6 +95,8 @@ fun LoginInformation(
                 label = stringResource(R.string.user_name) + " *",
                 validator = NotEmptyValidator(stringResource(R.string.user_name)),
                 isFormSubmit = viewModel.validateForm.value,
+                focusKey = stringResource(R.string.user_name),
+                focusField = viewModel.focusField,
             )
             FormTextField(
                 value = viewModel.loginInfo.password,
@@ -102,6 +107,8 @@ fun LoginInformation(
                 validator = passwordValidator,
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
+                focusKey = stringResource(R.string.password),
+                focusField = viewModel.focusField,
             )
 
             Row(
@@ -112,7 +119,8 @@ fun LoginInformation(
                 AppUnderlineButton(
                     text = stringResource(R.string.insert_random_password),
                 ) {
-
+                    val newPassword = generateRandomPassword(8)
+                    viewModel.loginInfo = viewModel.loginInfo.copy(password = newPassword, confirmPassword = newPassword)
                 }
                 if (PermissionsManager.canViewModule(Module.Users.EmailPasswordAccess)){
                     AppUnderlineButton(
@@ -132,6 +140,8 @@ fun LoginInformation(
                 validator = confirmPasswordValidator,
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
+                focusKey = stringResource(R.string.confirm_password),
+                focusField = viewModel.focusField,
             )
 
             FormDropdown(
@@ -143,10 +153,26 @@ fun LoginInformation(
                 isLoading = showUserTypesListLoading.value,
                 validator = DropDownValidator(stringResource(R.string.user_type)),
                 isFormSubmit = viewModel.validateForm.value,
+                focusKey = stringResource(R.string.user_type),
+                focusField = viewModel.focusField,
+                showClearButton = true,
+                onClearDropDown = { viewModel.loginInfo = viewModel.loginInfo.copy(userType = null) },
                 isEnabled = if (isAddingUser) true else PermissionsManager.canViewModule(Module.Users.AssignRole)
             )
 
             if (!isAddingUser){
+                HeadingWithText(
+                    modifier = Modifier.fillMaxWidth(),
+                    headingTextStyle = TextStyle(
+                        color = LocalColors.current.dialogColor,
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 11.sp
+                    ),
+                    headingText = stringResource(R.string.logins_last_30_days),
+                    text = viewModel.loginInfo.lastMonthLoginHistory,
+                )
+            /*
             FormTextField(
                 value = viewModel.loginInfo.lastMonthLoginHistory,
                 onValueChange = {
@@ -156,7 +182,7 @@ fun LoginInformation(
                 validator = null,
                 isFormSubmit = viewModel.validateForm.value,
                 isEnabled = false
-            ) }
+            )*/ }
 
         }
     }

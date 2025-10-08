@@ -1,7 +1,13 @@
 package com.example.weatec.features.users.domain
 
+import android.content.Context
+import android.util.Log
+import com.example.weatec.R
 import com.example.weatec.features.roles.data.Role
 import com.example.weatec.core.utils.ConfirmPasswordValidator
+import com.example.weatec.core.utils.EmailValidator
+import com.example.weatec.core.utils.PhoneValidator
+import com.example.weatec.core.utils.ZipCodeValidator
 
 data class UserLoginInfo(
     val userName: String = "",
@@ -20,10 +26,23 @@ data class UserLoginInfo(
         }
         return  this
     }
-    fun validateMeWithoutPassword(): UserLoginInfo?{
+    /*fun validateMeWithoutPassword(): UserLoginInfo?{
         if ( userName.isEmpty() || userType == null || password != confirmPassword) {
             return null
         }
         return  this
+    }*/
+
+    fun validateMeWithoutPassword(context: Context): ValidationResult<UserLoginInfo>{
+
+        return when {
+            userName.isEmpty() -> ValidationResult(null,context.getString(R.string.user_name))
+            userType == null -> {
+                Log.d("MainClass","In validateMeWithoutPassword going to return")
+                ValidationResult(null, context.getString(R.string.user_type))
+            }
+            password != confirmPassword -> ValidationResult(null,context.getString(R.string.password))
+            else -> ValidationResult(this, null)
+        }
     }
 }

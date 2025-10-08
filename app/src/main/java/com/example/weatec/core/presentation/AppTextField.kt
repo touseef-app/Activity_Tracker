@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -25,15 +28,21 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -51,6 +60,8 @@ import com.example.weatec.R
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppTextField(
@@ -75,8 +86,20 @@ fun AppTextField(
     textStyle: TextStyle? = null,
     placeholderTextStyle: TextStyle? = null,
     errorMessage: String? = null,
+    focusKey: String? = null,
+    focusField: MutableState<String?>? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
+    val focusRequester = remember { FocusRequester() }
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+
+    LaunchedEffect(focusField?.value) {
+        if (focusField?.value == focusKey && !errorMessage.isNullOrEmpty()) {
+            bringIntoViewRequester.bringIntoView()
+            focusRequester.requestFocus()
+        }
+    }
+
     val focusManager = LocalFocusManager.current
 
     var passwordVisible by remember { mutableStateOf(false) }
@@ -128,12 +151,16 @@ fun AppTextField(
                     Modifier
                         .weight(1f)
                         .padding(horizontal = 6.dp)
+                        .focusRequester(focusRequester)
+                        .bringIntoViewRequester(bringIntoViewRequester)
                 } else {
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .padding(horizontal = 6.dp)
                         .padding(vertical = 12.dp)
+                        .focusRequester(focusRequester)
+                        .bringIntoViewRequester(bringIntoViewRequester)
                 },
                 value = value,
                 onValueChange = onValueChange,

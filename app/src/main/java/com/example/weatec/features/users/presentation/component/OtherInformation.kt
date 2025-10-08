@@ -19,6 +19,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.R
@@ -113,11 +114,13 @@ fun OtherInformation(
                     showClearButton = true,
                     onClearDropDown =
                         {
-                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = CongregationGroup(), wmrcGroup = null)
+                            viewModel.otherInfo = viewModel.otherInfo.copy(congregationGroup = null/*CongregationGroup()*/, wmrcGroup = null)
                             viewModel.getWmrcGroupList(-1, false)
                         },
                     modifier = Modifier.weight(1f),
                     validator = DropDownValidator(stringResource(R.string.congregation)),
+                    focusKey = stringResource(R.string.congregation),
+                    focusField = viewModel.focusField,
                     isFormSubmit = viewModel.validateForm.value,
                     isEnabled = PermissionsManager.canViewModule(Module.Users.AssignCongregation)
                 )
@@ -130,6 +133,8 @@ fun OtherInformation(
                     isLoading = showWmrcListLoading.value,
                     modifier = Modifier.weight(1f),
                     validator = DropDownValidator(stringResource(R.string.wmrc_group)),
+                    focusKey = stringResource(R.string.wmrc_group),
+                    focusField = viewModel.focusField,
                     isFormSubmit = viewModel.validateForm.value
                 )
             }
@@ -160,11 +165,16 @@ fun OtherInformation(
             }
 
             FormTextField(
-                isEnabled = isAddingUser && !viewModel.otherInfo.autoDeviceBilling,
+                isEnabled = /*isAddingUser && */!viewModel.otherInfo.autoDeviceBilling,
                 value = viewModel.otherInfo.billableDevice,
                 onValueChange = {
-                    viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = it)
+//                    viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = it)
+                    val filtered = it.filterIndexed { index, c ->
+                        c.isDigit()
+                    }
+                    viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = filtered)
                 },
+                keyboardType = KeyboardType.Number,
                 label = stringResource(R.string.billable_device),
                 validator = null,
                 isFormSubmit = viewModel.validateForm.value,
@@ -172,7 +182,10 @@ fun OtherInformation(
 
             AppCheckbox(
                 viewModel.otherInfo.autoDeviceBilling,
-                onCheckedChange = { viewModel.otherInfo = viewModel.otherInfo.copy(autoDeviceBilling = it) },
+                onCheckedChange = {
+                    viewModel.otherInfo = viewModel.otherInfo.copy(billableDevice = "")
+                    viewModel.otherInfo = viewModel.otherInfo.copy(autoDeviceBilling = it)
+                                  },
                 "Auto Device Billing"
             )
 

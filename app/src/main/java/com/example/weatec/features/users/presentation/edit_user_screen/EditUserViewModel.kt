@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.edit_user_screen
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -27,6 +28,9 @@ import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.users.domain.UserLoginInfo
+import com.example.weatec.features.users.domain.UserPersonalInfo
+import com.example.weatec.features.users.domain.ValidationResult
 import com.example.weatec.features.users.domain.use_case.RelocateUserUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
@@ -39,6 +43,7 @@ import com.example.weatec.features.users.presentation.component.PersonalInformat
 import com.example.weatec.features.users.presentation.component.RulesSpecificToUserViewModel
 import com.example.weatec.features.users.presentation.user_contacts_screen.UserContactsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -178,6 +183,8 @@ class EditUserViewModel @Inject constructor(
                             )
 
                             personalInfoViewModel.userInfo = personalInfoViewModel.userInfo.copy(
+                                userId = userId,
+                                createdDate = user.createdAt,
                                 fullName = user.name ?: "",
                                 companyName = user.companyName ?: "",
                                 email = user.email ?: "",
@@ -287,12 +294,18 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
-    fun updateUser() {
-        if (!validateForm()) {
-            return
-        }
+    fun updateUser(context: Context) {
+//        if (!validateForm(context)) {
+//            return
+//        }
+
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
+            if (!validateForm(context)) {
+                _uiEvent.emit(DefaultUiEvent.Success)
+                showLoader.value = false
+                return@launch
+            }
             updateUserUseCase.invoke(
                 userId = userToUpdate.userId ?: 0,
                 body = UpdateUserRequest(
@@ -330,14 +343,50 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
-    fun validateForm(): Boolean {
+    suspend fun validateForm(context: Context): Boolean {
+        personalInfoViewModel.focusField.value = null
+        loginInfoViewModel.focusField.value = null
+        otherInfoViewModel.focusField.value = null
+            delay(500)
+//        viewModelScope.launch {
+//            Log.d("MainClass","EditUserVIewModel validateForm before")
+//            delay(1500)
+//            Log.d("MainClass","EditUserVIewModel validateForm after 1")
+//        }
+//        Log.d("MainClass","EditUserVIewModel validateForm after 2")
         loginInfoViewModel.validateForm.value = true
         personalInfoViewModel.validateForm.value = true
         otherInfoViewModel.validateForm.value = true
 
+        val personalInfoValidation : ValidationResult<UserPersonalInfo> = personalInfoViewModel.userInfo.validateAndFindInvalidField(context)
+        Log.d("MainClass","validateAndFindInvalidField 0 ${personalInfoValidation.focusFieldKey}, ${personalInfoViewModel.focusField.value}")
+        personalInfoValidation.focusFieldKey?.let {
+            personalInfoViewModel.focusField.value = it
+            Log.d("MainClass","validateAndFindInvalidField 0 $it, ${personalInfoViewModel.focusField.value}")
+            return false
+        }
+        val loginInfoValidation : ValidationResult<UserLoginInfo> = loginInfoViewModel.loginInfo.validateMeWithoutPassword(context)
+        Log.d("MainClass","validateMeWithoutPassword 1 ${loginInfoValidation.focusFieldKey}, ${loginInfoViewModel.focusField.value}")
+        loginInfoValidation.focusFieldKey?.let {
+            loginInfoViewModel.focusField.value = it
+            Log.d("MainClass","validateMeWithoutPassword 1 $it, ${loginInfoViewModel.focusField.value}")
+            return false
+        }
+
+        val otherInfo = otherInfoViewModel.otherInfo.validateAndFindInvalidField(context)
+        Log.d("MainClass","validateAndFindInvalidField 2 ${otherInfo.focusFieldKey}")
+        otherInfo.focusFieldKey?.let {
+            otherInfoViewModel.focusField.value = it
+            return false
+        }
+        Log.d("MainClass","validateAndFindInvalidField 3")
+
+        return true
+        /*
         return (personalInfoViewModel.userInfo.validateMe() != null
                 && loginInfoViewModel.loginInfo.validateMeWithoutPassword() != null
                 && otherInfoViewModel.otherInfo.validateMe() != null)
+                */
     }
 
 

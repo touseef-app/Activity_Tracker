@@ -39,6 +39,7 @@ class OtherInformationViewModel @Inject constructor(
     }
 
     val validateForm = mutableStateOf(false)
+    val focusField = mutableStateOf<String?>(null)
     var otherInfo by mutableStateOf(OtherInfo())
 
     var selectedCongregation by mutableStateOf<CongregationGroup?>(null)

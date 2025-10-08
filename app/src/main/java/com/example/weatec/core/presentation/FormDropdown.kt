@@ -3,6 +3,7 @@ package com.example.weatec.core.presentation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +26,8 @@ fun <T> FormDropdown(
     selectedOptionColor: Color? = null,
     modifier: Modifier = Modifier,
     label: String? = null,
+    focusKey: String? = null,
+    focusField: MutableState<String?>? = null,
     isLoading: Boolean = false,
     showClearButton: Boolean = false,
     onClearDropDown: () -> Unit = {},
@@ -65,6 +68,8 @@ fun <T> FormDropdown(
         placeholderTextStyle = TextStyle(
             fontSize = 12.sp
         ),
+        focusKey = focusKey,
+        focusField = focusField,
         modifier = modifier,
         showClearButton = showClearButton,
         onClearDropDown =

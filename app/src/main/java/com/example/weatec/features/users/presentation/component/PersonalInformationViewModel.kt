@@ -31,7 +31,7 @@ class PersonalInformationViewModel @Inject constructor(
     val validateForm = mutableStateOf(false)
 
     var userInfo by mutableStateOf(UserPersonalInfo())
-
+    val focusField = mutableStateOf<String?>(null)
     private var _statesListState = MutableStateFlow(StatesListState())
     val statesListState = _statesListState.asStateFlow()
 

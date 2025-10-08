@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,8 @@ import com.example.weatec.core.presentation.CustomElevatedCard
 import com.example.weatec.ui.theme.primaryFontFamily
 import com.example.weatec.R
 import com.example.weatec.core.presentation.HeadingWithText
+import com.example.weatec.core.utils.AppConstants
+import com.example.weatec.core.utils.formatDateString
 import com.example.weatec.features.categories.data.Category
 import com.example.weatec.ui.theme.WeatecTheme
 
@@ -70,50 +73,56 @@ import com.example.weatec.ui.theme.WeatecTheme
                 )
             }
 
-
-            Text(
-                category.description ?: "", style = TextStyle(
-                    fontFamily = primaryFontFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 12.sp
-                ),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.source_id),
-                    text = "${category.sourceCategoryId}",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.type),
-                    text = category.categoryType ?: "",
+            category.description?.let {
+                Text(
+                    category.description, style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 12.sp
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
                 )
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.level),
-                    text = "${category.level}",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Date",
-                    text = category.createdAt ?: "",
-                )
+                category.sourceCategoryId?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.source_id),
+                        text = "${category.sourceCategoryId}",
+                    )
+                }
+                category.categoryType?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.type),
+                        text = category.categoryType,
+                    )
+                }
+                category.level?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.level),
+                        text = category.level,
+                    )
+                }
+                category.createdAt?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = "Date",
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        ),
+                    )
+                }
             }
 
         }

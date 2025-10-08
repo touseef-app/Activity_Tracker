@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -275,87 +276,88 @@ private fun RuleInfoCard(rule: Rule, onClick: () -> Unit) {
                 ),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            Row(
+            FlowRow(
+                maxItemsInEachRow = 2,
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.rule_type),
-                    text = rule.refRuleTypeCd ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.points_rule),
-                    text = rule.adjustTypeCd ?: "N/A",
-                    maxLines = 5
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.url_keyword),
-                    text = rule.valueTx ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.user_name),
-                    text = rule.user?.name ?: "N/A",
-                    maxLines = 5
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.url_points),
-                    text = rule.pointsAdjustNr ?: "N/A",
-                    maxLines = 5
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.phone_url),
-                    text = rule.phonePointsAdjustNr ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.phone_app),
-                    text = rule.phoneAppPointsAdjustNr ?: "N/A",
-                    maxLines = 5
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.app_points),
-                    text = rule.appPointsAdjustNr ?: "N/A",
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.created_date),
-                    text = if (rule.creatDt != null) formatDateString(
-                        rule.creatDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = stringResource(R.string.modified_date),
-                    text = if (rule.modDt != null) formatDateString(
-                        rule.modDt, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                )
+                rule.refRuleTypeCd?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.rule_type),
+                        text = it,
+                    )
+                }
+                rule.adjustTypeCd?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.points_rule),
+                        text = it,
+                        maxLines = 5
+                    )
+                }
+                rule.valueTx?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.url_keyword),
+                        text = it,
+                    )
+                }
+                rule.user?.name?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.user_name),
+                        text = it,
+                        maxLines = 5
+                    )
+                }
+                rule.pointsAdjustNr?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.url_points),
+                        text = it,
+                        maxLines = 5
+                    )
+                }
+                rule.phonePointsAdjustNr?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.phone_url),
+                        text = it,
+                    )
+                }
+                rule.phoneAppPointsAdjustNr?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.phone_app),
+                        text = it,
+                        maxLines = 5
+                    )
+                }
+                rule.appPointsAdjustNr?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.app_points),
+                        text = it,
+                    )
+                }
+                rule.creatDt?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.created_date),
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT)
+                    )
+                }
+                rule.modDt?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.modified_date),
+                        text = formatDateString(
+                            it, outputFormat = AppConstants.DATE_DISPLAY_FORMAT
+                        ),
+                    )
+                }
             }
         }
     }

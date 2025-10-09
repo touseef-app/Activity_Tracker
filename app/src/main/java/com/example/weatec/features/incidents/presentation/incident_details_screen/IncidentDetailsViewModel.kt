@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.toRoute
 import kotlinx.coroutines.CancellationException
 import com.example.weatec.core.data.DataState
@@ -68,7 +69,7 @@ class IncidentDetailsViewModel @Inject constructor(
     var bitmapTitle = mutableStateOf<String?>(null)
     var bitmapDescription = mutableStateOf<String?>(null)
     var selectedContactRecipients = mutableStateListOf<Int?>()
-    var includeAttachment = mutableStateOf(true)
+    var includeAttachment = mutableStateOf(false)
     var newComment = mutableStateOf<String>("")
 
     private var _userId: Int? = null
@@ -93,7 +94,8 @@ class IncidentDetailsViewModel @Inject constructor(
                     id = _dataState.value.incident.incidentId ?: 0,
                     contacts = selectedContactRecipients,
                     refStatusCd = status.refStatusCd ?: "",
-                    attachment = includeAttachment.value
+                    attachment = includeAttachment.value,
+                    comment = newComment.value.ifEmpty { null }
                 )
             ).onSuccess {
                 _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Incident updated successfully"))
@@ -124,7 +126,7 @@ class IncidentDetailsViewModel @Inject constructor(
     fun loadIncident(id: Int) {
         viewModelScope.launch {
             selectedContactRecipients.clear()
-            includeAttachment.value = true
+            includeAttachment.value = false
             newComment.value = ""
             bitmap.value = null
             bitmapTitle.value = ""
@@ -166,7 +168,7 @@ class IncidentDetailsViewModel @Inject constructor(
                 userId = _dataState.value.incident.userId ?: -1,
                 activeYN = "Y"
             ).onSuccess {
-                selectedContactRecipients.add(it.data?.values?.first()?.contactLinkId)
+//                selectedContactRecipients.add(it.data?.values?.first()?.contactLinkId)
                 setUserContactsState(it.data ?: emptyMap())
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))

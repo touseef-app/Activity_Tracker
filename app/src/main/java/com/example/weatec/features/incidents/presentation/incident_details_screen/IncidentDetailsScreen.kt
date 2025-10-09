@@ -206,6 +206,10 @@ fun IncidentDetailsScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     showLoader = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    val next = onNextIncidentClick(dataState.incident)
+                    if (next != null) {
+                        viewModel.loadIncident(next)
+                    }
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -1098,37 +1102,37 @@ private fun CommentsView(
                                         }
                                     }
                                 }
-                                Column(
-                                    modifier = Modifier,
-                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
-                                ) {
-                                    Button(
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color.Transparent,
-                                            contentColor = tintColor
-                                        ),
-                                        contentPadding = PaddingValues(vertical = 0.dp),
-                                        onClick = {
-                                            if (!viewModel.newComment.value.isEmpty()) {
-                                                viewModel.saveComment(viewModel.newComment.value)
-                                            }
-                                        }) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            Icon(
-                                                Icons.AutoMirrored.Default.Send,
-                                                contentDescription = null,
-                                            )
-                                            Text(
-                                                "save", style = MaterialTheme.typography.labelSmall
-                                            )
-                                        }
-                                    }
-                                    if (canCreateCommentPreset) {
-                                        Spacer(modifier = Modifier.height(30.dp))
-                                    }
-                                }
+//                                Column(
+//                                    modifier = Modifier,
+//                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+//                                ) {
+//                                    Button(
+//                                        colors = ButtonDefaults.buttonColors(
+//                                            containerColor = Color.Transparent,
+//                                            contentColor = tintColor
+//                                        ),
+//                                        contentPadding = PaddingValues(vertical = 0.dp),
+//                                        onClick = {
+//                                            if (!viewModel.newComment.value.isEmpty()) {
+//                                                viewModel.saveComment(viewModel.newComment.value)
+//                                            }
+//                                        }) {
+//                                        Column(
+//                                            horizontalAlignment = Alignment.CenterHorizontally
+//                                        ) {
+//                                            Icon(
+//                                                Icons.AutoMirrored.Default.Send,
+//                                                contentDescription = null,
+//                                            )
+//                                            Text(
+//                                                "save", style = MaterialTheme.typography.labelSmall
+//                                            )
+//                                        }
+//                                    }
+//                                    if (canCreateCommentPreset) {
+//                                        Spacer(modifier = Modifier.height(30.dp))
+//                                    }
+//                                }
                             }
                         }
                     }

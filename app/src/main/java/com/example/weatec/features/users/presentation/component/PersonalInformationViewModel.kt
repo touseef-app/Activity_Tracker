@@ -10,7 +10,9 @@ import com.example.weatec.core.data.StateData
 import com.example.weatec.features.users.domain.UserPersonalInfo
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -31,7 +33,12 @@ class PersonalInformationViewModel @Inject constructor(
     val validateForm = mutableStateOf(false)
 
     var userInfo by mutableStateOf(UserPersonalInfo())
-    val focusField = mutableStateOf<String?>(null)
+    private val _focusField = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val focusField: SharedFlow<String> = _focusField
+
+    fun requestFocus(key: String) {
+        _focusField.tryEmit(key)
+    }
     private var _statesListState = MutableStateFlow(StatesListState())
     val statesListState = _statesListState.asStateFlow()
 

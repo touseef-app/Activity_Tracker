@@ -52,6 +52,6 @@ data class UserPersonalInfo(
 }
 
 data class ValidationResult<T>(
-    val user: T?,
+    val data: T?,
     val focusFieldKey: String?
 )

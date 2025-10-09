@@ -372,43 +372,27 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
-    suspend fun validateForm(context: Context): Boolean {
-        personalInfoViewModel.focusField.value = null
-        loginInfoViewModel.focusField.value = null
-        otherInfoViewModel.focusField.value = null
-            delay(500)
-//        viewModelScope.launch {
-//            Log.d("MainClass","EditUserVIewModel validateForm before")
-//            delay(1500)
-//            Log.d("MainClass","EditUserVIewModel validateForm after 1")
-//        }
-//        Log.d("MainClass","EditUserVIewModel validateForm after 2")
+    fun validateForm(context: Context): Boolean {
         loginInfoViewModel.validateForm.value = true
         personalInfoViewModel.validateForm.value = true
         otherInfoViewModel.validateForm.value = true
 
         val personalInfoValidation : ValidationResult<UserPersonalInfo> = personalInfoViewModel.userInfo.validateAndFindInvalidField(context)
-        Log.d("MainClass","validateAndFindInvalidField 0 ${personalInfoValidation.focusFieldKey}, ${personalInfoViewModel.focusField.value}")
         personalInfoValidation.focusFieldKey?.let {
-            personalInfoViewModel.focusField.value = it
-            Log.d("MainClass","validateAndFindInvalidField 0 $it, ${personalInfoViewModel.focusField.value}")
+            personalInfoViewModel.requestFocus(it)
             return false
         }
         val loginInfoValidation : ValidationResult<UserLoginInfo> = loginInfoViewModel.loginInfo.validateMeWithoutPassword(context)
-        Log.d("MainClass","validateMeWithoutPassword 1 ${loginInfoValidation.focusFieldKey}, ${loginInfoViewModel.focusField.value}")
         loginInfoValidation.focusFieldKey?.let {
-            loginInfoViewModel.focusField.value = it
-            Log.d("MainClass","validateMeWithoutPassword 1 $it, ${loginInfoViewModel.focusField.value}")
+            loginInfoViewModel.requestFocus(it)
             return false
         }
 
         val otherInfo = otherInfoViewModel.otherInfo.validateAndFindInvalidField(context)
-        Log.d("MainClass","validateAndFindInvalidField 2 ${otherInfo.focusFieldKey}")
         otherInfo.focusFieldKey?.let {
-            otherInfoViewModel.focusField.value = it
+            otherInfoViewModel.requestFocus(it)
             return false
         }
-        Log.d("MainClass","validateAndFindInvalidField 3")
 
         return true
         /*

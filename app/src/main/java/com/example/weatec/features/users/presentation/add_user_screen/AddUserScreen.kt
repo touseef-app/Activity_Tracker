@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.add_user_screen
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,12 +13,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +54,7 @@ import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.ProgressDialog
+import kotlinx.coroutines.launch
 
 @Composable
 fun AddUserScreen(
@@ -55,13 +64,24 @@ fun AddUserScreen(
     onAssignContactClick: (ContactCategory) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val scrollState = rememberScrollState()
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val primaryContactError = remember { mutableStateOf(false) }
 
     val selectedContacts by viewModel.selectedContacts.collectAsState()
-    val primaryContactError by viewModel.primaryContactError.collectAsState()
+//    val primaryContactError by viewModel.primaryContactError.collectAsState()
 
     val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
 
 
+    LaunchedEffect(Unit) {
+        viewModel.primaryContactError.collectLatest {
+            primaryContactError.value = it
+            if (it){
+                bringIntoViewRequester.bringIntoView()
+            }
+        }
+    }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
@@ -107,57 +127,43 @@ fun AddUserScreen(
             onBackClick()
         })
 
-        LazyColumn(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth().verticalScroll(scrollState)
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            item {
 //                PersonalInformation(viewModel.personalInfoViewModel)
+
+            PersonalInformation(
+                viewModel.personalInfoViewModel,
+                true,
+                onSubmit = { /*viewModel.submit()*/ },
+            )
+
+            LoginInformation(
+                viewModel.loginInfoViewModel,
+                true,
+                onEmailNewPasswordClick = {},
+                onSubmit = {},
+            )
+
+            OtherInformation(
+                viewModel.otherInfoViewModel,
+                isAddingUser = true,
+                onSubmit = {},
+            )
+
+            ContactsList(bringIntoViewRequester = bringIntoViewRequester, primaryContactError.value, onAssignContactClick, selectedContacts)
+
+            AppFilledButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.save)
+            ) {
+                viewModel.addUser(context)
             }
 
-            item {
-                PersonalInformation(
-                    viewModel.personalInfoViewModel,
-                    true,
-                    onSubmit = { /*viewModel.submit()*/ },
-                )
-            }
-
-            item {
-                LoginInformation(
-                    viewModel.loginInfoViewModel,
-                    true,
-                    onEmailNewPasswordClick = {},
-                    onSubmit = {},
-                    )
-            }
-
-            item {
-                OtherInformation(
-                    viewModel.otherInfoViewModel,
-                    isAddingUser = true,
-                    onSubmit = {},
-                )
-            }
-
-            item {
-//                selectedContacts.
-                ContactsList(primaryContactError, onAssignContactClick, selectedContacts)
-            }
-
-            item {
-                AppFilledButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.save)
-                ) {
-                    viewModel.addUser()
-                }
-            }
-
-            item { }
         }
     }
 
@@ -173,7 +179,7 @@ fun AddUserScreen(
 }
 
 @Composable
-private fun ContactsList(primaryContactError: Boolean, onAssignContactClick: (ContactCategory) -> Unit, contacts: Map<ContactCategory, Contact>) {
+private fun ContactsList(bringIntoViewRequester: BringIntoViewRequester, primaryContactError: Boolean, onAssignContactClick: (ContactCategory) -> Unit, contacts: Map<ContactCategory, Contact>) {
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -186,7 +192,7 @@ private fun ContactsList(primaryContactError: Boolean, onAssignContactClick: (Co
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
-            )
+            ), modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester)
         )
 
         if (primaryContactError) {

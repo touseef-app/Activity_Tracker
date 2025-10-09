@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatec.core.utils.Validator
 import com.example.weatec.ui.theme.LocalColors
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun FormTextField(
@@ -28,7 +29,7 @@ fun FormTextField(
     modifier: Modifier = Modifier,
     multiLine: (Boolean) = false,
     focusKey: String? = null,
-    focusField: MutableState<String?>? = null,
+    focusField: Flow<String>? = null,
     height: Dp = 40.dp,
     isEnabled: (Boolean) = true,
     isPassword: Boolean = false,

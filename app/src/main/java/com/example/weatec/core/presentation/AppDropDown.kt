@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,6 +52,8 @@ import com.example.weatec.R
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,7 +74,7 @@ fun <T> AppDropdown(
     placeholderTextStyle: TextStyle? = null,
     isLoading: Boolean = false,
     focusKey: String? = null,
-    focusField: MutableState<String?>? = null,
+    focusField: Flow<String>? = null,
     showClearButton: Boolean = false,
     onClearDropDown: () -> Unit = {},
     limitDropDownSize: Boolean = true,
@@ -83,14 +84,13 @@ fun <T> AppDropdown(
 ) {
 
 
-    val focusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
 
-    LaunchedEffect(focusField?.value) {
-//        Log.d("MainClass","AppDropdown focusKey = $focusKey focusField?.value = ${focusField?.value}, !errorMessage.isNullOrEmpty() =${!errorMessage.isNullOrEmpty()}")
-        if (focusField?.value == focusKey && !errorMessage.isNullOrEmpty()) {
-            bringIntoViewRequester.bringIntoView()
-            focusRequester.requestFocus()
+    LaunchedEffect(errorMessage) {
+        focusField?.collectLatest { key ->
+            if (key == focusKey && !errorMessage.isNullOrEmpty()) {
+                bringIntoViewRequester.bringIntoView()
+            }
         }
     }
 
@@ -116,15 +116,13 @@ fun <T> AppDropdown(
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Normal,
                     fontSize = 11.sp
-                )
+                ), modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester)
             )
         }
 
         Box(
             contentAlignment = Alignment.CenterEnd
-            , modifier = Modifier
-                .focusRequester(focusRequester)
-                .bringIntoViewRequester(bringIntoViewRequester),
+            , modifier = if(label != null) Modifier else Modifier.bringIntoViewRequester(bringIntoViewRequester),
         ) {
             ExposedDropdownMenuBox(
                 expanded = expanded, onExpandedChange = { expanded = !expanded }) {

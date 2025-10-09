@@ -13,13 +13,13 @@ data class OtherInfo(
     val autoDeviceBilling: Boolean = false,
     val note: String = "",
 ){
-    fun validateMe(): OtherInfo?{
+    /*fun validateMe(): OtherInfo?{
 
         if ( congregationGroup?.name.isNullOrEmpty() || wmrcGroup?.type.isNullOrEmpty() ){
             return null
         }
         return this
-    }
+    }*/
     fun validateAndFindInvalidField(context: Context): ValidationResult<OtherInfo>{
         return when {
             congregationGroup?.name.isNullOrEmpty() -> ValidationResult(null,context.getString(R.string.congregation))

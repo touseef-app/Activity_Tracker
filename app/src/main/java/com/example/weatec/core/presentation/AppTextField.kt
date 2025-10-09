@@ -61,6 +61,8 @@ import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
@@ -87,16 +89,18 @@ fun AppTextField(
     placeholderTextStyle: TextStyle? = null,
     errorMessage: String? = null,
     focusKey: String? = null,
-    focusField: MutableState<String?>? = null,
+    focusField: Flow<String>? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     val focusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
 
-    LaunchedEffect(focusField?.value) {
-        if (focusField?.value == focusKey && !errorMessage.isNullOrEmpty()) {
-            bringIntoViewRequester.bringIntoView()
-            focusRequester.requestFocus()
+    LaunchedEffect(errorMessage) {
+        focusField?.collectLatest { key ->
+            if (key == focusKey && !errorMessage.isNullOrEmpty()) {
+                bringIntoViewRequester.bringIntoView()
+                focusRequester.requestFocus()
+            }
         }
     }
 
@@ -123,7 +127,7 @@ fun AppTextField(
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Normal,
                     fontSize = 11.sp
-                )
+                ), modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester)
             )
         }
         Row(
@@ -147,21 +151,31 @@ fun AppTextField(
                 Spacer(modifier = Modifier.width(10.dp))
             }
             BasicTextField(
-                modifier = if (!multiLine) {
-                    Modifier
-                        .weight(1f)
-                        .padding(horizontal = 6.dp)
-                        .focusRequester(focusRequester)
-                        .bringIntoViewRequester(bringIntoViewRequester)
-                } else {
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(horizontal = 6.dp)
-                        .padding(vertical = 12.dp)
-                        .focusRequester(focusRequester)
-                        .bringIntoViewRequester(bringIntoViewRequester)
+                modifier = Modifier
+                .weight(1f)
+                .then(
+                    if (!multiLine) Modifier.padding(horizontal = 6.dp)
+                    else Modifier.fillMaxHeight().padding(horizontal = 6.dp).padding(vertical = 12.dp)
+                )
+                .focusRequester(focusRequester)
+                .let {
+                    if (label == null) it.bringIntoViewRequester(bringIntoViewRequester) else it
                 },
+//                modifier = if (!multiLine) {
+//                    Modifier
+//                        .weight(1f)
+//                        .padding(horizontal = 6.dp)
+//                        .focusRequester(focusRequester)
+//                        .bringIntoViewRequester(bringIntoViewRequester)
+//                } else {
+//                    Modifier
+//                        .weight(1f)
+//                        .fillMaxHeight()
+//                        .padding(horizontal = 6.dp)
+//                        .padding(vertical = 12.dp)
+//                        .focusRequester(focusRequester)
+//                        .bringIntoViewRequester(bringIntoViewRequester)
+//                },
                 value = value,
                 onValueChange = onValueChange,
                 enabled = if (readOnly) false else isEnabled,

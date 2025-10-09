@@ -16,7 +16,9 @@ import com.example.weatec.features.users.domain.OtherInfo
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,7 +41,12 @@ class OtherInformationViewModel @Inject constructor(
     }
 
     val validateForm = mutableStateOf(false)
-    val focusField = mutableStateOf<String?>(null)
+    private val _focusField = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val focusField: SharedFlow<String> = _focusField
+
+    fun requestFocus(key: String) {
+        _focusField.tryEmit(key)
+    }
     var otherInfo by mutableStateOf(OtherInfo())
 
     var selectedCongregation by mutableStateOf<CongregationGroup?>(null)

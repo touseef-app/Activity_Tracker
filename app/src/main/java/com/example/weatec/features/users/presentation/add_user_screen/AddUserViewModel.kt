@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.add_user_screen
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -15,6 +16,9 @@ import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.users.domain.UserLoginInfo
+import com.example.weatec.features.users.domain.UserPersonalInfo
+import com.example.weatec.features.users.domain.ValidationResult
 import com.example.weatec.features.users.presentation.component.LoginInformationViewModel
 import com.example.weatec.features.users.presentation.component.OtherInformationViewModel
 import com.example.weatec.features.users.presentation.component.PersonalInformationViewModel
@@ -43,8 +47,12 @@ class AddUserViewModel @Inject constructor(
     val loginInfoViewModel = LoginInformationViewModel(false, getRolesUseCase)
     val otherInfoViewModel = OtherInformationViewModel(false, getCongregationGroupsUseCase,getWmrcGroupUseCase)
 
+/*
     private val _primaryContactError = MutableStateFlow(false)
     val primaryContactError: StateFlow<Boolean> = _primaryContactError
+    */
+    private val _primaryContactError = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
+    val primaryContactError = _primaryContactError.asSharedFlow()
 
     private val _selectedContacts = MutableStateFlow<Map<ContactCategory, Contact>>(emptyMap())
     val selectedContacts: StateFlow<Map<ContactCategory, Contact>> = _selectedContacts
@@ -59,7 +67,10 @@ class AddUserViewModel @Inject constructor(
         }
 
         if (category == ContactCategory.PRIMARY && contact.contactId != 0) {
+            /*
             _primaryContactError.value = false // Reset error on valid selection
+            */
+            _primaryContactError.tryEmit(false)// Reset error on valid selection
         }
     }
 
@@ -74,8 +85,8 @@ class AddUserViewModel @Inject constructor(
 
 
 
-    fun addUser() {
-        if (!validateForm()){
+    fun addUser(context: Context) {
+        if (!validateForm(context)){
             return
         }
         viewModelScope.launch {
@@ -116,18 +127,46 @@ class AddUserViewModel @Inject constructor(
     }
 
 
-    fun validateForm(): Boolean{
+//    fun validateForm(): Boolean{
+//        loginInfoViewModel.validateForm.value = true
+//        personalInfoViewModel.validateForm.value = true
+//        otherInfoViewModel.validateForm.value = true
+//
+//        val isPrimaryContactSelected = ContactCategory.PRIMARY in _selectedContacts.value
+//        _primaryContactError.value = !isPrimaryContactSelected
+//
+//        return (/*personalInfoViewModel.userInfo.validateMe() != null
+//                && loginInfoViewModel.loginInfo.validateMe() != null
+//                && otherInfoViewModel.otherInfo.validateMe() != null
+//                && */isAllContactsSelected() )
+//    }
+    fun validateForm(context: Context): Boolean {
         loginInfoViewModel.validateForm.value = true
         personalInfoViewModel.validateForm.value = true
         otherInfoViewModel.validateForm.value = true
 
-        val isPrimaryContactSelected = ContactCategory.PRIMARY in _selectedContacts.value
-        _primaryContactError.value = !isPrimaryContactSelected
+        val personalInfoValidation : ValidationResult<UserPersonalInfo> = personalInfoViewModel.userInfo.validateAndFindInvalidField(context)
+        personalInfoValidation.focusFieldKey?.let {
+            personalInfoViewModel.requestFocus(it)
+            return false
+        }
+        val loginInfoValidation : ValidationResult<UserLoginInfo> = loginInfoViewModel.loginInfo.validateMe(context)
+        loginInfoValidation.focusFieldKey?.let {
+            loginInfoViewModel.requestFocus(it)
+            return false
+        }
 
-        return (personalInfoViewModel.userInfo.validateMe() != null
-                && loginInfoViewModel.loginInfo.validateMe() != null
-                && otherInfoViewModel.otherInfo.validateMe() != null
-                && isAllContactsSelected() )
+        val otherInfo = otherInfoViewModel.otherInfo.validateAndFindInvalidField(context)
+        otherInfo.focusFieldKey?.let {
+            otherInfoViewModel.requestFocus(it)
+            return false
+        }
+
+        val isPrimaryContactSelected = ContactCategory.PRIMARY in _selectedContacts.value
+    if(!isPrimaryContactSelected){
+        _primaryContactError.tryEmit(true)
+    }
+        return isAllContactsSelected()
     }
 
 

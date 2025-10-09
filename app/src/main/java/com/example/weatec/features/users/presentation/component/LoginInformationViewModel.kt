@@ -10,7 +10,9 @@ import com.example.weatec.features.roles.data.Role
 import com.example.weatec.features.users.domain.UserLoginInfo
 import com.example.weatec.features.users.domain.use_case.GetRolesUseCase
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -30,7 +32,12 @@ class LoginInformationViewModel @Inject constructor(
         }
     }
     val validateForm = mutableStateOf(false)
-    val focusField = mutableStateOf<String?>(null)
+    private val _focusField = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val focusField: SharedFlow<String> = _focusField
+
+    fun requestFocus(key: String) {
+        _focusField.tryEmit(key)
+    }
 
     var loginInfo by mutableStateOf(UserLoginInfo())
 

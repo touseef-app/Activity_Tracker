@@ -16,7 +16,7 @@ data class UserLoginInfo(
     val userType: Role? = null,
     val lastMonthLoginHistory: String = "",
 ){
-    fun validateMe(): UserLoginInfo?{
+    /*fun validateMe(): UserLoginInfo?{
         if (userName.isEmpty()
             || password.isEmpty()
             || (!ConfirmPasswordValidator(false, password).validate(confirmPassword).isValid)
@@ -26,22 +26,30 @@ data class UserLoginInfo(
         }
         return  this
     }
-    /*fun validateMeWithoutPassword(): UserLoginInfo?{
+    fun validateMeWithoutPassword(): UserLoginInfo?{
         if ( userName.isEmpty() || userType == null || password != confirmPassword) {
             return null
         }
         return  this
     }*/
 
+    fun validateMe(context: Context): ValidationResult<UserLoginInfo>{
+
+        return when {
+            userName.isEmpty() -> ValidationResult(null,context.getString(R.string.user_name))
+            password.isEmpty() -> ValidationResult(null,context.getString(R.string.password))
+            !ConfirmPasswordValidator(false, password).validate(confirmPassword).isValid -> ValidationResult(null,context.getString(R.string.confirm_password))
+            userType == null -> ValidationResult(null, context.getString(R.string.user_type))
+            else -> ValidationResult(this, null)
+        }
+    }
+
     fun validateMeWithoutPassword(context: Context): ValidationResult<UserLoginInfo>{
 
         return when {
             userName.isEmpty() -> ValidationResult(null,context.getString(R.string.user_name))
-            userType == null -> {
-                Log.d("MainClass","In validateMeWithoutPassword going to return")
-                ValidationResult(null, context.getString(R.string.user_type))
-            }
-            password != confirmPassword -> ValidationResult(null,context.getString(R.string.password))
+            userType == null -> ValidationResult(null, context.getString(R.string.user_type))
+            password != confirmPassword -> ValidationResult(null,context.getString(R.string.confirm_password))
             else -> ValidationResult(this, null)
         }
     }

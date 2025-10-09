@@ -21,7 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +37,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +86,7 @@ import com.example.weatec.features.users.presentation.component.RulesSpecificToU
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun EditUserScreen(
@@ -256,7 +261,7 @@ fun EditUserScreen(
 @Composable
 private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, String) -> Unit, showDeleteDialog : MutableState<Boolean>) {
     val context = LocalContext.current
-    val activity = context as? Activity ?: LocalContext.current
+    val scrollState = rememberScrollState()
     val reason = remember { mutableStateOf("") }
     val showReasonDialog = remember { mutableStateOf(false) }
 //    val showDeleteDialog = remember { mutableStateOf(false) }
@@ -285,83 +290,64 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
             }
     }
 
-    LazyColumn(
+    Column(
         modifier = Modifier
-            .fillMaxWidth(),
+            .fillMaxWidth().verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
     ) {
 
-        item {}
 
-        item {
-            PersonalInformation(
-                viewModel.personalInfoViewModel,
-                false,
-                {}
-            )
-        }
+        PersonalInformation(
+            viewModel.personalInfoViewModel,
+            false,
+            {}
+        )
 
-        item {
-            LoginInformation(
-                viewModel.loginInfoViewModel,
-                false,
-                onEmailNewPasswordClick = {
-                    if (viewModel.isNewPasswordValid()){
-                        viewModel.emailNewPassword()
-                    } else {
-                        Toast.makeText(activity, "Username, password, and email are required to send new password.", Toast.LENGTH_LONG).show()
-                    }
-                },
-                {}
-                )
-        }
-
-        item {
-            OtherInformation(
-                viewModel.otherInfoViewModel,
-                isAddingUser = false,
-                {}
-            )
-        }
-//        items(8) { index ->
-//            Text(
-//                text = "Dummy item #${index + 1}",
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .padding(8.dp)
-//            )
-//        }
-
-        item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                if (PermissionsManager.canViewModule(Module.Users.UserRelocate)) {
-                    AppOutlinedFilledButton(
-                        text = "Relocate",
-//                    modifier = Modifier.weight(1f)
-                    ) {
-                        showRelocateDialog.value = true
-                    }
+        LoginInformation(
+            viewModel.loginInfoViewModel,
+            false,
+            onEmailNewPasswordClick = {
+                if (viewModel.isNewPasswordValid()){
+                    viewModel.emailNewPassword()
+                } else {
+                    Toast.makeText(context, "Username, password, and email are required to send new password.", Toast.LENGTH_LONG).show()
                 }
+            },
+            {}
+        )
+
+        OtherInformation(
+            viewModel.otherInfoViewModel,
+            isAddingUser = false,
+            {}
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+        ) {
+            if (PermissionsManager.canViewModule(Module.Users.UserRelocate)) {
                 AppOutlinedFilledButton(
-                    text = "Go To Incident",
-                    modifier = Modifier.weight(1f)
+                    text = "Relocate",
+//                    modifier = Modifier.weight(1f)
                 ) {
-                    onGoToIncident(viewModel.userId, viewModel.personalInfoViewModel.userInfo.fullName)
+                    showRelocateDialog.value = true
                 }
+            }
+            AppOutlinedFilledButton(
+                text = "Go To Incident",
+                modifier = Modifier.weight(1f)
+            ) {
+                onGoToIncident(viewModel.userId, viewModel.personalInfoViewModel.userInfo.fullName)
             }
         }
 
         if (PermissionsManager.canViewModule(Module.Users.Update)) {
-            item {
-                AppFilledButton(
-                    text = stringResource(id = R.string.save),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    viewModel.updateUser(context)
-                }
+            AppFilledButton(
+                text = stringResource(id = R.string.save),
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                viewModel.updateUser(context)
             }
         }
     }

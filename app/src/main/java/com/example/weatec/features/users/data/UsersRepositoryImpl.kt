@@ -18,6 +18,7 @@ import com.example.weatec.features.users.data.api.UserContactData
 import com.example.weatec.features.users.data.api.UsersService
 import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.features.users.data.api.EmailNewPasswordRequest
 import com.example.weatec.features.users.data.api.LoginHistoryRequest
 import com.example.weatec.features.users.data.api.LoginHistoryResponse
 import com.example.weatec.features.users.data.api.RelocateUserRequest
@@ -213,6 +214,13 @@ class UsersRepositoryImpl(
         return getResult(
             apiCall = { usersService.getUsersList(request) },
             mapper = { it.data }
+        )
+    }
+
+    override suspend fun emailNewPassword(request: EmailNewPasswordRequest): Result<String> {
+        return getResult(
+            apiCall = { usersService.emailNewPassword(request.userId,request) },
+            mapper = { it.message }
         )
     }
 

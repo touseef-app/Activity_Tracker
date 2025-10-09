@@ -110,6 +110,11 @@ interface UsersService {
     @POST(EndPoint.USERS_FILTER)
     suspend fun getUsersList(@Body body: GetUsersRequest): Response<ApiResponse<List<User>>>
 
+    @POST(EndPoint.EMAIL_NEW_PASSWORD)
+    suspend fun emailNewPassword(
+        @Path("user_id") userId: Int,
+        @Body body: EmailNewPasswordRequest): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"
@@ -128,5 +133,6 @@ interface UsersService {
         const val UPDATE_USER = "users/{user_id}"
         const val DELETE_USER = "users/delete/{user_id}"
         const val RELOCATE_USER = "users/relocate_user/{user_id}"
+        const val EMAIL_NEW_PASSWORD = "users/email_new_password/{user_id}"
     }
 }

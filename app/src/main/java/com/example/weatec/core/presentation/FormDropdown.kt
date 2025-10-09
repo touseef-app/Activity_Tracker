@@ -63,7 +63,7 @@ fun <T> FormDropdown(
         borderColor = if (!errorMessage.isNullOrEmpty()) MaterialTheme.colorScheme.error else LocalColors.current.textFieldHint,
         textStyle = TextStyle(
             fontSize = 12.sp,
-            color = if (isEnabled) selectedOptionColor ?: LocalColors.current.textFieldHint else LocalColors.current.textFieldHint.copy(alpha = 0.5f)
+            color = if (isEnabled) selectedOptionColor ?: MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) /*LocalColors.current.textFieldHint else LocalColors.current.textFieldHint.copy(alpha = 0.5f)*/
         ),
         placeholderTextStyle = TextStyle(
             fontSize = 12.sp

@@ -41,6 +41,7 @@ import com.example.weatec.ui.theme.LocalColors
 fun LoginInformation(
     viewModel: LoginInformationViewModel,
     isAddingUser: Boolean,
+    onEmailNewPasswordClick: () -> Unit,
     onSubmit: () -> Unit
 ) {
     val showUserTypesListLoading = remember { mutableStateOf(false) }
@@ -126,7 +127,7 @@ fun LoginInformation(
                     AppUnderlineButton(
                         text = stringResource(R.string.email_new_password),
                     ) {
-
+                        onEmailNewPasswordClick()
                     }
                 }
             }

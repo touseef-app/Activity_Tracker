@@ -12,6 +12,7 @@ import com.example.weatec.features.users.data.api.GetUsersRequest
 import com.example.weatec.core.data.StateData
 import com.example.weatec.features.congregation_groups.data.WmrcGroupData
 import com.example.weatec.core.domain.ContactCategory
+import com.example.weatec.features.users.data.api.EmailNewPasswordRequest
 import com.example.weatec.features.users.data.api.LoginHistoryResponse
 import com.example.weatec.features.users.data.api.TempDivisionAccessResponse
 import com.example.weatec.features.users.data.api.UpdateUserRequest
@@ -54,5 +55,7 @@ interface UsersRepository {
     suspend fun relocateUser(userId: Int, congregation: Int?, type: String?): Result<String>
 
     suspend fun getUserList(request: GetUsersRequest): Result<List<User>>
+
+    suspend fun emailNewPassword(request: EmailNewPasswordRequest): Result<String>
 
 }

@@ -10,6 +10,7 @@ import androidx.navigation.toRoute
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
+import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.formatPhoneNumber
 import com.example.weatec.core.utils.unformatPhoneNumber
 import com.example.weatec.features.contacts.domain.usecase.UpdateContactDetailsUseCase
@@ -28,9 +29,11 @@ import com.example.weatec.features.users.domain.use_case.GetUserDetailUseCase
 import com.example.weatec.features.users.domain.use_case.GetUserRulesUseCase
 import com.example.weatec.features.users.domain.use_case.GetWmrcCongregationsUseCase
 import com.example.weatec.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
+import com.example.weatec.features.users.data.api.EmailNewPasswordRequest
 import com.example.weatec.features.users.domain.UserLoginInfo
 import com.example.weatec.features.users.domain.UserPersonalInfo
 import com.example.weatec.features.users.domain.ValidationResult
+import com.example.weatec.features.users.domain.use_case.EmailNewPasswordUseCase
 import com.example.weatec.features.users.domain.use_case.RelocateUserUseCase
 import com.example.weatec.features.users.domain.use_case.RemoveUserContactUseCase
 import com.example.weatec.features.users.domain.use_case.UpdateUserContactUseCase
@@ -49,6 +52,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -73,6 +77,7 @@ class EditUserViewModel @Inject constructor(
     private val updateUserUseCase: UpdateUserUseCase,
     private val deleteUserUseCase: DeleteUserUseCase,
     private val relocateUserUseCase: RelocateUserUseCase,
+    private val emailNewPasswordUseCase: EmailNewPasswordUseCase,
 ) : ViewModel() {
 
     val userId: Int = checkNotNull(savedStateHandle.toRoute<EditUser>().userId)
@@ -238,7 +243,7 @@ class EditUserViewModel @Inject constructor(
         otherInfoViewModel.setCongregationGroupsState(DataState.Loading, emptyList())
         viewModelScope.launch {
             getCongregationGroupsUseCase.invoke(
-                GetCongregationGroupsRequest(activeYN = "Y", "false", "CONGREGATION")
+                GetCongregationGroupsRequest(activeYN = "Y", "false", "CONGREGATION", sort = "name_tx", order = "asc")
             ).onSuccess {
                 otherInfoViewModel.tempDivisionList.addAll(it)
                 otherInfoViewModel.setCongregationGroupsState(DataState.Success, it)
@@ -294,6 +299,30 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
+    fun isNewPasswordValid(): Boolean{
+        return (EmailValidator().validate(personalInfoViewModel.userInfo.email).isValid &&
+                loginInfoViewModel.loginInfo.userName.isNotEmpty() &&
+                loginInfoViewModel.loginInfo.password.isNotEmpty())
+    }
+
+    fun emailNewPassword() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            emailNewPasswordUseCase.invoke(
+                EmailNewPasswordRequest(
+                    userId = userId,
+                    emailTo = personalInfoViewModel.userInfo.email,
+                    forceChangePass = 1,
+                    name = personalInfoViewModel.userInfo.fullName.ifEmpty { userToUpdate.name },
+                    password = loginInfoViewModel.loginInfo.password,
+                    username = loginInfoViewModel.loginInfo.userName
+                 )).onSuccess {
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage(it))
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
+            }
+        }
+    }
     fun updateUser(context: Context) {
 //        if (!validateForm(context)) {
 //            return

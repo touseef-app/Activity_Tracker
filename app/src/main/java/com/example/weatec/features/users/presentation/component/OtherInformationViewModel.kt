@@ -60,7 +60,7 @@ class OtherInformationViewModel @Inject constructor(
         setCongregationGroupsState(DataState.Loading, emptyList())
         viewModelScope.launch {
             getCongregationGroupsUseCase.invoke(
-                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION")
+                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION", sort = "name_tx", order = "asc")
             ).onSuccess {
                 tempDivisionList.addAll(it)
                 setCongregationGroupsState(DataState.Success, it)

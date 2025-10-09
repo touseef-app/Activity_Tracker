@@ -55,10 +55,10 @@ fun DeviceInfoCard(
                         icon = painterResource(R.drawable.ic_device_subscription),
                     )
                 }
-                device.deviceId?.let {
+                device.deviceTx?.let {
                     IconAndTextRow(
                         modifier = Modifier.weight(1f),
-                        text = it.toString(),
+                        text = it,
                         icon = painterResource(R.drawable.ic_device_code),
                     )
                 }

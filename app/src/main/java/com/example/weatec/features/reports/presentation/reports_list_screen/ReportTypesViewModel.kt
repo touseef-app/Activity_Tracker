@@ -145,7 +145,7 @@ class ReportsListViewModel @Inject constructor(
         viewModelScope.launch {
             setCongregationGroupsState(DataState.Loading, emptyList())
             getGroupFilterUseCase.invoke(
-                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION")
+                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION", sort = "name_tx", order = "asc")
             ).onSuccess {
                 setCongregationGroupsState(DataState.Success, it)
             }.onFailure {

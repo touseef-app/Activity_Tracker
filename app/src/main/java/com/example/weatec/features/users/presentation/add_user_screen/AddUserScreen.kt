@@ -130,6 +130,7 @@ fun AddUserScreen(
                 LoginInformation(
                     viewModel.loginInfoViewModel,
                     true,
+                    onEmailNewPasswordClick = {},
                     onSubmit = {},
                     )
             }

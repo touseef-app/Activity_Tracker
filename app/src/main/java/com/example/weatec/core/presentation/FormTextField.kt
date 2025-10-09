@@ -1,5 +1,6 @@
 package com.example.weatec.core.presentation
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -43,7 +44,8 @@ fun FormTextField(
 
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val color = textColor ?: LocalColors.current.textFieldHint
+//    val color = textColor ?: LocalColors.current.textFieldHint
+    val color = textColor ?: MaterialTheme.colorScheme.onSurface
 
     LaunchedEffect(isFormSubmit) {
         if (isFormSubmit) {

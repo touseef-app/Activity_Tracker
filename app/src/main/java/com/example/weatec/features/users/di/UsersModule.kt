@@ -7,6 +7,7 @@ import com.example.weatec.features.users.domain.repository.UsersRepository
 import com.example.weatec.features.users.domain.use_case.AddUserUseCase
 import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.example.weatec.features.users.domain.use_case.DeleteUserUseCase
+import com.example.weatec.features.users.domain.use_case.EmailNewPasswordUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
 import com.example.weatec.features.users.domain.use_case.GetLoginHistoryUseCase
@@ -140,6 +141,11 @@ object UsersModule {
     @Provides
     fun provideGetUsersListUseCase(usersRepository: UsersRepository): GetUsersListUseCase {
         return GetUsersListUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideEmailNewPasswordUseCase(usersRepository: UsersRepository): EmailNewPasswordUseCase {
+        return EmailNewPasswordUseCase(usersRepository = usersRepository)
     }
 
 }

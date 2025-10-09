@@ -1,5 +1,6 @@
 package com.example.weatec.features.users.presentation.edit_user_screen
 
+import android.app.Activity
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.DrawableRes
@@ -71,6 +72,7 @@ import com.example.weatec.core.presentation.FormTextField
 import com.example.weatec.core.presentation.Loader
 import com.example.weatec.core.presentation.NoContentView
 import com.example.weatec.core.utils.DropDownValidator
+import com.example.weatec.core.utils.EmailValidator
 import com.example.weatec.core.utils.MinimumCharacterValidator
 import com.example.weatec.features.users.presentation.component.ChurchDirectoryLogins
 import com.example.weatec.features.users.presentation.component.LoginInformation
@@ -254,6 +256,7 @@ fun EditUserScreen(
 @Composable
 private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, String) -> Unit, showDeleteDialog : MutableState<Boolean>) {
     val context = LocalContext.current
+    val activity = context as? Activity ?: LocalContext.current
     val reason = remember { mutableStateOf("") }
     val showReasonDialog = remember { mutableStateOf(false) }
 //    val showDeleteDialog = remember { mutableStateOf(false) }
@@ -302,6 +305,13 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
             LoginInformation(
                 viewModel.loginInfoViewModel,
                 false,
+                onEmailNewPasswordClick = {
+                    if (viewModel.isNewPasswordValid()){
+                        viewModel.emailNewPassword()
+                    } else {
+                        Toast.makeText(activity, "Username, password, and email are required to send new password.", Toast.LENGTH_LONG).show()
+                    }
+                },
                 {}
                 )
         }
@@ -398,7 +408,7 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                         isLoading = showWmrcListLoading.value,
                         validator = DropDownValidator(stringResource(R.string.wmrc_group)),
                         isFormSubmit = validateForm.value,
-                        isEnabled = false/*userOtherInfoState.dialogWmrcGroupsList.isNotEmpty()*/
+                        isEnabled = /*false userOtherInfoState.dialogWmrcGroupsList.isNotEmpty()*/viewModel.otherInfoViewModel.selectedCongregation != null
                     )
                 }
 

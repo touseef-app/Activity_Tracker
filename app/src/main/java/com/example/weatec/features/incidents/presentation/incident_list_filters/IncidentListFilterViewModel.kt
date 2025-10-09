@@ -95,7 +95,7 @@ class IncidentListFilterViewModel @Inject constructor(
         viewModelScope.launch {
             setCongregationGroupsState(DataState.Loading, emptyList())
             getCongregationGroupsUseCase.invoke(
-                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION")
+                GetCongregationGroupsRequest(activeYN = "Y","false","CONGREGATION", sort = "name_tx", order = "asc")
             ).onSuccess {
                 setCongregationGroupsState(DataState.Success, it)
             }.onFailure {

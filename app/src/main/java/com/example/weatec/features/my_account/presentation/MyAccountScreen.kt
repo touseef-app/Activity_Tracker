@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -66,6 +68,7 @@ fun MyAccountScreen(
     viewModel: MyAccountViewModel = hiltViewModel(),
 ) {
 
+    val scrollState = rememberScrollState()
     val drawerController = LocalDrawerController.current
     val selectedTab by viewModel.selectedTab.collectAsState()
     val context = LocalContext.current
@@ -139,44 +142,34 @@ fun MyAccountScreen(
             )
             Box {
                 when (selectedTab) {
-                    TabInfo.AccountInfo -> LazyColumn(
-                        modifier = Modifier
+                    TabInfo.AccountInfo -> Column(
+                        modifier = Modifier.verticalScroll(scrollState)
                             .fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                     )
                     {
-                        item {}
 
-                        item {
-                            PersonalInformation(
-                                viewModel.personalInfoViewModel,
-                                false,
-                                {}
-                            )
-                        }
+                        PersonalInformation(
+                            viewModel.personalInfoViewModel,
+                            false,
+                            {}
+                        )
 
-                        item {
-                            BillingInfoView(viewModel)
-                        }
+                        BillingInfoView(viewModel)
 
-                        item {
-                            LoginInfoView(viewModel)
-                        }
+                        LoginInfoView(viewModel)
 
                         if (PermissionsManager.canViewModule(Module.MyAccount.Update)) {
-                            item {
-                                AppFilledButton(
-                                    text = stringResource(id = R.string.save),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                ) {
-                                    viewModel.validateForm.value = true
-                                    viewModel.save()
-                                }
+                            AppFilledButton(
+                                text = stringResource(id = R.string.save),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                            ) {
+                                viewModel.validateForm.value = true
+                                viewModel.save(context)
                             }
                         }
 
-                        item {}
                     }
 
                     TabInfo.MyContacts ->
@@ -315,6 +308,8 @@ private fun LoginInfoView(viewModel: MyAccountViewModel) {
                 label = "Log-in " + stringResource(R.string.user_name) + " *",
                 validator = NotEmptyValidator(stringResource(R.string.user_name)),
                 isFormSubmit = viewModel.validateForm.value,
+                focusKey = stringResource(R.string.user_name),
+                focusField = viewModel.focusField,
             )
 
             FormTextField(
@@ -326,6 +321,8 @@ private fun LoginInfoView(viewModel: MyAccountViewModel) {
                 validator = null,
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
+                focusKey = stringResource(R.string.change_password),
+                focusField = viewModel.focusField,
             )
 
             FormTextField(
@@ -340,6 +337,8 @@ private fun LoginInfoView(viewModel: MyAccountViewModel) {
                 ),
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
+                focusKey = stringResource(R.string.verify_password),
+                focusField = viewModel.focusField,
             )
         }
     }

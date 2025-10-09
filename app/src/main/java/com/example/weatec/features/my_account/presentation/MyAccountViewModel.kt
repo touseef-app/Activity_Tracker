@@ -1,11 +1,14 @@
 package com.example.weatec.features.my_account.presentation
 
+import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weatec.R
 import com.example.weatec.core.data.DataState
 import com.example.weatec.core.data.DefaultUiEvent
 import com.example.weatec.core.data.api.User
@@ -21,6 +24,8 @@ import com.example.weatec.features.my_account.domain.use_case.GetMyContactsUseCa
 import com.example.weatec.features.my_account.domain.use_case.GetUserDetailsUseCase
 import com.example.weatec.features.my_account.domain.use_case.UpdateUserDetailsUseCase
 import com.example.weatec.features.users.domain.UserLoginInfo
+import com.example.weatec.features.users.domain.UserPersonalInfo
+import com.example.weatec.features.users.domain.ValidationResult
 import com.example.weatec.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.example.weatec.features.users.domain.use_case.GetAllStatesUseCase
 import com.example.weatec.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
@@ -30,6 +35,7 @@ import com.example.weatec.features.users.presentation.edit_user_screen.TabInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +58,13 @@ class MyAccountViewModel @Inject constructor(
     ) : ViewModel() {
 
     val showLoader = mutableStateOf(true)
+
+    private val _focusField = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val focusField: SharedFlow<String> = _focusField
+
+    fun requestFocus(key: String) {
+        _focusField.tryEmit(key)
+    }
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -155,8 +168,36 @@ class MyAccountViewModel @Inject constructor(
         }
     }
 
-    fun validateForm(): Boolean {
+    fun validateForm(context: Context): Boolean {
         personalInfoViewModel.validateForm.value = true
+
+        // userInfo validation
+        val personalInfoValidation : ValidationResult<UserPersonalInfo> = personalInfoViewModel.userInfo.validateAndFindInvalidField(context)
+        personalInfoValidation.focusFieldKey?.let {
+            personalInfoViewModel.requestFocus(it)
+            return false
+        }
+
+        // username and password/confirmPassword validation
+        when{
+            !NotEmptyValidator("").validate(loginInfo.userName).isValid -> {
+                requestFocus(context.getString(R.string.user_name))
+                return false
+            }
+
+            !ConfirmPasswordValidator(true, loginInfo.password).validate(loginInfo.confirmPassword).isValid -> {
+                Log.d("MainClass","MyAccountViewModel ConfirmPasswordValidator ")
+                requestFocus(context.getString(R.string.verify_password))
+                return false
+            }
+            else -> { return true }
+        }
+    }
+
+  /*  Older validation
+  fun validateForm(): Boolean {
+        personalInfoViewModel.validateForm.value = true
+
         if (personalInfoViewModel.userInfo.validateMe() == null) {
             return false
         }
@@ -173,9 +214,9 @@ class MyAccountViewModel @Inject constructor(
 
         return true
     }
-
-    fun save() {
-        if (!validateForm()) {
+*/
+    fun save(context: Context) {
+        if (!validateForm(context)) {
             return
         }
         viewModelScope.launch {

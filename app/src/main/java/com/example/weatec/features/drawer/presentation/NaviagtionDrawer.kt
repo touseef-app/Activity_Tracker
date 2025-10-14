@@ -487,13 +487,13 @@ fun Drawer(
                                                 }
                                             }
 
-                                            if (PermissionsManager.canViewModule(Module.AdminPanel.List)) {
-                                                NavigationDrawerItem(DrawerItem.AdminPanel, false, {
-                                                    selectedSection.value = DrawerItem.AdminPanel
+                                            if (PermissionsManager.canViewModule(Module.Settings.List)) {
+                                                NavigationDrawerItem(DrawerItem.Settings, false, {
+                                                    selectedSection.value = DrawerItem.Settings
                                                     showSubMenu = true
                                                     if (itemSelectedFromMain != null) {
                                                         onDrawerItemSelection(
-                                                            adminPanelItems[0],
+                                                            settingsItems[0],
                                                             navController,
                                                             mainViewModel,
                                                             drawerState,
@@ -507,13 +507,13 @@ fun Drawer(
                                                 })
                                             }
 
-                                            if (PermissionsManager.canViewModule(Module.Settings.List)) {
-                                                NavigationDrawerItem(DrawerItem.Settings, false, {
-                                                    selectedSection.value = DrawerItem.Settings
+                                            if (PermissionsManager.canViewModule(Module.AdminPanel.List)) {
+                                                NavigationDrawerItem(DrawerItem.AdminPanel, false, {
+                                                    selectedSection.value = DrawerItem.AdminPanel
                                                     showSubMenu = true
                                                     if (itemSelectedFromMain != null) {
                                                         onDrawerItemSelection(
-                                                            settingsItems[0],
+                                                            adminPanelItems[0],
                                                             navController,
                                                             mainViewModel,
                                                             drawerState,

@@ -69,7 +69,7 @@ class IncidentsListViewModel @Inject constructor(
 
     fun presetFilters(statuses: List<IncidentStatus>?, userId: Int? = null, name: String? = null) {
         val user = if(userId != null && name != null) User(userId = userId, name = name) else null // set user when viewing incident from users tab
-        val str = filterForStatus ?: (if(this.userId != null) "NOT CLOSED" else "WMRC")
+        val str = filterForStatus ?: (if(this.userId != null) "NOT CLOSED" else "NOT CLOSED")
         val st = statuses?.firstOrNull {
             it.refStatusCd?.lowercase()?.contains(str.lowercase()) == true
         }

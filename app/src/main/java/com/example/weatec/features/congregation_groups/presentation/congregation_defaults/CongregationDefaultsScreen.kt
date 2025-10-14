@@ -1,5 +1,6 @@
 package com.example.weatec.features.congregation_groups.presentation.congregation_defaults
 
+import android.R.attr.enabled
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -43,6 +44,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -72,6 +74,7 @@ import com.example.weatec.features.congregation_groups.data.GroupUser
 import com.example.weatec.features.congregation_groups.presentation.add_group_dialog.AddGroupDialog
 import com.example.weatec.features.contacts.data.Contact
 import com.example.weatec.features.drawer.presentation.LocalDrawerController
+import com.example.weatec.features.users.presentation.users_list_screen.UserInfoCard
 import com.example.weatec.ui.theme.LocalColors
 import com.example.weatec.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
@@ -190,6 +193,15 @@ fun CongregationDefaultsScreen(
                 validator = null,
             )
 
+            viewModel.validationError.value?.let {
+                Text(it, style = TextStyle(
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.error
+                ))
+            }
+
             if (viewModel.selectedGroup.value != null) {
                 TabRow(
                     selectedTabIndex = tabIndex,
@@ -276,9 +288,11 @@ fun CongregationDefaultsScreen(
                                                     }
                                                     AppFilledButton(
                                                         text = stringResource(R.string.save),
-                                                        modifier = Modifier.weight(1f)
+                                                        modifier = Modifier.weight(1f),
+                                                        enabled = dataState.groupContactsList.firstOrNull { it.groupId == null && it.contactId == null } == null
                                                     ) {
-                                                        viewModel.showContactsSaveDialog.value = true
+                                                        viewModel.showContactsSaveDialog.value =
+                                                            true
                                                     }
                                                 }
                                             }
@@ -319,7 +333,7 @@ fun CongregationDefaultsScreen(
                                             UserInfoCard(
                                                 item,
                                                 viewModel.selectedGroup.value?.name ?: "",
-                                                dataState.wmrcGroupsList,
+                                                viewModel.wmrcGroupsList,
                                                 {
                                                     viewModel.onGroupSelection(item, it)
                                                 }
@@ -442,18 +456,20 @@ private fun ContactInfoCard(
                 ),
         ) {
 
-            IconAndTextRow(
-                text = groupContact.contact?.name ?: "",
-                icon = painterResource(R.drawable.ic_name),
-                rightView = {
-                    IconAndTextRow(
-                        modifier = Modifier,
-                        text = "${groupContact.contactId}",
-                        icon = painterResource(R.drawable.comment_id),
-                    )
-                },
-                border = SideBorder.BOTTOM
-            )
+            groupContact.contactId?.let {
+                IconAndTextRow(
+                    text = groupContact.contact?.name ?: "",
+                    icon = painterResource(R.drawable.ic_name),
+                    rightView = {
+                        IconAndTextRow(
+                            modifier = Modifier,
+                            text = "${groupContact.contactId}",
+                            icon = painterResource(R.drawable.comment_id),
+                        )
+                    },
+                    border = SideBorder.BOTTOM
+                )
+            }
 
             groupContact.type?.let {
                 IconAndTextRow(
@@ -525,8 +541,11 @@ private fun ContactInfoCard(
                             textStyle = TextStyle(
                                 fontFamily = primaryFontFamily,
                                 fontSize = 12.sp,
-                                color = ColorType.Orange.text
-                            )
+                                color = if (groupContact.contactId != null) ColorType.Orange.text else ColorType.Orange.text.copy(
+                                    alpha = 0.6f
+                                )
+                            ),
+                            enabled = groupContact.contactId != null
                         ) {
                             onRemoveClick(groupContact)
                         }

@@ -18,4 +18,8 @@ data class GetUsersRequest(
     val perPage: Int? = null,
     @SerializedName("pagination")
     val pagination: String? = null,
+    @SerializedName("order")
+    val order: String? = "asc",
+    @SerializedName("sort")
+    val sort: String? = "name_tx",
 )

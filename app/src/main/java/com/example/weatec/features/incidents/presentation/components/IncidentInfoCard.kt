@@ -48,7 +48,7 @@ fun IncidentInfoCard(
     incident: Incident,
     hideCongregation: Boolean = false,
     cardColors: CardColors = CardDefaults.elevatedCardColors(),
-    onClick: () -> Unit
+    onClick: (() -> Unit)? = null
 ) {
     CustomElevatedCard(
         colors = cardColors,

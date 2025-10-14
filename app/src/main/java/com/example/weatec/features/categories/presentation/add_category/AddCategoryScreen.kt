@@ -171,7 +171,7 @@ fun AddCategoryScreen(
                             options = filtersState.levelsList,
                             selectedOption = viewModel.level.value,
                             onOptionSelected = { viewModel.level.value = it },
-                            getLabel = { it.categoryLevelCD ?: "" },
+                            getLabel = { "${it.categoryLevelCD} (${it.pointNr})" },
                             label = stringResource(R.string.level) + "*",
                             isLoading = filtersState.levelsState == DataState.Loading,
                             showClearButton = viewModel.level.value != null,

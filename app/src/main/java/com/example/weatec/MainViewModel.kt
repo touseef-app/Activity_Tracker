@@ -144,6 +144,8 @@ class MainViewModel @Inject constructor(
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
             ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.CheckApps.List)) DrawerItem.CheckApps else null
+            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Reports.List)) DrawerItem.Reports else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Dashboard.List) && PermissionsManager.canViewModule(
@@ -153,14 +155,12 @@ class MainViewModel @Inject constructor(
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.DeviceCount.List)) DrawerItem.DeviceCount else null
             ) + listOfNotNull(
-                if (PermissionsManager.canViewModule(Module.CheckApps.List)) DrawerItem.CheckApps else null
+                if (PermissionsManager.canViewModule(Module.AppCategory.List)) DrawerItem.AppCategoriesList else null
             )
             _drawerItems.value = drawerItemsList
 
 
             val adminPanelList = listOfNotNull(
-                if (PermissionsManager.canViewModule(Module.AppCategory.List)) DrawerItem.AppCategoriesList else null
-            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.DevicesHighScoring.List)) DrawerItem.DevicesHighScoring else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null

@@ -59,6 +59,13 @@ class CongregationDefaultsViewModel @Inject constructor(
     var showEmptyTypeDialog = mutableStateOf(false)
     var showUsersSaveDialog = mutableStateOf(false)
 
+    var validationError = mutableStateOf<String?>(null)
+
+    val wmrcGroupsList: List<String>
+        get() = _dataState.value.groupContactsListBackup
+            .filter { it.type?.contains("WMRC") == true && it.contactId != null }
+            .map { it.type ?: "" }
+
     init {
         getGroups()
     }
@@ -74,6 +81,7 @@ class CongregationDefaultsViewModel @Inject constructor(
     }
 
     fun onSaveUsersClick(updateAllUsersContacts: Boolean) {
+        validationError.value = null
         val group = selectedGroup.value
         if (group != null) {
             viewModelScope.launch {
@@ -144,21 +152,28 @@ class CongregationDefaultsViewModel @Inject constructor(
     }
 
     fun onRemoveContact(contact: GroupContact) {
-        var groupContactsList = _dataState.value.groupContactsList.filter { it != contact }
-        val notWMRC =
-            groupContactsList.filter { it.type?.contains("WMRC") == false }
-        val wmrc = groupContactsList
-            .filter { it.type?.contains("WMRC") == true }
-            .mapIndexed { index, item ->
-                if (item.type?.contains("WMRC") == true) {
-                    item.copy(
-                        type = "WMRC ${index + 1}"
-                    )
+        var groupContactsList = _dataState.value.groupContactsList
+            .map {
+                if (it == contact) {
+                    it.copy(contact = null, contactId = null)
                 } else {
-                    item
+                    it
                 }
             }
-        groupContactsList = notWMRC + wmrc
+//        val notWMRC =
+//            groupContactsList.filter { it.type?.contains("WMRC") == false }
+//        val wmrc = groupContactsList
+//            .filter { it.type?.contains("WMRC") == true }
+//            .mapIndexed { index, item ->
+//                if (item.type?.contains("WMRC") == true) {
+//                    item.copy(
+//                        type = "WMRC ${index + 1}"
+//                    )
+//                } else {
+//                    item
+//                }
+//            }
+//        groupContactsList = notWMRC + wmrc
         setGroupContactsState(
             DataState.Success, groupContactsList
         )
@@ -173,6 +188,23 @@ class CongregationDefaultsViewModel @Inject constructor(
     }
 
     fun onSaveContactsClick(updateAllUsersContacts: Boolean) {
+        val emptyTypes = _dataState.value.groupContactsList
+            .filter { it.contact == null }
+            .map { it.type }
+        val alreadyUsedTypes = _dataState.value.groupUsersListBackup
+            .flatMap { it ->
+                it.linkedGroups?.map { it.groupContactWmrc?.selectedType } ?: emptyList()
+            }
+            .distinct()
+        val removedUsedTypes = alreadyUsedTypes.intersect(emptyTypes)
+        if (removedUsedTypes.isNotEmpty()) {
+            val joined = removedUsedTypes.joinToString(", ")
+            validationError.value =
+                "Please assign contact to $joined type group contact or remove $joined from user's WMRC group."
+            return
+        } else {
+            validationError.value = null
+        }
         val group = selectedGroup.value
         if (group != null) {
             viewModelScope.launch {
@@ -205,7 +237,11 @@ class CongregationDefaultsViewModel @Inject constructor(
             setGroupsListState(DataState.Loading, emptyList())
             getCongregationGroupsUseCase.invoke(
                 GetCongregationGroupsRequest(
-                    pagination = "false", activeYN = null, refGroupTypeCd = null, order = "asc", sort = "name_tx"
+                    pagination = "false",
+                    activeYN = null,
+                    refGroupTypeCd = null,
+                    order = "asc",
+                    sort = "name_tx"
                 )
             ).onSuccess {
                 setGroupsListState(DataState.Success, it)
@@ -222,6 +258,7 @@ class CongregationDefaultsViewModel @Inject constructor(
     }
 
     fun getGroupContacts() {
+        validationError.value = null
         val group = selectedGroup.value
         if (group != null) {
             viewModelScope.launch {
@@ -249,10 +286,10 @@ class CongregationDefaultsViewModel @Inject constructor(
     }
 
     fun setGroupContactsListBackup(data: List<GroupContact>) {
-        val names = data.filter { it.type?.contains("WMRC") == true }.map { it.type ?: "" }
+//        val names = data.filter { it.type?.contains("WMRC") == true }.map { it.type ?: "" }
         _dataState.update {
             it.copy(
-                groupContactsListBackup = data, wmrcGroupsList = names
+                groupContactsListBackup = data, //wmrcGroupsList = names
             )
         }
     }
@@ -265,7 +302,7 @@ class CongregationDefaultsViewModel @Inject constructor(
                 getGroupUsersWithDeviceCountUseCase.invoke(
                     group.groupId ?: 0
                 ).onSuccess {
-                    val groups = _dataState.value.wmrcGroupsList
+                    val groups = wmrcGroupsList
                     val arr = it.map { user ->
                         if (groups.contains(user.linkedGroups?.firstOrNull()?.groupContactWmrc?.selectedType)) {
                             user
@@ -314,7 +351,7 @@ data class CongregationDataState(
     val groupContactsState: DataState = DataState.Idle,
     val groupContactsList: List<GroupContact> = emptyList(),
     val groupContactsListBackup: List<GroupContact> = emptyList(),
-    val wmrcGroupsList: List<String> = emptyList(),
+//    val wmrcGroupsList: List<String> = emptyList(),
 
     val groupUsersState: DataState = DataState.Idle,
     val groupUsersList: List<GroupUser> = emptyList(),

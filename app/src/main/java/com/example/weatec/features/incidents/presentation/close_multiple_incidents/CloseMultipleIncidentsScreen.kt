@@ -291,7 +291,7 @@ fun CloseMultipleIncidentsScreen(
 
                     val list = viewModel.incidents.value
                     items(list) { item ->
-                        IncidentInfoCard(item) {}
+                        IncidentInfoCard(item)
                     }
 
                     item {

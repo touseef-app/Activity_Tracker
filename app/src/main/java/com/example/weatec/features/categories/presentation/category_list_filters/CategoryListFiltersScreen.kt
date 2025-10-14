@@ -1,8 +1,10 @@
 package com.example.weatec.features.categories.presentation.category_list_filters
 
+import android.R.attr.label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -15,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatec.R
 import com.example.weatec.core.data.DataState
+import com.example.weatec.core.presentation.AppCheckbox
 import com.example.weatec.core.presentation.CustomDialog
 import com.example.weatec.core.presentation.FormDropdown
 import com.example.weatec.core.presentation.FormTextField
@@ -36,6 +39,7 @@ fun CategoryListFiltersScreen(
     var name by remember { mutableStateOf(filters.name) }
     var type by remember { mutableStateOf(filters.type) }
     var level by remember { mutableStateOf(filters.level) }
+    var reportingModification by remember { mutableStateOf(filters.topLevelName != null) }
 
     CustomDialog(
         primaryButtonTitle = stringResource(R.string.search), onPrimaryClick = {
@@ -45,18 +49,20 @@ fun CategoryListFiltersScreen(
                     name = if (name == "") null else name,
                     type = type,
                     level = level,
-                    null)
+                    if (reportingModification) "Reporting Modification" else null)
             )
-        }, secondaryButtonTitle = "Reporting Modification", onSecondaryClick = {
-            onActionClick(
-                CategoriesListFilters(
-                    sourceId = if (sourceId == "") null else sourceId,
-                    name = if (name == "") null else name,
-                    type = type,
-                    level = level,
-                    "Reporting Modification")
-            )
-        }, onCloseClick = onCloseClick
+        },
+//        secondaryButtonTitle = "Reporting Modification", onSecondaryClick = {
+//            onActionClick(
+//                CategoriesListFilters(
+//                    sourceId = if (sourceId == "") null else sourceId,
+//                    name = if (name == "") null else name,
+//                    type = type,
+//                    level = level,
+//                    "Reporting Modification")
+//            )
+//        },
+        onCloseClick = onCloseClick
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
@@ -109,7 +115,7 @@ fun CategoryListFiltersScreen(
                     options = filtersState.levelsList,
                     selectedOption = level,
                     onOptionSelected = { level = it },
-                    getLabel = { it.categoryLevelCD ?: "" },
+                    getLabel = { "${it.categoryLevelCD} (${it.pointNr})" },
                     label = stringResource(R.string.level) + ":",
                     isLoading = filtersState.levelsState == DataState.Loading,
                     showClearButton = level != null,
@@ -120,6 +126,11 @@ fun CategoryListFiltersScreen(
                     validator = null,
                 )
             }
+            AppCheckbox(
+                checked = reportingModification,
+                onCheckedChange = {reportingModification = it},
+                label = "Reporting Modification",
+            )
         }
     }
 

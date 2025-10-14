@@ -58,7 +58,7 @@ interface EventsService {
         const val GET_EVENT_CATEGORIES = "events/get_event_category/{event_id}"
         const val GET_EVENT_RULES = "events/get_event_rules/{event_id}"
         const val GET_EVENT_LOGS = "events/get_event_log/{event_id}"
-        const val GET_FILTER_USERS = "users?pagination=false&role=true"
+        const val GET_FILTER_USERS = "users?pagination=false&role=true&order=asc&sort=name_tx"
         const val GET_EVENTS_COUNT = "events/get_events_count"
         const val GET_APP_EVENTS = "events/get_app_events"
     }

@@ -186,7 +186,6 @@ class MyAccountViewModel @Inject constructor(
             }
 
             !ConfirmPasswordValidator(true, loginInfo.password).validate(loginInfo.confirmPassword).isValid -> {
-                Log.d("MainClass","MyAccountViewModel ConfirmPasswordValidator ")
                 requestFocus(context.getString(R.string.verify_password))
                 return false
             }

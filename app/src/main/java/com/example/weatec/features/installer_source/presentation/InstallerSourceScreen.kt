@@ -101,7 +101,6 @@ fun InstallerSourceScreen(
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
-            Log.d("MainClass","index = $index, lastIndex = ${dataState.installerSourcesList.lastIndex}")
             index?.let{
                 if ((index + 1) == dataState.installerSourcesList.lastIndex) {
                     viewModel.loadNextPage()

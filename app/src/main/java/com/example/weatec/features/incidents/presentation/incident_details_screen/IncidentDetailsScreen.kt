@@ -1,6 +1,7 @@
 package com.example.weatec.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -133,19 +134,29 @@ fun IncidentDetailsScreen(
     val tintColor = LocalColors.current.textFieldHint
     val context = LocalContext.current
 
-    var showCombineSystemIncidentsDialog = remember { mutableStateOf(false) }
-    var showCombineIncidentsDialog = remember { mutableStateOf(false) }
-    var showDeviceUsageDialog = remember { mutableStateOf(false) }
-    var showInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
-    var showEventLogsDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
-    var showPresetCommentsDialog = remember { mutableStateOf(false) }
-    var showAdjustScoreDialog = remember { mutableStateOf(false) }
-    var showImagePreviewDialog = remember { mutableStateOf(false) }
+    val showCombineSystemIncidentsDialog = remember { mutableStateOf(false) }
+    val showCombineIncidentsDialog = remember { mutableStateOf(false) }
+    val showDeviceUsageDialog = remember { mutableStateOf(false) }
+    val showInfoDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
+    val showEventLogsDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
+    val showPresetCommentsDialog = remember { mutableStateOf(false) }
+    val showAdjustScoreDialog = remember { mutableStateOf(false) }
+    val showImagePreviewDialog = remember { mutableStateOf(false) }
 
-    val canUpdate = if (viewModel.userId != null) {
-        PermissionsManager.canViewModule(Module.MyIncidents.Update)
+    val canSendMailToRecipients = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.SendMailToRecipients)
     } else {
-        PermissionsManager.canViewModule(Module.LocalIncidents.Update)
+        PermissionsManager.canViewModule(Module.LocalIncidents.SendMailToRecipients)
+    }
+    val canUpdateStatus = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.UpdateStatus)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.UpdateStatus)
+    }
+    val canSave = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.Save)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.Save)
     }
     val canUpdateScore = if (viewModel.userId != null) {
         PermissionsManager.canViewModule(Module.MyIncidents.UpdateIncidentScore)
@@ -325,7 +336,9 @@ fun IncidentDetailsScreen(
 
                 item {
                     ActionsView(
-                        canUpdate = canUpdate,
+                        canSendMailToRecipients = canSendMailToRecipients,
+                        canUpdateStatus = canUpdateStatus,
+                        canSave = canSave,
                         canUpdateScore = canUpdateScore,
                         viewModel,
                         tintColor,
@@ -469,7 +482,9 @@ fun IncidentDetailsScreen(
 
 @Composable
 private fun ActionsView(
-    canUpdate: Boolean,
+    canSendMailToRecipients: Boolean,
+    canUpdateStatus: Boolean,
+    canSave: Boolean,
     canUpdateScore: Boolean,
     viewModel: IncidentDetailsViewModel,
     tintColor: Color,
@@ -492,7 +507,7 @@ private fun ActionsView(
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if (canUpdate) {
+            if (canSendMailToRecipients) {
                 Text(
                     "Select Recipient", style = titleStyle
                 )
@@ -559,7 +574,7 @@ private fun ActionsView(
                         onAdjustScore()
                     }
                 }
-                if (canUpdate) {
+                if (canUpdateStatus) {
                     Box(
                         modifier = Modifier.weight(1f)
                     ) {
@@ -567,6 +582,18 @@ private fun ActionsView(
                             viewModel.saveIncident(it)
                         })
                     }
+                }
+                if (!canUpdateStatus && canSave){
+                    TonalButton(
+                        text = stringResource(R.string.save),
+                        contentPadding = PaddingValues(2.dp),
+                        iconAlignment = Alignment.CenterEnd,
+                        onClick = {
+                            viewModel.saveComment(viewModel.newComment.value)
+                        },
+                        modifier = Modifier
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
+                    )
                 }
             }
         }

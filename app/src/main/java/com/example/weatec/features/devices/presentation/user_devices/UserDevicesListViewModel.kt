@@ -32,14 +32,11 @@ class UserDevicesListViewModel @Inject constructor(
 
     fun getUserDevices(userId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
-            Log.e("MainClass","emit(DefaultUiEvent.Loading)")
             _uiEvent.emit(DefaultUiEvent.Loading)
             getUserDevicesUseCase.invoke(userId = userId).onSuccess { result ->
-                Log.e("MainClass","emit(DefaultUiEvent.Success)")
                 _devices.value = result
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
-                Log.e("MainClass","emit(DefaultUiEvent.Error)")
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Unable to load contacts"))
             }
         }

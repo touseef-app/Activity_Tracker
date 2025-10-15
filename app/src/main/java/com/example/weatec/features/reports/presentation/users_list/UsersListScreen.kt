@@ -98,13 +98,12 @@ fun UsersListScreen(
             Column(modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxWidth()
-                .padding(horizontal = dimensionResource(R.dimen.padding_screens))){
+                .padding(dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))){
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
-
-                    item {}
 
                     items(viewState.usersData) { item ->
                         val isExpanded = expandedUserIds[item.userId ?: -1] == true

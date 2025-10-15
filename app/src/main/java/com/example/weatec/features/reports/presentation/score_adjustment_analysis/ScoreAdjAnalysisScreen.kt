@@ -100,15 +100,14 @@ fun ScoreAdjAnalysisScreen(
 
             Column(Modifier
                 .padding(paddingValues)
-                .padding(horizontal = dimensionResource(R.dimen.padding_screens))) {
+                .padding(dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
                         .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
-
-                    item {}
 
                     item {
                         Text("The grid below shows score change data for incidents created between "+

@@ -90,7 +90,8 @@ fun SystemReportScreen(
         content = { paddingValues ->
 
             Column(
-                Modifier.padding(paddingValues).fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.padding_screens))
+                Modifier.padding(paddingValues).fillMaxWidth().padding(dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
                 LazyColumn(
 //                state = listState,
@@ -98,8 +99,6 @@ fun SystemReportScreen(
                         .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
-
-                    item {}
 
                     item {
                         Text(

@@ -402,7 +402,7 @@ fun RuleCard(info: Rule) {
 }
 
 @Composable
-fun UserCard(groupUser: GroupUser) {
+private fun UserCard(groupUser: GroupUser) {
 
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
@@ -475,7 +475,7 @@ fun UserCard(groupUser: GroupUser) {
                                 text = it,
                             )
                         }
-                        groupUser.companyName?.let {
+                        groupUser.companyName?.takeIf { it.isNotEmpty() }?.let { it ->
                             HeadingWithText(
                                 modifier = Modifier.weight(1f),
                                 headingText = stringResource(R.string.company_name),

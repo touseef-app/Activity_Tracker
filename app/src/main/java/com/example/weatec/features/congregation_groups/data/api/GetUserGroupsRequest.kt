@@ -9,7 +9,9 @@ data class GetUserGroupsRequest(
     @SerializedName("activ_yn")
     val activeYN: String? = "Y",
     @SerializedName("order")
-    val order: String? = "desc",
+    val order: String? = "asc",
+    @SerializedName("sort")
+    val sort: String? = "name_tx",
     @SerializedName("page")
     val page: Int,
     @SerializedName("per_page")

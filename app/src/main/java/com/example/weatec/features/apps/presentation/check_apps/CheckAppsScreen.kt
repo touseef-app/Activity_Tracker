@@ -1,5 +1,6 @@
 package com.example.weatec.features.apps.presentation.check_apps
 
+import android.util.Log.e
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -99,7 +100,8 @@ fun CheckAppsScreen(
 
             Column(Modifier
                 .padding(paddingValues)
-                .padding(horizontal = dimensionResource(R.dimen.padding_screens))) {
+                .padding(dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth(),
@@ -174,6 +176,8 @@ fun CheckAppsScreen(
                                 Loader()
                             }
                         }
+                    } else {
+                        item {}
                     }
 
                 }

@@ -133,12 +133,12 @@ fun DateTimePickerTextField(
                 fontSize = 12.sp
             ),
             readOnly = true,
-            isEnabled = false,
+            isEnabled = true,
             trailingIcon = {
                 Icon(
                     painterResource(R.drawable.ic_calender),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.surfaceVariant,
+                    tint = LocalColors.current.textFieldHint,
                     modifier = iconModifier,
                 )
             }

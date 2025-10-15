@@ -132,7 +132,7 @@ fun ReportsListScreen(
                 modifier = Modifier
                     .padding(paddingValues)
                     .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+                    .padding(dimensionResource(R.dimen.padding_screens)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
             ) {
                 item{
@@ -581,7 +581,9 @@ fun ReportFiltersView(
                 ),
                 modifier = Modifier.padding(end = 4.dp)
             )
-            Row {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            ) {
                 AppRadioButton(
                     checked = useAlternateEmail,
                     onCheckedChange = {
@@ -601,15 +603,17 @@ fun ReportFiltersView(
             }
 
             Row(modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween) {
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))) {
                 AppOutlinedFilledButton(
                     text = stringResource(R.string.save),
+                    modifier = Modifier.weight(1f)
                 ) {
                     updateContactNotificationSelection()
                 }
 
                 AppOutlinedFilledButton(
                     text = stringResource(R.string.view_contacts),
+                    modifier = Modifier.weight(1f)
                 ) {
                     viewAlternateIncidentReport()
                 }
@@ -620,6 +624,7 @@ fun ReportFiltersView(
         if (filter == ReportFilter.CurrentUser){
             AppOutlinedFilledButton(
                 text = stringResource(R.string.get_current_user_report),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 viewCurrentUserReport()
             }
@@ -628,6 +633,7 @@ fun ReportFiltersView(
         if (filter == ReportFilter.AppList){
             AppOutlinedFilledButton(
                 text = stringResource(R.string.get_app_list_report),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 viewAppListReport()
             }
@@ -659,6 +665,7 @@ fun ReportFiltersView(
             )
             AppOutlinedFilledButton(
                 text = stringResource(R.string.get_new_user_report),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 viewNewUserReport()
             }
@@ -715,6 +722,7 @@ fun ReportFiltersView(
             filter == ReportFilter.DateRangeAppPackageAppGroupDeviceType ){
             AppOutlinedFilledButton(
                 text = "Submit",
+                modifier = Modifier.fillMaxWidth()
             ) {
                 if (selectedReportType?.code == "incidentAnalysis"){
                     getIncidentAnalysisReport()

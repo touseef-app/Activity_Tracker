@@ -54,11 +54,9 @@ class IncidentCommentsViewModel @Inject constructor(
                     updateCommentsList(it.data ?: emptyList())
                     totalPages = it.totalPages
                     currentPage = it.currentPage
-                    Log.d("MainClass", "getIncidentComments onSuccess ${it.data?.size}")
                 }
                 .onFailure {
                     updateCommentsState(DataState.Error(it.message ?: ""))
-                    Log.d("MainClass", "getIncidentComments onFailure $it, ${it.message}")
                 }
         }
     }

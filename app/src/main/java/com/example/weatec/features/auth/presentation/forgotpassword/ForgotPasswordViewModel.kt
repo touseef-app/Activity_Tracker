@@ -135,7 +135,6 @@ class ForgotPasswordViewModel @Inject constructor(
                     updatePhonesState(DataState.Success, it)
                 }
                 .onFailure {
-                    Log.d("MainClass","message = ${it.message}")
                     updatePhonesState(DataState.Error(it.message ?: "Something went wrong"), emptyList())
                 }
         }

@@ -205,11 +205,12 @@ fun AppsListScreen(
             }
         )
 
-        if (!viewModel.isShowingNewAppList && !viewModel.isShowingUserAppList && (
+        if (!viewModel.isShowingNewAppList && !viewModel.isShowingUserAppList && PermissionsManager.canViewModule(Module.Apps.AppListOptions)/*(
                     PermissionsManager.canViewModule(Module.Apps.AppListOptions)
                             || PermissionsManager.canViewModule(Module.AppGroup.List)
-                    )
+                    )*/
         ) {
+            /*
             val list =listOf(
                 "App Usage Length Panel",
             ) + listOfNotNull(
@@ -221,6 +222,23 @@ fun AppsListScreen(
                 if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "New App Notification Email Setting" else null,
                 if (PermissionsManager.canViewModule(Module.SystemSettings.List)) "Unacceptable App Incident Setting" else null,
             )
+             */
+            val list = buildList {
+                if (PermissionsManager.canViewModule(Module.Apps.AppUsageLength)) {
+                    add("App Usage Length Panel")
+                }
+                if (PermissionsManager.canViewModule(Module.AppCategory.List)) {
+                    add("App Categories")
+                }
+                if (PermissionsManager.canViewModule(Module.SystemSettings.List)) {
+                    add("Enable/Disable New App Notification Email")
+                    add("New App Notification Email Setting")
+                    add("Unacceptable App Incident Setting")
+                }
+                if (PermissionsManager.canViewModule(Module.UsersAssignedAppList.List)) {
+                    add("Users Assigned App List")
+                }
+            }
 
             Row(
                 modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),

@@ -121,11 +121,9 @@ class DashboardViewModel @Inject constructor(
                 .onSuccess {
                     updateCommentsState(DataState.Success)
                     updateCommentsList(it.data ?: emptyList())
-                    Log.d("MainClass", "getComments onSuccess ${it.data?.size}")
                 }
                 .onFailure {
                     updateCommentsState(DataState.Error(it.message ?: ""))
-                    Log.d("MainClass", "getComments onFailure $it, ${it.message}")
                 }
         }
     }
@@ -138,14 +136,9 @@ class DashboardViewModel @Inject constructor(
             )
                 .onSuccess { it ->
                     updateIncidentsReportState(DataState.Success, it)
-                    Log.d(
-                        "MainClass",
-                        "getUnreviewedIncidentsReport onSuccess ${it.reportData?.last30DaysIncidents}"
-                    )
                 }
                 .onFailure {
                     updateIncidentsReportState(DataState.Error(it.message ?: ""), null)
-                    Log.d("MainClass", "getUnreviewedIncidentsReport onFailure $it, ${it.message}")
                 }
         }
     }

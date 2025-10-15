@@ -105,9 +105,20 @@ fun EditAppScreen(
     val isFromNewAppSearch by viewModel.isFromNewAppSearch.collectAsState()
     val context = LocalContext.current
     var showLoader by remember { mutableStateOf(true) }
-    var showAddDialog = remember { mutableStateOf(false) }
+    val showAddDialog = remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
     val showUngroupDialog = remember { mutableStateOf(false) }
+
+    val canDeleteApp = if (isShowingUserAppList) {
+        PermissionsManager.canViewModule(Module.UsersAssignedAppList.Delete)
+    } else {
+        PermissionsManager.canViewModule(Module.Apps.Delete)
+    }
+    val canUpdateApp = if (isShowingUserAppList) {
+        PermissionsManager.canViewModule(Module.UsersAssignedAppList.Update)
+    } else {
+        PermissionsManager.canViewModule(Module.Apps.Update)
+    }
 
     LaunchedEffect(commonDataState) {
         viewModel.updateDataSelection(commonDataState)
@@ -170,7 +181,7 @@ fun EditAppScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    if (!isShowingUserAppList && PermissionsManager.canViewModule(Module.Apps.AssignUserApp)) {
+                    if (!isShowingUserAppList && PermissionsManager.canViewModule(Module.Apps.AssignAppSpecificUser)) {
                         IconButton(
                             onClick = {
                                 commonDataViewModel.getUsersForFilters()
@@ -185,7 +196,7 @@ fun EditAppScreen(
                             )
                         }
                     }
-                    if (PermissionsManager.canViewModule(Module.Apps.Delete)) {
+                    if (canDeleteApp) {
                         IconButton(
                             onClick = {
                                 showDeleteDialog.value = true
@@ -334,7 +345,7 @@ fun EditAppScreen(
                             showUngroupDialog.value = true
                         }
                     }
-                    if (PermissionsManager.canViewModule(Module.Apps.Update)) {
+                    if (canUpdateApp) {
                         AppFilledButton(
                             modifier = Modifier.weight(1f), text = stringResource(R.string.save)
                         ) {

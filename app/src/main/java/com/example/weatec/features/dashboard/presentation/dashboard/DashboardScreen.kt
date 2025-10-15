@@ -94,6 +94,7 @@ import com.example.weatec.features.dashboard.data.api.UnreviewedIncidentsReportR
 import com.example.weatec.ui.theme.DeepAquaText
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlin.collections.listOf
 
 @Composable
 fun DashboardScreen(
@@ -329,6 +330,8 @@ private fun IncidentsReportView(data: UnreviewedIncidentsReportResponse?) {
         ) {
             LineGraph(
                 listData = data?.chartData?.monthSeries ?: emptyList(), /*data = exampleData*/
+                ySteps = listOf(5f, 10f, 15f, 20f, 25f),
+                yRange = 25f,
             )
         }
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_5)))
@@ -338,7 +341,9 @@ private fun IncidentsReportView(data: UnreviewedIncidentsReportResponse?) {
                 .height(410.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LineGraph(listData = data?.chartData?.daySeries ?: emptyList() /*data = exampleData*/)
+            LineGraph(listData = data?.chartData?.daySeries ?: emptyList(), /*data = exampleData*/
+                ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f),
+                yRange = 1f)
         }
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_5)))
 
@@ -750,8 +755,10 @@ private fun ActionButton(
 fun LineGraph(
     modifier: Modifier = Modifier,
     listData: List<DaySeries>,
+    ySteps: List<Float>,
+    yRange: Float
 ) {
-    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+//    val ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
 
     val labelPaint = Paint().asFrameworkPaint().apply {
         isAntiAlias = true
@@ -787,7 +794,7 @@ fun LineGraph(
             val spacing = 30.dp.toPx()
             val graphBottom = size.height - spacing
             val graphHeightPx = graphBottom - spacing
-            val yRange = 1f
+//            val yRange = 1f
 
             val xStep = cellWidth.toPx()
             val xOffset = yAxisLabelWidth.toPx()

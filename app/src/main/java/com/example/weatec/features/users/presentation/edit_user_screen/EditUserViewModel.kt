@@ -132,10 +132,8 @@ class EditUserViewModel @Inject constructor(
                 .onSuccess {
                     loginInfoViewModel.loginInfo =
                         loginInfoViewModel.loginInfo.copy(lastMonthLoginHistory = it.size.toString())
-                    Log.d("MainClass", "onSuccess Login history = ${it.size}")
                 }
                 .onFailure {
-                    Log.d("MainClass", "onFailure Login history = ${it.message}")
 //                    _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
                 }
         }

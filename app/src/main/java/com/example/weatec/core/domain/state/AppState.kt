@@ -50,6 +50,9 @@ sealed class Module(val name: String, val capability: String) {
     object LocalIncidents {
         object List : Module("incidents", "list")
         object View : Module("incidents", "view")
+        object Save : Module("incidents", "save")
+        object UpdateStatus : Module("incidents", "update_status")
+        object SendMailToRecipients : Module("incidents", "send_mail_to_recipients")
         object Update : Module("incidents", "update")
         object UpdateIncidentScore : Module("incidents", "update_incident_score")
         object CombineIncidents : Module("incidents", "combine_incidents")
@@ -65,6 +68,9 @@ sealed class Module(val name: String, val capability: String) {
     object MyIncidents {
         object List : Module("myincidents", "list")
         object View : Module("myincidents", "view")
+        object Save : Module("myincidents", "save")
+        object UpdateStatus : Module("myincidents", "update_status")
+        object SendMailToRecipients : Module("myincidents", "send_mail_to_recipients")
         object Update : Module("myincidents", "update")
         object UpdateIncidentScore : Module("myincidents", "update_incident_score")
         object CombineIncidents : Module("myincidents", "combine_incidents")
@@ -118,6 +124,11 @@ sealed class Module(val name: String, val capability: String) {
         object Delete : Module("apps", "delete")
         object AssignUserApp : Module("apps", "assign_user_app")
         object SearchForApp : Module("apps", "search_for_app")
+        object AssignAppSpecificUser : Module("apps", "assign_app_specific_user")
+        object AppUsageLength : Module("apps", "app_usage_length")
+        object Create : Module("apps", "create")
+        object AppGroupList : Module("apps", "app_group_list")
+        object Edit : Module("apps", "edit")
     }
 
     object UsageRecord {
@@ -324,6 +335,13 @@ sealed class Module(val name: String, val capability: String) {
 
     object DeviceCount {
         object List : Module("device_count_page", "list")
+    }
+
+    object UsersAssignedAppList {
+        object List : Module("users_assigned_app_list", "list")
+        object View : Module("users_assigned_app_list", "view")
+        object Update : Module("users_assigned_app_list", "update")
+        object Delete : Module("users_assigned_app_list", "delete")
     }
 
 }

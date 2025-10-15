@@ -67,8 +67,8 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onAppClick = {
                     if (PermissionsManager.canViewModule(Module.Apps.View)) {
+                        commonDataViewModel.getUsersForFilters()
                         if (it.categorization?.otherDevice?.categoryName == "NewApp") {
-                            commonDataViewModel.getUsersForFilters()
                             navController.navigate(EditApp(it.id ?: 0, isUnCategorizedApp = true))
                         } else {
                             navController.navigate(EditApp(it.id ?: 0))
@@ -354,12 +354,13 @@ fun NavGraphBuilder.appsNavGraph(
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
 
+            val args = backStackEntry.toRoute<FilteredAppsList>()
             val parentEntry2 = remember(backStackEntry) {
-                try {
-                    navController.getBackStackEntry(FilteredAppsList(userAppList = true))
-                } catch (e: IllegalArgumentException) {
-                    navController.getBackStackEntry(FilteredAppsList(newAppList = true))
+                val route = when {
+                    args.userAppList == true -> FilteredAppsList(userAppList = true)
+                    else -> FilteredAppsList(newAppList = true)
                 }
+                navController.getBackStackEntry(route)
             }
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry2)
 
@@ -367,15 +368,19 @@ fun NavGraphBuilder.appsNavGraph(
                 viewModel = viewModel,
                 commonDataViewModel = commonDataViewModel,
                 onFilterClick = {
-                    val newAppList = parentEntry2.arguments?.get("newAppList") as? Boolean
-                    if (newAppList == true) {
+                    if (args.newAppList == true) {
                         navController.navigate(FilteredAppsFilter(newAppList = true))
                     } else {
                         navController.navigate(FilteredAppsFilter(userAppList = true))
                     }
                 },
                 onAppClick = {
-                    if (PermissionsManager.canViewModule(Module.Apps.View)) {
+                    val canViewApp = if (args.userAppList == true) {
+                        PermissionsManager.canViewModule(Module.UsersAssignedAppList.View)
+                    } else {
+                        PermissionsManager.canViewModule(Module.Apps.View)
+                    }
+                    if (canViewApp) {
                         commonDataViewModel.getUsersForFilters()
                         if (it.categorization?.otherDevice?.categoryName == "NewApp") {
                             navController.navigate(EditApp(it.id ?: 0, isUnCategorizedApp = true, isFromNewAppSearch = true))

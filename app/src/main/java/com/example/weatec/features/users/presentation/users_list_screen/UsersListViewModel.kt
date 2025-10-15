@@ -60,7 +60,6 @@ class UsersListViewModel @Inject constructor(
 
 
     fun updateFilters(userName: String?, companyName: String?, userType: Role?) {
-        Log.d("MainClass","updateFilters called")
         _selectedFilters.value = UsersListFilters(userName = userName, companyName = companyName, selectedUserType = userType)
         _users.value = emptyList()
         resetList()
@@ -97,7 +96,6 @@ class UsersListViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
 
             }.onFailure { error ->
-                Log.e("MainClass", "onFailure = ${error.message}")
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }

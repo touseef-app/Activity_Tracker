@@ -378,8 +378,9 @@ fun Drawer(
                                     contentDescription = "",
                                     modifier = Modifier
                                         .height(76.dp)
+                                        .padding(horizontal = 12.dp)
                                         .fillMaxWidth(),
-                                    contentScale = ContentScale.FillHeight
+                                    contentScale = ContentScale.Fit
                                 )
                                 Row(
                                     modifier = Modifier

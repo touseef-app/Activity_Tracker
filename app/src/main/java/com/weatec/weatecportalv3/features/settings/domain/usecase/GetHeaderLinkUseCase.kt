@@ -1,0 +1,10 @@
+package com.weatec.weatecportalv3.features.settings.domain.usecase
+
+import com.weatec.weatecportalv3.features.settings.data.HeaderLink
+import com.weatec.weatecportalv3.features.settings.domain.repository.SettingsRepository
+
+class GetHeaderLinkUseCase(private val repository: SettingsRepository) {
+    suspend operator fun invoke(id: Int): Result<HeaderLink> {
+        return repository.getHeaderLink(id)
+    }
+}

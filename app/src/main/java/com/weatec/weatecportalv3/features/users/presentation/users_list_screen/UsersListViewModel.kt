@@ -1,0 +1,116 @@
+package com.weatec.weatecportalv3.features.users.presentation.users_list_screen
+
+import android.util.Log
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.weatec.weatecportalv3.core.data.DefaultUiEvent
+import com.weatec.weatecportalv3.features.roles.data.Role
+import com.weatec.weatecportalv3.core.data.api.User
+import com.weatec.weatecportalv3.features.users.data.UsersListFilters
+import com.weatec.weatecportalv3.features.users.data.api.GetUsersRequest
+import com.weatec.weatecportalv3.features.users.domain.use_case.GetUsersUseCase
+import com.weatec.weatecportalv3.core.utils.AppConstants
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+
+@HiltViewModel
+class UsersListViewModel @Inject constructor(
+    private val getUsersUseCase: GetUsersUseCase,
+//    private val getRolesUseCase: GetRolesUseCase,
+) : ViewModel() {
+
+    var showLoader =  mutableStateOf(true)
+
+    private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
+    val uiEvent = _uiEvent.asSharedFlow()
+
+
+//    private var _userType = mutableStateOf<List<Role>>(emptyList())
+//    val userType: State<List<Role>> = _userType
+
+    var currentPage: Int = 1
+    var totalPages: Int = 1
+
+    private var _users = mutableStateOf<List<User>>(emptyList())
+    val users: State<List<User>> = _users
+
+    private var _selectedFilters = mutableStateOf(UsersListFilters())
+    val selectedFilters = _selectedFilters
+
+    init {
+        Log.d("ViewModel", "UsersListViewModel init")
+        viewModelScope.launch {
+            delay(100)
+//            getRolesList()
+            if(_selectedFilters.value.userName == null || _selectedFilters.value.userName == ""){
+                Log.d("MainClass","userName is empty, updateFilter not called so calling getUsersList")
+                getUsersList(currentPage)
+            }
+        }
+
+    }
+
+
+    fun updateFilters(userName: String?, companyName: String?, userType: Role?) {
+        _selectedFilters.value = UsersListFilters(
+            userName = userName,
+            companyName = companyName,
+            selectedUserType = userType
+        )
+        _users.value = emptyList()
+        resetList()
+    }
+
+    fun loadNextPage() {
+        if (currentPage < totalPages) {
+            getUsersList(currentPage + 1)
+        }
+    }
+
+    fun resetList() {
+        currentPage = 1
+        totalPages = 1
+        getUsersList(currentPage)
+    }
+
+
+    fun getUsersList(page: Int) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            getUsersUseCase.invoke(
+                GetUsersRequest(
+                    name = _selectedFilters.value.userName?.let { "like:$it" },
+                    companyName = _selectedFilters.value.companyName?.let { "like:$it" },
+                    roleId = _selectedFilters.value.selectedUserType?.id,
+                    page = page,
+                    perPage = AppConstants.PER_PAGE
+                )
+            ).onSuccess { result ->
+                _users.value += result.data ?: emptyList()
+                currentPage = result.currentPage
+                totalPages = result.totalPages
+                _uiEvent.emit(DefaultUiEvent.Success)
+
+            }.onFailure { error ->
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
+
+    /*private fun getRolesList() {
+        viewModelScope.launch {
+            getRolesUseCase.invoke(false).onSuccess {
+                _userType.value = it
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
+    }*/
+}

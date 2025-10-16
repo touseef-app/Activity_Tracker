@@ -1,0 +1,174 @@
+package com.weatec.weatecportalv3.features.reports.data
+
+import android.content.Context
+import com.weatec.weatecportalv3.core.data.api.PaginationResponse
+import com.weatec.weatecportalv3.core.domain.repository.BaseRepository
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.features.apps.data.App
+import com.weatec.weatecportalv3.features.contacts.data.Contact
+import com.weatec.weatecportalv3.features.incidents.data.Incident
+import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
+import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
+import com.weatec.weatecportalv3.features.reports.data.api.ProcessedIncidentReport
+import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentReport
+import com.weatec.weatecportalv3.features.reports.data.api.ReportType
+import com.weatec.weatecportalv3.features.reports.data.api.ReportsService
+import com.weatec.weatecportalv3.features.reports.data.api.UpdateContactNotificationRequest
+import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
+import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
+import com.weatec.weatecportalv3.features.reports.domain.repository.ReportsRepository
+
+
+class ReportsRepositoryImpl(
+    private val context: Context,
+    private val service: ReportsService
+) : ReportsRepository, BaseRepository(context = context) {
+
+    override suspend fun getReportTypes(): Result<List<ReportType>> {
+        return getResult(
+            apiCall = { service.getReportTypes() },
+            mapper = {
+                getAllowedReportTypes(it.data)
+            }
+        )
+    }
+
+    override suspend fun getIncidentAnalysisReport(request: BasicReportRequest): Result<List<ReportData>> {
+        return getResult(
+            apiCall = { service.getIncidentAnalysisReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getScoreAdjReport(request: DetailedReportRequest): Result<PaginationResponse<List<Incident>>> {
+        return getResult(
+            apiCall = { service.getScoreAdjReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getWmrcResponseTimeReport(request: BasicReportRequest): Result<List<WmrcTimeData>> {
+        return getResult(
+            apiCall = { service.getWmrcResponseTimeReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getUsersWithDevices(request: DetailedReportRequest): Result<List<UserWithDevices>> {
+        return getResult(
+            apiCall = { service.getUsersWithDevices(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getReviewsByCongregation(request: DetailedReportRequest): Result<PaginationResponse<List<ReviewedIncident>>> {
+        return getResult(
+            apiCall = { service.getReviewsByCongregation(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getProcessedIncidentReport(request: BasicReportRequest): Result<List<ProcessedIncidentReport>> {
+        return getResult(
+            apiCall = { service.getProcessedIncidentsReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getProcessedLocalIncidentReport(request: BasicReportRequest): Result<ProcessedLocalIncidentReport> {
+        return getResult(
+            apiCall = { service.getProcessedLocalIncidentsReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getCurrentOrNewUserReport(request: DetailedReportRequest): Result<PaginationResponse<List<CurrentUserReportData>>> {
+        return getResult(
+            apiCall = { service.getCurrentOrNewUserReport(request) },
+            mapper = {
+                val result = it.data
+
+                PaginationResponse(
+                    currentPage = result.currentPage,
+                    totalPages = result.totalPages,
+                    data = result.data?.map { user ->
+                        CurrentUserReportData(
+                            userId = user.userId,
+                            name = user.name,
+                            email = user.email,
+                            companyName = user.companyName,
+                            phone = user.phone,
+                            userCongregation = user.userCongregation,
+                            deviceCount = user.deviceCount,
+                            address = user.address,
+                            manualDeviceCount = user.manualDeviceCount,
+                        )
+                    }
+                )
+            }
+        )
+    }
+
+    override suspend fun getSystemReport(request: BasicReportRequest): Result<List<SystemReportData>> {
+        return getResult(
+            apiCall = { service.getSystemReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getAltIncidentContacts(
+        order: String?,
+        pagination: Boolean,
+        export: String?
+    ): Result<List<Contact>> {
+        return getResult(
+            apiCall = { service.getAltIncidentContacts(order, pagination, export ) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun updateContactNotification(request: UpdateContactNotificationRequest): Result<String> {
+        return getResult(
+            apiCall = { service.updateContactAlternateNotification(request) },
+            mapper = { it.message }
+        )
+    }
+
+    override suspend fun getSpecificAppUserReport(request: BasicReportRequest): Result<SpecificAppUserReportData> {
+        return getResult(
+            apiCall = { service.getSpecificAppUserReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getAppListReport(request: DetailedReportRequest): Result<PaginationResponse<List<App>>> {
+        return getResult(
+            apiCall = { service.getAppListReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getUrlsVsIncidentsReport(request: BasicReportRequest): Result<ReportData> {
+        return getResult(
+            apiCall = { service.getUrlsVsIncidentsReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    private fun getAllowedReportTypes(
+        reportTypes: List<ReportType>
+    ): List<ReportType> {
+        val capSet = PermissionsManager.permissions.value.map { it.capability }.toSet()
+
+        return reportTypes.filter { report ->
+            val requiredCapability = "view_${camelToSnakeCase(report.code ?: "")}"
+            capSet.contains(requiredCapability)
+        }
+    }
+
+    private fun camelToSnakeCase(input: String): String {
+        return input.replace(Regex("([a-z])([A-Z]+)"), "$1_$2")
+            .lowercase()
+    }
+
+}

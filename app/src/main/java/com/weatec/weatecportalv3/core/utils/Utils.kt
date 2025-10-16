@@ -1,0 +1,600 @@
+package com.weatec.weatecportalv3.core.utils
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.icu.text.SimpleDateFormat
+import android.icu.util.TimeZone
+import android.os.Build
+import android.widget.Toast
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.weatec.weatecportalv3.features.devices.data.Device
+import com.weatec.weatecportalv3.core.data.DropdownItem
+import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
+import com.google.gson.annotations.SerializedName
+import com.itextpdf.text.BaseColor
+import com.itextpdf.text.Document
+import com.itextpdf.text.Element
+import com.itextpdf.text.Font
+import com.itextpdf.text.PageSize
+import com.itextpdf.text.Paragraph
+import com.itextpdf.text.Phrase
+import com.itextpdf.text.pdf.PdfPCell
+import com.itextpdf.text.pdf.PdfPTable
+import com.itextpdf.text.pdf.PdfWriter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.apache.poi.hssf.usermodel.HSSFWorkbook
+import java.io.File
+import java.io.FileOutputStream
+import java.text.DateFormatSymbols
+import java.text.ParseException
+import java.time.Month
+import java.time.Year
+import java.time.format.TextStyle
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import kotlin.collections.forEach
+import kotlin.reflect.full.findAnnotation
+import kotlin.reflect.full.memberProperties
+
+@Composable
+fun getStatusBarHeight(): Dp {
+    return WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+}
+
+fun getDateDaysAgo(days: Int = 7): Date {
+    val calendar = Calendar.getInstance()
+    calendar.add(Calendar.DAY_OF_YEAR, -days)
+    return calendar.time
+}
+
+fun getDateDaysAgo(days: Int = 7, format: String): String {
+    val calendar = Calendar.getInstance()
+    calendar.add(Calendar.DAY_OF_YEAR, -days)
+    val formatter = SimpleDateFormat(format, Locale.getDefault())
+    return formatter.format(calendar.time)
+}
+
+fun getCurrentDate(): Date {
+    return Date()
+}
+
+fun getCurrentDate(format: String): String {
+    val formatter = SimpleDateFormat(format, Locale.getDefault())
+    return formatter.format(Date())
+}
+
+fun formatDate(
+    input: Date,
+    outputFormat: String = "dd/MM/yyyy hh:mm"
+): String {
+    return try {
+        val to = SimpleDateFormat(outputFormat, Locale.getDefault()).apply {
+            timeZone = TimeZone.getDefault()
+        }
+        to.format(input)
+    } catch (e: ParseException) {
+        "" // Return empty string or fallback value on error
+    } catch (e: Exception) {
+        "" // Handles unexpected errors like null input, etc.
+    }
+}
+
+fun formatDateString(
+    input: String,
+    inputFormat: String = "yyyy-MM-dd HH:mm:ss",
+    outputFormat: String = "dd/MM/yyyy hh:mm"
+): String {
+    return try {
+        val from = SimpleDateFormat(inputFormat, Locale.getDefault()).apply {
+            timeZone = TimeZone.getDefault()
+        }
+        val date = from.parse(input)
+        val to = SimpleDateFormat(outputFormat, Locale.getDefault()).apply {
+            timeZone = TimeZone.getDefault()
+        }
+        to.format(date)
+    } catch (e: ParseException) {
+        input // Return empty string or fallback value on error
+    } catch (e: Exception) {
+        input // Handles unexpected errors like null input, etc.
+    }
+}
+
+fun Modifier.drawBorder(border: SideBorder, lineColor : Color): Modifier = this
+    .drawBehind {
+        val strokeWidth = 1.dp.toPx()
+        val start = if (border == SideBorder.BOTTOM) Offset(0f, size.height) else Offset(
+            0f,
+            0f
+        )
+        val end =
+            if (border == SideBorder.BOTTOM) Offset(size.width, size.height) else Offset(
+                size.width,
+                0f
+            )
+        drawLine(
+            color = lineColor,
+            start = start,
+            end = end,
+            strokeWidth = strokeWidth
+        )
+    }
+
+fun getMonthsMap(): List<Pair<String, Int>> {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        // API 26+: use java.time.Month
+        Month.entries.map { month ->
+            val name = month.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            val number = month.value // 1 = January
+            name to number
+        }
+    } else {
+        // Below API 26: use java.text.DateFormatSymbols
+        DateFormatSymbols(Locale.getDefault()).months
+            .take(12) // Exclude empty month at index 12 (some locales may include 13th empty element)
+            .mapIndexed { index, name ->
+                name to (index + 1) // 1 = January
+            }
+    }
+}
+
+fun getCurrentYear() : Int{
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Year.now().value
+    } else {
+        Calendar.getInstance().get(Calendar.YEAR)
+    }
+}
+
+val usageTypesList: List<DropdownItem> = listOf(
+    DropdownItem(label = "app_activity", value = "app_activity"),
+    DropdownItem(label = "score_change", value = "score_change"),
+    DropdownItem(label = "site_checked", value = "site_checked"),
+    DropdownItem(label = "system_event", value = "system_event"),
+    DropdownItem(label = "search_result_url", value = "search_result_url"),
+    DropdownItem(label = "visited_url", value = "visited_url"),
+    DropdownItem(label = "device_state", value = "device_state"),
+    DropdownItem(label = "app_report", value = "app_report"),
+    DropdownItem(label = "screenshot_only", value = "screenshot_only"),
+)
+
+fun String.toSnakeCase(): String {
+    return this.replace(Regex("([a-z])([A-Z])"), "$1_$2")
+        .lowercase()
+}
+
+fun generateRandomPassword(length: Int = 12): String {
+    val allowedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#\$%^&*()-_=+"
+    return (1..length)
+        .map { allowedChars.random() }
+        .joinToString("")
+}
+
+fun checkAndRequestStoragePermission(activity: Activity): Boolean {
+    return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+        ContextCompat.checkSelfPermission(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        != PackageManager.PERMISSION_GRANTED
+    ) {
+        ActivityCompat.requestPermissions(
+            activity,
+            arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+            1001
+        )
+        false
+    } else {
+        true
+    }
+}
+
+suspend fun <T> exportExcelFile(
+    context: Context,
+    data: List<T>,
+    headers: List<String>? = null, // Optional
+    fileName: String,
+    sheetName: String,
+    includeHeaders: Boolean = true,
+    rowMapper: (T) -> Map<String, Any?>
+) {
+    val workbook = HSSFWorkbook()
+    val sheet = workbook.createSheet(sheetName)
+
+    val startRowIndex = if (includeHeaders && headers != null) {
+        // Write header row
+        val headerRow = sheet.createRow(0)
+        headers.forEachIndexed { index, title ->
+            headerRow.createCell(index).setCellValue(title)
+        }
+        1
+    } else {
+        0
+    }
+
+    // Write data rows
+    data.forEachIndexed { rowIndex, item ->
+        val row = sheet.createRow(startRowIndex + rowIndex)
+        val rowData = rowMapper(item)
+        val keys = headers ?: rowData.keys.toList() // fallback to map keys if no headers
+
+        keys.forEachIndexed { colIndex, key ->
+            val value = rowData[key]
+            when (value) {
+                is Number -> row.createCell(colIndex).setCellValue(value.toDouble())
+                is Boolean -> row.createCell(colIndex).setCellValue(value)
+                is String -> row.createCell(colIndex).setCellValue(value)
+                else -> row.createCell(colIndex).setCellValue(value?.toString() ?: "")
+            }
+        }
+    }
+
+    // Save to file
+    val dir = File(context.getExternalFilesDir(null), "excels")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+
+    val file = File(dir, "${fileName}_$timestamp.xls")
+
+    try {
+        withContext(Dispatchers.IO) {
+            FileOutputStream(file).use { workbook.write(it) }
+        }
+        workbook.close()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+suspend fun exportUsersWithDevicesExcel(
+    context: Context,
+    data: List<UserWithDevices>,
+    fileName: String = "user_device_report.xls"
+) {
+    val workbook = HSSFWorkbook()
+    val sheet = workbook.createSheet("User List Report")
+
+    var rowIndex = 0
+
+    data.forEach { user ->
+        val devices = user.devices.orEmpty()
+
+        if (devices.isNotEmpty()) {
+            // Write device header (once per user)
+            val deviceHeaderRow = sheet.createRow(rowIndex++)
+            val deviceHeaders = listOf("Device Name", "Platform", "Type", "Notes")
+            deviceHeaders.forEachIndexed { index, title ->
+                deviceHeaderRow.createCell(index).setCellValue(title)
+            }
+
+            // Write device rows
+            devices.forEach { device ->
+                val row = sheet.createRow(rowIndex++)
+                row.createCell(0).setCellValue(device.deviceName ?: "")
+                row.createCell(1).setCellValue(device.platform ?: "")
+                row.createCell(2).setCellValue(device.source ?: "")
+                row.createCell(3).setCellValue(device.notes ?: "")
+            }
+            val row = sheet.createRow(rowIndex++)
+            row.createCell(0).setCellValue("Devices on this user = "+ devices.size)
+
+        } else {
+            // Write single user row if no devices
+            val row = sheet.createRow(rowIndex++)
+            row.createCell(0).setCellValue("User Name")
+            row.createCell(1).setCellValue("Email")
+            rowIndex++ // Space after header
+            val dataRow = sheet.createRow(rowIndex++)
+            dataRow.createCell(0).setCellValue(user.userName ?: "")
+            dataRow.createCell(1).setCellValue(user.email ?: "")
+        }
+
+        rowIndex++ // Add space between users
+    }
+
+    // Save file
+    val dir = File(context.getExternalFilesDir(null), "excels")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.xls")
+
+    try {
+        withContext(Dispatchers.IO) {
+            FileOutputStream(file).use { workbook.write(it) }
+        }
+        workbook.close()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+
+/*fun <T> exportPdfFile(
+    context: Context,
+    data: List<T>,
+    fileName: String,
+    title: String = "Exported Data",
+    dateRange: String,
+    headers: List<String>? = null,
+    includeHeaders: Boolean = true,
+    rowMapper: (T) -> Map<String, Any?>
+) {
+    if (data.isEmpty()) {
+        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        return
+    }
+
+    val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+    val dir = File(context.getExternalFilesDir(null), "pdfs")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.pdf")
+
+    try {
+        PdfWriter.getInstance(document, FileOutputStream(file))
+        document.open()
+
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+        val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+        val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+        // Add title
+        val titleParagraph = Paragraph(title, titleFont)
+        titleParagraph.alignment = Element.ALIGN_CENTER
+        document.add(titleParagraph)
+
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph(" "))
+
+        // Get first row structure
+        val firstRow = rowMapper(data.first())
+        val keys = headers ?: firstRow.keys.toList().sorted()
+
+        val table = PdfPTable(keys.size)
+        table.widthPercentage = 100f
+        table.headerRows = 1
+
+        // Header row
+        if (includeHeaders) {
+            keys.forEach { key ->
+                val headerCell = PdfPCell(Phrase(key, headerFont))
+                headerCell.backgroundColor = BaseColor.GRAY
+                headerCell.horizontalAlignment = Element.ALIGN_CENTER
+                headerCell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(headerCell)
+            }
+        }
+
+        // Data rows
+        data.forEach { item ->
+            val rowMap = rowMapper(item)
+            keys.forEach { key ->
+                val value = rowMap[key]?.toString() ?: ""
+                val cell = PdfPCell(Phrase(value, cellFont))
+                cell.horizontalAlignment = Element.ALIGN_LEFT
+                cell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(cell)
+            }
+        }
+
+        document.add(table)
+        document.close()
+
+        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+    }
+}*/
+
+suspend fun <T> exportPdfFile(
+    context: Context,
+    data: List<T>,
+    fileName: String,
+    title: String = "Exported Data",
+    dateRange: String,
+    headers: List<String>? = null,
+    includeHeaders: Boolean = true,
+    rowMapper: (T) -> Map<String, Any?>
+) {
+    if (data.isEmpty()) {
+        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        return
+    }
+
+    val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+    val dir = File(context.getExternalFilesDir(null), "pdfs")
+    if (!dir.exists()) dir.mkdirs()
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.pdf")
+
+    try {
+        withContext(Dispatchers.IO) {
+            PdfWriter.getInstance(document, FileOutputStream(file))
+        }
+        document.open()
+
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+        val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+        val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+        // Add title
+        val titleParagraph = Paragraph(title, titleFont)
+        titleParagraph.alignment = Element.ALIGN_CENTER
+        document.add(titleParagraph)
+
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph(" "))
+
+        // Get first row structure
+        val firstRow = rowMapper(data.first())
+        val keys = headers ?: firstRow.keys.toList().sorted()
+
+        val table = PdfPTable(keys.size)
+        table.widthPercentage = 100f
+        table.headerRows = 1
+
+        // Header row
+        if (includeHeaders) {
+            keys.forEach { key ->
+                val headerCell = PdfPCell(Phrase(key, headerFont))
+                headerCell.backgroundColor = BaseColor.GRAY
+                headerCell.horizontalAlignment = Element.ALIGN_CENTER
+                headerCell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(headerCell)
+            }
+        }
+
+        // Data rows
+        data.forEach { item ->
+            val rowMap = rowMapper(item)
+            keys.forEach { key ->
+                val value = rowMap[key]?.toString() ?: ""
+                val cell = PdfPCell(Phrase(value, cellFont))
+                cell.horizontalAlignment = Element.ALIGN_LEFT
+                cell.verticalAlignment = Element.ALIGN_MIDDLE
+                table.addCell(cell)
+            }
+        }
+
+        document.add(table)
+        document.close()
+
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+suspend fun exportUsersWithDevicesPdf(
+    context: Context,
+    data: List<UserWithDevices>,
+    fileName: String,
+    title: String = "Exported Data",
+    dateRange: String,
+    deviceHeaders: List<String>,
+    deviceRowMapper: (Device) -> Map<String, Any?>,
+) {
+    if (data.isEmpty()) {
+        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        return
+    }
+
+    val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+    val dir = File(context.getExternalFilesDir(null), "pdfs")
+    if (!dir.exists()) dir.mkdirs()
+
+    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+    val file = File(dir, "${fileName}_$timestamp.pdf")
+
+    try {
+        withContext(Dispatchers.IO) {
+            PdfWriter.getInstance(document, FileOutputStream(file))
+        }
+        document.open()
+
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+        val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+        val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+        val titleParagraph = Paragraph(title, titleFont).apply {
+            alignment = Element.ALIGN_CENTER
+        }
+        document.add(titleParagraph)
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph(" "))
+
+        data.forEach { user ->
+            // Add user name and email as paragraph
+            val userInfo = "Name: ${user.userName} | Email: ${user.email}"
+            document.add(Paragraph(userInfo, cellFont))
+            document.add(Paragraph(" "))
+
+            val devices = user.devices
+            if (!devices.isNullOrEmpty()) {
+                val deviceTable = PdfPTable(deviceHeaders.size).apply {
+                    widthPercentage = 100f
+                    headerRows = 1
+                }
+
+                // Add device table header
+                deviceHeaders.forEach { header ->
+                    val headerCell = PdfPCell(Phrase(header, headerFont)).apply {
+                        backgroundColor = BaseColor.GRAY
+                        horizontalAlignment = Element.ALIGN_CENTER
+                        verticalAlignment = Element.ALIGN_MIDDLE
+                    }
+                    deviceTable.addCell(headerCell)
+                }
+
+                // Add device rows
+                devices.forEach { device ->
+                    val rowMap = deviceRowMapper(device)
+                    deviceHeaders.forEach { key ->
+                        val value = rowMap[key]?.toString() ?: ""
+                        val cell = PdfPCell(Phrase(value, cellFont)).apply {
+                            horizontalAlignment = Element.ALIGN_LEFT
+                            verticalAlignment = Element.ALIGN_MIDDLE
+                        }
+                        deviceTable.addCell(cell)
+                    }
+                }
+
+                document.add(deviceTable)
+                document.add(Paragraph(" "))
+            }
+
+        }
+
+        document.close()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+inline fun <reified T : Any> T.toSerializedMap(): Map<String, Any> {
+    val map = mutableMapOf<String, Any>()
+    T::class.memberProperties.forEach { prop ->
+        val serializedName = prop.findAnnotation<SerializedName>()?.value
+            ?: throw IllegalStateException("Missing @SerializedName for property: ${prop.name}")
+
+        prop.get(this)?.let { map[serializedName] = it }
+    }
+    return map
+}
+

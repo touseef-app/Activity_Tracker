@@ -1,0 +1,11 @@
+package com.weatec.weatecportalv3.features.system_rules.domain.usecase
+
+import com.weatec.weatecportalv3.features.system_rules.data.Rule
+import com.weatec.weatecportalv3.features.system_rules.domain.repository.RulesRepository
+
+class GetRuleDetailsUseCase(private val repository: RulesRepository) {
+
+    suspend operator fun invoke(ruleId: Int): Result<Rule> {
+        return repository.getRulesDetails(ruleId)
+    }
+}

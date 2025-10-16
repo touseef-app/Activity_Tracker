@@ -1,0 +1,10 @@
+package com.weatec.weatecportalv3.features.apps.data
+
+import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
+
+data class DeviceState(
+    val selectedGuideline: AppGuidelineCategory? = null,
+    val selectedAppType: AppType? = null,
+    val selectedCategoryLevel: RefCategoryLevel? = null,
+    val manualScore: String? = null
+)

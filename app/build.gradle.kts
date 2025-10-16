@@ -11,11 +11,11 @@ plugins {
 }
 
 android {
-    namespace = "com.weatec.weatecportal.v3"
+    namespace = "com.weatec.weatecportalv3"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.weatec.weatecportal.v3"
+        applicationId = "com.weatec.weatecportalv3"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

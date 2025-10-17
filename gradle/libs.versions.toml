@@ -1,6 +1,7 @@
 [versions]
 accompanistReorderable = "<latest_version>"
-agp = "8.9.1"
+activationVersion = "1.1.1"
+agp = "8.13.0"
 coilCompose = "2.4.0"
 composequill = "1.0.4"
 coreSplashscreen = "1.0.1"

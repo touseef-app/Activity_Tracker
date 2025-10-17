@@ -1,3 +1,4 @@
+import org.codehaus.groovy.runtime.ArrayTypeUtils.dimension
 import org.gradle.kotlin.dsl.implementation
 
 plugins {
@@ -18,7 +19,7 @@ android {
         applicationId = "com.weatec.weatecportalv3"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = 7
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -26,10 +27,9 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/api/v1/\"" )
+
         }
         release {
-            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/api/v1/\"" )
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -37,6 +37,22 @@ android {
             )
         }
     }
+
+    // Specifies one flavor dimension.
+    flavorDimensions += "version"
+    productFlavors {
+        create("staging") {
+            dimension = "version"
+            resValue(type ="string", "app_name", "Weatec Staging")
+            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/api/v1/\"" )
+        }
+        create("production") {
+            dimension = "version"
+            resValue(type ="string", "app_name", "Weatec")
+            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/production/api/v1/\"" )
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -51,7 +67,6 @@ android {
 }
 
 dependencies {
-
     implementation(libs.itextg)
     implementation(libs.poi)
 //    for min sdk 26

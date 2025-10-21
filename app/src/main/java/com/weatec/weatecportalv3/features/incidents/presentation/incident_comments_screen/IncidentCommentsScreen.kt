@@ -84,7 +84,7 @@ fun IncidentCommentsScreen(
     }
 
 
-    if (state.commentsState == DataState.Loading && viewModel.currentPage == 1) {
+    if (state.commentsState == DataState.Loading && viewModel.currentPage < 1) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center

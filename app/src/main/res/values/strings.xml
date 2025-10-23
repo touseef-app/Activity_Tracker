@@ -52,6 +52,7 @@
     <string name="group">"Group"</string>
     <string name="app_group_list">"App Groups"</string>
     <string name="add_app_group">"Add App Group"</string>
+    <string name="change_sync_time">"Change DataStream Sync Time"</string>
     <string name="create_an_app_category">"Create An App Category"</string>
     <string name="edit_category">"Edit Category"</string>
     <string name="add_group_name">"Add Group Name"</string>

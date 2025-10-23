@@ -56,6 +56,23 @@ fun getStatusBarHeight(): Dp {
     return WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 }
 
+fun getDatesBetween(startDateStr: String, endDateStr: String): List<String> {
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+    val startDate = formatter.parse(startDateStr)!!
+    val endDate = formatter.parse(endDateStr)!!
+
+    val dates = mutableListOf<String>()
+    val calendar = Calendar.getInstance()
+    calendar.time = startDate
+
+    while (!calendar.time.after(endDate)) {
+        dates.add(formatter.format(calendar.time))
+        calendar.add(Calendar.DATE, 1)
+    }
+
+    return dates
+}
+
 fun getDateDaysAgo(days: Int = 7): Date {
     val calendar = Calendar.getInstance()
     calendar.add(Calendar.DAY_OF_YEAR, -days)

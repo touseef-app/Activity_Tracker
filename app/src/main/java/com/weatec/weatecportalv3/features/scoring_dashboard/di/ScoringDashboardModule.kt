@@ -4,6 +4,10 @@ import android.content.Context
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboardRepositoryImpl
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.api.ScoringDashboardService
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.repository.ScoringDashboardRepository
+import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetDateWiseStatsUseCase
+import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetTimeStatsUseCase
+import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetUptimeUseCase
+import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.UpdateSyncTimeUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -33,6 +37,26 @@ object ScoringDashboardModule {
             context = context,
             service = service
         )
+    }
+
+    @Provides
+    fun provideGetTimeStatsUseCase(repository: ScoringDashboardRepository): GetTimeStatsUseCase {
+        return GetTimeStatsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetUptimeUseCase(repository: ScoringDashboardRepository): GetUptimeUseCase {
+        return GetUptimeUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetDateWiseStatsUseCase(repository: ScoringDashboardRepository): GetDateWiseStatsUseCase {
+        return GetDateWiseStatsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUpdateSyncTimeUseCase(repository: ScoringDashboardRepository): UpdateSyncTimeUseCase {
+        return UpdateSyncTimeUseCase(repository = repository)
     }
 
 

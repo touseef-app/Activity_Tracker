@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.auth.presentation
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -88,6 +89,7 @@ fun LoginScreen(
 //            showLoginValidationDialog.value = false
 //        }
 //    }
+    val isDarkTheme = isSystemInDarkTheme()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -104,7 +106,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.login_logo_margin_top)))
 
                 Image(
-                    painterResource(R.drawable.logo_drawer),
+                    painterResource(if (isDarkTheme) R.drawable.logo_drawer_dark else R.drawable.logo_drawer),
                     contentDescription = "",
                     modifier = Modifier
                         .height(76.dp)

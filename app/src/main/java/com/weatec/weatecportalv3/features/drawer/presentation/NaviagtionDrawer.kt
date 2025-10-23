@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -339,6 +340,7 @@ fun Drawer(
     var showSubMenu by remember { mutableStateOf(false) }
     val itemSelectedFromMain = drawerItems.firstOrNull { it.route == selectedItemIndex }
     val scrollState = rememberScrollState()
+    val isDarkTheme = isSystemInDarkTheme()
 //        drawerItems.indexOfFirst {
 //        currentRoute.contains(
 //            it.route.substringAfterLast('$').substringBefore('@')
@@ -368,7 +370,7 @@ fun Drawer(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Image(
-                                    painterResource(R.drawable.logo_drawer),
+                                    painterResource(if (isDarkTheme) R.drawable.logo_drawer_dark else R.drawable.logo_drawer),
                                     contentDescription = "",
                                     modifier = Modifier
                                         .height(76.dp)

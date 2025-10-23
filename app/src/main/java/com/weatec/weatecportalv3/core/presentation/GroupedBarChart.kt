@@ -1,6 +1,8 @@
 package com.weatec.weatecportalv3.core.presentation
 
+import android.R.attr.value
 import android.graphics.Paint
+import android.graphics.RectF
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -9,6 +11,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,10 +22,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,29 +49,70 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
+import kotlin.collections.first
+import kotlin.collections.firstOrNull
+import kotlin.collections.flatMap
+import kotlin.collections.map
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.log10
 import kotlin.math.min
+import kotlin.math.pow
 
 @Composable
 fun GroupedBarChart(
     chartData: List<BarChartData>,
 ) {
 
-    val legends = chartData.map { ChartLegend(it.title, it.color) }
+    val legends = chartData.map {
+        ChartLegend(
+            it.title,
+            it.color
+        )
+    }
+
+    val maxYValue = chartData
+        .flatMap { it.data }      // combine all PointData lists into one list
+        .maxOfOrNull { it.yValue } // find the maximum yValue (returns null if list is empty)
+        ?: 0f
 
     Column {
         ScrollableGroupBarChart(
             chartData = chartData,
-            maxValue = 2000f,
+            maxValue = roundUpToNiceNumber(maxYValue),/*600000f*/
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 50.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            maxItemsInEachRow = 2
         ) {
             legends.forEach {
-                ChartLegendLabel(it.title, it.color)
+                Box(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    ChartLegendLabel(it.title, it.color)
+                }
             }
         }
     }
+}
+
+private fun roundUpToNiceNumber(value: Float): Float {
+    if (value == 0f) return 0f
+    val magnitude = 10.0.pow(floor(log10(value.toDouble()))).toFloat()
+    val normalized = value / magnitude
+
+    // Instead of fixed 1,2,5,10 — use roundedUp to next 0.5 or 1 multiple
+    val roundedNormalized = ceil(normalized * 2) / 2  // rounds to next 0.5 step (e.g. 5.2 → 5.5)
+    val rounded = roundedNormalized * magnitude
+
+    // Make sure we round to a “nice” multiple like 1, 2, 3, 5, 6, 8, or 10
+    val candidates = listOf(1f, 2f, 3f, 4f, 5f, 6f, 8f, 10f)
+    val nearest = candidates.firstOrNull { it * magnitude >= value } ?: 10f
+    return nearest * magnitude
 }
 
 @Composable
@@ -104,12 +149,20 @@ private fun ScrollableGroupBarChart(
     val groups: List<String> = chartData.first().data.map { it.xLabel }
     val totalBars = chartData.size
     val seriesSize = chartData.first().data.size
+
     data class PointInfo(val seriesName: String, val xLabel: String, val value: Float)
+
     val data: MutableList<List<PointInfo>> = mutableListOf()
     for (i in 0 until seriesSize) {
         val list: MutableList<PointInfo> = mutableListOf()
         for (j in 0 until totalBars) {
-            list.add(PointInfo(seriesName = chartData[j].title, xLabel = chartData[j].data[i].xLabel, value = chartData[j].data[i].yValue))
+            list.add(
+                PointInfo(
+                    seriesName = chartData[j].infoTitle,
+                    xLabel = chartData[j].data[i].xLabel,
+                    value = chartData[j].data[i].yValue
+                )
+            )
         }
         data.add(list)
     }
@@ -123,9 +176,14 @@ private fun ScrollableGroupBarChart(
     val totalWidth = groupSlotWidth * groups.size
     val lineColor = MaterialTheme.colorScheme.onSurface
 
-    var selectedBar by remember { mutableStateOf<BarInfo?>(null) }
-    val bars = remember { mutableStateListOf<BarInfo>() }
+    var selectedBar by remember { mutableStateOf<List<BarInfo>?>(null) }
+    val bars = remember { mutableStateListOf<List<BarInfo>>() }
+//    val bars = remember { mutableStateListOf<BarInfo>() }
     val isDarkTheme = isSystemInDarkTheme()
+
+    LaunchedEffect(scrollState.value) {
+        selectedBar = null
+    }
 
     Box(modifier) {
         Row(
@@ -140,16 +198,32 @@ private fun ScrollableGroupBarChart(
                     .padding(top = topPadding /*bottom = bottomAxisHeight*/)
                     .pointerInput(Unit) {
                         detectTapGestures { offset ->
-                            if (selectedBar != null && (offset.x in selectedBar!!.left..selectedBar!!.right && offset.y in selectedBar!!.top..selectedBar!!.bottom)) {
-                                selectedBar = null
-                                return@detectTapGestures
+                            if (selectedBar != null) {
+                                val barsGroup = selectedBar!!
+                                val groupLeft = barsGroup.minOf { it.left }
+                                val groupTop = barsGroup.minOf { it.top }
+                                val groupRight = barsGroup.maxOf { it.right }
+                                val groupBottom = barsGroup.maxOf { it.bottom }
+                                val groupRect = RectF(groupLeft, groupTop, groupRight, groupBottom)
+                                if (offset.x in groupRect.left..groupRect.right && offset.y in groupRect.top..groupRect.bottom) {
+                                    selectedBar = null
+                                    return@detectTapGestures
+                                }
                             }
                             selectedBar = null
                             // loop through your bars and check if click inside rect
-                            bars.forEach { bar ->
-                                if (offset.x in bar.left..bar.right && offset.y in bar.top..bar.bottom) {
-                                    selectedBar = bar
+                            bars.forEach { barsGroup ->
+                                val groupLeft = barsGroup.minOf { it.left }
+                                val groupTop = barsGroup.minOf { it.top }
+                                val groupRight = barsGroup.maxOf { it.right }
+                                val groupBottom = barsGroup.maxOf { it.bottom }
+                                val groupRect = RectF(groupLeft, groupTop, groupRight, groupBottom)
+                                if (offset.x in groupRect.left..groupRect.right /*&& offset.y in groupRect.top..groupRect.bottom*/) {
+                                    selectedBar = barsGroup
                                 }
+//                                    if (offset.x in bar.left..bar.right /*&& offset.y in bar.top..bar.bottom*/) {
+//                                        selectedBar = bar
+//                                    }
                             }
                         }
                     }) {
@@ -214,6 +288,7 @@ private fun ScrollableGroupBarChart(
 
                 // --- Bars ---
                 data.forEachIndexed { g, seriesValues ->
+                    val barsGroup = mutableListOf<BarInfo>()
                     seriesValues.forEachIndexed { s, pointInfo ->
 
                         val h = (pointInfo.value / maxValue).coerceIn(0f, 1f) * chartH
@@ -263,9 +338,10 @@ private fun ScrollableGroupBarChart(
                             // Close bottom
                             close()
                         }
-                        drawPath(path, color = seriesColors[s])
-
-                        bars.add(
+                        if (h > 0f) {
+                            drawPath(path, color = seriesColors[s])
+                        }
+                        barsGroup.add(
                             BarInfo(
                                 label = pointInfo.xLabel,   // your x-axis group label
                                 series = pointInfo.seriesName,  // your series name
@@ -273,43 +349,15 @@ private fun ScrollableGroupBarChart(
                                 left = left,
                                 top = chartH - h,     // same as your bar top
                                 right = left + barWidth * 0.85f,
-                                bottom = chartH       // bottom of chart
+                                bottom = chartH,       // bottom of chart
+                                color = seriesColors[s]
                             )
                         )
-//
-//                        drawRoundRect(
-//                            color = seriesColors[s],
-//                            topLeft = Offset(left, chartH - h),
-//                            size = Size(barWidth * 0.85f, h),
-//                            cornerRadius = CornerRadius(cornerRadius, cornerRadius)
-//                        )
                     }
+                    bars.add(barsGroup)
                 }
             }
         }
-
-//        // --- Y-axis labels ---
-//        Column(
-//            modifier = Modifier
-//                .align(Alignment.TopStart)
-//                .padding(top = topPadding)
-//                .width(leftAxisWidth)
-//                .padding(end = 4.dp)
-//                .fillMaxHeight()
-//                .padding(bottom = bottomAxisHeight + topPadding).background(Color.Red.copy(0.5f)),
-//            verticalArrangement = Arrangement.SpaceBetween
-//        ) {
-//            for (i in ySteps downTo 0) {
-//                val v = (i * (maxValue / ySteps)).toInt()
-//                Text(
-//                    text = v.toString(),
-//                    fontSize = 11.sp,
-//                    color = lineColor,
-//                    textAlign = TextAlign.End,
-//                    modifier = Modifier.fillMaxWidth().background(Color.Blue.copy(0.5f))
-//                )
-//            }
-//        }
 
         // --- X-axis labels ---
         Row(
@@ -393,28 +441,63 @@ private fun ScrollableGroupBarChart(
             }
         }
 
-        selectedBar?.let { bar ->
-            Box(
+        selectedBar?.let { bars ->
+//            Box
+            CustomElevatedCard(
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = if (isDarkTheme) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.elevatedCardElevation(
+                    defaultElevation = 8.dp
+                ),
                 modifier = Modifier
                     .offset(
-                        x = with(LocalDensity.current) { bar.left.toDp() },
-                        y = with(LocalDensity.current) { bar.top.toDp() - 30.dp })
-                    .background(MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(8.dp))
-                    .padding(2.dp)
+//                        x = with(LocalDensity.current) { bar.left.toDp() },
+                        x = with(LocalDensity.current) {
+                            (bars.first().left - scrollState.value).toDp() + leftAxisWidth / 2.0f
+                        },
+                        y = with(LocalDensity.current) { bars.first().top.toDp() - 30.dp })
+//                    .background(
+//                        MaterialTheme.colorScheme.surface,
+//                        shape = RoundedCornerShape(8.dp)
+//                    )
+//                    .shadow(2.dp)
+//                    .padding(2.dp)
             ) {
-                Text(
-                    text = "${bar.label}\n${bar.series} : ${bar.value}",
-                    color = if (isDarkTheme) Color.White else Color.Black,
-                    fontSize = 10.sp,
-                    textAlign = TextAlign.Center
-                )
+                Column(
+                    modifier = Modifier.padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                ) {
+                    bars.firstOrNull()?.let { bar ->
+                        Text(
+                            bar.label, style = TextStyle(
+                                fontSize = 10.sp,
+                                fontFamily = primaryFontFamily,
+                                color = if (isDarkTheme) Color.White else Color.Black
+                            ),
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
+                    }
+                    for (bar in bars) {
+                        Text(
+                            "${bar.series} : ${bar.value.toInt()}", style = TextStyle(
+                                fontSize = 10.sp, fontFamily = primaryFontFamily, color = bar.color
+                            )
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 data class PointData(val xLabel: String, val yValue: Float)
-data class BarChartData(val title: String, val data: List<PointData>, val color: Color)
+data class BarChartData(
+    val title: String,
+    val data: List<PointData>,
+    val color: Color,
+    val infoTitle: String,
+)
 
 private data class ChartLegend(val title: String, val color: Color)
 
@@ -425,5 +508,6 @@ private data class BarInfo(
     val left: Float,
     val top: Float,
     val right: Float,
-    val bottom: Float
+    val bottom: Float,
+    val color: Color,
 )

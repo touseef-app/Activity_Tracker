@@ -22,11 +22,11 @@ class IncidentCommentsViewModel @Inject constructor(
 
     private var _incidentCommentsState = MutableStateFlow(IncidentCommentsState())
     val incidentCommentsState = _incidentCommentsState.asStateFlow()
-    var currentPage: Int = 1
+    var currentPage: Int = 0
     var totalPages: Int = 1
 
     init {
-        getIncidentComments(1, 10)
+        getIncidentComments(1)
         Log.d("ViewModel", "DashboardViewModel init")
 
     }
@@ -40,15 +40,15 @@ class IncidentCommentsViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        if (currentPage + 1 < totalPages) {
-            getIncidentComments(page = currentPage + 1, perPage = AppConstants.PER_PAGE)
+        if (currentPage + 1 < totalPages && incidentCommentsState.value.commentsState != DataState.Loading) {
+            getIncidentComments(page = currentPage + 1)
         }
     }
 
-    private fun getIncidentComments(page: Int, perPage: Int) {
+    private fun getIncidentComments(page: Int) {
         updateCommentsState(DataState.Loading)
         viewModelScope.launch(Dispatchers.IO) {
-            getIncidentCommentsUseCase.invoke(page = page, perPage = perPage)
+            getIncidentCommentsUseCase.invoke(page = page, perPage = AppConstants.PER_PAGE)
                 .onSuccess {
                     updateCommentsState(DataState.Success)
                     updateCommentsList(it.data ?: emptyList())

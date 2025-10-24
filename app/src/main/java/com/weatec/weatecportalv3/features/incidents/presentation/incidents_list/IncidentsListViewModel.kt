@@ -61,7 +61,7 @@ class IncidentsListViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        if (offset < total) {
+        if (offset < total && !showLoader.value) {
             offset += GetIncidentsRequest().perPage
             getIncidents()
         }

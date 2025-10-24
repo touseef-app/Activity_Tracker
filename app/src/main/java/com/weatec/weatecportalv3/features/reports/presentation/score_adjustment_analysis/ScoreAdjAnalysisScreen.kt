@@ -62,7 +62,7 @@ fun ScoreAdjAnalysisScreen(
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
             index?.let {
-                if ((index - 3) == viewState.scoreAdjReportData.lastIndex) {
+                if ((index - 1) == viewState.scoreAdjReportData.lastIndex) {
                     viewModel.loadNextPage()
                 }
             }

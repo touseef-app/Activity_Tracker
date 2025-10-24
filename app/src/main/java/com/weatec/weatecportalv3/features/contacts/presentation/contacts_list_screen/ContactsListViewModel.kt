@@ -52,7 +52,7 @@ class ContactsListViewModel @Inject constructor(
 
 
     fun loadNextPage() {
-        if (currentPage < totalPages) {
+        if (currentPage < totalPages && !showLoader.value) {
             getContactsList(currentPage + 1)
         }
     }

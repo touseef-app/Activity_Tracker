@@ -6,6 +6,6 @@ import com.google.gson.annotations.SerializedName
 data class GetIncidentsResponse(
     @SerializedName("data")
     val data: List<Incident>? = null,
-    @SerializedName("Total")
+    @SerializedName("total")
     val totalRecords: Int? = null,
 )

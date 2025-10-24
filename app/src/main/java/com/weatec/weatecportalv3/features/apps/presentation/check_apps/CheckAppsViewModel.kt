@@ -41,7 +41,7 @@ class CheckAppsViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        if (appsCurrentPage < appsTotalPages) {
+        if (appsCurrentPage < appsTotalPages && !showLoader.value) {
             getAppsList(page = appsCurrentPage + 1)
         }
     }

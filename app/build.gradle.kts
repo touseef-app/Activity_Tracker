@@ -19,7 +19,7 @@ android {
         applicationId = "com.weatec.weatecportalv3"
         minSdk = 24
         targetSdk = 35
-        versionCode = 8
+        versionCode = 10
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -43,13 +43,14 @@ android {
     productFlavors {
         create("staging") {
             dimension = "version"
+            applicationIdSuffix = ".staging"
             resValue(type ="string", "app_name", "Weatec Staging")
             buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/api/v1/\"" )
         }
         create("production") {
             dimension = "version"
             resValue(type ="string", "app_name", "Weatec")
-            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/production/api/v1/\"" )
+            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://3.90.80.157:8080/api/v1/\"" )
         }
     }
 

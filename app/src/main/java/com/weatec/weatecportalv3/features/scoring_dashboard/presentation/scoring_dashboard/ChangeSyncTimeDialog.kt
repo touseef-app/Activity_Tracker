@@ -146,5 +146,11 @@ private fun getTimeZoneString(): String {
     val totalMinutes = offsetMillis / (1000 * 60)
     val hours = totalMinutes / 60
     val minutes = abs(totalMinutes % 60)
-    return String.format("UTC-%dHr", hours)
+    val sign = if (hours >= 0) "+" else "-"
+
+    return if (minutes == 0) {
+        String.format("UTC%s%dHr", sign, abs(hours))
+    } else {
+        String.format("UTC%s%d:%02dHr", sign, abs(hours), minutes)
+    }
 }

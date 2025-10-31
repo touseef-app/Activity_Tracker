@@ -54,7 +54,7 @@ class CategoriesListViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        if (currentPage < totalPages) {
+        if (currentPage < totalPages && !showLoader.value) {
             currentPage += 1
             getCategories(currentPage)
         }

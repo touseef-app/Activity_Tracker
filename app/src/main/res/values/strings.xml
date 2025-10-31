@@ -384,7 +384,7 @@
     <string name="specific_app_user_report">Specific App User Report</string>
     <string name="app_list_report">App List Report</string>
     <string name="get_app_list_report">Get App List Report</string>
-    <string name="urls_vs_incidents">URLs VS Incidents</string>
+    <string name="urls_vs_incidents">URLs vs Incidents</string>
 
     <string name="device_count">Device Count</string>
     <string name="device_count_message">Your current device count is %1$d. Please update below.</string>

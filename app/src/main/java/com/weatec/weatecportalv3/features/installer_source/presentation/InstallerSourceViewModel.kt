@@ -42,7 +42,7 @@ class InstallerSourceViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        if (currentPage < totalPages) {
+        if (currentPage < totalPages && !showLoader.value) {
             getInstallerSourcesList(page = currentPage + 1)
         }
     }

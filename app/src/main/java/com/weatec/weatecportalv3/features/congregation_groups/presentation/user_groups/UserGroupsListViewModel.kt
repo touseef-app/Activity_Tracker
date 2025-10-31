@@ -52,7 +52,7 @@ class UserGroupsListViewModel @Inject constructor(
 
 
     fun loadNextPage() {
-        if (currentPage < totalPages) {
+        if (currentPage < totalPages && !showLoader.value) {
             getGroupsList(currentPage + 1)
         }
     }

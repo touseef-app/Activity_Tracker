@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +44,7 @@ import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.MultiSelectDropDown
+import com.weatec.weatecportalv3.core.utils.DropDownAtLeastOneRequiredValidator
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.data.AppGroup
@@ -465,6 +468,14 @@ fun ReportFiltersView(
     Column(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
     ) {
+        val validateSpecificAppUserReport = remember { mutableStateOf(false) }
+        // Reset the validation trigger so that related fields can re-validate
+        // whenever any field value changes
+        LaunchedEffect(validateSpecificAppUserReport.value) {
+            if (validateSpecificAppUserReport.value) {
+                validateSpecificAppUserReport.value = false
+            }
+        }
 
         if (filter == ReportFilter.DateRange ||
             filter == ReportFilter.DateRangeWithWmrcCongregation ||
@@ -607,7 +618,6 @@ fun ReportFiltersView(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))) {
                 AppOutlinedFilledButton(
                     text = stringResource(R.string.save),
-                    modifier = Modifier.weight(1f)
                 ) {
                     updateContactNotificationSelection()
                 }
@@ -647,7 +657,7 @@ fun ReportFiltersView(
                 onOptionSelected = { onMonthSelected(it) },
                 getLabel = { it.first },
                 label = stringResource(R.string.month),
-                showClearButton = true,
+                showClearButton = selectedMonth != null,
                 onClearDropDown = { onClearSelectedMonth() },
                 validator = DropDownValidator(stringResource(R.string.month)),
                 isFormSubmit = isFormSubmitted
@@ -659,7 +669,7 @@ fun ReportFiltersView(
                 onOptionSelected = { onYearSelected(it) },
                 getLabel = { it.toString() },
                 label = stringResource(R.string.year),
-                showClearButton = true,
+                showClearButton = selectedYear != null,
                 onClearDropDown = { onClearSelectedYear() },
                 validator = DropDownValidator(stringResource(R.string.year)),
                 isFormSubmit = isFormSubmitted
@@ -677,14 +687,20 @@ fun ReportFiltersView(
             FormDropdown(
                 appsList,
                 selectedOption = selectedApp,
-                onOptionSelected = { onAppSelected(it) },
+                onOptionSelected = {
+                    onAppSelected(it)
+                    validateSpecificAppUserReport.value = true
+                                   },
                 getLabel = { it.appName ?: "NA" },
                 label = stringResource(R.string.select_app_package),
                 isLoading = false/*showWmrcListLoading.value*/,
-                showClearButton = true,
-                onClearDropDown = { onClearSelectedApp() },
-                validator = DropDownValidator(stringResource(R.string.app_package)),
-                isFormSubmit = isFormSubmitted,
+                showClearButton = selectedApp != null,
+                onClearDropDown = {
+                    onClearSelectedApp()
+                    validateSpecificAppUserReport.value = true
+                                  },
+                validator = DropDownAtLeastOneRequiredValidator(stringResource(R.string.app_package), selectedAppGroup, stringResource(R.string.group_name)),
+                isFormSubmit = validateSpecificAppUserReport.value,
                 isLoadNextPage = isLoadingAppsNextPage,
                 loadNextPage = loadAppNextPage
             )
@@ -692,14 +708,20 @@ fun ReportFiltersView(
             FormDropdown(
                 appGroupsList/*userOtherInfoState.wmrcGroupsList*/,
                 selectedOption = selectedAppGroup,
-                onOptionSelected = { onAppGroupSelected(it) },
+                onOptionSelected = {
+                    onAppGroupSelected(it)
+                    validateSpecificAppUserReport.value = true
+                                   },
                 getLabel = { it.name ?: "" },
                 label = stringResource(R.string.select_app_group),
                 isLoading = false/*showWmrcListLoading.value*/,
-                showClearButton = true,
-                onClearDropDown = { onClearSelectedAppGroup() },
-                validator = null,
-                isFormSubmit = false
+                showClearButton = selectedAppGroup != null,
+                onClearDropDown = {
+                    onClearSelectedAppGroup()
+                    validateSpecificAppUserReport.value = true
+                                  },
+                validator = DropDownAtLeastOneRequiredValidator(stringResource(R.string.group_name),selectedApp,stringResource(R.string.app_package)),
+                isFormSubmit = validateSpecificAppUserReport.value
             )
 
             FormDropdown(
@@ -708,7 +730,7 @@ fun ReportFiltersView(
                 onOptionSelected = { onDeviceTypeSelected(it) },
                 getLabel = { it.name ?: "" },
                 label = stringResource(R.string.select_device_type),
-                showClearButton = true,
+                showClearButton = selectedDeviceType != null,
                 onClearDropDown = { onClearSelectedDeviceType() },
                 isFormSubmit = false
             )
@@ -725,27 +747,22 @@ fun ReportFiltersView(
                 text = "Submit",
                 modifier = Modifier.fillMaxWidth()
             ) {
-                if (selectedReportType?.code == "incidentAnalysis") {
-                    getIncidentAnalysisReport()
-                } else if (selectedReportType?.code == "urlsVsIncidents") {
-                    viewUrlsVsIncidentsReport()
-                } else if (selectedReportType?.code == "scoreChangeAnalysis") {
-                    viewScoreAdjReport()
-                } else if (selectedReportType?.code == "wmrcResponseTimes") {
-                    viewWmrcResponseTimeReport()
-                } else if (selectedReportType?.code == "userList") {
-                    viewUsersList()
-                } else if (selectedReportType?.code == "localReviewsByCongregation" || selectedReportType?.code == "initialReviewsByCongregation") {
-                    viewReviewsByCongregation()
-                } else if (selectedReportType?.code == "incidentsProcessedByWmrc" ||
-                    selectedReportType?.code == "incidentsProcessedByInitialReview" ||
-                    selectedReportType?.code == "localIncidentsProcessedByWmrc"
-                ) {
-                    viewProcessedIncidents()
-                } else if (selectedReportType?.code == "systemReport") {
-                    viewSystemReport()
-                } else if (selectedReportType?.code == "specificAppUsersReport") {
-                    viewSpecificAppUserReport()
+                when (selectedReportType?.code) {
+                    "incidentAnalysis" -> getIncidentAnalysisReport()
+                    "urlsVsIncidents" -> viewUrlsVsIncidentsReport()
+                    "scoreChangeAnalysis" -> viewScoreAdjReport()
+                    "wmrcResponseTimes" -> viewWmrcResponseTimeReport()
+                    "userList" -> viewUsersList()
+                    "localReviewsByCongregation", "initialReviewsByCongregation" -> viewReviewsByCongregation()
+                    "incidentsProcessedByWmrc", "incidentsProcessedByInitialReview", "localIncidentsProcessedByWmrc" -> viewProcessedIncidents()
+                    "systemReport" -> viewSystemReport()
+                    "specificAppUsersReport" -> {
+                        validateSpecificAppUserReport.value = true
+                        if (selectedAppGroup != null || selectedApp != null) {
+                            viewSpecificAppUserReport()
+                        }
+                    }
+
                 }
             }
         }

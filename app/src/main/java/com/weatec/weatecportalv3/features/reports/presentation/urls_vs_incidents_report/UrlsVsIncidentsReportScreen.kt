@@ -59,7 +59,7 @@ fun UrlsVsIncidentsScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            NavBar(stringResource(id = R.string.incident_analysis), onLeftClick = {
+            NavBar(stringResource(id = R.string.urls_vs_incidents), onLeftClick = {
                 onBackClick()
             })
         },

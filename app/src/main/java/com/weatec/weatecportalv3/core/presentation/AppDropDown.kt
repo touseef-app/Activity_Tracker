@@ -184,7 +184,7 @@ fun <T> AppDropdown(
                                 )
                             )
                         ) {
-                            LaunchedEffect(listState, options) {
+                            LaunchedEffect(listState, options,isLoadNextPage) {
                                 snapshotFlow {
                                     listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
                                 }
@@ -218,7 +218,6 @@ fun <T> AppDropdown(
                 }
             }
 
-            if (showClearButton) {
                 Row {
                     if (isLoadNextPage) {
                         Loader(
@@ -226,24 +225,25 @@ fun <T> AppDropdown(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                     }
-                    Icon(
-                        painterResource(R.drawable.ic_cross),
-                        contentDescription = "Clear selection",
-                        tint = if (isEnabled) borderColor else borderColor.copy(alpha = 0.5f),
-                        modifier = Modifier
-                            .size(size)
-                            .clickable(enabled = isEnabled) {
-                                onClearDropDown()
-                                expanded = false
-                                focusManager.clearFocus()
-                            })
+                    if (showClearButton) {
+                        Icon(
+                            painterResource(R.drawable.ic_cross),
+                            contentDescription = "Clear selection",
+                            tint = if (isEnabled) borderColor else borderColor.copy(alpha = 0.5f),
+                            modifier = Modifier
+                                .size(size)
+                                .clickable(enabled = isEnabled) {
+                                    onClearDropDown()
+                                    expanded = false
+                                    focusManager.clearFocus()
+                                })
+                    }
                     Spacer(modifier = Modifier.width(size.plus(8.dp)))
                 }
-            }
         }
         if (!errorMessage.isNullOrEmpty()) {
             Text(
-                text = errorMessage ?: "",
+                text = errorMessage,
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp,
                 fontFamily = primaryFontFamily,

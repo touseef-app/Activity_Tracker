@@ -50,7 +50,7 @@ class ReviewsByCongregationViewModel @Inject constructor(
     }
 
     fun loadNextPage() {
-        if (currentPage < totalPages) {
+        if (currentPage < totalPages && !showLoader.value) {
             getReviewsByCongregation(getReportRequest.copy(page = currentPage + 1, perPage = AppConstants.PER_PAGE))
         }
     }

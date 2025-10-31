@@ -64,7 +64,7 @@ fun AppListReportScreen(
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
             index?.let {
-                if ((index - 3) == viewState.apps.lastIndex) {
+                if (index == viewState.apps.lastIndex) {
                     viewModel.loadNextPage()
                 }
             }

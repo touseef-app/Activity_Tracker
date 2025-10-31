@@ -65,7 +65,7 @@ fun CurrentOrNewUserReportScreen(
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
             index?.let {
-                if (index > 2 && (index - 2) == viewState.currentOrNewUserReportData.lastIndex) {
+                if (index == viewState.currentOrNewUserReportData.lastIndex) {
                     viewModel.loadNextPage()
                 }
             }

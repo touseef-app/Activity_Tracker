@@ -203,6 +203,15 @@ class DropDownValidator<T>(private val fieldName: String) : Validator<T> {
         }
     }
 }
+class DropDownAtLeastOneRequiredValidator<T>(private val fieldName: String, private val otherValue: Any?,private val otherFieldName: String) : Validator<T> {
+    override fun validate(value: T): ValidationResult {
+        return if (value != null || otherValue != null) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "select at least one from $fieldName or $otherFieldName")
+        }
+    }
+}
 
 fun formatPhoneNumber(digits: String): String {
     return when (digits.length) {

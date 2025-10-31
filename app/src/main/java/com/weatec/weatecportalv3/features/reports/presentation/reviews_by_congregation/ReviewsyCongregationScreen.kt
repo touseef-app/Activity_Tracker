@@ -69,7 +69,7 @@ fun ReviewsByCongregationScreen(
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
             index?.let {
-                if ((index - 3) == viewState.reviewsByCongregationData.lastIndex) {
+                if (index == viewState.reviewsByCongregationData.lastIndex) {
                     viewModel.loadNextPage()
                 }
             }

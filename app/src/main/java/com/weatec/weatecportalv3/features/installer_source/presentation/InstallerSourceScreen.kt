@@ -98,7 +98,7 @@ fun InstallerSourceScreen(
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }.collect { index ->
             index?.let{
-                if ((index + 1) == dataState.installerSourcesList.lastIndex) {
+                if (index == dataState.installerSourcesList.lastIndex) {
                     viewModel.loadNextPage()
                 }
             }

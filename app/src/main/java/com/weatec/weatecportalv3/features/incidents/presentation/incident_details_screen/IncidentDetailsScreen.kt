@@ -1028,7 +1028,7 @@ private fun CommentsView(
                         EmptyRecordsView(Modifier.padding(12.dp))
                     } else {
                         dataState.comments.forEachIndexed { index, item ->
-                            CommentCard(item)
+                            CommentCard(item,{})
                         }
                     }
 

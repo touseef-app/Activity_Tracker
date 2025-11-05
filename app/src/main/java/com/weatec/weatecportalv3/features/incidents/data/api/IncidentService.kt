@@ -123,7 +123,7 @@ interface IncidentService {
     companion object EndPoint {
         const val GET_USER_CONTACTS = "users/get_user_contacts/{user_id}"
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
-        const val GET_INCIDENTS_STATUS = "ref_status?activ_yn=Y&pagination=false"
+        const val GET_INCIDENTS_STATUS = "ref_status?activ_yn=Y&pagination=false&sort=description_tx&order=asc"
         const val GET_INCIDENT = "incidents/{incident_id}"
         const val UPDATE_INCIDENT = "incidents/{incident_id}"
         const val GET_INCIDENT_COMMENTS = "incidents/get_incident_comments/{incident_id}"

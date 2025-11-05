@@ -168,7 +168,7 @@ fun LoginInformation(
                 onClearDropDown = {
                     viewModel.loginInfo = viewModel.loginInfo.copy(userType = null)
                 },
-                isEnabled = if (isAddingUser) true else PermissionsManager.canViewModule(Module.Users.AssignRole)
+                isEnabled = /*if (isAddingUser) true else */PermissionsManager.canViewModule(Module.Users.AssignRole)
             )
 
             if (!isAddingUser) {

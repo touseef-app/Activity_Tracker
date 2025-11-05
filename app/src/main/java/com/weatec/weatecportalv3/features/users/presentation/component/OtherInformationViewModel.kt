@@ -89,15 +89,18 @@ class OtherInformationViewModel @Inject constructor(
     }
 
 
-    fun getWmrcGroupList(id: Int, forDialog: Boolean) {
+    fun getWmrcGroupList(id: Int, forDialog: Boolean, autoSelect: Boolean = false) {
         if (id == -1){
             setWmrcGroupsState(DataState.Success, emptyList(), forDialog)
             return
         }
         setWmrcGroupsState(DataState.Loading, emptyList(), forDialog)
         viewModelScope.launch {
-            getWmrcGroupUseCase.invoke(id).onSuccess {
-                setWmrcGroupsState(DataState.Success, it, forDialog)
+            getWmrcGroupUseCase.invoke(id).onSuccess { data ->
+                setWmrcGroupsState(DataState.Success, data, forDialog)
+                if (autoSelect && data.size == 1){
+                    otherInfo = otherInfo.copy(wmrcGroup = data.first())
+                }
             }.onFailure {
                 setWmrcGroupsState(DataState.Error(it.message ?: ""), emptyList(), forDialog)
             }

@@ -10,12 +10,16 @@ import com.weatec.weatecportalv3.features.reports.data.ReviewedIncident
 import com.weatec.weatecportalv3.features.reports.data.SpecificAppUserReportData
 import com.weatec.weatecportalv3.features.reports.data.SystemReportData
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
+import com.weatec.weatecportalv3.features.reports.data.api.CommentRequestData
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
+import com.weatec.weatecportalv3.features.reports.data.api.IncidentCountWmrcGroupData
+import com.weatec.weatecportalv3.features.reports.data.api.OpenIncidentsWmrctData
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ReportType
 import com.weatec.weatecportalv3.features.reports.data.api.UpdateContactNotificationRequest
 import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
+import com.weatec.weatecportalv3.features.reports.data.api.WmrcAvgResponseTimeData
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
 
 interface ReportsRepository {
@@ -49,5 +53,13 @@ interface ReportsRepository {
     suspend fun getAppListReport(request: DetailedReportRequest): Result<PaginationResponse<List<App>>>
 
     suspend fun getUrlsVsIncidentsReport(request: BasicReportRequest): Result<ReportData>
+
+    suspend fun getWmrcAvgResponseTimeReport(request: BasicReportRequest): Result<List<WmrcAvgResponseTimeData>>
+
+    suspend fun getCommentRequestReport(request: BasicReportRequest): Result<List<CommentRequestData>>
+
+    suspend fun getOpenIncidentsPerWmrcReport(request: BasicReportRequest): Result<List<OpenIncidentsWmrctData>>
+
+    suspend fun getIncidentCountWmrcGroupReport(request: BasicReportRequest): Result<List<IncidentCountWmrcGroupData>>
 
 }

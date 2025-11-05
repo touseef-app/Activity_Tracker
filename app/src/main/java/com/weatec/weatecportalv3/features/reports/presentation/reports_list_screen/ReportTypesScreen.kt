@@ -52,6 +52,7 @@ import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationG
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.devices.data.DeviceType
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
+import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.reports.data.ReportFilter
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
@@ -75,6 +76,10 @@ fun ReportsListScreen(
     viewAlternateIncidentReport : () -> Unit = {},
     viewSpecificAppUserReport : (BasicReportRequest) -> Unit = {},
     viewAppListReport : (DetailedReportRequest) -> Unit = {},
+    viewWmrcAvgResponseTimeReport: (BasicReportRequest) -> Unit,
+    viewCommentRequestReport: (BasicReportRequest) -> Unit,
+    viewOpenIncPerWmrcReport: (BasicReportRequest) -> Unit,
+    viewIncidentCountReport: (BasicReportRequest) -> Unit,
 ) {
 
     val context = LocalContext.current
@@ -216,6 +221,11 @@ fun ReportsListScreen(
                         yearsList = viewModel.yearsList,
                         onClearSelectedYear = { viewModel.selectedYear.value = null },
                         onYearSelected = { viewModel.selectedYear.value = it },
+
+                        selectedStatus = viewModel.selectedIncidentStatus.value,
+                        incidentStatusList = viewState.incidentStatusList,
+                        onClearIncidentStatus = { viewModel.selectedIncidentStatus.value = null },
+                        onIncidentStatusSelected = { viewModel.selectedIncidentStatus.value = it },
 
                         selectedApp = viewModel.selectedApp.value,
                         appsList = viewState.appsList,
@@ -365,6 +375,49 @@ fun ReportsListScreen(
                                 )
                             )
                         },
+                        viewWmrcAvgResponseTimeReport = {
+                            viewWmrcAvgResponseTimeReport(
+                                BasicReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
+                                )
+                            )
+                        },
+                        viewCommentRequestReport = {
+                            viewCommentRequestReport(
+                                BasicReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
+                                )
+                            )
+                        },
+                        viewOpenIncPerWmrcReport = {
+                            viewOpenIncPerWmrcReport(
+                                BasicReportRequest(
+                                    code = viewModel.selectedReportType.value?.code,
+                                    export = "N",
+                                    startDate = viewModel.startDate.value,
+                                    endDate = viewModel.endDate.value,
+                                )
+                            )
+                        },
+                        viewIncidentCountReport = {
+                            if (viewModel.selectedMonth.value != null && viewModel.selectedIncidentStatus.value !=  null){
+                                viewIncidentCountReport(
+                                    BasicReportRequest(
+                                        code = viewModel.selectedReportType.value?.code,
+                                        export = "N",
+                                        month = viewModel.selectedMonth.value?.second.toString(),
+                                        status = viewModel.selectedIncidentStatus.value?.refStatusCd.toString(),
+                                    )
+                                )
+                            }
+                        },
+
                     )
                 }
 
@@ -432,6 +485,11 @@ fun ReportFiltersView(
     onClearSelectedYear: () -> Unit,
     onYearSelected: (Int) -> Unit,
 
+    selectedStatus: IncidentStatus?,
+    incidentStatusList: List<IncidentStatus>,
+    onClearIncidentStatus: () -> Unit,
+    onIncidentStatusSelected: (IncidentStatus) -> Unit,
+
     selectedApp: App?,
     appsList: List<App>,
     onClearSelectedApp: () -> Unit,
@@ -462,6 +520,10 @@ fun ReportFiltersView(
     viewAlternateIncidentReport: () -> Unit,
     viewSpecificAppUserReport: () -> Unit,
     viewAppListReport: () -> Unit,
+    viewWmrcAvgResponseTimeReport: () -> Unit,
+    viewCommentRequestReport: () -> Unit,
+    viewOpenIncPerWmrcReport: () -> Unit,
+    viewIncidentCountReport: () -> Unit,
 
     ) {
 
@@ -650,25 +712,27 @@ fun ReportFiltersView(
             }
         }
 
-        if(filter == ReportFilter.MonthAndYear){
+        if(filter == ReportFilter.MonthAndYear || filter == ReportFilter.MonthAndStatus){
             FormDropdown(
                 monthsList,
                 selectedOption = selectedMonth,
                 onOptionSelected = { onMonthSelected(it) },
                 getLabel = { it.first },
-                label = stringResource(R.string.month),
+                label = stringResource(R.string.month)+ "*",
                 showClearButton = selectedMonth != null,
                 onClearDropDown = { onClearSelectedMonth() },
                 validator = DropDownValidator(stringResource(R.string.month)),
                 isFormSubmit = isFormSubmitted
             )
+        }
+        if(filter == ReportFilter.MonthAndYear){
 
             FormDropdown(
                 yearsList,
                 selectedOption = selectedYear,
                 onOptionSelected = { onYearSelected(it) },
                 getLabel = { it.toString() },
-                label = stringResource(R.string.year),
+                label = stringResource(R.string.year)+ "*",
                 showClearButton = selectedYear != null,
                 onClearDropDown = { onClearSelectedYear() },
                 validator = DropDownValidator(stringResource(R.string.year)),
@@ -679,6 +743,26 @@ fun ReportFiltersView(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 viewNewUserReport()
+            }
+        }
+        if (filter == ReportFilter.MonthAndStatus){
+            FormDropdown(
+                incidentStatusList,
+                selectedOption = selectedStatus,
+                onOptionSelected = { onIncidentStatusSelected(it) },
+                getLabel = { it.description.toString() },
+                label = stringResource(R.string.status)+ "*",
+                showClearButton = selectedStatus != null,
+                onClearDropDown = { onClearIncidentStatus() },
+                validator = DropDownValidator(stringResource(R.string.status)),
+                isFormSubmit = isFormSubmitted
+            )
+
+            AppOutlinedFilledButton(
+                text = stringResource(R.string.get_incident_count_report),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                viewIncidentCountReport()
             }
         }
 
@@ -762,6 +846,9 @@ fun ReportFiltersView(
                             viewSpecificAppUserReport()
                         }
                     }
+                    "wmrcAvgResponseTime" -> viewWmrcAvgResponseTimeReport()
+                    "commentRequest" -> viewCommentRequestReport()
+                    "openIncidentsWMRC" -> viewOpenIncPerWmrcReport()
 
                 }
             }

@@ -104,7 +104,8 @@ fun NavGraphBuilder.incidentsTabNavGraph(
 }
 
 fun NavGraphBuilder.incidentsNavGraph(
-    navController: NavHostController
+    navController: NavHostController,
+    tabNavController: NavHostController
 ) {
 
     navigation<IncidentsGraph>(startDestination = IncidentDetails::class) {
@@ -120,12 +121,24 @@ fun NavGraphBuilder.incidentsNavGraph(
                 navController.popBackStack()
             }, onNextIncidentClick = { currentIncident ->
                 val list = viewModel.incidents.value
-                val nextIndex = list.indexOf(currentIncident) + 1
+                val nextIndex = list.indexOfFirst { it.incidentId == currentIncident.incidentId } + 1
                 if (nextIndex < list.size) {
                     viewModel.requestScrollTo(nextIndex)
                     return@IncidentDetailsScreen list[nextIndex].incidentId
                 }
                 navController.popBackStack()
+                // If opened from a comment (empty list case), load the Incidents tab to follow web flow.
+                if (list.isEmpty()){
+                    tabNavController.navigate(IncidentsList(filterStatus = "Not Closed")) {
+                        launchSingleTop = true
+                        restoreState = true
+                        tabNavController.graph.startDestinationRoute?.let { route ->
+                            popUpTo(route) {
+                                saveState = true
+                            }
+                        }
+                    }
+                }
                 return@IncidentDetailsScreen null
             })
         }
@@ -134,7 +147,8 @@ fun NavGraphBuilder.incidentsNavGraph(
             val args = backStackEntry.toRoute<IncidentComments>()
 
             IncidentCommentsScreen(
-                openedFromDashboard = args.openedFromDashboard, onBackClick = {
+                openedFromDashboard = args.openedFromDashboard, onCommentClick = { incidentId ->
+                    navController.navigate(IncidentDetails(id = incidentId)) }, onBackClick = {
                     navController.popBackStack()
                 })
         }

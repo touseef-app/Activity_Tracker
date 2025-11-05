@@ -65,6 +65,7 @@ import com.weatec.weatecportalv3.core.utils.formatDateString
 fun IncidentCommentsScreen(
     openedFromDashboard: Boolean,
     viewModel: IncidentCommentsViewModel = hiltViewModel(),
+    onCommentClick: (Int) -> Unit,
     onBackClick: () -> Unit = {}
 ) {
 
@@ -116,7 +117,7 @@ fun IncidentCommentsScreen(
             item {}
 
             items(state.commentsList) { item ->
-                CommentCard(item)
+                CommentCard(item, onCommentClick = { onCommentClick(it) })
             }
 
             item {
@@ -202,10 +203,14 @@ fun IncidentCommentsScreen(
 }
 
 @Composable
-fun CommentCard(commentData: CommentData) {
+fun CommentCard(commentData: CommentData, onCommentClick: (Int) -> Unit) {
     var isExpanded by remember { mutableStateOf(false) }
     var isOverflow by remember { mutableStateOf(false) }
-    CustomElevatedCard {
+    CustomElevatedCard(onClick = {
+        commentData.linkedIncidentId?.let{
+            onCommentClick(commentData.linkedIncidentId)
+        }
+    }) {
         Column(
             modifier = Modifier
                 .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
@@ -273,6 +278,7 @@ private fun GreetingPreview() {
     WeatecTheme {
         IncidentCommentsScreen(
             false,
+            onCommentClick = {},
             onBackClick = {})
     }
 }

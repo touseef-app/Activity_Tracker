@@ -30,3 +30,11 @@ import kotlinx.serialization.Serializable
 @Serializable data class AppListReport(val requestData: String)
 
 @Serializable data class UrlsVsIncidentsReport(val requestData: String)
+
+@Serializable data class WmrcAverageResponseTimeReport(val requestData: String)
+
+@Serializable data class CommentRequestReport(val requestData: String)
+
+@Serializable data class OpenIncPerWmrcReport(val requestData: String)
+
+@Serializable data class IncidentCountWmrcGroupReport(val requestData: String)

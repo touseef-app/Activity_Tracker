@@ -1,7 +1,6 @@
 package com.weatec.weatecportalv3.features.users.presentation.add_user_screen
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +10,7 @@ import com.weatec.weatecportalv3.core.utils.formatPhoneNumber
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.users.data.api.AddUserRequest
 import com.weatec.weatecportalv3.core.domain.ContactCategory
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.features.users.domain.use_case.AddUserUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetAllStatesUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
@@ -19,6 +19,7 @@ import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.Ge
 import com.weatec.weatecportalv3.features.users.domain.UserLoginInfo
 import com.weatec.weatecportalv3.features.users.domain.UserPersonalInfo
 import com.weatec.weatecportalv3.features.users.domain.ValidationResult
+import com.weatec.weatecportalv3.features.users.domain.use_case.GetUserDetailUseCase
 import com.weatec.weatecportalv3.features.users.presentation.component.LoginInformationViewModel
 import com.weatec.weatecportalv3.features.users.presentation.component.OtherInformationViewModel
 import com.weatec.weatecportalv3.features.users.presentation.component.PersonalInformationViewModel
@@ -37,6 +38,7 @@ class AddUserViewModel @Inject constructor(
     private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
+    private val getUserDetailUseCase: GetUserDetailUseCase,
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
@@ -59,7 +61,10 @@ class AddUserViewModel @Inject constructor(
     val selectedContacts: StateFlow<Map<ContactCategory, Contact>> = _selectedContacts
 
     init {
-        Log.d("MainClass","AddUserViewModel init called")
+        // Auto populate Congregation and WMRC Group if user role is "WMRC"
+        if (AppState.currentUser.value?.role == "WMRC") {
+            getUserDetail(AppState.currentUser.value?.userId ?: 0)
+        }
     }
 
     fun setContactForCategory(category: ContactCategory, contact: Contact) {
@@ -172,6 +177,32 @@ class AddUserViewModel @Inject constructor(
         _primaryContactError.tryEmit(true)
     }
         return isAllContactsSelected()
+    }
+
+
+    private fun getUserDetail(userId: Int) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            getUserDetailUseCase.invoke(userId = userId, primaryCongregation = "Y")
+                .onSuccess { data ->
+                    if (data.isEmpty()){
+                        _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("User details are empty!"))
+                    }else{
+                        _uiEvent.emit(DefaultUiEvent.Success)
+                        data.first().groupId?.let { id ->
+                            otherInfoViewModel.getWmrcGroupList(id, forDialog = false, true)
+                        }
+                        data.first().group?.let {
+                            otherInfoViewModel.otherInfo =
+                                otherInfoViewModel.otherInfo.copy(congregationGroup = data.first().group)
+                        }
+                    }
+
+                }
+                .onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+                }
+        }
     }
 
 

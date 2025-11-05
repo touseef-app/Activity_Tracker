@@ -69,6 +69,18 @@ interface ReportsService {
     suspend fun updateContactAlternateNotification(
         @Body body: UpdateContactNotificationRequest): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getWmrcAvgResponseTimeReport(@Body body: BasicReportRequest): Response<ApiResponse<List<WmrcAvgResponseTimeData>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getCommentRequestReport(@Body body: BasicReportRequest): Response<ApiResponse<List<CommentRequestData>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getOpenIncidentsPerWmrcReport(@Body body: BasicReportRequest): Response<ApiResponse<List<OpenIncidentsWmrctData>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun getIncidentCountWmrcGroupReport(@Body body: BasicReportRequest): Response<ApiResponse<List<IncidentCountWmrcGroupData>>>
+
     private object EndPoint {
         const val REPORTS = "reports"
         const val REPORT_DATA = "reports/report_data"

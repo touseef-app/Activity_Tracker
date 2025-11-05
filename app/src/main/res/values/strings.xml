@@ -372,6 +372,10 @@
     <string name="view_contacts">View Contacts</string>
     <string name="alternate_incident_notification">Alternate Incident Notification</string>
     <string name="select_any_report_hit_submit">Select any report and enter search criteria and hit submit to see the report.</string>
+    <string name="wmrc_avg_response_time">WMRC Average Response Time</string>
+    <string name="get_incident_count_report">Get Incident Count Report</string>
+    <string name="open_incident_wmrc_report">Open Incidents WMRC Report</string>
+    <string name="incident_count_wmrc_group_report">Incident Count WMRC Group Report</string>
 
     <string name="installer_source">"Installer Source"</string>
 

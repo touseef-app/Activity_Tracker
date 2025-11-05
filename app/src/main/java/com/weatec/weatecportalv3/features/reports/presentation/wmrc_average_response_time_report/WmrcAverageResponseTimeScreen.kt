@@ -1,0 +1,235 @@
+package com.weatec.weatecportalv3.features.reports.presentation.wmrc_average_response_time_report
+
+import android.app.Activity
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.weatec.weatecportalv3.R
+import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
+import com.weatec.weatecportalv3.core.presentation.HeadingWithText
+import com.weatec.weatecportalv3.core.presentation.NavBar
+import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.core.presentation.TonalButton
+import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
+import com.weatec.weatecportalv3.features.reports.data.api.WmrcAvgResponseTimeData
+import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
+
+@Composable
+fun WmrcAverageResponseTimeScreen(
+    viewModel: WmrcAverageResponseTimeViewModel = hiltViewModel(),
+    onBackClick: () -> Unit = {},
+) {
+
+    val context = LocalContext.current
+    val activity = LocalContext.current as? Activity
+    val viewState by viewModel.wmrcAvgResponseTimeState.collectAsState()
+
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.dataState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> { viewModel.showLoader.value = false }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            NavBar(stringResource(id = R.string.wmrc_avg_response_time), onLeftClick = {
+                onBackClick()
+            })
+        },
+        content = { paddingValues ->
+
+            Column(Modifier.padding(paddingValues).fillMaxWidth().padding(dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))) {
+                LazyColumn(
+//                state = listState,
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                ) {
+
+                    item {
+                        Text(
+                            "The table below shows average response times for WMRC users between " +
+                                    viewModel.getReportRequest.startDate + " and " + viewModel.getReportRequest.endDate,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
+                    items(viewState.wmrcAvgResponseTimeReportData) { item ->
+                        WmrcAvgResponseTimeCard(item)
+                    }
+
+                    if (viewModel.showLoader.value) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Loader()
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                ) {
+
+                    TonalButton(
+                        modifier = Modifier.weight(1f)
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Pdf", icon = {
+                            if (viewModel.showPdfLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showPdfLoader.value
+                    ) {
+                        activity?.let {
+                            if (checkAndRequestStoragePermission(activity)) {
+                                viewModel.exportPdf(context)
+                            }
+                        }
+                    }
+
+                    TonalButton(
+                        modifier = Modifier.weight(1f)
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Excel", icon = {
+                            if (viewModel.showExcelLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showExcelLoader.value
+                    ) {
+                        activity?.let {
+                            if (checkAndRequestStoragePermission(activity)) {
+                                viewModel.exportExcel(context)
+                            }
+                        }
+                    }
+
+                }
+            }
+
+        }
+    )
+
+}
+
+@Composable
+fun WmrcAvgResponseTimeCard(data: WmrcAvgResponseTimeData){
+
+    CustomElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth(),
+        onClick = { },
+    ) {
+        FlowRow(
+            Modifier
+                .fillMaxWidth()
+                .padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween,
+            maxItemsInEachRow = 2,
+        )
+        {
+
+            data.userId?.let {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    "User Id",
+                    text = data.userId.toString()
+                )
+            }
+
+            data.wmrcName?.let {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    "WMRC Name",
+                    text = data.wmrcName
+                )
+            }
+
+            data.avgResponseSeconds?.let {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    "Average Response Seconds",
+                    text = data.avgResponseSeconds
+                )
+            }
+            data.avgResponseTime?.let {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    "Average Response Time",
+                    text = data.avgResponseTime
+                )
+            }
+        }
+    }
+
+}

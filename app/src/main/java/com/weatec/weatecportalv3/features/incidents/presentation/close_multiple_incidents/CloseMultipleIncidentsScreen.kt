@@ -131,6 +131,26 @@ fun CloseMultipleIncidentsScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.closeIncidentUiEvent.collectLatest { event ->
+            when (event) {
+
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    // Reset filters & fetch all incidents after successful operation
+                    viewModel.filterForStatus = "ALL"
+                    viewModel.presetFilters(filtersState.statusesList)
+                }
+
+                is DefaultUiEvent.Error -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+
+                else -> {}
+            }
+        }
+    }
+
     LaunchedEffect(listState) {
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index

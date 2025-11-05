@@ -25,6 +25,10 @@ data class BasicReportRequest(
     val deviceType: Int? = null,
     @SerializedName("app_group_name")
     val appGroupName: String? = null,
+    @SerializedName("month")
+    val month: String? = null,
+    @SerializedName("status")
+    val status: String? = null,
 )
 
 

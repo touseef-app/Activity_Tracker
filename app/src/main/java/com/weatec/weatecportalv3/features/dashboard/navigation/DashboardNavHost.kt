@@ -25,6 +25,7 @@ import com.weatec.weatecportalv3.features.drawer.presentation.DrawerItem
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.drawer.presentation.onDrawerItemSelection
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentComments
+import com.weatec.weatecportalv3.features.incidents.navigation.IncidentDetails
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentsList
 import com.weatec.weatecportalv3.features.users.navigation.UsersList
 import com.weatec.weatecportalv3.navigation.TabsNav
@@ -88,6 +89,9 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                                 }
                             }
                         }
+                    },
+                    onCommentClick = { incidentId ->
+                        rootController.navigate(IncidentDetails(id = incidentId))
                     }
                 )
             }

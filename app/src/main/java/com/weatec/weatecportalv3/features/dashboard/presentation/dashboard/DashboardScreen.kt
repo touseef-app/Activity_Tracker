@@ -100,6 +100,7 @@ fun DashboardScreen(
     onOpenIncidentsClick: () -> Unit,
     onViewCommentsClick: () -> Unit,
     onOpenLocalIncidents: (String) -> Unit,
+    onCommentClick: (Int) -> Unit,
 ) {
 
     val scrollState = rememberLazyListState()
@@ -210,7 +211,7 @@ fun DashboardScreen(
                 }
             } else {
                 items(dashboardState.commentsList) { item ->
-                    CommentCard(item)
+                    CommentCard(item, onCommentClick = { onCommentClick(it) })
                 }
             }
             item {
@@ -390,10 +391,14 @@ private fun IncidentReportCard(duration: String, numberOfIncidents: Int) {
 }
 
 @Composable
-private fun CommentCard(commentData: CommentData) {
+private fun CommentCard(commentData: CommentData, onCommentClick: (Int) -> Unit) {
     var isExpanded by remember { mutableStateOf(false) }
 
-    CustomElevatedCard {
+    CustomElevatedCard(onClick = {
+        commentData.linkedIncidentId?.let{
+            onCommentClick(commentData.linkedIncidentId)
+        }
+    }) {
         Column(
             modifier = Modifier
                 .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
@@ -940,7 +945,8 @@ private fun GreetingPreview() {
                 onSearchUserClick = {},
                 onOpenIncidentsClick = {},
                 onViewCommentsClick = {},
-                onOpenLocalIncidents = {})
+                onOpenLocalIncidents = {},
+                onCommentClick = {})
         }
     }
 }

@@ -12,6 +12,7 @@ import com.weatec.weatecportalv3.features.incidents.data.api.CloseMultipleIncide
 import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.CloseMultipleIncidentsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
+import com.weatec.weatecportalv3.features.incidents.navigation.IncidentsFilter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -35,6 +36,9 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
+
+    private val _closeIncidentUiEvent = MutableSharedFlow<DefaultUiEvent>()
+    val closeIncidentUiEvent = _closeIncidentUiEvent.asSharedFlow()
 
     private val _selectedFilters = mutableStateOf<IncidentListFilters?>(null)
     val selectedFilters = _selectedFilters
@@ -115,7 +119,7 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
     fun closeMultipleIncidents() {
         viewModelScope.launch {
             closeMultipleIncidentsLoader.value = true
-            _uiEvent.emit(DefaultUiEvent.Loading)
+            _closeIncidentUiEvent.emit(DefaultUiEvent.Loading)
             closeMultipleIncidentsUseCase.invoke(
                 CloseMultipleIncidentsRequest(
                     comment = comment.value,
@@ -143,10 +147,13 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
                     source = _selectedFilters.value?.source,
                 )
             ).onSuccess { result ->
-                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
+                _closeIncidentUiEvent.emit(DefaultUiEvent.SuccessWithMessage(result))
                 closeMultipleIncidentsLoader.value = false
+                status.value = null
+                score.value = ""
+                comment.value = ""
             }.onFailure { error ->
-                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+                _closeIncidentUiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
                 closeMultipleIncidentsLoader.value = false
             }
         }

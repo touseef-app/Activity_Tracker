@@ -27,6 +27,8 @@ import com.weatec.weatecportalv3.features.congregation_groups.data.api.GetCongre
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.weatec.weatecportalv3.features.devices.data.DeviceType
 import com.weatec.weatecportalv3.features.devices.domain.use_case.GetDeviceTypesUseCase
+import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.weatec.weatecportalv3.features.reports.data.api.UpdateContactNotificationRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.UpdateContactNotificationUseCase
@@ -53,6 +55,7 @@ class ReportsListViewModel @Inject constructor(
     private val updateContactNotificationUseCase: UpdateContactNotificationUseCase,
     private val getAppsUseCase: GetAppsUseCase,
     private val getDeviceTypesUseCase: GetDeviceTypesUseCase,
+    private val getIncidentsStatusUseCase: GetIncidentsStatusUseCase,
 ) : ViewModel() {
 
     private val daysAgo : Date = getDateDaysAgo(7)
@@ -74,6 +77,7 @@ class ReportsListViewModel @Inject constructor(
     val selectedRole = mutableStateOf<String?>("ALL")
     val selectedMonth = mutableStateOf<Pair<String, Int>?>(null)
     val selectedYear = mutableStateOf<Int?>(null)
+    val selectedIncidentStatus = mutableStateOf<IncidentStatus?>(null)
     val includeInactiveDevices = mutableStateOf(false)
     val useAlternateEmail = mutableStateOf(true)
     val selectedContactsList: MutableList<Contact> = mutableListOf()
@@ -100,6 +104,7 @@ class ReportsListViewModel @Inject constructor(
         getAppGroups()
         getAppsList(appsCurrentPage)
         getDeviceTypes()
+        getStatuses()
     }
 
     fun loadAppsNextPage() {
@@ -307,6 +312,25 @@ class ReportsListViewModel @Inject constructor(
         }
     }
 
+    private fun getStatuses() {
+        viewModelScope.launch {
+            setStatusesState(DataState.Loading, emptyList())
+            getIncidentsStatusUseCase.invoke().onSuccess {
+                setStatusesState(DataState.Success, it)
+            }.onFailure {
+                setStatusesState(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+
+    private suspend fun setStatusesState(state: DataState, data: List<IncidentStatus>) {
+        dataStateMutex.withLock {
+            _reportsState.update {
+                it.copy(incidentStatusState = state, incidentStatusList = data)
+            }
+        }
+    }
+
     fun updateFilter(reportCode: String?){
         viewModelScope.launch {
             setSelectedFilter(getFiltersForReport(reportCode))
@@ -317,7 +341,8 @@ class ReportsListViewModel @Inject constructor(
         return when (reportCode) {
             "incidentAnalysis", "scoreChangeAnalysis", "incidentsProcessedByWmrc",
             "incidentsProcessedByInitialReview", "localIncidentsProcessedByWmrc",
-            "urlsVsIncidents", "systemReport"  -> ReportFilter.DateRange
+            "urlsVsIncidents", "systemReport", "wmrcAvgResponseTime",
+            "commentRequest", "openIncidentsWMRC" -> ReportFilter.DateRange
 
             "initialReviewsByCongregation", "localReviewsByCongregation" -> ReportFilter.DateRangeWithWmrcCongregation
 
@@ -332,6 +357,8 @@ class ReportsListViewModel @Inject constructor(
             "appListReport" -> ReportFilter.AppList
 
             "newUserReport" -> ReportFilter.MonthAndYear
+
+            "incidentCountWMRCGroup" -> ReportFilter.MonthAndStatus
 
             "specificAppUsersReport" -> ReportFilter.DateRangeAppPackageAppGroupDeviceType
 
@@ -366,5 +393,8 @@ data class ReportsState(
     val deviceTypesList: List<DeviceType> = emptyList(),
 
     val updateContactNotificationState: DataState = DataState.Idle,
+
+    val incidentStatusState: DataState = DataState.Idle,
+    val incidentStatusList: List<IncidentStatus> = emptyList(),
 
     )

@@ -6,9 +6,12 @@ import com.weatec.weatecportalv3.features.reports.data.api.ReportsService
 import com.weatec.weatecportalv3.features.reports.domain.repository.ReportsRepository
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAppListReportUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCommentRequestUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCurrentUserReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetReportTypesUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetIncidentAnalysisReportUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.GetIncidentCountWmrcGroupUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.GetOpenIncidentsPerWmrcUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetProcessedIncidentsReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetProcessedLocalIncidentsReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetReviewsByCongregationUseCase
@@ -17,6 +20,7 @@ import com.weatec.weatecportalv3.features.reports.domain.usecase.GetSpecificAppU
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetSystemReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetUrlsVsIncidentsReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetUsersWithDevicesUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.GetWmrcAvgResponseTimeUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetWmrcResponseTimeUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.UpdateContactNotificationUseCase
 import dagger.Module
@@ -124,6 +128,25 @@ object ReportsModule {
     @Provides
     fun provideGetUrlsVsIncidentsReportUseCase(repository: ReportsRepository): GetUrlsVsIncidentsReportUseCase {
         return GetUrlsVsIncidentsReportUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetWmrcAvgResponseTimeUseCase(repository: ReportsRepository): GetWmrcAvgResponseTimeUseCase {
+        return GetWmrcAvgResponseTimeUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetCommentRequestUseCase(repository: ReportsRepository): GetCommentRequestUseCase {
+        return GetCommentRequestUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetOpenIncidentsPerWmrcUseCase(repository: ReportsRepository): GetOpenIncidentsPerWmrcUseCase {
+        return GetOpenIncidentsPerWmrcUseCase(repository = repository)
+    }
+    @Provides
+    fun provideGetIncidentCountWmrcGroupUseCase(repository: ReportsRepository): GetIncidentCountWmrcGroupUseCase {
+        return GetIncidentCountWmrcGroupUseCase(repository = repository)
     }
 
 }

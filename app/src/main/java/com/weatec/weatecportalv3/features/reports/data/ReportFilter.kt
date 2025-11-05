@@ -9,6 +9,7 @@ sealed class ReportFilter {
     data object CurrentUser : ReportFilter()
     data object AppList : ReportFilter()
     data object MonthAndYear : ReportFilter()
+    data object MonthAndStatus : ReportFilter()
     data object DateRangeAppPackageAppGroupDeviceType : ReportFilter()
     data object None : ReportFilter()
 }

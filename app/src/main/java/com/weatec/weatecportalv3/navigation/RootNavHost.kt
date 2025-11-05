@@ -46,7 +46,7 @@ fun RootNavHost(
 
         dashboardNavGraph(navController, tabsNavController = tabsNavController)
 
-        incidentsNavGraph(navController)
+        incidentsNavGraph(navController, tabsNavController)
 
         usageRecordNavGraph(navController)
 

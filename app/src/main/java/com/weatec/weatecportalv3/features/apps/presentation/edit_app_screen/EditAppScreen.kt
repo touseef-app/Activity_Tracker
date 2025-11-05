@@ -349,12 +349,7 @@ fun EditAppScreen(
             item {
                 ReviewerNotes(viewModel)
             }
-
-            if (!viewModel.isNewApp && !isShowingUserAppList) {
-                item {
-                    UsageRecords(viewModel)
-                }
-            }
+            
             if (canUpdateApp) {
                 item {
                     Row(
@@ -385,6 +380,12 @@ fun EditAppScreen(
                     NextButton("Next New App") {
                         viewModel.skipNewApp()
                     }
+                }
+            }
+
+            if (!viewModel.isNewApp && !isShowingUserAppList) {
+                item {
+                    UsageRecords(viewModel)
                 }
             }
 

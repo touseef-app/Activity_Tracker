@@ -8,13 +8,17 @@ import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
+import com.weatec.weatecportalv3.features.reports.data.api.CommentRequestData
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
+import com.weatec.weatecportalv3.features.reports.data.api.IncidentCountWmrcGroupData
+import com.weatec.weatecportalv3.features.reports.data.api.OpenIncidentsWmrctData
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ReportType
 import com.weatec.weatecportalv3.features.reports.data.api.ReportsService
 import com.weatec.weatecportalv3.features.reports.data.api.UpdateContactNotificationRequest
 import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
+import com.weatec.weatecportalv3.features.reports.data.api.WmrcAvgResponseTimeData
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
 import com.weatec.weatecportalv3.features.reports.domain.repository.ReportsRepository
 
@@ -151,6 +155,34 @@ class ReportsRepositoryImpl(
     override suspend fun getUrlsVsIncidentsReport(request: BasicReportRequest): Result<ReportData> {
         return getResult(
             apiCall = { service.getUrlsVsIncidentsReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getWmrcAvgResponseTimeReport(request: BasicReportRequest): Result<List<WmrcAvgResponseTimeData>> {
+        return getResult(
+            apiCall = { service.getWmrcAvgResponseTimeReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getCommentRequestReport(request: BasicReportRequest): Result<List<CommentRequestData>> {
+        return getResult(
+            apiCall = { service.getCommentRequestReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getOpenIncidentsPerWmrcReport(request: BasicReportRequest): Result<List<OpenIncidentsWmrctData>> {
+        return getResult(
+            apiCall = { service.getOpenIncidentsPerWmrcReport(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getIncidentCountWmrcGroupReport(request: BasicReportRequest): Result<List<IncidentCountWmrcGroupData>> {
+        return getResult(
+            apiCall = { service.getIncidentCountWmrcGroupReport(request) },
             mapper = { it.data }
         )
     }

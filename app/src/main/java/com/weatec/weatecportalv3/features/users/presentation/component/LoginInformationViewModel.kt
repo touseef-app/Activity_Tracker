@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.features.roles.data.Role
 import com.weatec.weatecportalv3.features.users.domain.UserLoginInfo
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetRolesUseCase
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.collections.find
 
 class LoginInformationViewModel @Inject constructor(
     private val isUpdatingUser: Boolean = false,
@@ -50,6 +52,11 @@ class LoginInformationViewModel @Inject constructor(
         viewModelScope.launch {
             getRolesUseCase.invoke(false).onSuccess {
                 setRolesState(DataState.Success, it)
+                // Select "USER" as default if current user role is "WMRC"
+                if (AppState.currentUser.value?.role == "WMRC"){
+                    val role = it.find { role -> role.name == "USER" }
+                    loginInfo = loginInfo.copy(userType = role)
+                }
             }.onFailure {
                 setRolesState(DataState.Error(it.message ?: ""), emptyList())
             }

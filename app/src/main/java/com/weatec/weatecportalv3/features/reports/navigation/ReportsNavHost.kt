@@ -11,8 +11,11 @@ import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.presentation.alternate_incident_notification.AlternateIncidentScreen
 import com.weatec.weatecportalv3.features.reports.presentation.app_list_report.AppListReportScreen
+import com.weatec.weatecportalv3.features.reports.presentation.comment_request_report.CommentRequestScreen
 import com.weatec.weatecportalv3.features.reports.presentation.current_user_report.CurrentOrNewUserReportScreen
 import com.weatec.weatecportalv3.features.reports.presentation.incident_analysis_report.IncidentAnalysisScreen
+import com.weatec.weatecportalv3.features.reports.presentation.incident_count_wmrc_group_report.IncidentCountWmrcGroupScreen
+import com.weatec.weatecportalv3.features.reports.presentation.open_incidents_per_wmrc_report.OpenIncidentsPerWmrcScreen
 import com.weatec.weatecportalv3.features.reports.presentation.processed_incidents.ProcessedIncidentsScreen
 import com.weatec.weatecportalv3.features.reports.presentation.reports_list_screen.ReportsListScreen
 import com.weatec.weatecportalv3.features.reports.presentation.reviews_by_congregation.ReviewsByCongregationScreen
@@ -21,6 +24,7 @@ import com.weatec.weatecportalv3.features.reports.presentation.specific_app_user
 import com.weatec.weatecportalv3.features.reports.presentation.system_report.SystemReportScreen
 import com.weatec.weatecportalv3.features.reports.presentation.urls_vs_incidents_report.UrlsVsIncidentsScreen
 import com.weatec.weatecportalv3.features.reports.presentation.users_list.UsersListScreen
+import com.weatec.weatecportalv3.features.reports.presentation.wmrc_average_response_time_report.WmrcAverageResponseTimeScreen
 import com.weatec.weatecportalv3.features.reports.presentation.wmrc_time_report.WmrcResponseTimeScreen
 import kotlinx.serialization.json.Json
 
@@ -156,6 +160,46 @@ fun NavGraphBuilder.reportsNavGraph(
                         )
                     )
                 }
+                , viewWmrcAvgResponseTimeReport = { request ->
+                    navController.navigate(
+                        WmrcAverageResponseTimeReport(
+                            requestData = Json.encodeToString(
+                                BasicReportRequest.serializer(),
+                                request
+                            )
+                        )
+                    )
+                },
+                viewCommentRequestReport = { request ->
+                    navController.navigate(
+                        CommentRequestReport(
+                            requestData = Json.encodeToString(
+                                BasicReportRequest.serializer(),
+                                request
+                            )
+                        )
+                    )
+                },
+                viewOpenIncPerWmrcReport = { request ->
+                    navController.navigate(
+                        OpenIncPerWmrcReport(
+                            requestData = Json.encodeToString(
+                                BasicReportRequest.serializer(),
+                                request
+                            )
+                        )
+                    )
+                },
+                viewIncidentCountReport = { request ->
+                    navController.navigate(
+                        IncidentCountWmrcGroupReport(
+                            requestData = Json.encodeToString(
+                                BasicReportRequest.serializer(),
+                                request
+                            )
+                        )
+                    )
+                },
             )
         }
 
@@ -243,6 +287,31 @@ fun NavGraphBuilder.reportsNavGraph(
 
         composable<UrlsVsIncidentsReport> { backStackEntry ->
             UrlsVsIncidentsScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable<WmrcAverageResponseTimeReport> { backStackEntry ->
+
+            WmrcAverageResponseTimeScreen (
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable<CommentRequestReport> { backStackEntry ->
+
+            CommentRequestScreen (
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable<OpenIncPerWmrcReport> { backStackEntry ->
+
+            OpenIncidentsPerWmrcScreen (
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable<IncidentCountWmrcGroupReport> { backStackEntry ->
+
+            IncidentCountWmrcGroupScreen (
                 onBackClick = { navController.popBackStack() }
             )
         }

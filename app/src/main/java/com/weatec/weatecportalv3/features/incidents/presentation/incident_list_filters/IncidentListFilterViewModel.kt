@@ -42,11 +42,16 @@ class IncidentListFilterViewModel @Inject constructor(
     private val dataStateMutex = Mutex()
 
     init {
-        getUsersForFilters()
         getStatuses()
         getDevices()
         getDeviceTypes()
         getCongregationGroupsList()
+    }
+
+    fun loadData() {
+        if (_filtersState.value.usersState == DataState.Idle) {
+            getUsersForFilters()
+        }
     }
 
     private fun getStatuses() {
@@ -162,7 +167,7 @@ class IncidentListFilterViewModel @Inject constructor(
 
 data class IncidentFilterState(
 
-    val usersState: DataState = DataState.Loading,
+    val usersState: DataState = DataState.Idle,
     val usersList: List<User> = emptyList(),
 
     val statusesState: DataState = DataState.Loading,

@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -306,6 +307,7 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
 //                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
         "EmailTemplates"
     )
+
     object AppInformation : DrawerItem(
         R.string.app_information,
         R.drawable.ic_drawer_app_info,
@@ -373,7 +375,12 @@ fun Drawer(
                     ) {
                         ModalDrawerSheet(drawerState, Modifier.fillMaxHeight()) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().drawBorder(SideBorder.BOTTOM, LocalColors.current.horizontalDivider),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .drawBorder(
+                                        SideBorder.BOTTOM,
+                                        LocalColors.current.horizontalDivider
+                                    ),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Image(
@@ -382,7 +389,24 @@ fun Drawer(
                                     modifier = Modifier
                                         .height(76.dp)
                                         .padding(horizontal = 12.dp)
-                                        .fillMaxWidth(),
+                                        .fillMaxWidth()
+                                        .clickable(
+                                            indication = null,
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            onClick = {
+                                                if (showSubMenu) {
+                                                    selectedSection.value = null
+                                                    showSubMenu = false
+                                                    onDrawerItemSelection(
+                                                        drawerItems[0],
+                                                        navController,
+                                                        mainViewModel,
+                                                        drawerState,
+                                                        scope,
+                                                        true
+                                                    )
+                                                } else null
+                                            }),
                                     contentScale = ContentScale.Fit
                                 )
                                 Row(
@@ -540,7 +564,10 @@ fun Drawer(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .drawBorder(SideBorder.TOP, LocalColors.current.horizontalDivider)
+                                    .drawBorder(
+                                        SideBorder.TOP,
+                                        LocalColors.current.horizontalDivider
+                                    )
                                     .padding(bottom = 12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {

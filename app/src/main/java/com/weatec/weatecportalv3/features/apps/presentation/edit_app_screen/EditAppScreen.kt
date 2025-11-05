@@ -349,7 +349,7 @@ fun EditAppScreen(
             item {
                 ReviewerNotes(viewModel)
             }
-            
+
             if (canUpdateApp) {
                 item {
                     Row(

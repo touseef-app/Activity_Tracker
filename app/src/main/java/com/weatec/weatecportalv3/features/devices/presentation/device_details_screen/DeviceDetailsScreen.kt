@@ -551,7 +551,8 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
                     viewModel.prevAlarmThreshould.value = if (it.isEmpty()) null else it
                 },
                 label = stringResource(R.string.previous_alarm_threshold) + ":",
-                keyboardType = KeyboardType.Number
+                keyboardType = KeyboardType.Number,
+                isEnabled = false
             )
         }
 

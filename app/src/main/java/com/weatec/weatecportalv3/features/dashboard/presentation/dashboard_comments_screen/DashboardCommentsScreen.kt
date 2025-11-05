@@ -196,29 +196,37 @@ fun DashboardCommentsScreen(
                         viewModel.selectedComments.addAll(state.commentsList)
                     }
                 }
-                Text(
-                    "${viewModel.selectedComments.size} comment(s) selected",
-                    style = TextStyle(
-                        color = LocalColors.current.textFieldHint,
-                        fontSize = 12.sp
+                if (viewModel.selectedComments.isNotEmpty()) {
+                    Text(
+                        "${viewModel.selectedComments.size} comment(s) selected",
+                        style = TextStyle(
+                            color = LocalColors.current.textFieldHint,
+                            fontSize = 12.sp
+                        )
                     )
-                )
+                }
+                val enabled = viewModel.selectedComments.isNotEmpty()
+                val color =
+                    if (enabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.error.copy(
+                        alpha = 0.3f
+                    )
                 AppOutlinedFilledButton(
                     text = "Dismiss Comments",
                     border = BorderStroke(
                         width = 2.dp,
-                        color = MaterialTheme.colorScheme.error,
+                        color = color,
                     ),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
+                        contentColor = color,
                         containerColor = Color.Transparent,
                     ),
                     modifier = Modifier.height(30.dp),
                     textStyle = TextStyle(
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.error
+                        color = color
                     ),
                     contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
+                    enabled = enabled
                 ) {
                     showDeleteDialog.value = true
                 }

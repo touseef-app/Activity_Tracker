@@ -74,6 +74,7 @@ import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.FlagColor
 import com.weatec.weatecportalv3.core.utils.SideBorder
+import com.weatec.weatecportalv3.core.utils.drawBorder
 import com.weatec.weatecportalv3.features.drawer.presentation.DrawerController
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.incidents.data.Incident
@@ -636,7 +637,7 @@ fun IconTonalButton(
 }
 
 @Composable
-fun IncidentInfoCard(incident: Incident? = null, onClick: () -> Unit) {
+private fun IncidentInfoCard(incident: Incident? = null, onClick: () -> Unit) {
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -693,12 +694,23 @@ fun IncidentInfoCard(incident: Incident? = null, onClick: () -> Unit) {
                 modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_between_form_components))
             )
 
-            IconAndTextRow(
-                modifier = Modifier.weight(1f),
-                text = incident?.createdAt ?: "",
-                icon = painterResource(R.drawable.ic_clock),
-            )
-
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .drawBorder(SideBorder.TOP,LocalColors.current.horizontalDivider),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconAndTextRow(
+                    modifier = Modifier.weight(1f),
+                    text = incident?.createdAt ?: "",
+                    icon = painterResource(R.drawable.ic_clock),
+                )
+                IconAndTextRow(
+                    modifier = Modifier.weight(1f),
+                    incident?.deviceName ?: "",
+                    painterResource(R.drawable.tab_devices),
+                )
+            }
         }
     }
 }

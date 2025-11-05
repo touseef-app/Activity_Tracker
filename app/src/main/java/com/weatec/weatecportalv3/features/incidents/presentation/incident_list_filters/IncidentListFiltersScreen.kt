@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,12 @@ fun IncidentListFiltersScreen(
     var usageType by remember { mutableStateOf(filters.usageType) }
     var deviceType by remember { mutableStateOf(filters.deviceType) }
     var source by remember { mutableStateOf(filters.source) }
+
+    LaunchedEffect(Unit) {
+        if (!showingMyIncidents) {
+            viewModel.loadData()
+        }
+    }
 
     CustomDialog(
         primaryButtonTitle = stringResource(R.string.search), onPrimaryClick = {

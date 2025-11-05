@@ -62,6 +62,7 @@ import com.weatec.weatecportalv3.core.presentation.InitialsAvatar
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.core.utils.drawBorder
 import com.weatec.weatecportalv3.features.apps.navigation.AppCategories
+import com.weatec.weatecportalv3.features.apps.navigation.AppsInformationList
 import com.weatec.weatecportalv3.features.apps.navigation.AppsList
 import com.weatec.weatecportalv3.features.apps.navigation.CheckApps
 import com.weatec.weatecportalv3.features.categories.navigation.CategoriesList
@@ -302,6 +303,12 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
     object EmailTemplates : DrawerItem(
         R.string.email_templates,
         R.drawable.ic_email_templates,
+//                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
+        "EmailTemplates"
+    )
+    object AppInformation : DrawerItem(
+        R.string.app_information,
+        R.drawable.ic_drawer_app_info,
 //                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
         "EmailTemplates"
     )
@@ -869,6 +876,16 @@ fun onDrawerItemSelection(
 
         DrawerItem.EmailTemplates -> {
             navController.navigate(EmailTemplates) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.AppInformation -> {
+            navController.navigate(AppsInformationList) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

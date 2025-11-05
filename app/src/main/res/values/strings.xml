@@ -88,6 +88,7 @@
     <string name="devices_high_scoring">Devices High Scoring</string>
     <string name="scoring_dashboard">Scoring Dashboard</string>
     <string name="email_templates">Email Templates</string>
+    <string name="app_information">App Information</string>
     <string name="email_history">Email History</string>
     <string name="edit_email_template">Edit Email Template</string>
     <string name="new_email_template">Add New Email Template</string>

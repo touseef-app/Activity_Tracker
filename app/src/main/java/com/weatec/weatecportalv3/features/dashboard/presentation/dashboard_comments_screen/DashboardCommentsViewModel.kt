@@ -1,42 +1,59 @@
-package com.weatec.weatecportalv3.features.incidents.presentation.incident_comments_screen
+package com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen
 
 import android.util.Log
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.features.dashboard.data.api.DismissCommentsRequest
+import com.weatec.weatecportalv3.features.dashboard.domain.use_case.DismissCommentsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.apache.poi.hssf.usermodel.HeaderFooter.page
 import javax.inject.Inject
 
 @HiltViewModel
-class IncidentCommentsViewModel @Inject constructor(
+class DashboardCommentsViewModel @Inject constructor(
     private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
+    private val dismissCommentsUseCase: DismissCommentsUseCase,
 ) : ViewModel() {
 
     private var _incidentCommentsState = MutableStateFlow(IncidentCommentsState())
     val incidentCommentsState = _incidentCommentsState.asStateFlow()
     var currentPage: Int = 0
     var totalPages: Int = 1
+    var perPage = AppConstants.PER_PAGE
+    val selectedComments = mutableStateListOf<CommentData>()
+    val showLoader = mutableStateOf(false)
 
     init {
-        getIncidentComments(1)
+//        getIncidentComments(1)
         Log.d("ViewModel", "DashboardViewModel init")
 
     }
 
     private fun updateCommentsList(data: List<CommentData>) {
-        _incidentCommentsState.update { it.copy(commentsList = it.commentsList + data) }
+        _incidentCommentsState.update { it.copy(commentsList = data) }
     }
 
     private fun updateCommentsState(state: DataState) {
         _incidentCommentsState.update { it.copy(commentsState = state) }
+    }
+
+    fun loadData() {
+        currentPage = 1
+        selectedComments.clear()
+        updateCommentsList( emptyList())
+        getIncidentComments(1)
     }
 
     fun loadNextPage() {
@@ -48,14 +65,30 @@ class IncidentCommentsViewModel @Inject constructor(
     private fun getIncidentComments(page: Int) {
         updateCommentsState(DataState.Loading)
         viewModelScope.launch(Dispatchers.IO) {
-            getIncidentCommentsUseCase.invoke(page = page, perPage = AppConstants.PER_PAGE)
+            getIncidentCommentsUseCase.invoke(page = page, perPage = perPage)
                 .onSuccess {
                     updateCommentsState(DataState.Success)
-                    updateCommentsList(it.data ?: emptyList())
+                    updateCommentsList(incidentCommentsState.value.commentsList + (it.data ?: emptyList()))
                     totalPages = it.totalPages
                     currentPage = it.currentPage
                 }
                 .onFailure {
+                    updateCommentsState(DataState.Error(it.message ?: ""))
+                }
+        }
+    }
+
+    fun dismissComments(commentIds: List<Int>) {
+        updateCommentsState(DataState.Loading)
+        viewModelScope.launch(Dispatchers.IO) {
+            showLoader.value = true
+            dismissCommentsUseCase.invoke(DismissCommentsRequest(commentIds))
+                .onSuccess {
+                    showLoader.value = false
+                    loadData()
+                }
+                .onFailure {
+                    showLoader.value = false
                     updateCommentsState(DataState.Error(it.message ?: ""))
                 }
         }

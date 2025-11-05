@@ -30,7 +30,7 @@ import javax.inject.Inject
 class DashboardViewModel @Inject constructor(
     private val getIncidentStatusWiseUseCase: GetIncidentStatusWiseUseCase,
     private val getUsersListUseCase: GetUsersListUseCase,
-    private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
+//    private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
     private val getUnreviewedIncidentsReportUseCase: GetUnreviewedIncidentsReportUseCase,
 ) : ViewModel() {
 
@@ -52,7 +52,7 @@ class DashboardViewModel @Inject constructor(
                 name = AppState.currentUser.value?.name
             )
         }
-        getIncidentComments()
+//        getIncidentComments()
     }
 
 
@@ -76,13 +76,13 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    private fun updateCommentsList(data: List<CommentData>) {
-        _dashboardState.update { it.copy(commentsList = it.commentsList + data) }
-    }
-
-    private fun updateCommentsState(state: DataState) {
-        _dashboardState.update { it.copy(commentsState = state) }
-    }
+//    private fun updateCommentsList(data: List<CommentData>) {
+//        _dashboardState.update { it.copy(commentsList = it.commentsList + data) }
+//    }
+//
+//    private fun updateCommentsState(state: DataState) {
+//        _dashboardState.update { it.copy(commentsState = state) }
+//    }
 
     private fun getIncidentStatusWise() {
         updateStatusWiseIncidentState(DataState.Loading, null)
@@ -115,19 +115,19 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    private fun getIncidentComments() {
-        updateCommentsState(DataState.Loading)
-        viewModelScope.launch(Dispatchers.IO) {
-            getIncidentCommentsUseCase.invoke(page = 1, perPage = AppConstants.DASH_BOARD_PER_PAGE_COMMENT)
-                .onSuccess {
-                    updateCommentsState(DataState.Success)
-                    updateCommentsList(it.data ?: emptyList())
-                }
-                .onFailure {
-                    updateCommentsState(DataState.Error(it.message ?: ""))
-                }
-        }
-    }
+//    private fun getIncidentComments() {
+//        updateCommentsState(DataState.Loading)
+//        viewModelScope.launch(Dispatchers.IO) {
+//            getIncidentCommentsUseCase.invoke(page = 1, perPage = AppConstants.DASH_BOARD_PER_PAGE_COMMENT)
+//                .onSuccess {
+//                    updateCommentsState(DataState.Success)
+//                    updateCommentsList(it.data ?: emptyList())
+//                }
+//                .onFailure {
+//                    updateCommentsState(DataState.Error(it.message ?: ""))
+//                }
+//        }
+//    }
 
     fun getUnreviewedIncidentsReport() {
         updateIncidentsReportState(DataState.Loading, null)
@@ -165,8 +165,8 @@ data class DashboardState(
     val unreviewedFilterUsersState: DataState = DataState.Idle,
     val unreviewedFilterUsersList: List<User> = emptyList(),
 
-    val commentsState: DataState = DataState.Loading,
-    val commentsList: List<CommentData> = emptyList(),
+//    val commentsState: DataState = DataState.Loading,
+//    val commentsList: List<CommentData> = emptyList(),
 
     val unreviewedIncidentsReportState: DataState = DataState.Idle,
     val unreviewedIncidentsReport: UnreviewedIncidentsReportResponse? = null,

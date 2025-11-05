@@ -23,6 +23,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppTypesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppUsageLengthUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsInGroupUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetCategoryTypesUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GetNewAppsCountUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetSameCategoryAppsUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetUniqueNewAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetUserAssignedAppDetailsUseCase
@@ -203,6 +204,11 @@ object AppsModule {
     @Provides
     fun provideGetAppUsageLengthUseCase(repository: AppsRepository): GetAppUsageLengthUseCase {
         return GetAppUsageLengthUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetNewAppsCountUseCase(repository: AppsRepository): GetNewAppsCountUseCase {
+        return GetNewAppsCountUseCase(repository = repository)
     }
 
 }

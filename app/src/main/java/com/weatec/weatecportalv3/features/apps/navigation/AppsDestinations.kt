@@ -36,3 +36,7 @@ import kotlinx.serialization.Serializable
 @Serializable object AppUsageLengthPanel
 
 @Serializable object AppUsageLengthPanelFilters
+
+@Serializable object AppsInformationList
+
+@Serializable object AppsInformationFilter

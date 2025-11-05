@@ -28,6 +28,7 @@ import com.weatec.weatecportalv3.features.apps.presentation.app_usage_length.app
 import com.weatec.weatecportalv3.features.apps.presentation.app_usage_length.app_usage_length_list.AppUsageLengthScreen
 import com.weatec.weatecportalv3.features.apps.presentation.app_usage_length.app_usage_length_list.AppUsageLengthViewModel
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppGroupsFilterScreen
+import com.weatec.weatecportalv3.features.apps.presentation.app_information.AppsInformationListScreen
 import com.weatec.weatecportalv3.features.apps.presentation.apps_filter_screen.AppsFilterScreen
 import com.weatec.weatecportalv3.features.apps.presentation.apps_filter_screen.AppsFilterViewModel
 import com.weatec.weatecportalv3.features.apps.presentation.apps_list_screen.AppsListScreen
@@ -493,6 +494,55 @@ fun NavGraphBuilder.appsNavGraph(
             val viewModel: AppUsageLengthViewModel = hiltViewModel(parentEntry)
 
             AppUsageLengthFiltersScreen(
+                filters = viewModel.selectedFilters.value,
+                onActionClick = { filters ->
+                    viewModel.updateFilters(filters)
+                    navController.popBackStack()
+                },
+                onResetFiltersClick = {
+                    viewModel.presetFilters()
+                    navController.popBackStack()
+                },
+                onCloseClick = {
+                    navController.popBackStack()
+                })
+        }
+
+        composable<AppsInformationList> { backStackEntry ->
+            val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppsInformationList)
+            }
+            val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
+            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+
+            AppsInformationListScreen(
+                viewModel = viewModel,
+                commonDataViewModel = commonDataViewModel,
+                onFilterClick = {
+                    navController.navigate(AppsInformationFilter)
+                },
+                onBackClick = {
+
+                })
+        }
+
+        dialog<AppsInformationFilter>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) { backStackEntry ->
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(AppsInformationList)
+            }
+            val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
+            val filterViewModel: AppsFilterViewModel = hiltViewModel(parentEntry)
+
+            AppsFilterScreen(
+                viewModel = filterViewModel,
                 filters = viewModel.selectedFilters.value,
                 onActionClick = { filters ->
                     viewModel.updateFilters(filters)

@@ -126,7 +126,7 @@ interface IncidentService {
         const val GET_INCIDENTS_STATUS = "ref_status?activ_yn=Y&pagination=false"
         const val GET_INCIDENT = "incidents/{incident_id}"
         const val UPDATE_INCIDENT = "incidents/{incident_id}"
-        const val GET_INCIDENT_COMMENTS = "incidents/get_incident_comments/{incident_id}"
+        const val GET_INCIDENT_COMMENTS = "incidents/get_incident_comments/{incident_id}?sort=creat_dt&order=desc"
         const val GET_PRESET_COMMENTS = "comments_preset?pagination=false"
         const val INCIDENT_COMMENTS = "wmrc_dashboard/getComments"
         const val DELETE_PRESET_COMMENT = "comments_preset/{comment_id}"

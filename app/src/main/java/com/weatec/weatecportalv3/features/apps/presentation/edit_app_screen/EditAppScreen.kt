@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Badge
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -233,6 +235,29 @@ fun EditAppScreen(
             item {
                 Spacer(modifier = Modifier.padding(0.dp))
             }
+            if (viewModel.newAppsCount.value != null) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "New Apps to Categorize: ",
+                            style = TextStyle(
+                                color = LocalColors.current.textFieldHint,
+                                fontSize = 13.sp
+                            )
+                        )
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = Color.White
+                        ) {
+                            Text("${viewModel.newAppsCount.value}")
+                        }
+                    }
+                }
+            }
             if ((viewModel.isNewApp && !isShowingUserAppList) || (!isShowingUserAppList && dataState.appInfo.appName?.isNotEmpty() == true)) {
                 item {
                     Row(
@@ -257,7 +282,9 @@ fun EditAppScreen(
                         }
 
                         if (dataState.appInfo.appName?.isNotEmpty() == true && PermissionsManager.canViewModule(
-                                Module.Apps.SearchForApp)) {
+                                Module.Apps.SearchForApp
+                            )
+                        ) {
                             AppOutlinedFilledButton(
                                 modifier = Modifier
                                     .weight(1f)
@@ -304,11 +331,12 @@ fun EditAppScreen(
                     viewModel,
                     commonDataState.guidelinesCategoriesList,
                     commonDataState.categoryLevelsList,
-                    commonDataState.appTypesList
+                    commonDataState.appTypesList,
+                    canUpdateApp
                 )
             }
 
-            if (!isShowingUserAppList) {
+            if (!isShowingUserAppList && PermissionsManager.canViewModule(Module.AppGroup.List)) {
                 item {
                     SameCategoryApps(
                         viewModel, commonDataState.appGroupsList,
@@ -327,22 +355,22 @@ fun EditAppScreen(
                     UsageRecords(viewModel)
                 }
             }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-                ) {
-                    if (!viewModel.isNewApp && !isShowingUserAppList) {
-                        AppOutlinedFilledButton(
-                            text = "Ungroup",
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            showUngroupDialog.value = true
+            if (canUpdateApp) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                    ) {
+                        if (!viewModel.isNewApp && !isShowingUserAppList) {
+                            AppOutlinedFilledButton(
+                                text = "Ungroup",
+                                modifier = Modifier
+                                    .weight(1f)
+                            ) {
+                                showUngroupDialog.value = true
+                            }
                         }
-                    }
-                    if (canUpdateApp) {
+
                         AppFilledButton(
                             modifier = Modifier.weight(1f), text = stringResource(R.string.save)
                         ) {
@@ -526,6 +554,7 @@ private fun AppInfoCard(
                     label = "Enable/Disable Installer Source For App",
                     placeholder = "Select",
                     validator = null,
+                    isEnabled = PermissionsManager.canViewModule(Module.InstallerSource.List)
                 )
             }
         }
@@ -617,7 +646,8 @@ private fun CategorizationInfoCard(
     viewModel: EditAppViewModel,
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
     refCategoryLevelsList: List<RefCategoryLevel>,
-    appTypesList: List<AppType>
+    appTypesList: List<AppType>,
+    canUpdateApp: Boolean
 ) {
 
     CustomElevatedCard(
@@ -646,7 +676,7 @@ private fun CategorizationInfoCard(
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
                         refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
-                        enabled = true
+                        enabled = canUpdateApp
                     )
                 }
                 VerticalDivider(

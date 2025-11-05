@@ -8,9 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
@@ -33,11 +30,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -62,11 +57,9 @@ import com.weatec.weatecportalv3.core.presentation.AppDropdown
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.AppTextButton
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
-import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.SearchTextField
 import com.weatec.weatecportalv3.core.presentation.SelectableButton
-import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.drawer.presentation.DrawerController
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
@@ -75,9 +68,14 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -86,20 +84,27 @@ import androidx.compose.ui.graphics.rotate
 import androidx.compose.ui.platform.LocalDensity
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
+import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.features.dashboard.data.api.DaySeries
 import com.weatec.weatecportalv3.features.dashboard.data.api.UnreviewedIncidentsReportResponse
+import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentCard
+import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsViewModel
 import com.weatec.weatecportalv3.ui.theme.DeepAquaText
+import com.weatec.weatecportalv3.ui.theme.LocalColors
 import kotlinx.coroutines.launch
 import kotlin.collections.listOf
 
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
+    commentsViewModel: DashboardCommentsViewModel = hiltViewModel(),
     onSearchUserClick: (String) -> Unit,
     onOpenIncidentsClick: () -> Unit,
     onViewCommentsClick: () -> Unit,
     onOpenLocalIncidents: (String) -> Unit,
+    onIncidentClick: (Int) -> Unit
 ) {
 
     val scrollState = rememberLazyListState()
@@ -107,10 +112,19 @@ fun DashboardScreen(
     val dashboardState by viewModel.dashboardState.collectAsState()
     val user by AppState.currentUser.collectAsState()
 
+    val commentsState by commentsViewModel.incidentCommentsState.collectAsState()
+    val showDeleteDialog = remember { mutableStateOf(false) }
+
     val context = LocalContext.current as ComponentActivity
     val isDarkTheme = isSystemInDarkTheme()
     val surfaceColor = MaterialTheme.colorScheme.surface.toArgb()
 
+    LaunchedEffect(Unit) {
+        if (commentsState.commentsList.isEmpty()) {
+            commentsViewModel.perPage = 10
+            commentsViewModel.loadData()
+        }
+    }
 
     DisposableEffect(Unit) {
         context.enableEdgeToEdge(
@@ -156,7 +170,9 @@ fun DashboardScreen(
         }
 
         LazyColumn(
-            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_screens)),
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
             state = scrollState,
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
@@ -194,10 +210,10 @@ fun DashboardScreen(
             }
 
             item {
-                CommentsHeaderView(onViewCommentsClick, dashboardState.commentsList.isNotEmpty())
+                CommentsHeaderView(onViewCommentsClick, commentsState.commentsList.isNotEmpty())
             }
 
-            if (dashboardState.commentsState == DataState.Loading) {
+            if (commentsState.commentsState == DataState.Loading) {
                 item {
                     Box(
                         modifier = Modifier
@@ -209,13 +225,24 @@ fun DashboardScreen(
                     }
                 }
             } else {
-                items(dashboardState.commentsList) { item ->
-                    CommentCard(item)
+                items(commentsState.commentsList) { item ->
+                    DashboardCommentCard(
+                        item,
+                        isSelected = (item in commentsViewModel.selectedComments),
+                        onCheck = {
+                            if (item in commentsViewModel.selectedComments) {
+                                commentsViewModel.selectedComments.remove(item)
+                            } else {
+                                commentsViewModel.selectedComments.add(item)
+                            }
+                        },
+                        onIncidentClick = onIncidentClick
+                    )
                 }
             }
             item {
                 AnimatedVisibility(
-                    visible = (dashboardState.commentsState != DataState.Loading && dashboardState.commentsList.isEmpty()),
+                    visible = (commentsState.commentsState != DataState.Loading && commentsState.commentsList.isEmpty()),
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
@@ -256,6 +283,86 @@ fun DashboardScreen(
                 }
             }
         }
+
+        AnimatedVisibility(
+            visible = commentsViewModel.selectedComments.isNotEmpty(),
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_screens)),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppOutlinedFilledButton(
+                    modifier = Modifier.height(30.dp),
+                    text = if (commentsViewModel.selectedComments.isNotEmpty() && commentsViewModel.selectedComments.containsAll(
+                            commentsState.commentsList
+                        )
+                    ) "Deselect All" else "Select All",
+                    contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
+                    textStyle = TextStyle(fontSize = 12.sp),
+                    border = BorderStroke(
+                        width = 2.dp,
+                        color = MaterialTheme.colorScheme.primary,
+                    ),
+                ) {
+                    if (commentsViewModel.selectedComments.containsAll(commentsState.commentsList)) {
+                        commentsViewModel.selectedComments.clear()
+                    } else {
+                        commentsViewModel.selectedComments.clear()
+                        commentsViewModel.selectedComments.addAll(commentsState.commentsList)
+                    }
+                }
+                Text(
+                    "${commentsViewModel.selectedComments.size} comment(s) selected",
+                    style = TextStyle(
+                        color = LocalColors.current.textFieldHint,
+                        fontSize = 13.sp
+                    )
+                )
+                AppOutlinedFilledButton(
+                    text = "Dismiss Comments",
+                    border = BorderStroke(
+                        width = 2.dp,
+                        color = MaterialTheme.colorScheme.error,
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                        containerColor = Color.Transparent,
+                    ),
+                    modifier = Modifier.height(30.dp),
+                    textStyle = TextStyle(
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.error
+                    ),
+                    contentPadding = PaddingValues(vertical = 0.dp, horizontal = 8.dp),
+                ) {
+                    showDeleteDialog.value = true
+                }
+            }
+        }
+
+        if (showDeleteDialog.value) {
+            CustomAlertDialog(
+                title = "Are you sure?",
+                message = "Are you sure you want to dismiss ${commentsViewModel.selectedComments.size} comment(s)?",
+                actionTitle = "Yes",
+                cancelTitle = "Cancel",
+                actionColor = MaterialTheme.colorScheme.error,
+                onAction = {
+                    showDeleteDialog.value = false
+                    commentsViewModel.dismissComments(commentsViewModel.selectedComments.map {
+                        it.commentId ?: 0
+                    })
+                },
+                onCancel = {
+                    showDeleteDialog.value = false
+                }
+            )
+        }
     }
 
 }
@@ -278,7 +385,7 @@ private fun CommentsHeaderView(onViewCommentsClick: () -> Unit, showViewMore: Bo
                 )
             )
 
-            if (showViewMore){
+            if (showViewMore) {
                 AppTextButton(
                     text = stringResource(id = R.string.view_more),
                     onClick = {
@@ -338,9 +445,11 @@ private fun IncidentsReportView(data: UnreviewedIncidentsReportResponse?) {
                 .height(410.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LineGraph(listData = data?.chartData?.daySeries ?: emptyList(), /*data = exampleData*/
+            LineGraph(
+                listData = data?.chartData?.daySeries ?: emptyList(), /*data = exampleData*/
                 ySteps = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f),
-                yRange = 1f)
+                yRange = 1f
+            )
         }
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_5)))
 
@@ -385,93 +494,6 @@ private fun IncidentReportCard(duration: String, numberOfIncidents: Int) {
                 )
 
             }
-        }
-    }
-}
-
-@Composable
-private fun CommentCard(commentData: CommentData) {
-    var isExpanded by remember { mutableStateOf(false) }
-
-    CustomElevatedCard {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))
-                .padding(
-                    top = dimensionResource(R.dimen.padding_cards_content),
-                    bottom = dimensionResource(R.dimen.padding_cards_content)
-                ),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                IconAndTextRow(
-                    modifier = Modifier.weight(1f),
-                    text = commentData.incidentName ?: "",
-                    icon = painterResource(id = R.drawable.ic_device_organization)
-                )
-                commentData.name?.let { name ->
-                    IconAndTextRow(
-                        modifier = Modifier.weight(1f),
-                        text = name,
-                        icon = painterResource(id = R.drawable.ic_name)
-                    )
-                }
-                /*IconAndTextRow(
-                    modifier = Modifier,
-                    text = if (commentData.createdAt != null) formatDateString(
-                        commentData.createdAt,
-                        outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-                    ) else "N/A",
-                    icon = painterResource(id = R.drawable.ic_clock)
-                )*/
-            }
-            Text(
-                commentData.comment ?: "",
-                maxLines = if (isExpanded) Int.MAX_VALUE else 3,
-                style = TextStyle(
-                    fontFamily = primaryFontFamily,
-                    fontSize = 12.sp,
-                )
-            )
-            if ((commentData.comment?.length ?: 0) > 200) {
-                Text(
-                    text = if (isExpanded) stringResource(R.string.show_less) else stringResource(R.string.read_more),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = TextStyle(
-                        fontFamily = primaryFontFamily,
-                        fontSize = 12.sp,
-                    ),
-                    modifier = Modifier
-                        .clickable { isExpanded = !isExpanded }
-                        .padding(top = 4.dp)
-                )
-            }
-//            Row(
-//                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
-//            ) {
-//                IconAndTextRow(
-//                    modifier = Modifier,
-//                    text = commentData.commentId.toString(),
-//                    icon = painterResource(id = R.drawable.comment_id)
-//                )
-//                if (commentData.commentedBy != null) {
-//                    IconAndTextRow(
-//                        modifier = Modifier,
-//                        text = commentData.commentedBy,
-//                        icon = painterResource(id = R.drawable.ic_name)
-//                    )
-//                }
-//                IconAndTextRow(
-//                    modifier = Modifier,
-//                    text = if (commentData.createdAt != null) formatDateString(
-//                        commentData.createdAt,
-//                        outputFormat = AppConstants.DATE_DISPLAY_FORMAT
-//                    ) else "N/A",
-//                    icon = painterResource(id = R.drawable.ic_clock)
-//                )
-//            }
         }
     }
 }
@@ -592,57 +614,72 @@ private fun SearchUserView(viewModel: DashboardViewModel, onSearchUserClick: (St
 
 @Composable
 private fun IncidentOptions(state: DashboardState, onOpenIncidents: (String) -> Unit) {
+    val rowModifier = if (PermissionsManager.canViewModule(Module.LocalIncidents.List)) {
+        Modifier.fillMaxWidth()
+    } else {
+        Modifier
+    }
+    val unReviewedFlagsModifier = if (PermissionsManager.canViewModule(Module.LocalIncidents.List)) {
+        Modifier
+    } else {
+        Modifier.padding(horizontal = 8.dp)
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        CustomElevatedCard {
+            Row(
+                modifier = rowModifier
+                    .padding(vertical = dimensionResource(R.dimen.padding_cards_content)),
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
+                if (PermissionsManager.canViewModule(Module.LocalIncidents.List)) {
+                    SelectableButton(
+                        modifier = Modifier,//.weight(1f),
+                        text = stringResource(id = R.string.waiting_wmrc),
+                        icon = R.drawable.dash_wmrc,
+                        badge = state.statusWiseIncidents?.waitingForWMRCCount ?: 0
+                    ) {
+                        onOpenIncidents("WaitingForWMRC")
+                    }
 
-    CustomElevatedCard {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = dimensionResource(R.dimen.padding_cards_content)),
-            horizontalArrangement = Arrangement.SpaceAround
-        ) {
-            SelectableButton(
-                modifier = Modifier,//.weight(1f),
-                text = stringResource(id = R.string.waiting_wmrc),
-                icon = R.drawable.dash_wmrc,
-                badge = state.statusWiseIncidents?.waitingForWMRCCount ?: 0
-            ) {
-                onOpenIncidents("WaitingForWMRC")
-            }
-            SelectableButton(
-                modifier = Modifier,//.weight(1f),
-                text = stringResource(id = R.string.waiting_deacon),
-                icon = R.drawable.dash_deacon,
-                badge = state.statusWiseIncidents?.waitingForDeaconCount ?: 0
-            ) {
-                onOpenIncidents("WaitingForDeacon")
-            }
-            SelectableButton(
-                modifier = Modifier,//.weight(1f),
-                text = stringResource(id = R.string.waiting_admin),
-                icon = R.drawable.dash_admin,
-                badge = state.statusWiseIncidents?.waitingForAdminCount ?: 0
-            ) {
-                onOpenIncidents("WaitingForAdmin")
-            }
-            SelectableButton(
-                modifier = Modifier,//.weight(1f),
-                text = stringResource(id = R.string.unreviewed_flags),
-                icon = R.drawable.dash_flags,
-                badge = state.statusWiseIncidents?.openCount ?: 0
-            ) {
-                onOpenIncidents("OPEN")
-            }
-            SelectableButton(
-                modifier = Modifier,//.weight(1f),
-                text = stringResource(id = R.string.awaiting_comments),
-                icon = R.drawable.dash_comments,
-                badge = state.statusWiseIncidents?.awaitingUserCommentCount ?: 0
-            ) {
-                onOpenIncidents("AwaitingUserComment")
+                    SelectableButton(
+                        modifier = Modifier,//.weight(1f),
+                        text = stringResource(id = R.string.waiting_deacon),
+                        icon = R.drawable.dash_deacon,
+                        badge = state.statusWiseIncidents?.waitingForDeaconCount ?: 0
+                    ) {
+                        onOpenIncidents("WaitingForDeacon")
+                    }
+                    SelectableButton(
+                        modifier = Modifier,//.weight(1f),
+                        text = stringResource(id = R.string.waiting_admin),
+                        icon = R.drawable.dash_admin,
+                        badge = state.statusWiseIncidents?.waitingForAdminCount ?: 0
+                    ) {
+                        onOpenIncidents("WaitingForAdmin")
+                    }
+                    SelectableButton(
+                        modifier = Modifier,//.weight(1f),
+                        text = stringResource(id = R.string.awaiting_comments),
+                        icon = R.drawable.dash_comments,
+                        badge = state.statusWiseIncidents?.awaitingUserCommentCount ?: 0
+                    ) {
+                        onOpenIncidents("AwaitingUserComment")
+                    }
+                }
+                SelectableButton(
+                    modifier = unReviewedFlagsModifier,//.weight(1f),
+                    text = stringResource(id = R.string.unreviewed_flags),
+                    icon = R.drawable.dash_flags,
+                    badge = state.statusWiseIncidents?.openCount ?: 0
+                ) {
+                    onOpenIncidents("OPEN")
+                }
             }
         }
     }
-
 }
 
 @Composable
@@ -940,7 +977,8 @@ private fun GreetingPreview() {
                 onSearchUserClick = {},
                 onOpenIncidentsClick = {},
                 onViewCommentsClick = {},
-                onOpenLocalIncidents = {})
+                onOpenLocalIncidents = {},
+                onIncidentClick = {})
         }
     }
 }

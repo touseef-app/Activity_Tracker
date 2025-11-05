@@ -4,6 +4,7 @@ import android.content.Context
 import com.weatec.weatecportalv3.features.dashboard.data.DashboardRepositoryImpl
 import com.weatec.weatecportalv3.features.dashboard.data.api.DashboardService
 import com.weatec.weatecportalv3.features.dashboard.domain.repository.DashboardRepository
+import com.weatec.weatecportalv3.features.dashboard.domain.use_case.DismissCommentsUseCase
 import com.weatec.weatecportalv3.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.weatec.weatecportalv3.features.dashboard.domain.use_case.GetOpenIncidentsUseCase
 import com.weatec.weatecportalv3.features.dashboard.domain.use_case.GetUnreviewedIncidentsReportUseCase
@@ -49,10 +50,14 @@ object DashboardModule {
         return GetOpenIncidentsUseCase(dashboardRepository = dashboardRepository)
     }
 
-
     @Provides
     fun provideGetUnreviewedIncidentsReportUseCase(dashboardRepository: DashboardRepository): GetUnreviewedIncidentsReportUseCase {
         return GetUnreviewedIncidentsReportUseCase(dashboardRepository = dashboardRepository)
+    }
+
+    @Provides
+    fun provideDismissCommentsUseCase(dashboardRepository: DashboardRepository): DismissCommentsUseCase {
+        return DismissCommentsUseCase(dashboardRepository = dashboardRepository)
     }
 
 }

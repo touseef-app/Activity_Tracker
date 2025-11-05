@@ -241,37 +241,39 @@ fun AppsListScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                if (PermissionsManager.canViewModule(Module.Apps.AppListOptions)) {
-                    AppDropdown<String>(
-                        modifier = Modifier.weight(1f),
-                        options = list,
-                        selectedOption = "App List Options",
-                        onOptionSelected = {
-                            when (it) {
-                                "App Categories" -> onAppCategoriesClick()
-                                "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
-                                "New App Notification Email Setting" -> onNewAppEmailSettingClick()
-                                "Enable/Disable New App Notification Email" -> onEnableDisableNewAppEmailSettingClick()
-                                "Users Assigned App List" -> onUserAssignedAppLisClick()
-                                "App Usage Length Panel" -> onAppUsageLengthClick()
-                            }
-                        },
-                        getLabel = { it },
-                        limitDropDownSize = false
-                    )
-                }
-                if (PermissionsManager.canViewModule(Module.AppGroup.List)) {
-                    AppFilledButton(
-                        text = "App Group List",
-                        modifier = if (!PermissionsManager.canViewModule(Module.Apps.AppListOptions)) Modifier.weight(
-                            1f
-                        ) else Modifier
-                    ) {
-                        onAppGroupsClick()
+            if ((PermissionsManager.canViewModule(Module.Apps.AppListOptions) && list.isNotEmpty()) || (PermissionsManager.canViewModule(Module.AppGroup.List))) {
+                Row(
+                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+                ) {
+                    if (PermissionsManager.canViewModule(Module.Apps.AppListOptions) && list.isNotEmpty()) {
+                        AppDropdown<String>(
+                            modifier = Modifier.weight(1f),
+                            options = list,
+                            selectedOption = "App List Options",
+                            onOptionSelected = {
+                                when (it) {
+                                    "App Categories" -> onAppCategoriesClick()
+                                    "Unacceptable App Incident Setting" -> onUnacceptableIncidentSettingClick()
+                                    "New App Notification Email Setting" -> onNewAppEmailSettingClick()
+                                    "Enable/Disable New App Notification Email" -> onEnableDisableNewAppEmailSettingClick()
+                                    "Users Assigned App List" -> onUserAssignedAppLisClick()
+                                    "App Usage Length Panel" -> onAppUsageLengthClick()
+                                }
+                            },
+                            getLabel = { it },
+                            limitDropDownSize = false
+                        )
+                    }
+                    if (PermissionsManager.canViewModule(Module.AppGroup.List)) {
+                        AppFilledButton(
+                            text = "App Group List",
+                            modifier = if (!PermissionsManager.canViewModule(Module.Apps.AppListOptions)) Modifier.weight(
+                                1f
+                            ) else Modifier
+                        ) {
+                            onAppGroupsClick()
+                        }
                     }
                 }
             }

@@ -11,6 +11,8 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.UiEvent
 import com.weatec.weatecportalv3.core.data.api.User
+import com.weatec.weatecportalv3.core.domain.state.Module
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
 import com.weatec.weatecportalv3.features.apps.data.AppDeviceCategory
@@ -26,6 +28,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppDetailsUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppInstallerSourcesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GetNewAppsCountUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetSameCategoryAppsUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetUniqueNewAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetUserAssignedAppDetailsUseCase
@@ -64,7 +67,8 @@ class EditAppViewModel @Inject constructor(
     private val categorizeNewAppUseCase: CategorizeNewAppUseCase,
     private val getAppsUseCase: GetAppsUseCase,
     private val getUserAssignedAppDetailsUseCase: GetUserAssignedAppDetailsUseCase,
-    private val assignAppToUserUseCase: AssignAppToUserUseCase
+    private val assignAppToUserUseCase: AssignAppToUserUseCase,
+    private val getNewAppsCountUseCase: GetNewAppsCountUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
@@ -93,7 +97,7 @@ class EditAppViewModel @Inject constructor(
     val tempInstallerSourcesList: SnapshotStateList<InstallerSource> = mutableStateListOf()
 
     var selectedSameCategoryApps = mutableStateListOf<App>()
-
+    var newAppsCount = mutableStateOf<Int?>(null)
     val isNewApp: Boolean
 
     private val _isShowingUserAppList = MutableStateFlow(false)
@@ -139,11 +143,14 @@ class EditAppViewModel @Inject constructor(
             } else {
                 getDetails(appId)
             }
-            getAppInstallerSourcesList(appId)
+            if (PermissionsManager.canViewModule(Module.InstallerSource.List)) {
+                getAppInstallerSourcesList(appId)
+            }
 //            getSameCategoryApps(appId)
         } else {
             isNewApp = true
             getUniqueNewApp(0)
+            getNewAppsCount()
         }
     }
 
@@ -154,6 +161,16 @@ class EditAppViewModel @Inject constructor(
 
     fun selectAppGroup(group: AppGroup?) {
         _selectedAppGroup.value = group
+    }
+
+   private fun getNewAppsCount() {
+        viewModelScope.launch {
+            getNewAppsCountUseCase.invoke().onSuccess {
+                newAppsCount.value = it
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
     }
 
     fun deleteApp() {

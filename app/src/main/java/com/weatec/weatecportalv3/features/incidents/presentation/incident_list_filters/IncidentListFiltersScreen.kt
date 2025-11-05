@@ -33,6 +33,7 @@ import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 @Composable
 fun IncidentListFiltersScreen(
     closingMultipleIncidents: Boolean = false,
+    showingMyIncidents: Boolean = false,
     viewModel: IncidentListFilterViewModel = hiltViewModel(),
     filters: IncidentListFilters,
     onActionClick: (IncidentListFilters) -> Unit,
@@ -92,21 +93,23 @@ fun IncidentListFiltersScreen(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
 
-                FormDropdown<User>(
-                    modifier = Modifier.weight(1f),
-                    options = filtersState.usersList,
-                    selectedOption = user,
-                    onOptionSelected = { user = it },
-                    getLabel = { it.name ?: "" },
-                    label = stringResource(R.string.user_name) + ":",
-                    isLoading = filtersState.usersState == DataState.Loading,
-                    showClearButton = user != null,
-                    onClearDropDown = {
-                        user = null
-                    },
-                    placeholder = "Select...",
-                    validator = null,
-                )
+                if (!showingMyIncidents) {
+                    FormDropdown<User>(
+                        modifier = Modifier.weight(1f),
+                        options = filtersState.usersList,
+                        selectedOption = user,
+                        onOptionSelected = { user = it },
+                        getLabel = { it.name ?: "" },
+                        label = stringResource(R.string.user_name) + ":",
+                        isLoading = filtersState.usersState == DataState.Loading,
+                        showClearButton = user != null,
+                        onClearDropDown = {
+                            user = null
+                        },
+                        placeholder = "Select...",
+                        validator = null,
+                    )
+                }
 
                 FormDropdown<IncidentStatus>(
                     modifier = Modifier.weight(1f),

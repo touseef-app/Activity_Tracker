@@ -36,7 +36,7 @@ import com.weatec.weatecportalv3.ui.theme.LocalColors
 
 
 @Composable
-fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: CommonDataViewModel, onClick: () -> Unit) {
+fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: CommonDataViewModel, onClick: (() -> Unit)?) {
 
     CustomElevatedCard(
         onClick = onClick

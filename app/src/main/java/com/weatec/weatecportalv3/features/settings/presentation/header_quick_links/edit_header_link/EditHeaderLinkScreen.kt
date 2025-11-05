@@ -70,6 +70,12 @@ fun EditHeaderLinkScreen(
                     onUpdate()
                 }
 
+                is DefaultUiEvent.RecordDeleted -> {
+                    viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    onUpdate()
+                }
+
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()

@@ -21,7 +21,6 @@ import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerControl
 import com.weatec.weatecportalv3.features.incidents.data.IncidentListFilters
 import com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsViewModel
-import com.weatec.weatecportalv3.features.incidents.presentation.incident_comments_screen.IncidentCommentsScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_filters.IncidentListFilterViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_filters.IncidentListFiltersScreen
@@ -83,8 +82,8 @@ fun NavGraphBuilder.incidentsTabNavGraph(
 
             IncidentListFiltersScreen(
                 false,
-                filterViewModel,
-                viewModel.selectedFilters.value ?: IncidentListFilters(),
+                viewModel = filterViewModel,
+                filters = viewModel.selectedFilters.value ?: IncidentListFilters(),
                 onActionClick = { filters ->
                     viewModel.filterForStatus = null
                     viewModel.updateFilters(filters)
@@ -130,15 +129,6 @@ fun NavGraphBuilder.incidentsNavGraph(
             })
         }
 
-        composable<IncidentComments> { backStackEntry ->
-            val args = backStackEntry.toRoute<IncidentComments>()
-
-            IncidentCommentsScreen(
-                openedFromDashboard = args.openedFromDashboard, onBackClick = {
-                    navController.popBackStack()
-                })
-        }
-
         composable<MyIncidentsList> { backStackEntry ->
             val args = backStackEntry.toRoute<MyIncidentsList>()
             val parentEntry = remember(backStackEntry) {
@@ -172,8 +162,9 @@ fun NavGraphBuilder.incidentsNavGraph(
 
             IncidentListFiltersScreen(
                 false,
-                filterViewModel,
-                viewModel.selectedFilters.value ?: IncidentListFilters(),
+                showingMyIncidents = true,
+                viewModel = filterViewModel,
+                filters = viewModel.selectedFilters.value ?: IncidentListFilters(),
                 onActionClick = { filters ->
                     viewModel.updateFilters(filters)
                     navController.popBackStack()
@@ -214,8 +205,8 @@ fun NavGraphBuilder.incidentsNavGraph(
 
             IncidentListFiltersScreen(
                 true,
-                filterViewModel,
-                viewModel.selectedFilters.value ?: IncidentListFilters(),
+                viewModel = filterViewModel,
+               filters =  viewModel.selectedFilters.value ?: IncidentListFilters(),
                 onActionClick = { filters ->
                     viewModel.updateFilters(filters)
                     navController.popBackStack()

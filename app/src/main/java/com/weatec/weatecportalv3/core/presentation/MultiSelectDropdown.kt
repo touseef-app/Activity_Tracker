@@ -94,7 +94,7 @@ fun <T> MultiSelectDropDown(
         if (label != null) {
             Text(
                 label, style = TextStyle(
-                    color = LocalColors.current.dialogColor,
+                    color = if (isEnabled) LocalColors.current.dialogColor else LocalColors.current.dialogColor.copy(alpha = 0.5f),
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 12.sp
@@ -174,7 +174,7 @@ fun <T> MultiSelectDropDown(
                         Icon(
                             icon,
                             contentDescription = "selection",
-                            tint = borderColor,
+                            tint = if (isEnabled) borderColor else borderColor.copy(alpha = 0.5f),
                             modifier = Modifier
                                 .size(size)
                             /*.clickable {

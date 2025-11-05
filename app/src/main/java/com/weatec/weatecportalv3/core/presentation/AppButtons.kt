@@ -54,6 +54,7 @@ fun AppFilledButton(
 //        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
     ),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    textStyle: TextStyle? = null,
     onClick: () -> Unit,
 ) = Button(
     modifier = modifier
@@ -67,7 +68,7 @@ fun AppFilledButton(
     Text(
         text = text,
         color = Color.White/*MaterialTheme.colorScheme.onSurface*/,
-        style = MaterialTheme.typography.headlineLarge
+        style = MaterialTheme.typography.headlineLarge.merge(textStyle)
     )
 }
 

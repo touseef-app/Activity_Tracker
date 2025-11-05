@@ -119,6 +119,9 @@ interface AppsService {
     @POST(EndPoint.APP_USAGE_LENGTH)
     suspend fun getAppUsageLength(@Body body: GetAppUsageLengthRequest): Response<ApiResponse<PaginationResponse<List<AppUsage>>>>
 
+    @GET(EndPoint.GET_NEW_APPS_COUNT)
+    suspend fun getNewAppsCount(): Response<ApiResponse<GetNewAppsCountResponse>>
+
     private object EndPoint {
         const val ASSIGN_APP_TO_USER = "app_list_user"
         const val GET_USER_ASSIGNED_APP_DETAILS = "app_list_user/{app_id}"
@@ -146,5 +149,6 @@ interface AppsService {
         const val GET_SAME_CATEGORY_APPS = "app_list/get_same_category_apps/{app_id}"
         const val APP_GROUP = "app_groups/{group_id}"
         const val APP_USAGE_LENGTH = "app_usage_length/filter"
+        const val GET_NEW_APPS_COUNT = "app_list/get_new_app_count"
     }
 }

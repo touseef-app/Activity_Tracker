@@ -22,6 +22,14 @@ class AppsRepositoryImpl(
     private val service: AppsService
 ) : AppsRepository, BaseRepository(context = context) {
 
+    override suspend fun getNewAppsCount(): Result<Int> {
+        return getResult(
+            apiCall = { service.getNewAppsCount() },
+            mapper = {
+                it.data.count
+            })
+    }
+
     override suspend fun assignAppToUser(app: App): Result<NoData> {
         return getResult(
             apiCall = { service.assignAppToUser(app) },

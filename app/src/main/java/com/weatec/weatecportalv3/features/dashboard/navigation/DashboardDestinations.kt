@@ -7,3 +7,5 @@ import kotlinx.serialization.Serializable
 @Serializable object Dashboard
 
 @Serializable object OpenIncidents
+
+@Serializable object DashboardComments

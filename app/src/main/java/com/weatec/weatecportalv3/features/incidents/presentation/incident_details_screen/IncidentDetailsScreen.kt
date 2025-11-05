@@ -100,7 +100,7 @@ import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
-import com.weatec.weatecportalv3.features.incidents.presentation.incident_comments_screen.CommentCard
+import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.CommentCard
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.PresetCommentsViewModel
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventLogsDialog

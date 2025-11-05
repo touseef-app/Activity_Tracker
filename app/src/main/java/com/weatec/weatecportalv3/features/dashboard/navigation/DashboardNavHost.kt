@@ -12,6 +12,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.MainViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.Module
@@ -20,11 +21,12 @@ import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard.DashboardScreen
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard.DashboardViewModel
+import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsScreen
 import com.weatec.weatecportalv3.features.dashboard.presentation.openIncidents.OpenIncidentsScreen
 import com.weatec.weatecportalv3.features.drawer.presentation.DrawerItem
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.drawer.presentation.onDrawerItemSelection
-import com.weatec.weatecportalv3.features.incidents.navigation.IncidentComments
+import com.weatec.weatecportalv3.features.incidents.navigation.IncidentDetails
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentsList
 import com.weatec.weatecportalv3.features.users.navigation.UsersList
 import com.weatec.weatecportalv3.navigation.TabsNav
@@ -69,7 +71,7 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                     onOpenIncidentsClick = {
                         rootController.navigate(OpenIncidents)
                     }, onViewCommentsClick = {
-                        rootController.navigate(IncidentComments(true))
+                        rootController.navigate(DashboardComments)
                     }, onOpenLocalIncidents = { selectedOption ->
                         if (selectedOption == "OPEN" && PermissionsManager.canViewModule(Module.UnreviewedFlags.List)) {
                             onDrawerItemSelection(
@@ -88,6 +90,8 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                                 }
                             }
                         }
+                    }, onIncidentClick = { id ->
+                        rootController.navigate(IncidentDetails(id = id))
                     }
                 )
             }
@@ -106,7 +110,7 @@ fun NavGraphBuilder.dashboardNavGraph(navController: NavHostController, tabsNavC
                 onOpenUserIncidents = { id, userName ->
                     navController.popBackStack()
                     tabsNavController.navigate(
-                        IncidentsList(filterStatus = "WaitingForWMRC", userId = id, name = userName)
+                        IncidentsList(filterStatus = "Not Closed", userId = id, name = userName)
                     ) {
                         popUpTo(0) {
                             inclusive = false
@@ -114,6 +118,15 @@ fun NavGraphBuilder.dashboardNavGraph(navController: NavHostController, tabsNavC
                     }
                 }
             )
+        }
+
+        composable<DashboardComments> { backStackEntry ->
+            DashboardCommentsScreen(
+                 onBackClick = {
+                    navController.popBackStack()
+                }, onIncidentClick = { id ->
+                    navController.navigate(IncidentDetails(id = id))
+                })
         }
     }
 

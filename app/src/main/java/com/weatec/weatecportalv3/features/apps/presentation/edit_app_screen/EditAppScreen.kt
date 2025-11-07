@@ -419,7 +419,11 @@ fun EditAppScreen(
             actionColor = MaterialTheme.colorScheme.error,
             onAction = {
                 showDeleteDialog.value = false
-                viewModel.deleteApp()
+                if (isShowingUserAppList){
+                    viewModel.deleteUserAssignedApp()
+                }else {
+                    viewModel.deleteApp()
+                }
             },
             onCancel = {
                 showDeleteDialog.value = false

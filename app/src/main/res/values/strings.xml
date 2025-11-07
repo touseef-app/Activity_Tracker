@@ -337,6 +337,7 @@
     <string name="guidelines_category">Guidelines Category</string>
     <string name="usage_on_incident">Usage on Incident</string>
     <string name="create_date">Create Date</string>
+    <string name="last_traffic_date">Last Traffic Date</string>
     <string name="close_multiple_incidents">Close Multiple Incidents</string>
 
 

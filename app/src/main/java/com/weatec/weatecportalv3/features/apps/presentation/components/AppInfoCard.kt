@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.apps.presentation.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +19,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -36,7 +42,7 @@ import com.weatec.weatecportalv3.ui.theme.LocalColors
 
 
 @Composable
-fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: CommonDataViewModel, onClick: (() -> Unit)?) {
+fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: CommonDataViewModel, showDeleteButton: Boolean = false,onDelete: (() -> Unit)? = null, onClick: (() -> Unit)?) {
 
     CustomElevatedCard(
         onClick = onClick
@@ -50,6 +56,28 @@ fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: Co
                 ),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
+
+            if (showDeleteButton){
+                Row(Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End) {
+                    IconButton(
+                        onClick = {
+                            onDelete?.invoke()
+                        },
+                        modifier = Modifier.size(24.dp),
+                        content = {
+                            Image(
+                                painterResource(R.drawable.ic_trash),
+                                modifier = Modifier
+                                    .width(20.dp)
+                                    .height(20.dp),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                            )
+                        }
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier.Companion.drawBorder(

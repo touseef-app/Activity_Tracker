@@ -75,6 +75,7 @@ sealed class Module(val name: String, val capability: String) {
         object CombineSystemIncidents : Module("myincidents", "combine_system_incidents")
         object CreateCommentPreset : Module("myincidents", "create_comment_preset")
         object UnreviewedIncidentsRead : Module("myincidents", "unreviewed_incidents_read")
+        object UpdateComments : Module("incidents", "update_comments")
         object GetUnassignedIncidents : Module("myincidents", "get_unassigned_incidents")
         object AddComments : Module("myincidents", "add_comments")
         object ViewComments : Module("myincidents", "view_comments")

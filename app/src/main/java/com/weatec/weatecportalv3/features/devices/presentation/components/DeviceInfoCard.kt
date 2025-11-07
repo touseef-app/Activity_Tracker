@@ -1,8 +1,10 @@
 package com.weatec.weatecportalv3.features.devices.presentation.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,10 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
+import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.utils.SideBorder
@@ -26,7 +30,7 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 
 @Composable
 fun DeviceInfoCard(
-    modifier: Modifier = Modifier, device: Device, rightView: (@Composable () -> Unit)? = null
+    modifier: Modifier = Modifier, isAddingDeviceToUser: Boolean = false, device: Device, rightView: (@Composable () -> Unit)? = null
 ) {
     CustomElevatedCard(
         modifier = modifier
@@ -98,6 +102,32 @@ fun DeviceInfoCard(
                         text = it,
                         icon = painterResource(R.drawable.ic_device_notes),
                     )
+                }
+                if (isAddingDeviceToUser){
+
+                    device.email?.let {
+                        IconAndTextRow(
+                            modifier = Modifier.weight(1f),
+                            text = it,
+                            icon = painterResource(R.drawable.ic_email),
+                        )
+                    }
+
+                    device.createdDate?.let {
+                        HeadingWithText(
+                            modifier = Modifier.weight(1f),
+                            headingText = stringResource(R.string.create_date),
+                            text = it,
+                        )
+                    }
+                    device.lastUsageDate?.let {
+                        HeadingWithText(
+                            modifier = Modifier.weight(1f),
+                            headingText = stringResource(R.string.last_traffic_date),
+                            text = it,
+                        )
+                    }
+
                 }
             }
 

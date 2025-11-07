@@ -51,6 +51,7 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.presentation.AppCheckbox
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
+import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormTextField
@@ -133,7 +134,11 @@ fun MyPresetCommentsDialog(
                     )
 
                     IconButton(
-                        onBackClick,
+                        {
+                            onBackClick()
+                            viewModel.commentForEdit.value = null
+                            viewModel.newComment.value = ""
+                        }
                     ) {
                         Icon(
                             painterResource(R.drawable.ic_cross),
@@ -168,28 +173,42 @@ fun MyPresetCommentsDialog(
                         validator = PresetCommentValidator(),
                     )
 
-                    TonalButton(
-                        text = if (viewModel.commentForEdit.value != null) stringResource(R.string.update) else stringResource(
-                            R.string.save
-                        ), icon = {
-                            if (dataState.updateCommentState == DataState.Loading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp), color = Color.White
-                                )
+                    Row(Modifier.fillMaxWidth()) {
+                        if(viewModel.commentForEdit.value != null){
+                            AppOutlinedFilledButton(
+                                text = stringResource(R.string.cancel),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                viewModel.commentForEdit.value = null
+                                viewModel.newComment.value = ""
                             }
-                        }, iconAlignment = Alignment.CenterEnd
-                    ) {
-                        val comment = viewModel.commentForEdit.value
-                        if (PresetCommentValidator().validate(viewModel.newComment.value).isValid) {
-                            focusManager.clearFocus()
-                            if (comment != null) {
-                                viewModel.updateComment(
-                                    comment.copy(
-                                        comment = viewModel.newComment.value, method = "PUT"
+                            Spacer(Modifier.width(10.dp))
+                        }
+
+                        TonalButton(
+                            modifier = Modifier.weight(1f).height(dimensionResource(R.dimen.button_large_height)),
+                            text = if (viewModel.commentForEdit.value != null) stringResource(R.string.update) else stringResource(
+                                R.string.save
+                            ), icon = {
+                                if (dataState.updateCommentState == DataState.Loading) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp), color = Color.White
                                     )
-                                )
-                            } else {
-                                viewModel.createComment(PresetComment(comment = viewModel.newComment.value))
+                                }
+                            }, iconAlignment = Alignment.CenterEnd
+                        ) {
+                            val comment = viewModel.commentForEdit.value
+                            if (PresetCommentValidator().validate(viewModel.newComment.value).isValid) {
+                                focusManager.clearFocus()
+                                if (comment != null) {
+                                    viewModel.updateComment(
+                                        comment.copy(
+                                            comment = viewModel.newComment.value, method = "PUT"
+                                        )
+                                    )
+                                } else {
+                                    viewModel.createComment(PresetComment(comment = viewModel.newComment.value))
+                                }
                             }
                         }
                     }

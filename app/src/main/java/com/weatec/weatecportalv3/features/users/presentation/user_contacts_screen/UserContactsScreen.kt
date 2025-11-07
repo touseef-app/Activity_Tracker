@@ -218,7 +218,7 @@ private fun ContactInfoCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    if (category == ContactCategory.PRIMARY) {
+                    if (category == ContactCategory.PRIMARY && PermissionsManager.canViewModule(Module.Contacts.Update)) {
                         AppCheckbox(
                             checked = (contact.smsAlertYN == "Y"),
                             enabled = (contact.contactId != 0),

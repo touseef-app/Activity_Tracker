@@ -26,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.AppDropdown
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
+import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
@@ -75,6 +78,8 @@ fun AppsListScreen(
     val drawerController = LocalDrawerController.current
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    val showDeleteDialog = remember { mutableStateOf(false) }
+    val appIdToDelete = remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -89,6 +94,12 @@ fun AppsListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+
+                is DefaultUiEvent.RecordDeleted -> {
+                    viewModel.showLoader.value = false
+                    appIdToDelete.value = null
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
@@ -303,7 +314,15 @@ fun AppsListScreen(
 
             val apps = viewModel.apps.value
             items(apps) { item ->
-                AppInfoCard(item, viewModel.isShowingUserAppList, commonDataViewModel) {
+                AppInfoCard(item, viewModel.isShowingUserAppList, commonDataViewModel,
+                    showDeleteButton = viewModel.isShowingUserAppList && PermissionsManager.canViewModule(
+                        Module.UsersAssignedAppList.Delete
+                    ),
+                    onDelete = {
+                        showDeleteDialog.value = true
+                        appIdToDelete.value = item.appId ?: 0
+                    }
+                    ) {
                     onAppClick(item)
                 }
             }
@@ -324,5 +343,23 @@ fun AppsListScreen(
                 }
             }
         }
+    }
+
+    if (showDeleteDialog.value) {
+        CustomAlertDialog(
+            title = "Are you sure?",
+            message = "You won't be able to revert this!",
+            actionTitle = "Delete",
+            cancelTitle = "Cancel",
+            actionColor = MaterialTheme.colorScheme.error,
+            onAction = {
+                showDeleteDialog.value = false
+                viewModel.deleteUserAssignedApp(appIdToDelete.value ?: 0)
+            },
+            onCancel = {
+                appIdToDelete.value = null
+                showDeleteDialog.value = false
+            }
+        )
     }
 }

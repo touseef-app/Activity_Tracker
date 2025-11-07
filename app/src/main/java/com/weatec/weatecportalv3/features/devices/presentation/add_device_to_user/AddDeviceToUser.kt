@@ -187,6 +187,7 @@ fun AddDeviceToUserScreen(
                                 selectedDevice.value = item
                             }
                         }),
+                        isAddingDeviceToUser = true,
                         device = item,
                         rightView = {
                             AppCheckbox(

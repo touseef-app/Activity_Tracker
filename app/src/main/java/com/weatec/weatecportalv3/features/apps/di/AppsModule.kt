@@ -17,6 +17,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.CategorizeNewAppUs
 import com.weatec.weatecportalv3.features.apps.domain.usecase.CreateAppCategoryUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteAppGuidelineCategoryUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteAppUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteUserAssignedAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppGroupDetailUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppTypesUseCase
@@ -209,6 +210,11 @@ object AppsModule {
     @Provides
     fun provideGetNewAppsCountUseCase(repository: AppsRepository): GetNewAppsCountUseCase {
         return GetNewAppsCountUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideDeleteUserAssignedAppUseCase(repository: AppsRepository): DeleteUserAssignedAppUseCase {
+        return DeleteUserAssignedAppUseCase(repository = repository)
     }
 
 }

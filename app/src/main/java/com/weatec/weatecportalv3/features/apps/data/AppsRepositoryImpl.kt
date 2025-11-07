@@ -94,6 +94,13 @@ class AppsRepositoryImpl(
             })
     }
 
+    override suspend fun deleteUserAssignedApp(appId: Int): Result<String> {
+        return getResult(
+            apiCall = { service.deleteUserAssignedApp(appId) },
+            mapper = { it.message }
+        )
+    }
+
     override suspend fun ungroupApp(appId: Int): Result<NoData> {
         return getResult(
             apiCall = { service.ungroupApp(appId) },

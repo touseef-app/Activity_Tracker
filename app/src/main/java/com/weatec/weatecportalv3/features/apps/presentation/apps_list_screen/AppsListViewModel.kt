@@ -11,6 +11,7 @@ import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsUseCase
 import com.weatec.weatecportalv3.features.apps.data.AppsListFilters
+import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteUserAssignedAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetUserAssignedAppsUseCase
 import com.weatec.weatecportalv3.features.apps.navigation.FilteredAppsList
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,6 +24,7 @@ import javax.inject.Inject
 class AppsListViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     val getAppsUseCase: GetAppsUseCase,
+    private val deleteUserAssignedAppUseCase: DeleteUserAssignedAppUseCase,
     val getUserAssignedAppsUseCase: GetUserAssignedAppsUseCase
 ) : ViewModel() {
 
@@ -156,6 +158,17 @@ class AppsListViewModel @Inject constructor(
 
             }.onFailure { error ->
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
+
+    fun deleteUserAssignedApp(appId: Int) {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            deleteUserAssignedAppUseCase.invoke(appId).onSuccess {
+                _uiEvent.emit(DefaultUiEvent.RecordDeleted("App deleted successfully"))
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
     }

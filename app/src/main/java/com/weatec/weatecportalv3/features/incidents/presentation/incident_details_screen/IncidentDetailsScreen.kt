@@ -166,15 +166,20 @@ fun IncidentDetailsScreen(
     } else {
         PermissionsManager.canViewModule(Module.LocalIncidents.CreateCommentPreset)
     }
-    val canAddComment = if (viewModel.userId != null) {
-        PermissionsManager.canViewModule(Module.MyIncidents.AddComments)
-    } else {
-        PermissionsManager.canViewModule(Module.LocalIncidents.AddComments)
-    }
+//    val canAddComment = if (viewModel.userId != null) {
+//        PermissionsManager.canViewModule(Module.MyIncidents.AddComments)
+//    } else {
+//        PermissionsManager.canViewModule(Module.LocalIncidents.AddComments)
+//    }
     val canViewComment = if (viewModel.userId != null) {
         PermissionsManager.canViewModule(Module.MyIncidents.ViewComments)
     } else {
         PermissionsManager.canViewModule(Module.LocalIncidents.ViewComments)
+    }
+    val canUpdateComment = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.UpdateComments)
+    } else {
+        PermissionsManager.canViewModule(Module.LocalIncidents.UpdateComments)
     }
     val canCombineIncidents = if (viewModel.userId != null) {
         PermissionsManager.canViewModule(Module.MyIncidents.CombineIncidents)
@@ -327,7 +332,7 @@ fun IncidentDetailsScreen(
                             },
                             tintColor = tintColor,
                             canCreateCommentPreset = canCreateCommentPreset,
-                            canAddComment = canAddComment
+                            canUpdateComment = canUpdateComment
                         )
                     }
                 }
@@ -957,7 +962,7 @@ private fun CommentsView(
     presetCommentsViewModel: PresetCommentsViewModel,
     onPresetCommentsClick: () -> Unit = {},
     canCreateCommentPreset: Boolean,
-    canAddComment: Boolean,
+    canUpdateComment: Boolean,
     tintColor: Color
 ) {
 
@@ -1035,7 +1040,7 @@ private fun CommentsView(
                     else -> {}
                 }
 
-                if (canAddComment) {
+                if (canUpdateComment) {
                     CustomElevatedCard {
                         Column(
                             modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),

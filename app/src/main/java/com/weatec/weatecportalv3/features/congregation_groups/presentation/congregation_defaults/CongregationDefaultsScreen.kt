@@ -228,74 +228,76 @@ fun CongregationDefaultsScreen(
                                 if (contacts.isEmpty()) {
                                     EmptyRecordsView()
                                 } else {
-                                    LazyColumn(
-                                        verticalArrangement = Arrangement.spacedBy(
-                                            dimensionResource(
-                                                R.dimen.padding_between_content
+                                    Column {
+                                        LazyColumn(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(
+                                                dimensionResource(
+                                                    R.dimen.padding_between_content
+                                                )
                                             )
-                                        )
-                                    ) {
+                                        ) {
 
-                                        item {}
-                                        items(contacts) { item ->
-                                            ContactInfoCard(item, onUpdateClick = {
-                                                viewModel.selectedContact.value = it
-                                                onUpdateContactClick(it.type ?: "")
-                                            }, onRemoveClick = {
-                                                viewModel.onRemoveContact(it)
-                                            })
+                                            item {}
+                                            items(contacts) { item ->
+                                                ContactInfoCard(item, onUpdateClick = {
+                                                    viewModel.selectedContact.value = it
+                                                    onUpdateContactClick(it.type ?: "")
+                                                }, onRemoveClick = {
+                                                    viewModel.onRemoveContact(it)
+                                                })
+                                            }
+                                            item {}
                                         }
                                         if (PermissionsManager.canViewModule(Module.CongregationDefaults.UpdateGroupContacts)) {
-                                            item {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.Center
-                                                ) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .clip(
-                                                                RoundedCornerShape(
-                                                                    dimensionResource(R.dimen.padding_8)
-                                                                )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.Center
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .clip(
+                                                            RoundedCornerShape(
+                                                                dimensionResource(R.dimen.padding_8)
                                                             )
-                                                            .clickable(onClick = {
-                                                                onSelectContactClick()
-                                                            })
-                                                    ) {
-                                                        IconAndTextRow(
-                                                            text = "Add Contact",
-                                                            icon = painterResource(R.drawable.ic_add),
-                                                            modifier = Modifier.padding(horizontal = 4.dp),
                                                         )
-                                                    }
-                                                }
-                                            }
-                                            item {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.spacedBy(
-                                                        dimensionResource(R.dimen.padding_horizontal_buttons)
-                                                    )
+                                                        .clickable(onClick = {
+                                                            onSelectContactClick()
+                                                        })
                                                 ) {
-                                                    AppOutlinedFilledButton(
-                                                        text = stringResource(R.string.cancel),
-                                                        modifier = Modifier
-                                                            .weight(1f)
-                                                    ) {
-                                                        viewModel.onCancelContactsClick()
-                                                    }
-                                                    AppFilledButton(
-                                                        text = stringResource(R.string.save),
-                                                        modifier = Modifier.weight(1f),
-                                                        enabled = dataState.groupContactsList.firstOrNull { it.groupId == null && it.contactId == null } == null
-                                                    ) {
-                                                        viewModel.showContactsSaveDialog.value =
-                                                            true
-                                                    }
+                                                    IconAndTextRow(
+                                                        text = "Add Contact",
+                                                        icon = painterResource(R.drawable.ic_add),
+                                                        modifier = Modifier.padding(horizontal = 4.dp),
+                                                    )
                                                 }
                                             }
+                                            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_content)))
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(
+                                                    dimensionResource(R.dimen.padding_horizontal_buttons)
+                                                )
+                                            ) {
+                                                AppOutlinedFilledButton(
+                                                    text = stringResource(R.string.cancel),
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                ) {
+                                                    viewModel.onCancelContactsClick()
+                                                }
+                                                AppFilledButton(
+                                                    text = stringResource(R.string.save),
+                                                    modifier = Modifier.weight(1f),
+                                                    enabled = dataState.groupContactsList.firstOrNull { it.groupId == null && it.contactId == null } == null
+                                                ) {
+                                                    viewModel.showContactsSaveDialog.value =
+                                                        true
+                                                }
+                                            }
+
                                         }
-                                        item {}
+
                                     }
                                 }
                             }
@@ -318,50 +320,51 @@ fun CongregationDefaultsScreen(
                                 if (users.isEmpty()) {
                                     EmptyRecordsView()
                                 } else {
-                                    LazyColumn(
-                                        verticalArrangement = Arrangement.spacedBy(
-                                            dimensionResource(
-                                                R.dimen.padding_between_content
+                                    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))) {
+                                        LazyColumn(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(
+                                                dimensionResource(
+                                                    R.dimen.padding_between_content
+                                                )
                                             )
-                                        )
-                                    ) {
+                                        ) {
 
-                                        item {}
-                                        items(users) { item ->
-                                            UserInfoCard(
-                                                item,
-                                                viewModel.selectedGroup.value?.name ?: "",
-                                                viewModel.wmrcGroupsList,
-                                                {
-                                                    viewModel.onGroupSelection(item, it)
-                                                }
-                                            )
+                                            item {}
+                                            items(users) { item ->
+                                                UserInfoCard(
+                                                    item,
+                                                    viewModel.selectedGroup.value?.name ?: "",
+                                                    viewModel.wmrcGroupsList,
+                                                    {
+                                                        viewModel.onGroupSelection(item, it)
+                                                    }
+                                                )
+                                            }
+                                            item {}
                                         }
                                         if (PermissionsManager.canViewModule(Module.CongregationDefaults.UpdateWmrcGroup)) {
-                                            item {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.spacedBy(
-                                                        dimensionResource(R.dimen.padding_horizontal_buttons)
-                                                    )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(
+                                                    dimensionResource(R.dimen.padding_horizontal_buttons)
+                                                )
+                                            ) {
+                                                AppOutlinedFilledButton(
+                                                    text = stringResource(R.string.cancel),
+                                                    modifier = Modifier
+                                                        .weight(1f)
                                                 ) {
-                                                    AppOutlinedFilledButton(
-                                                        text = stringResource(R.string.cancel),
-                                                        modifier = Modifier
-                                                            .weight(1f)
-                                                    ) {
-                                                        viewModel.onCancelUsersClick()
-                                                    }
-                                                    AppFilledButton(
-                                                        text = stringResource(R.string.save),
-                                                        modifier = Modifier.weight(1f)
-                                                    ) {
-                                                        viewModel.validateUsersListType()
-                                                    }
+                                                    viewModel.onCancelUsersClick()
+                                                }
+                                                AppFilledButton(
+                                                    text = stringResource(R.string.save),
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    viewModel.validateUsersListType()
                                                 }
                                             }
                                         }
-                                        item {}
                                     }
                                 }
                             }

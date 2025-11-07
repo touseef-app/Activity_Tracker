@@ -1,6 +1,5 @@
 package com.weatec.weatecportalv3.features.apps.domain.repository
 
-import com.weatec.weatecportalv3.core.data.api.ApiResponse
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
 import com.weatec.weatecportalv3.features.apps.data.AppGroup
@@ -16,9 +15,7 @@ import com.weatec.weatecportalv3.features.apps.data.api.GetAppGuidelineCategorie
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppUsageLengthRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetInstallerSourcesRequest
-import com.weatec.weatecportalv3.features.apps.data.api.GetNewAppsCountResponse
 import com.weatec.weatecportalv3.features.apps.data.api.UpdateAppGroupRequest
-import retrofit2.Response
 
 interface AppsRepository {
 
@@ -63,6 +60,8 @@ interface AppsRepository {
     suspend fun categorizeNewApp(app: App): Result<NoData>
 
     suspend fun deleteApp(appId: Int): Result<NoData>
+
+    suspend fun deleteUserAssignedApp(appId: Int): Result<String>
 
     suspend fun ungroupApp(appId: Int): Result<NoData>
 

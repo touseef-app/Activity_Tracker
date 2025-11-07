@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
+import com.weatec.weatecportalv3.core.domain.state.Module
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.Loader
@@ -108,7 +110,7 @@ fun UserDevicesList(
                             DeviceInfoCard(
                                 device = item,
                                 rightView = {
-                                    if (onEditDeviceClick != null) {
+                                    if (onEditDeviceClick != null && PermissionsManager.canViewModule(Module.Devices.Delete)) {
                                         IconButton(
                                             onClick = {
                                                 deviceToDelete.value = item

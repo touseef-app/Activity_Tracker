@@ -25,6 +25,7 @@ import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
 import com.weatec.weatecportalv3.features.apps.domain.usecase.AssignAppToUserUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.CategorizeNewAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteAppUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteUserAssignedAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppDetailsUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppInstallerSourcesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsUseCase
@@ -61,6 +62,7 @@ class EditAppViewModel @Inject constructor(
     private val getAppEventsUseCase: GetAppEventsUseCase,
     private val updateAppDetailsUseCase: UpdateAppDetailsUseCase,
     private val deleteAppUseCase: DeleteAppUseCase,
+    private val deleteUserAssignedAppUseCase: DeleteUserAssignedAppUseCase,
     private val unGroupAppUseCase: UnGroupAppUseCase,
     private val getUniqueNewAppUseCase: GetUniqueNewAppUseCase,
     private val skipNewAppUseCase: SkipNewAppUseCase,
@@ -177,6 +179,16 @@ class EditAppViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             deleteAppUseCase.invoke(dataState.value.appInfo.id ?: 0).onSuccess {
+                _uiEvent.emit(DefaultUiEvent.RecordDeleted("App deleted successfully"))
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
+    }
+    fun deleteUserAssignedApp() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            deleteUserAssignedAppUseCase.invoke(dataState.value.appInfo.id ?: 0).onSuccess {
                 _uiEvent.emit(DefaultUiEvent.RecordDeleted("App deleted successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))

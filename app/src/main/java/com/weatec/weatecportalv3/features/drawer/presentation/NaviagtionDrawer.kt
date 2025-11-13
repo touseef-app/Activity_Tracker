@@ -394,18 +394,16 @@ fun Drawer(
                                             indication = null,
                                             interactionSource = remember { MutableInteractionSource() },
                                             onClick = {
-                                                if (showSubMenu) {
-                                                    selectedSection.value = null
-                                                    showSubMenu = false
-                                                    onDrawerItemSelection(
-                                                        drawerItems[0],
-                                                        navController,
-                                                        mainViewModel,
-                                                        drawerState,
-                                                        scope,
-                                                        true
-                                                    )
-                                                } else null
+                                                selectedSection.value = null
+                                                showSubMenu = false
+                                                onDrawerItemSelection(
+                                                    drawerItems[0],
+                                                    navController,
+                                                    mainViewModel,
+                                                    drawerState,
+                                                    scope,
+                                                    true
+                                                )
                                             }),
                                     contentScale = ContentScale.Fit
                                 )

@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.reports.presentation.processed_incidents
 
+import android.R.attr.text
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -41,6 +42,8 @@ import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentItem
+import com.weatec.weatecportalv3.features.reports.presentation.wmrc_time_report.WmrcResponseTimeCard
+import kotlin.math.abs
 
 @Composable
 fun ProcessedIncidentsScreen(
@@ -126,7 +129,7 @@ fun ProcessedIncidentsScreen(
 
                     item {
                         Text(
-                            "Date :" +
+                            "Date: " +
                                     viewModel.getReportRequest.startDate + " to " + viewModel.getReportRequest.endDate,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -139,26 +142,33 @@ fun ProcessedIncidentsScreen(
 
                         if (viewState.totalProcessedLocalIncident != null){
                             item {
-                                Row {
+                                Row(
+                                    Modifier.padding(10.dp)
+                                ) {
                                     HeadingWithText(
                                         Modifier.weight(1f),
                                         "Total Incidents",
-                                        "${viewState.totalProcessedLocalIncident?.totalIncidents}"
+                                        "${viewState.totalProcessedLocalIncident?.newIncidents}"
                                     )
                                     HeadingWithText(
                                         Modifier.weight(1f),
                                         "Incident Closed",
                                         "${viewState.totalProcessedLocalIncident?.incidentClosed}"
                                     )
+                                    HeadingWithText(
+                                        Modifier.weight(1f),
+                                        "Open Incident",
+                                        "${viewState.totalProcessedLocalIncident?.remainingIncidents}"
+                                    )
                                 }
                             }
-                            item {
-                                HeadingWithText(
-                                    Modifier.fillMaxWidth(),
-                                    "Open Incident",
-                                    "${viewState.totalProcessedLocalIncident?.newIncidents}"
-                                )
-                            }
+//                            item {
+//                                HeadingWithText(
+//                                    Modifier.fillMaxWidth(),
+//                                    "Open Incident",
+//                                    "${viewState.totalProcessedLocalIncident?.newIncidents}"
+//                                )
+//                            }
                         }
 
                     } else {
@@ -304,7 +314,7 @@ fun ProcessedIncidentsScreen(
 }
 
 @Composable
-fun ProcessedLocalIncidentCard(data: ProcessedLocalIncidentItem){
+private fun ProcessedLocalIncidentCard(data: ProcessedLocalIncidentItem){
 
     CustomElevatedCard(
         modifier = Modifier
@@ -325,19 +335,19 @@ fun ProcessedLocalIncidentCard(data: ProcessedLocalIncidentItem){
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "Total Incidents",
-                    text = data.totalIncidents.toString(),
+                    text = "${data.newIncidents ?: 0}",
                 )
 
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "Incident Closed",
-                    text = data.incidentClosed.toString(),
+                    text = "${data.incidentClosed ?: 0}",
                 )
 
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
                     headingText = "Open Incident",
-                    text = data.newIncidents.toString(),
+                    text = "${data.remainingIncidents ?: 0}",
                 )
             }
         }

@@ -135,10 +135,8 @@ class EditAppViewModel @Inject constructor(
         } else {
             savedStateHandle.toRoute<EditApp>().isUnCategorizedApp
         }
-        if (isUnCategorizedApp == true) {
-            isNewApp = true
-            getUniqueNewApp(appId ?: 0)
-        } else if (appId != null) {
+
+        if (appId != null && isUnCategorizedApp == false) {
             isNewApp = false
             if (_isShowingUserAppList.value) {
                 getUserAssignedAppDetails(appId)
@@ -165,7 +163,7 @@ class EditAppViewModel @Inject constructor(
         _selectedAppGroup.value = group
     }
 
-   private fun getNewAppsCount() {
+    private fun getNewAppsCount() {
         viewModelScope.launch {
             getNewAppsCountUseCase.invoke().onSuccess {
                 newAppsCount.value = it
@@ -185,6 +183,7 @@ class EditAppViewModel @Inject constructor(
             }
         }
     }
+
     fun deleteUserAssignedApp() {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)

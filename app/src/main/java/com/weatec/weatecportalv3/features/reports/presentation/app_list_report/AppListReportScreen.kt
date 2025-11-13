@@ -44,6 +44,7 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
+import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.components.AppInfoCard
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
 
@@ -52,6 +53,7 @@ fun AppListReportScreen(
     viewModel: AppListReportViewModel = hiltViewModel(),
     commonDataViewModel: CommonDataViewModel,
     onBackClick: () -> Unit = {},
+    onAppClick: (App) -> Unit = {},
 ) {
 
     val context = LocalContext.current
@@ -129,7 +131,9 @@ fun AppListReportScreen(
                     }
 
                     items(viewState.apps) { item ->
-                        AppInfoCard(item, true, commonDataViewModel) { }
+                        AppInfoCard(item, true, commonDataViewModel) {
+                            onAppClick(item)
+                        }
                     }
 
                     if (viewModel.showLoader.value && viewState.apps.isNotEmpty()) {

@@ -3,6 +3,7 @@ package com.weatec.weatecportalv3.core.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,7 +79,7 @@ fun <T> MultiSelectDropDown(
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
     val focusManager = LocalFocusManager.current
-
+    val isDarkTheme = isSystemInDarkTheme()
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
 
@@ -188,7 +190,7 @@ fun <T> MultiSelectDropDown(
                     expanded = expanded, onDismissRequest = {
                         expanded = false
                         focusManager.clearFocus()
-                    }, containerColor = MaterialTheme.colorScheme.background
+                    }, containerColor = if (isDarkTheme) MenuDefaults.containerColor else MaterialTheme.colorScheme.background
                 ) {
                     if (isLoading) {
                         DropdownMenuItem(

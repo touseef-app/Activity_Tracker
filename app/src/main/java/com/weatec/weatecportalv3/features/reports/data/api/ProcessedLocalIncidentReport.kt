@@ -25,4 +25,6 @@ data class ProcessedLocalIncidentItem(
     val newIncidents: Int? = null,
     @SerializedName("total_incidents")
     val totalIncidents: Int? = null,
+    @SerializedName("remaining_incidents")
+    val remainingIncidents: Int? = null,
 )

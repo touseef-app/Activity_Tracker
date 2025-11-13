@@ -1,11 +1,17 @@
 package com.weatec.weatecportalv3.features.reports.navigation
 
+import android.widget.Toast
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import com.weatec.weatecportalv3.R
+import com.weatec.weatecportalv3.core.domain.state.Module
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.features.apps.navigation.EditApp
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
@@ -274,14 +280,27 @@ fun NavGraphBuilder.reportsNavGraph(
         }
 
         composable<AppListReport> { backStackEntry ->
-
+            val context = LocalContext.current
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(ReportsGraph)
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
             AppListReportScreen(
                 commonDataViewModel = commonDataViewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onAppClick = {
+                    if (PermissionsManager.canViewModule(Module.Apps.View)) {
+                        commonDataViewModel.getUsersForFilters()
+                        if (it.categorization?.otherDevice?.categoryName == "NewApp" || it.categorization?.otherDevice?.categoryId == 163) {
+                            navController.navigate(EditApp(it.id ?: 0, isUnCategorizedApp = true))
+                        } else {
+                            navController.navigate(EditApp(it.id ?: 0))
+                        }
+                    } else {
+                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                },
             )
         }
 

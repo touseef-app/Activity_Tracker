@@ -69,7 +69,7 @@ fun NavGraphBuilder.appsNavGraph(
                 onAppClick = {
                     if (PermissionsManager.canViewModule(Module.Apps.View)) {
                         commonDataViewModel.getUsersForFilters()
-                        if (it.categorization?.otherDevice?.categoryName == "NewApp") {
+                        if (it.categorization?.otherDevice?.categoryName == "NewApp" || it.categorization?.otherDevice?.categoryId == 163) {
                             navController.navigate(EditApp(it.id ?: 0, isUnCategorizedApp = true))
                         } else {
                             navController.navigate(EditApp(it.id ?: 0))

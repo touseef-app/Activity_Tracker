@@ -102,7 +102,8 @@ class ProcessedIncidentsViewModel @Inject constructor(
             summaryReport = ProcessedLocalIncidentItem(
                 incidentClosed = data.items.sumOf { it.incidentClosed ?: 0 },
                 newIncidents = data.items.sumOf { it.newIncidents ?: 0 },
-                totalIncidents = data.items.sumOf { it.totalIncidents ?: 0 }
+                totalIncidents = data.items.sumOf { it.totalIncidents ?: 0 },
+                remainingIncidents = data.items.sumOf { it.remainingIncidents ?: 0 },
             )
         }
 

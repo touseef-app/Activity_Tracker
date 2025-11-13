@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.core.presentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +66,7 @@ fun <T> AppDropDownWithSections(
     isEnabled: (Boolean) = true,
 ) {
 
-
+    val isDarkTheme = isSystemInDarkTheme()
     val size = height.div(2f)
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
@@ -121,7 +122,7 @@ fun <T> AppDropDownWithSections(
                     expanded = expanded, onDismissRequest = {
                         expanded = false
                         focusManager.clearFocus()
-                    }, containerColor = MaterialTheme.colorScheme.background
+                    }, containerColor = if (isDarkTheme) MenuDefaults.containerColor else MaterialTheme.colorScheme.background
                 ) {
                     if (isLoading) {
                         DropdownMenuItem(

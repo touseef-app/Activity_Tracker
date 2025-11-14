@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.incident_count_wmrc_group_report
 
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -98,11 +99,14 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
                         )
                     }
                 } catch (e:Exception){
+                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
                     println(e.message)
                 } finally {
                     showPdfLoader.value = false
                 }
             }
+        } else{
+            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -138,11 +142,14 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
                         )
                     }
                 } catch (e:Exception){
+                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
                     println(e.message)
                 } finally {
                     showExcelLoader.value = false
                 }
             }
+        } else{
+            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

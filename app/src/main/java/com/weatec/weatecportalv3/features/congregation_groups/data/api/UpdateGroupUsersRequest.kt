@@ -4,10 +4,14 @@ import com.google.gson.annotations.SerializedName
 
 
 data class UpdateGroupUsersRequest(
-    @SerializedName("data")
-    val users: List<UpdateGroupUser>,
-    @SerializedName("update_user_contact")
-    val updateUserContact: Boolean = true,
+    @SerializedName("contact_types")
+    val contactTypes: String?,
+    @SerializedName("type")
+    val type: String?,
+    @SerializedName("group_id")
+    val groupId: Int?,
+    @SerializedName("user_id")
+    val userId: String?,
 )
 
 data class UpdateGroupUser(

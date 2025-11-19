@@ -128,7 +128,9 @@ fun NavGraphBuilder.congregationNavGraph(
                 navController.getBackStackEntry(UserGroups)
             }
             val viewModel: UserGroupsListViewModel = hiltViewModel(parentEntry)
+            val title = stringResource(R.string.add_wmrc_contact_title)
             UserGroupDetailsScreen(
+                navController = navController,
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -139,6 +141,12 @@ fun NavGraphBuilder.congregationNavGraph(
                 onDelete = {
                     navController.popBackStack()
                     viewModel.groupDeleted(it?.groupId ?: -1)
+                },
+                onSelectContactClick = {
+                    navController.navigate(AssignCongregationContact(title))
+                },
+                onUpdateContactClick = {
+                    navController.navigate(AssignCongregationContact(it))
                 }
             )
         }

@@ -40,7 +40,7 @@
     <string name="congregation_defaults">"Congregation Defaults"</string>
     <string name="wmrc_division">"WMRC Division"</string>
     <string name="create_new_wmrc_division">"Create new WMRC division"</string>
-    <string name="contacts_of_wmrc_division">"Contacts of selected wmrc division"</string>
+    <string name="contacts_of_wmrc_division">"Contacts of WMRC"</string>
     <string name="users_of_wmrc_division">"Users of selected wmrc division"</string>
     <string name="add_wmrc_contact_title">"Add new contact for selected WMRC division"</string>
 
@@ -58,7 +58,7 @@
     <string name="add_group_name">"Add Group Name"</string>
     <string name="group_name">"Group Name"</string>
     <string name="group_info">"Group Info"</string>
-    <string name="users_and_devices">Attached Users and Devices</string>
+    <string name="users_and_devices">Attached Users</string>
     <string name="group_rules">Rules Apply to Group</string>
     <string name="edit_app_list">"Edit App List"</string>
     <string name="categorize_new_app">"Categorize New App"</string>
@@ -112,9 +112,11 @@
     <string name="edit_link">Edit Link</string>
     <string name="users">Users</string>
     <string name="user">User</string>
+    <string name="user_id">User Id</string>
     <string name="full_name">"Full Name"</string>
     <string name="user_name">"User Name"</string>
     <string name="company_name">"Company Name"</string>
+    <string name="company">"Company"</string>
     <string name="user_type">"User Type"</string>
     <string name="address">"Address"</string>
     <string name="state">"State"</string>

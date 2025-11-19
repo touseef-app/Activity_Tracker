@@ -72,8 +72,8 @@ fun CustomDialog(
                             .weight(1f),
                         style = TextStyle(
                             fontFamily = primaryFontFamily,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     )
                 } else {

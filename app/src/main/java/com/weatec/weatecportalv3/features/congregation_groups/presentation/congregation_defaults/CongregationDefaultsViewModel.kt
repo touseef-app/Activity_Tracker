@@ -84,24 +84,24 @@ class CongregationDefaultsViewModel @Inject constructor(
         val group = selectedGroup.value
         if (group != null) {
             viewModelScope.launch {
-                _uiEvent.emit(DefaultUiEvent.Loading)
-                updateGroupUsersUseCase.invoke(
-                    UpdateGroupUsersRequest(
-                        users = _dataState.value.groupUsersList.map {
-                            UpdateGroupUser(
-                                type = it.linkedGroups?.firstOrNull()?.groupContactWmrc?.selectedType,
-                                userId = it.userId,
-                                groupId = group.groupId
-                            )
-                        },
-                        updateUserContact = updateAllUsersContacts
-                    )
-                ).onSuccess {
-                    getGroupUsers()
-                    _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Group users updated successfully"))
-                }.onFailure {
-                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error"))
-                }
+//                _uiEvent.emit(DefaultUiEvent.Loading)
+//                updateGroupUsersUseCase.invoke(
+//                    UpdateGroupUsersRequest(
+//                        users = _dataState.value.groupUsersList.map {
+//                            UpdateGroupUser(
+//                                type = it.linkedGroups?.firstOrNull()?.groupContactWmrc?.selectedType,
+//                                userId = it.userId,
+//                                groupId = group.groupId
+//                            )
+//                        },
+//                        updateUserContact = updateAllUsersContacts
+//                    )
+//                ).onSuccess {
+//                    getGroupUsers()
+//                    _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Group users updated successfully"))
+//                }.onFailure {
+//                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error"))
+//                }
             }
         }
     }

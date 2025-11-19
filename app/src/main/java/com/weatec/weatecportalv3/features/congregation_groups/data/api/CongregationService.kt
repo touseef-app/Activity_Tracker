@@ -92,7 +92,7 @@ interface CongregationService {
         const val GET_GROUP_CONTACTS = "groups/get_groups_contacts/{group_id}"
         const val UPDATE_GROUP_CONTACTS = "groups/update_group_contacts/{group_id}"
         const val GET_GROUP_USERS_WITH_DEVICE_COUNT = "groups/get_groups_users_with_device_count/{group_id}"
-        const val UPDATE_WMRC_GROUP = "users/update_wmrc_group"
+        const val UPDATE_WMRC_GROUP = "users/update_congregation_users"
         const val GET_GROUP_RULES = "groups/get_groups_rules/{group_id}"
         const val GET_GROUP_USERS = "groups/get_group_users/{group_id}"
     }

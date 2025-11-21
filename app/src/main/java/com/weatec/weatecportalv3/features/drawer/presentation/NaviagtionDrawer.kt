@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.weatec.weatecportalv3.BuildConfig
 import com.weatec.weatecportalv3.MainViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.AppState
@@ -101,8 +102,7 @@ import kotlinx.coroutines.launch
 
 sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: String) {
     object Dashboard : DrawerItem(
-        R.string.home,
-        R.drawable.drawer_dshboard,
+        R.string.home, R.drawable.drawer_dshboard,
 //        TabsNav.toString().parseNavDestination()
         "TabsNav"
     )
@@ -114,58 +114,50 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
     )
 
     object Contacts : DrawerItem(
-        R.string.contacts,
-        R.drawable.drawer_contacts,
+        R.string.contacts, R.drawable.drawer_contacts,
 //        ContactsList.toString().parseNavDestination()
         "ContactsList"
     )
 
     object Apps : DrawerItem(
-        R.string.apps,
-        R.drawable.drawer_apps,
+        R.string.apps, R.drawable.drawer_apps,
 //        AppsList.toString().parseNavDestination()
         "AppsList"
     )
 
     object Roles : DrawerItem(
-        R.string.roles,
-        R.drawable.ic_role_setting,
+        R.string.roles, R.drawable.ic_role_setting,
 //        RolesList.toString().parseNavDestination()
         "RolesList"
     )
 
     object MyAccount : DrawerItem(
-        R.string.my_account,
-        R.drawable.tab_my_account,
+        R.string.my_account, R.drawable.tab_my_account,
 //        com.example.weatec.features.my_account.navigation.MyAccount.toString().parseNavDestination()
         "MyAccount"
     )
 
     object DeviceCount : DrawerItem(
-        R.string.device_count,
-        R.drawable.tab_devices,
+        R.string.device_count, R.drawable.tab_devices,
 //        UserDevicesCount.toString().parseNavDestination()
         "UserDevicesCount"
     )
 
     object CheckApps : DrawerItem(
-        R.string.check_apps,
-        R.drawable.tab_devices,
+        R.string.check_apps, R.drawable.tab_devices,
 //        com.example.weatec.features.apps.navigation.CheckApps.toString().parseNavDestination()
         "CheckApps"
     )
 
     object UnreviewedFlags : DrawerItem(
-        R.string.unreviewed_flags_drawer,
-        R.drawable.drawer_apps,
+        R.string.unreviewed_flags_drawer, R.drawable.drawer_apps,
 //        com.example.weatec.features.incidents.navigation.UnreviewedFlags.toString()
 //            .parseNavDestination()
         "UnreviewedFlags"
     )
 
     object Reports : DrawerItem(
-        R.string.reports,
-        R.drawable.drawer_apps,
+        R.string.reports, R.drawable.drawer_apps,
 //        ReportTypesList.toString().parseNavDestination()
         "ReportTypesList"
     )
@@ -176,47 +168,37 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
         "AdminPanel",
     )
 
-    object CongregationDefaults :
-        DrawerItem(
-            R.string.congregation_defaults,
-            R.drawable.ic_congregation,
+    object CongregationDefaults : DrawerItem(
+        R.string.congregation_defaults, R.drawable.ic_congregation,
 //            com.example.weatec.features.congregation_groups.navigation.CongregationDefaults.toString()
 //                .parseNavDestination()
-            "CongregationDefaults"
-        )
+        "CongregationDefaults"
+    )
 
-    object InstallerSource :
-        DrawerItem(
-            R.string.installer_source,
-            R.drawable.ic_tools,
+    object InstallerSource : DrawerItem(
+        R.string.installer_source, R.drawable.ic_tools,
 //            com.example.weatec.features.installer_source.navigation.InstallerSource.toString()
 //                .parseNavDestination()
-            "InstallerSource"
-        )
+        "InstallerSource"
+    )
 
-    object AppCategoriesList :
-        DrawerItem(
-            R.string.app_categories,
-            R.drawable.drawer_apps,
+    object AppCategoriesList : DrawerItem(
+        R.string.app_categories, R.drawable.drawer_apps,
 //            AppCategories.toString().parseNavDestination()
-            "AppCategories"
-        )
+        "AppCategories"
+    )
 
-    object CloseMultipleIncident :
-        DrawerItem(
-            R.string.close_multiple_incidents,
-            R.drawable.ic_cross,
+    object CloseMultipleIncident : DrawerItem(
+        R.string.close_multiple_incidents, R.drawable.ic_cross,
 //            CloseMultipleIncidents.toString().parseNavDestination()
-            "CloseMultipleIncidents"
-        )
+        "CloseMultipleIncidents"
+    )
 
-    object Categories :
-        DrawerItem(
-            R.string.categories,
-            R.drawable.drawer_dshboard,
+    object Categories : DrawerItem(
+        R.string.categories, R.drawable.drawer_dshboard,
 //            CategoriesList.toString().parseNavDestination()
-            "CategoriesList"
-        )
+        "CategoriesList"
+    )
 
     object Settings : DrawerItem(
         R.string.settings,
@@ -225,92 +207,79 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
     )
 
     object SystemSettings : DrawerItem(
-        R.string.system_settings,
-        R.drawable.ic_system_settings,
+        R.string.system_settings, R.drawable.ic_system_settings,
 //        SettingsList.toString().parseNavDestination(),
         "SettingsList"
     )
 
     object RefLevels : DrawerItem(
-        R.string.ref_levels,
-        R.drawable.ic_flag,
+        R.string.ref_levels, R.drawable.ic_flag,
 //        RefLevelsList.toString().parseNavDestination(),
         "RefLevelsList"
     )
 
     object RefCategoryLevels : DrawerItem(
-        R.string.ref_category_levels,
-        R.drawable.ic_category_levels,
+        R.string.ref_category_levels, R.drawable.ic_category_levels,
 //        RefCategoryLevelsList.toString().parseNavDestination(),
         "RefCategoryLevelsList"
     )
 
     object ScoreAdjustmentReasons : DrawerItem(
-        R.string.score_adjustment_reasons,
-        R.drawable.ic_score_adjustment_reasons,
+        R.string.score_adjustment_reasons, R.drawable.ic_score_adjustment_reasons,
 //        ScoreAdjustmentReasonsList.toString().parseNavDestination(),
         "ScoreAdjustmentReasonsList"
     )
 
     object SystemRules : DrawerItem(
-        R.string.system_rules,
-        R.drawable.ic_system_rules,
+        R.string.system_rules, R.drawable.ic_system_rules,
 //        RulesList.toString().parseNavDestination(),
         "RulesList"
     )
 
     object UserGroups : DrawerItem(
-        R.string.user_groups,
-        R.drawable.ic_user_groups,
+        R.string.user_groups, R.drawable.ic_user_groups,
 //        com.example.weatec.features.congregation_groups.navigation.UserGroups.toString().parseNavDestination(),
         "UserGroups"
     )
 
     object ContactTypes : DrawerItem(
-        R.string.contact_types,
-        R.drawable.tab_my_account,
+        R.string.contact_types, R.drawable.tab_my_account,
 //        ContactTypesList.toString().parseNavDestination(),
         "ContactTypesList"
     )
 
     object HeaderLinks : DrawerItem(
-        R.string.header_quick_links,
-        R.drawable.ic_link,
+        R.string.header_quick_links, R.drawable.ic_link,
 //        HeaderLinksList.toString().parseNavDestination(),
         "HeaderLinksList"
     )
 
     object ScoreAdjustmentFlags : DrawerItem(
-        R.string.quick_score_adjustments,
-        R.drawable.ic_score_flag,
+        R.string.quick_score_adjustments, R.drawable.ic_score_flag,
 //        QuickScoreAdjustmentFlagsList.toString().parseNavDestination(),
         "QuickScoreAdjustmentFlagsList"
     )
 
     object DevicesHighScoring : DrawerItem(
-        R.string.devices_high_scoring,
-        R.drawable.ic_user_devices,
+        R.string.devices_high_scoring, R.drawable.ic_user_devices,
 //        com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring.toString().parseNavDestination(),
         "DevicesHighScoring"
     )
 
     object ScoringDashboard : DrawerItem(
-        R.string.scoring_dashboard,
-        R.drawable.ic_scoring_dash,
+        R.string.scoring_dashboard, R.drawable.ic_scoring_dash,
 //                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
         "ScoringDashboard"
     )
 
     object EmailTemplates : DrawerItem(
-        R.string.email_templates,
-        R.drawable.ic_email_templates,
+        R.string.email_templates, R.drawable.ic_email_templates,
 //                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
         "EmailTemplates"
     )
 
     object AppInformation : DrawerItem(
-        R.string.app_information,
-        R.drawable.ic_drawer_app_info,
+        R.string.app_information, R.drawable.ic_drawer_app_info,
 //                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
         "EmailTemplates"
     )
@@ -324,9 +293,7 @@ fun String.capitalizeWords(): String =
 
 @Composable
 fun Drawer(
-    navController: NavHostController,
-    mainViewModel: MainViewModel,
-    content: @Composable () -> Unit
+    navController: NavHostController, mainViewModel: MainViewModel, content: @Composable () -> Unit
 ) {
 
     // Collect the pre-calculated lists from the ViewModel
@@ -358,8 +325,7 @@ fun Drawer(
 
     CompositionLocalProvider(LocalDrawerController provides drawerController) {
         ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = {
+            drawerState = drawerState, drawerContent = {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -378,10 +344,8 @@ fun Drawer(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .drawBorder(
-                                        SideBorder.BOTTOM,
-                                        LocalColors.current.horizontalDivider
-                                    ),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                        SideBorder.BOTTOM, LocalColors.current.horizontalDivider
+                                    ), horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Image(
                                     painterResource(if (isDarkTheme) R.drawable.logo_drawer_dark else R.drawable.logo_drawer),
@@ -438,8 +402,7 @@ fun Drawer(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 AnimatedContent(
-                                    targetState = showSubMenu,
-                                    transitionSpec = {
+                                    targetState = showSubMenu, transitionSpec = {
                                         if (targetState) {
                                             slideIntoContainer(
                                                 AnimatedContentTransitionScope.SlideDirection.Left
@@ -453,15 +416,13 @@ fun Drawer(
                                                 AnimatedContentTransitionScope.SlideDirection.Right
                                             )
                                         }
-                                    },
-                                    label = "SlideSwap"
+                                    }, label = "SlideSwap"
                                 ) { target ->
                                     if (target) {
                                         Column {
                                             if (selectedSection.value != null) {
                                                 NavigationDrawerSectionItem(
-                                                    selectedSection.value!!,
-                                                    {
+                                                    selectedSection.value!!, {
                                                         selectedSection.value = null
                                                         showSubMenu = false
                                                         if (itemSelectedFromMain == null) {
@@ -500,8 +461,7 @@ fun Drawer(
                                         Column {
                                             drawerItems.forEachIndexed { index, item ->
                                                 NavigationDrawerItem(
-                                                    item,
-                                                    item.route == selectedItemIndex
+                                                    item, item.route == selectedItemIndex
                                                 ) {
                                                     onDrawerItemSelection(
                                                         drawerItems[index],
@@ -563,8 +523,7 @@ fun Drawer(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .drawBorder(
-                                        SideBorder.TOP,
-                                        LocalColors.current.horizontalDivider
+                                        SideBorder.TOP, LocalColors.current.horizontalDivider
                                     )
                                     .padding(bottom = 12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
@@ -600,13 +559,19 @@ fun Drawer(
                                         )
                                     },
                                 )
+
+                                Text(
+                                    text = "App Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})${if (BuildConfig.FLAVOR == "staging") " (Staging)" else ""}",
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        color = LocalColors.current.textFieldHint
+                                    )
+                                )
                             }
                         }
                     }
                 }
-            },
-            gesturesEnabled = false,
-            content = content
+            }, gesturesEnabled = false, content = content
         )
     }
 }
@@ -934,8 +899,7 @@ fun onDrawerItemSelection(
 
 @Composable
 private fun NavigationDrawerItem(
-    item: DrawerItem, selected: Boolean,
-    onItemSelected: () -> Unit
+    item: DrawerItem, selected: Boolean, onItemSelected: () -> Unit
 ) {
 //    CustomElevatedCard(
 //        modifier = Modifier//.padding(horizontal = 20.dp)
@@ -977,8 +941,7 @@ private fun NavigationDrawerSectionItem(item: DrawerItem, onItemSelected: () -> 
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(
-            onItemSelected,
-            modifier = Modifier.size(20.dp)
+            onItemSelected, modifier = Modifier.size(20.dp)
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_back),
@@ -987,8 +950,7 @@ private fun NavigationDrawerSectionItem(item: DrawerItem, onItemSelected: () -> 
             )
         }
         Text(
-            stringResource(item.title),
-            style = TextStyle(
+            stringResource(item.title), style = TextStyle(
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
@@ -999,8 +961,7 @@ private fun NavigationDrawerSectionItem(item: DrawerItem, onItemSelected: () -> 
 }
 
 class DrawerController(
-    private val drawerState: DrawerState,
-    private val scope: CoroutineScope
+    private val drawerState: DrawerState, private val scope: CoroutineScope
 ) {
     fun open() {
         scope.launch { drawerState.open() }

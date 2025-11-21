@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.reviews_by_congregation
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -9,14 +10,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.exportExcelFile
-import com.weatec.weatecportalv3.core.utils.exportPdfFile
-import com.weatec.weatecportalv3.core.utils.toSnakeCase
 import com.weatec.weatecportalv3.features.reports.data.ReviewedIncident
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetReviewsByCongregationUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.ReviewsByCongregation
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,82 +81,74 @@ class ReviewsByCongregationViewModel @Inject constructor(
         }
     }
 
-    fun exportPdf(context: Context) {
-        if (_reviewsByCongregationState.value.reviewsByCongregationData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
-                try {
-                    exportPdfFile(
-                        context,
-                        _reviewsByCongregationState.value.reviewsByCongregationData,
-                        fileName = getReportRequest.code?.toSnakeCase() ?: "report",
-                        title = context.getString(
-                            if (getReportRequest.code == "localReviewsByCongregation")
-                                R.string.local_review_by_congregation
-                            else R.string.initial_review_by_congregation
-                        ),
-                        dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                        headers = listOf(
-                            "Incident Name",
-                            "Incident Description",
-                            "Reviewed By",
-                            "Created In"
-                        ),
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Incident Name" to item.name,
-                            "Incident Description" to item.description,
-                            "Reviewed By" to item.reviewedByName,
-                            "Created In" to item.groupName,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
+    fun exportPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+            try {
+                exportPdfFileToUri(
+                    context,
+                    uri = uri,
+                    _reviewsByCongregationState.value.reviewsByCongregationData,
+                    title = context.getString(
+                        if (getReportRequest.code == "localReviewsByCongregation")
+                            R.string.local_review_by_congregation
+                        else R.string.initial_review_by_congregation
+                    ),
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                    headers = listOf(
+                        "Incident Name",
+                        "Incident Description",
+                        "Reviewed By",
+                        "Created In"
+                    ),
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Incident Name" to item.name,
+                        "Incident Description" to item.description,
+                        "Reviewed By" to item.reviewedByName,
+                        "Created In" to item.groupName,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
-    fun exportExcel(context: Context) {
-        if (_reviewsByCongregationState.value.reviewsByCongregationData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportExcelFile(
-                        context = context,
-                        data = _reviewsByCongregationState.value.reviewsByCongregationData,
-                        headers = listOf(
-                            "Incident Name",
-                            "Incident Description",
-                            "Reviewed By",
-                            "Created In"
-                        ),
-                        fileName = if (getReportRequest.code == "initialReviewsByCongregation") "initial_review_by_congregation" else "local_review_by_congregation",
-                        sheetName = "Review By Congregation",
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Incident Name" to item.name,
-                            "Incident Description" to item.description,
-                            "Reviewed By" to item.reviewedByName,
-                            "Created In" to item.groupName,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportExcelFileToUri(
+                    context = context,
+                    uri = uri,
+                    data = _reviewsByCongregationState.value.reviewsByCongregationData,
+                    headers = listOf(
+                        "Incident Name",
+                        "Incident Description",
+                        "Reviewed By",
+                        "Created In"
+                    ),
+                    sheetName = "Review By Congregation",
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Incident Name" to item.name,
+                        "Incident Description" to item.description,
+                        "Reviewed By" to item.reviewedByName,
+                        "Created In" to item.groupName,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

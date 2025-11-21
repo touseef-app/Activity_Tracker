@@ -155,6 +155,7 @@ fun AppListReportScreen(
                     Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
+                    /*
                     TonalButton(
                         modifier = Modifier.weight(1f)
                             .height(dimensionResource(id = R.dimen.button_large_height)),
@@ -182,6 +183,7 @@ fun AppListReportScreen(
                             }
                         }
                     }
+                    */
 
                     TonalButton(
                         modifier = Modifier.weight(1f)

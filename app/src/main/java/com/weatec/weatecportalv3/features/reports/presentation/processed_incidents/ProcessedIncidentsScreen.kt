@@ -1,8 +1,10 @@
 package com.weatec.weatecportalv3.features.reports.presentation.processed_incidents
 
-import android.R.attr.text
 import android.app.Activity
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,14 +39,15 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.HeadingWithText
-import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.core.presentation.NavBar
+import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
+import com.weatec.weatecportalv3.core.utils.toSnakeCase
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentItem
-import com.weatec.weatecportalv3.features.reports.presentation.wmrc_time_report.WmrcResponseTimeCard
-import kotlin.math.abs
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun ProcessedIncidentsScreen(
@@ -55,6 +59,10 @@ fun ProcessedIncidentsScreen(
     val activity = LocalContext.current as? Activity
     val viewState by viewModel.processedIncidentsState.collectAsState()
 
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+    )
 
     LaunchedEffect(Unit) {
 
@@ -64,11 +72,16 @@ fun ProcessedIncidentsScreen(
                     is DataState.Loading -> {
                         viewModel.showLoader.value = true
                     }
-                    is DataState.Success -> { viewModel.showLoader.value = false }
+
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     else -> {}
                 }
             }
@@ -82,11 +95,16 @@ fun ProcessedIncidentsScreen(
                     is DataState.Loading -> {
                         viewModel.showLoader.value = true
                     }
-                    is DataState.Success -> { viewModel.showLoader.value = false }
+
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     else -> {}
                 }
             }
@@ -117,7 +135,7 @@ fun ProcessedIncidentsScreen(
                     .fillMaxWidth()
                     .padding(dimensionResource(R.dimen.padding_screens)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
-            ){
+            ) {
                 LazyColumn(
 //                state = listState,
                     modifier = Modifier
@@ -134,13 +152,13 @@ fun ProcessedIncidentsScreen(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
-                    if(viewModel.getReportRequest.code == "localIncidentsProcessedByWmrc"){
+                    if (viewModel.getReportRequest.code == "localIncidentsProcessedByWmrc") {
 
                         items(viewState.processedLocalIncidentsData?.items ?: emptyList()) { item ->
                             ProcessedLocalIncidentCard(item)
                         }
 
-                        if (viewState.totalProcessedLocalIncident != null){
+                        if (viewState.totalProcessedLocalIncident != null) {
                             item {
                                 Row(
                                     Modifier.padding(10.dp)
@@ -171,6 +189,19 @@ fun ProcessedIncidentsScreen(
 //                            }
                         }
 
+                        item {
+                            AnimatedVisibility(
+                                visible = (!viewModel.showLoader.value && viewState.processedLocalIncidentsData?.items.isNullOrEmpty()),
+                                enter = fadeIn(),
+                                exit = fadeOut()
+                            ) {
+                                NoContentView(
+                                    "There are no records to display",
+                                    icon = painterResource(R.drawable.tab_incident),
+                                )
+                            }
+                        }
+
                     } else {
                         items(viewState.processedIncidentsData) { item ->
                             WmrcResponseTimeCard(item)
@@ -199,9 +230,21 @@ fun ProcessedIncidentsScreen(
                                 )
                             }
                         }
+                        item {
+                            AnimatedVisibility(
+                                visible = (!viewModel.showLoader.value && viewState.processedIncidentsData.isEmpty()),
+                                enter = fadeIn(),
+                                exit = fadeOut()
+                            ) {
+                                NoContentView(
+                                    "There are no records to display",
+                                    icon = painterResource(R.drawable.tab_incident),
+                                )
+                            }
+                        }
                     }
 
-                    item{}
+                    item {}
 
                     if (viewModel.showLoader.value) {
                         item {
@@ -218,7 +261,8 @@ fun ProcessedIncidentsScreen(
                 }
 
                 Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
                     TonalButton(
@@ -245,7 +289,15 @@ fun ProcessedIncidentsScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.processedIncidentsData.isNotEmpty() || viewState.processedLocalIncidentsData?.items?.isNotEmpty() == true) {
+                                    exportLaunchers.pdfLauncher(
+                                        (viewModel.getReportRequest.code?.toSnakeCase()
+                                            ?: "report") + ".pdf"
+                                    )
+                                } else {
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG)
+                                        .show()
+                                }
                             }
                         }
                     }
@@ -301,7 +353,15 @@ fun ProcessedIncidentsScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.processedIncidentsData.isNotEmpty() || viewState.processedLocalIncidentsData?.items?.isNotEmpty() == true) {
+                                    exportLaunchers.excelLauncher(
+                                        (viewModel.getReportRequest.code?.toSnakeCase()
+                                            ?: "report") + ".xls"
+                                    )
+                                } else {
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG)
+                                        .show()
+                                }
                             }
                         }
                     }
@@ -314,7 +374,7 @@ fun ProcessedIncidentsScreen(
 }
 
 @Composable
-private fun ProcessedLocalIncidentCard(data: ProcessedLocalIncidentItem){
+private fun ProcessedLocalIncidentCard(data: ProcessedLocalIncidentItem) {
 
     CustomElevatedCard(
         modifier = Modifier
@@ -357,7 +417,7 @@ private fun ProcessedLocalIncidentCard(data: ProcessedLocalIncidentItem){
 }
 
 @Composable
-fun WmrcResponseTimeCard(data: ProcessedIncidentReport){
+fun WmrcResponseTimeCard(data: ProcessedIncidentReport) {
 
     CustomElevatedCard(
         modifier = Modifier

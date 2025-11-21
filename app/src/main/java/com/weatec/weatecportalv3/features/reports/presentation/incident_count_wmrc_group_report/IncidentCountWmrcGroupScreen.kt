@@ -2,6 +2,9 @@ package com.weatec.weatecportalv3.features.reports.presentation.incident_count_w
 
 import android.app.Activity
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -38,12 +42,14 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.api.CommentRequestData
 import com.weatec.weatecportalv3.features.reports.data.api.IncidentCountWmrcGroupData
 import com.weatec.weatecportalv3.features.reports.data.api.OpenIncidentsWmrctData
 import com.weatec.weatecportalv3.features.reports.presentation.comment_request_report.CommentRequestViewModel
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 import com.weatec.weatecportalv3.features.reports.presentation.open_incidents_per_wmrc_report.OpenIncidentsPerWmrcViewModel
 
 @Composable
@@ -56,6 +62,10 @@ fun IncidentCountWmrcGroupScreen(
     val activity = LocalContext.current as? Activity
     val viewState by viewModel.incidentCountWmrcGroupState.collectAsState()
 
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri ->  }
+    )
 
     LaunchedEffect(Unit) {
 
@@ -104,6 +114,19 @@ fun IncidentCountWmrcGroupScreen(
                         OpenIncidentsReportCard(item)
                     }
 
+                    item {
+                        AnimatedVisibility(
+                            visible = (!viewModel.showLoader.value && viewState.incidentCountWmrcGroupData.isEmpty()),
+                            enter = fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            NoContentView(
+                                "There are no records to display",
+                                icon = painterResource(R.drawable.tab_incident),
+                            )
+                        }
+                    }
+
                     if (viewModel.showLoader.value) {
                         item {
                             Box(
@@ -145,7 +168,11 @@ fun IncidentCountWmrcGroupScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.incidentCountWmrcGroupData.isNotEmpty()){
+                                    exportLaunchers.pdfLauncher("incident_count_wmrc_group_report.pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -172,6 +199,7 @@ fun IncidentCountWmrcGroupScreen(
                         }
                     }*/
 
+                    /*
                     TonalButton(
                         modifier = Modifier.weight(1f)
                             .height(dimensionResource(id = R.dimen.button_large_height)),
@@ -195,10 +223,15 @@ fun IncidentCountWmrcGroupScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.incidentCountWmrcGroupData.isNotEmpty()){
+                                    exportLaunchers.excelLauncher("incident_count_wmrc_group_report.xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
+                    */
 
                 }
             }

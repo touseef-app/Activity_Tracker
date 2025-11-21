@@ -46,6 +46,7 @@ import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.SystemReportData
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun SystemReportScreen(
@@ -58,6 +59,10 @@ fun SystemReportScreen(
     val viewState by viewModel.systemReportState.collectAsState()
 //    val listState = rememberLazyListState()
 
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+    )
 
     LaunchedEffect(Unit) {
 
@@ -155,7 +160,11 @@ fun SystemReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.systemReportData.isNotEmpty()){
+                                    exportLaunchers.pdfLauncher("system_report.pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -217,7 +226,11 @@ fun SystemReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.systemReportData.isNotEmpty()){
+                                    exportLaunchers.excelLauncher("system_report.xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }

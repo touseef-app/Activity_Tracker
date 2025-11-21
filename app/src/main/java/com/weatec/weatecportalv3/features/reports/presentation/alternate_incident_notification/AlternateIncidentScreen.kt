@@ -43,6 +43,7 @@ import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactInfoCard
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun AlternateIncidentScreen(
@@ -55,6 +56,10 @@ fun AlternateIncidentScreen(
     val viewState by viewModel.alternateIncidentReportState.collectAsState()
 //    val listState = rememberLazyListState()
 
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+    )
 
     LaunchedEffect(Unit) {
 
@@ -141,7 +146,11 @@ fun AlternateIncidentScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.contactsData.isNotEmpty()){
+                                    exportLaunchers.pdfLauncher("alternate_incident_notification_report.pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -203,7 +212,11 @@ fun AlternateIncidentScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.contactsData.isNotEmpty()){
+                                    exportLaunchers.excelLauncher("alternate_incident_notification_report.xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }

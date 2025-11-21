@@ -406,6 +406,7 @@ fun ReportsListScreen(
                             )
                         },
                         viewIncidentCountReport = {
+                            viewModel.isFormSubmitted.value = true
                             if (viewModel.selectedMonth.value != null && viewModel.selectedIncidentStatus.value !=  null){
                                 viewIncidentCountReport(
                                     BasicReportRequest(

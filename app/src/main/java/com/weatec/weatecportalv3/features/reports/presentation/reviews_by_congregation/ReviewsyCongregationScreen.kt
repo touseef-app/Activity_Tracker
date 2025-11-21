@@ -50,7 +50,9 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
+import com.weatec.weatecportalv3.core.utils.toSnakeCase
 import com.weatec.weatecportalv3.features.reports.data.ReviewedIncident
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
 @Composable
@@ -63,6 +65,11 @@ fun ReviewsByCongregationScreen(
     val activity = LocalContext.current as? Activity
     val viewState by viewModel.reviewsByCongregationState.collectAsState()
     val listState = rememberLazyListState()
+
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+    )
 
     LaunchedEffect(listState) {
         snapshotFlow {
@@ -187,7 +194,11 @@ fun ReviewsByCongregationScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.reviewsByCongregationData.isNotEmpty()){
+                                    exportLaunchers.pdfLauncher((viewModel.getReportRequest.code?.toSnakeCase() ?: "report") + ".pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -249,7 +260,11 @@ fun ReviewsByCongregationScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.reviewsByCongregationData.isNotEmpty()){
+                                    exportLaunchers.excelLauncher((viewModel.getReportRequest.code?.toSnakeCase() ?: "report") + ".xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }

@@ -54,6 +54,7 @@ import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun UsersListScreen(
@@ -66,6 +67,10 @@ fun UsersListScreen(
     val viewState by viewModel.usersState.collectAsState()
     val expandedUserIds = remember { mutableStateMapOf<Int, Boolean>() }
 
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+    )
 
     LaunchedEffect(Unit) {
 
@@ -138,6 +143,18 @@ fun UsersListScreen(
                             )
                         }
                     }
+                    item {
+                        AnimatedVisibility(
+                            visible = (!viewModel.showLoader.value && viewState.usersData.isEmpty()),
+                            enter = fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            NoContentView(
+                                "There are no records to display",
+                                icon = painterResource(R.drawable.tab_incident),
+                            )
+                        }
+                    }
                     item {}
 
                     if (viewModel.showLoader.value) {
@@ -181,7 +198,11 @@ fun UsersListScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.usersData.isNotEmpty()){
+                                    exportLaunchers.pdfLauncher("user_list_report.pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -220,7 +241,11 @@ fun UsersListScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.usersData.isNotEmpty()){
+                                    exportLaunchers.excelLauncher("user_list_report.xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }

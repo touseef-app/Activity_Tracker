@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.open_incidents_per_wmrc_report
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -8,8 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.exportExcelFile
-import com.weatec.weatecportalv3.core.utils.exportPdfFile
+import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.OpenIncidentsWmrctData
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetOpenIncidentsPerWmrcUseCase
@@ -65,75 +66,67 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
         }
     }
 
-    fun exportPdf(context: Context) {
-        if (_openIncidentsState.value.openIncidentsData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
+    fun exportPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
 
-                try {
-                    exportPdfFile(
-                        context,
-                        _openIncidentsState.value.openIncidentsData,
-                        fileName = "open_incidents_per_wmrc_report",
-                        title = "Open incidents Per WMRC Report",
-                        dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                        headers = listOf(
-                            "WMRC User Id",
-                            "WMRC User Name",
-                            "Open Incidents",
-                        ),
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "WMRC User Id" to item.wmrcUserId,
-                            "WMRC User Name" to item.wmrcUserName,
-                            "Open Incidents" to item.openIncidents,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
+            try {
+                exportPdfFileToUri(
+                    context,
+                    uri = uri,
+                    _openIncidentsState.value.openIncidentsData,
+                    title = "Open incidents Per WMRC Report",
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                    headers = listOf(
+                        "WMRC User Id",
+                        "WMRC User Name",
+                        "Open Incidents",
+                    ),
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "WMRC User Id" to item.wmrcUserId,
+                        "WMRC User Name" to item.wmrcUserName,
+                        "Open Incidents" to item.openIncidents,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
-    fun exportExcel(context: Context) {
-        if (_openIncidentsState.value.openIncidentsData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportExcelFile(
-                        context = context,
-                        data = _openIncidentsState.value.openIncidentsData,
-                        headers = listOf(
-                            "WMRC User Id",
-                            "WMRC User Name",
-                            "Open Incidents",
-                        ),
-                        fileName = "open_incidents_per_wmrc_report",
-                        sheetName = "Open incidents Per WMRC Report",
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "WMRC User Id" to item.wmrcUserId,
-                            "WMRC User Name" to item.wmrcUserName,
-                            "Open Incidents" to item.openIncidents,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportExcelFileToUri(
+                    context = context,
+                    uri = uri,
+                    data = _openIncidentsState.value.openIncidentsData,
+                    headers = listOf(
+                        "WMRC User Id",
+                        "WMRC User Name",
+                        "Open Incidents",
+                    ),
+                    sheetName = "Open incidents Per WMRC Report",
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "WMRC User Id" to item.wmrcUserId,
+                        "WMRC User Name" to item.wmrcUserName,
+                        "Open Incidents" to item.openIncidents,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

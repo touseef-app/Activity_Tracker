@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.current_user_report
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -8,13 +9,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.exportExcelFile
-import com.weatec.weatecportalv3.core.utils.exportPdfFile
 import com.weatec.weatecportalv3.features.reports.data.CurrentUserReportData
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCurrentUserReportUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.CurrentOrNewUserReport
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,87 +84,79 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
         }
     }
 
-    fun exportPdf(context: Context) {
-        if (_currentUserReportState.value.currentOrNewUserReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
-                try {
-                    exportPdfFile(
-                        context,
-                        _currentUserReportState.value.currentOrNewUserReportData,
-                        fileName = if (getReportRequest.code == "districtGroupUserReport") "current_user_report" else "new_user_report",
-                        title = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
-                        dateRange = "",
-                        headers = listOf(
-                            "Full Name",
-                            "Company",
-                            "Email",
-                            "Phone",
-                            "Congregation",
-                            "Device Count",
-                        ),
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Full Name" to item.name,
-                            "Company" to item.companyName,
-                            "Email" to item.email,
-                            "Phone" to item.phone,
-                            "Congregation" to item.userCongregation,
-                            "Device Count" to item.deviceCount,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
+    fun exportPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+            try {
+                exportPdfFileToUri(
+                    context,
+                    uri = uri,
+                    _currentUserReportState.value.currentOrNewUserReportData,
+                    title = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
+                    dateRange = "",
+                    headers = listOf(
+                        "Full Name",
+                        "Company",
+                        "Email",
+                        "Phone",
+                        "Congregation",
+                        "Device Count",
+                    ),
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Full Name" to item.name,
+                        "Company" to item.companyName,
+                        "Email" to item.email,
+                        "Phone" to item.phone,
+                        "Congregation" to item.userCongregation,
+                        "Device Count" to item.deviceCount,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
-    fun exportExcel(context: Context) {
-        if (_currentUserReportState.value.currentOrNewUserReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportExcelFile(
-                        context = context,
-                        data = _currentUserReportState.value.currentOrNewUserReportData,
-                        headers = listOf(
-                            "Full Name",
-                            "Company",
-                            "Email",
-                            "Phone",
-                            "Congregation",
-                            "Device Count",
-                        ),
-                        fileName = if (getReportRequest.code == "districtGroupUserReport") "current_user_report" else "new_user_report",
-                        sheetName = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Full Name" to item.name,
-                            "Company" to item.companyName,
-                            "Email" to item.email,
-                            "Phone" to item.phone,
-                            "Congregation" to item.userCongregation,
-                            "Device Count" to item.deviceCount,
-                        )
-                    }
-
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportExcelFileToUri(
+                    context = context,
+                    uri = uri,
+                    data = _currentUserReportState.value.currentOrNewUserReportData,
+                    headers = listOf(
+                        "Full Name",
+                        "Company",
+                        "Email",
+                        "Phone",
+                        "Congregation",
+                        "Device Count",
+                    ),
+                    sheetName = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Full Name" to item.name,
+                        "Company" to item.companyName,
+                        "Email" to item.email,
+                        "Phone" to item.phone,
+                        "Congregation" to item.userCongregation,
+                        "Device Count" to item.deviceCount,
+                    )
                 }
+
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

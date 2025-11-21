@@ -1,13 +1,14 @@
 package com.weatec.weatecportalv3.features.reports.presentation.alternate_incident_notification
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.exportExcelFile
-import com.weatec.weatecportalv3.core.utils.exportPdfFile
+import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -60,94 +61,86 @@ class AlternateIncidentViewModel @Inject constructor(
         }
     }
 
-    fun exportPdf(context: Context) {
-        if (_alternateIncidentReportState.value.contactsData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
-                try {
-                    exportPdfFile(
-                        context,
-                        _alternateIncidentReportState.value.contactsData,
-                        fileName = "alternate_incident_notification_report",
-                        title = "Alternate Incident Report",
-                        dateRange = "",
-                        headers = listOf(
-                            "Full Name",
-                            "Address",
-                            "City",
-                            "Email",
-                            "Secondary Email",
-                            "Phone",
-                            "Cell",
-                            "Alt Notification",
-                        ),
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Full Name" to item.name,
-                            "Address" to item.address,
-                            "City" to item.city,
-                            "Email" to item.email,
-                            "Secondary Email" to item.alternateEmail,
-                            "Phone" to item.phone,
-                            "Cell" to item.cell,
-                            "Alt Notification" to item.smsAlertYN,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
+    fun exportPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+            try {
+                exportPdfFileToUri(
+                    context,
+                    uri = uri,
+                    _alternateIncidentReportState.value.contactsData,
+                    title = "Alternate Incident Report",
+                    dateRange = "",
+                    headers = listOf(
+                        "Full Name",
+                        "Address",
+                        "City",
+                        "Email",
+                        "Secondary Email",
+                        "Phone",
+                        "Cell",
+                        "Alt Notification",
+                    ),
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Full Name" to item.name,
+                        "Address" to item.address,
+                        "City" to item.city,
+                        "Email" to item.email,
+                        "Secondary Email" to item.alternateEmail,
+                        "Phone" to item.phone,
+                        "Cell" to item.cell,
+                        "Alt Notification" to item.smsAlertYN,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
-    fun exportExcel(context: Context) {
-        if (_alternateIncidentReportState.value.contactsData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportExcelFile(
-                        context = context,
-                        data = _alternateIncidentReportState.value.contactsData,
-                        headers = listOf(
-                            "Full Name",
-                            "Address",
-                            "City",
-                            "Email",
-                            "Secondary Email",
-                            "Phone",
-                            "Cell",
-                            "Alt Notification",
-                        ),
-                        fileName = "alternate_incident_notification_report",
-                        sheetName = "Alternate Incident Notification Report",
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Full Name" to item.name,
-                            "Address" to item.address,
-                            "City" to item.city,
-                            "Email" to item.email,
-                            "Secondary Email" to item.alternateEmail,
-                            "Phone" to item.phone,
-                            "Cell" to item.cell,
-                            "Alt Notification" to item.smsAlertYN,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportExcelFileToUri(
+                    context = context,
+                    uri = uri,
+                    data = _alternateIncidentReportState.value.contactsData,
+                    headers = listOf(
+                        "Full Name",
+                        "Address",
+                        "City",
+                        "Email",
+                        "Secondary Email",
+                        "Phone",
+                        "Cell",
+                        "Alt Notification",
+                    ),
+                    sheetName = "Alternate Incident Notification Report",
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Full Name" to item.name,
+                        "Address" to item.address,
+                        "City" to item.city,
+                        "Email" to item.email,
+                        "Secondary Email" to item.alternateEmail,
+                        "Phone" to item.phone,
+                        "Cell" to item.cell,
+                        "Alt Notification" to item.smsAlertYN,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

@@ -2,12 +2,16 @@ package com.weatec.weatecportalv3.core.utils
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
+import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
@@ -48,6 +52,8 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.collections.forEach
+import kotlin.collections.isNotEmpty
+import kotlin.collections.orEmpty
 import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.memberProperties
 
@@ -218,6 +224,156 @@ fun checkAndRequestStoragePermission(activity: Activity): Boolean {
     }
 }
 
+fun openExcel(uri: Uri, context: Context){
+    val openIntent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/vnd.ms-excel")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    try {
+        context.startActivity(openIntent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "No Excel viewer app installed", Toast.LENGTH_LONG).show()
+    }
+}
+
+suspend fun <T> exportExcelFileToUri(
+    context: Context,
+    uri: Uri,
+    data: List<T>,
+    headers: List<String>? = null,
+    sheetName: String,
+    includeHeaders: Boolean = true,
+    rowMapper: (T) -> Map<String, Any?>
+) {
+    val workbook = HSSFWorkbook()
+    val sheet = workbook.createSheet(sheetName)
+
+    // Headers
+    val startRowIndex = if (includeHeaders && headers != null) {
+        val headerRow = sheet.createRow(0)
+        headers.forEachIndexed { index, title ->
+            headerRow.createCell(index).setCellValue(title)
+        }
+        1
+    } else {
+        0
+    }
+
+    // Data rows
+    data.forEachIndexed { rowIndex, item ->
+        val row = sheet.createRow(startRowIndex + rowIndex)
+        val rowData = rowMapper(item)
+
+        val keys = headers ?: rowData.keys.toList()
+
+        keys.forEachIndexed { colIndex, key ->
+            val value = rowData[key]
+            when (value) {
+                is Number -> row.createCell(colIndex).setCellValue(value.toDouble())
+                is Boolean -> row.createCell(colIndex).setCellValue(value)
+                is String -> row.createCell(colIndex).setCellValue(value)
+                else -> row.createCell(colIndex).setCellValue(value?.toString() ?: "")
+            }
+        }
+    }
+
+    // Write workbook into the selected Uri
+    try {
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                workbook.write(out)
+            } ?: throw Exception("Unable to open output stream for the selected file")
+        }
+
+        workbook.close()
+
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Excel saved successfully!", Toast.LENGTH_LONG).show()
+            openExcel(uri, context)
+        }
+
+    } catch (e: Exception) {
+        e.printStackTrace()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+suspend fun exportUsersWithDevicesExcelToUri(
+    context: Context,
+    uri: Uri,
+    data: List<UserWithDevices>,
+) {
+    val workbook = HSSFWorkbook()
+    val sheet = workbook.createSheet("User List Report")
+
+    var rowIndex = 0
+
+    data.forEach { user ->
+        val devices = user.devices.orEmpty()
+
+        if (devices.isNotEmpty()) {
+            // Write device header (once per user)
+            val deviceHeaderRow = sheet.createRow(rowIndex++)
+            val deviceHeaders = listOf("Device Name", "Platform", "Type", "Notes")
+            deviceHeaders.forEachIndexed { index, title ->
+                deviceHeaderRow.createCell(index).setCellValue(title)
+            }
+
+            // Write device rows
+            devices.forEach { device ->
+                val row = sheet.createRow(rowIndex++)
+                row.createCell(0).setCellValue(device.deviceName ?: "")
+                row.createCell(1).setCellValue(device.platform ?: "")
+                row.createCell(2).setCellValue(device.source ?: "")
+                row.createCell(3).setCellValue(device.notes ?: "")
+            }
+            val row = sheet.createRow(rowIndex++)
+            row.createCell(0).setCellValue("Devices on this user = "+ devices.size)
+
+        } else {
+            // Write single user row if no devices
+            val row = sheet.createRow(rowIndex++)
+            row.createCell(0).setCellValue("User Name")
+            row.createCell(1).setCellValue("Email")
+            rowIndex++ // Space after header
+            val dataRow = sheet.createRow(rowIndex++)
+            dataRow.createCell(0).setCellValue(user.userName ?: "")
+            dataRow.createCell(1).setCellValue(user.email ?: "")
+        }
+
+        rowIndex++ // Add space between users
+    }
+
+    // Write workbook into the selected Uri
+    try {
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                workbook.write(out)
+            } ?: throw Exception("Unable to open output stream for the selected file")
+        }
+
+        workbook.close()
+
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Excel saved successfully!", Toast.LENGTH_LONG).show()
+            openExcel(uri, context)
+        }
+
+    } catch (e: Exception) {
+        e.printStackTrace()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+/*
+
 suspend fun <T> exportExcelFile(
     context: Context,
     data: List<T>,
@@ -348,38 +504,56 @@ suspend fun exportUsersWithDevicesExcel(
         }
     }
 }
+*/
 
+fun openPdf(uri: Uri, context: Context){
+    val openIntent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/pdf")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) // required if using appContext
+    }
 
-/*fun <T> exportPdfFile(
+    try {
+        context.startActivity(openIntent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "No PDF viewer app installed", Toast.LENGTH_LONG).show()
+    }
+}
+
+suspend fun <T> exportPdfFileToUri(
     context: Context,
+    uri: Uri,
     data: List<T>,
-    fileName: String,
-    title: String = "Exported Data",
+    title: String,
     dateRange: String,
     headers: List<String>? = null,
     includeHeaders: Boolean = true,
     rowMapper: (T) -> Map<String, Any?>
 ) {
     if (data.isEmpty()) {
-        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        }
         return
     }
 
+    val outputStream = context.contentResolver.openOutputStream(uri)
+        ?: throw Exception("Unable to open output stream")
+
     val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
-    val dir = File(context.getExternalFilesDir(null), "pdfs")
-    if (!dir.exists()) dir.mkdirs()
-    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-    val file = File(dir, "${fileName}_$timestamp.pdf")
 
     try {
-        PdfWriter.getInstance(document, FileOutputStream(file))
+        withContext(Dispatchers.IO) {
+            PdfWriter.getInstance(document, outputStream)
+        }
+
         document.open()
 
         val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
         val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
         val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
 
-        // Add title
         val titleParagraph = Paragraph(title, titleFont)
         titleParagraph.alignment = Element.ALIGN_CENTER
         document.add(titleParagraph)
@@ -387,47 +561,140 @@ suspend fun exportUsersWithDevicesExcel(
         document.add(Paragraph(dateRange))
         document.add(Paragraph(" "))
 
-        // Get first row structure
         val firstRow = rowMapper(data.first())
-        val keys = headers ?: firstRow.keys.toList().sorted()
+        val keys = headers ?: firstRow.keys.toList()
 
         val table = PdfPTable(keys.size)
         table.widthPercentage = 100f
         table.headerRows = 1
 
-        // Header row
         if (includeHeaders) {
             keys.forEach { key ->
                 val headerCell = PdfPCell(Phrase(key, headerFont))
                 headerCell.backgroundColor = BaseColor.GRAY
                 headerCell.horizontalAlignment = Element.ALIGN_CENTER
-                headerCell.verticalAlignment = Element.ALIGN_MIDDLE
                 table.addCell(headerCell)
             }
         }
 
-        // Data rows
         data.forEach { item ->
             val rowMap = rowMapper(item)
             keys.forEach { key ->
-                val value = rowMap[key]?.toString() ?: ""
-                val cell = PdfPCell(Phrase(value, cellFont))
-                cell.horizontalAlignment = Element.ALIGN_LEFT
-                cell.verticalAlignment = Element.ALIGN_MIDDLE
-                table.addCell(cell)
+                val cellValue = rowMap[key]?.toString() ?: ""
+                table.addCell(PdfPCell(Phrase(cellValue, cellFont)))
             }
         }
 
         document.add(table)
         document.close()
 
-        Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
-    } catch (e: Exception) {
-        e.printStackTrace()
-        Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
-    }
-}*/
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "PDF saved!", Toast.LENGTH_LONG).show()
+            openPdf(uri, context)
+        }
 
+    } catch (e: Exception) {
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+suspend fun exportUsersWithDevicesPdfToUri(
+    context: Context,
+    uri: Uri,
+    data: List<UserWithDevices>,
+    title: String = "Exported Data",
+    dateRange: String,
+    deviceHeaders: List<String>,
+    deviceRowMapper: (Device) -> Map<String, Any?>,
+) {
+    if (data.isEmpty()) {
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        }
+        return
+    }
+
+    val outputStream = context.contentResolver.openOutputStream(uri)
+        ?: throw Exception("Unable to open output stream")
+
+    val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+
+    try {
+        withContext(Dispatchers.IO) {
+            PdfWriter.getInstance(document, outputStream)
+        }
+
+        document.open()
+
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+        val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+        val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+        val titleParagraph = Paragraph(title, titleFont).apply {
+            alignment = Element.ALIGN_CENTER
+        }
+        document.add(titleParagraph)
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph(" "))
+
+        data.forEach { user ->
+            // Add user name and email as paragraph
+            val userInfo = "Name: ${user.userName} | Email: ${user.email}"
+            document.add(Paragraph(userInfo, cellFont))
+            document.add(Paragraph(" "))
+
+            val devices = user.devices
+            if (!devices.isNullOrEmpty()) {
+                val deviceTable = PdfPTable(deviceHeaders.size).apply {
+                    widthPercentage = 100f
+                    headerRows = 1
+                }
+
+                // Add device table header
+                deviceHeaders.forEach { header ->
+                    val headerCell = PdfPCell(Phrase(header, headerFont)).apply {
+                        backgroundColor = BaseColor.GRAY
+                        horizontalAlignment = Element.ALIGN_CENTER
+                        verticalAlignment = Element.ALIGN_MIDDLE
+                    }
+                    deviceTable.addCell(headerCell)
+                }
+
+                // Add device rows
+                devices.forEach { device ->
+                    val rowMap = deviceRowMapper(device)
+                    deviceHeaders.forEach { key ->
+                        val value = rowMap[key]?.toString() ?: ""
+                        val cell = PdfPCell(Phrase(value, cellFont)).apply {
+                            horizontalAlignment = Element.ALIGN_LEFT
+                            verticalAlignment = Element.ALIGN_MIDDLE
+                        }
+                        deviceTable.addCell(cell)
+                    }
+                }
+
+                document.add(deviceTable)
+                document.add(Paragraph(" "))
+            }
+
+        }
+
+        document.close()
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "PDF saved!", Toast.LENGTH_LONG).show()
+            openPdf(uri, context)
+        }
+
+    } catch (e: Exception) {
+        withContext(Dispatchers.Main) {
+            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+/*
 suspend fun <T> exportPdfFile(
     context: Context,
     data: List<T>,
@@ -603,6 +870,7 @@ suspend fun exportUsersWithDevicesPdf(
         }
     }
 }
+*/
 
 inline fun <reified T : Any> T.toSerializedMap(): Map<String, Any> {
     val map = mutableMapOf<String, Any>()

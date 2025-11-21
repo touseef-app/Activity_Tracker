@@ -48,6 +48,7 @@ import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.CurrentUserReportData
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun CurrentOrNewUserReportScreen(
@@ -60,6 +61,10 @@ fun CurrentOrNewUserReportScreen(
     val viewState by viewModel.currentUserReportState.collectAsState()
     val listState = rememberLazyListState()
 
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+    )
     LaunchedEffect(listState) {
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
@@ -93,16 +98,6 @@ fun CurrentOrNewUserReportScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            NavBar(
-                stringResource(
-                    id =
-                        if (viewModel.isNewUserReport.value) R.string.new_user_report
-                        else R.string.current_user_report
-                ), onLeftClick = {
-                    onBackClick()
-                })
-        },
         content = { paddingValues ->
 
             Column(
@@ -180,7 +175,11 @@ fun CurrentOrNewUserReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.currentOrNewUserReportData.isNotEmpty()){
+                                    exportLaunchers.pdfLauncher(if (viewModel.isNewUserReport.value) "new_user_report" else "current_user_report"+".pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -238,13 +237,27 @@ fun CurrentOrNewUserReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.currentOrNewUserReportData.isNotEmpty()){
+                                    exportLaunchers.excelLauncher(if (viewModel.isNewUserReport.value) "new_user_report" else "current_user_report"+".xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
 
                 }
             }
+        },
+        topBar = {
+            NavBar(
+                stringResource(
+                    id =
+                        if (viewModel.isNewUserReport.value) R.string.new_user_report
+                        else R.string.current_user_report
+                ), onLeftClick = {
+                    onBackClick()
+                })
         }
     )
 

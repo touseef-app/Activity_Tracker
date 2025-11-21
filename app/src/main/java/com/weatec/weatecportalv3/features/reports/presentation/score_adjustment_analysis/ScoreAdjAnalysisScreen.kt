@@ -45,6 +45,7 @@ import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.presentation.components.IncidentCard
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun ScoreAdjAnalysisScreen(
@@ -56,6 +57,11 @@ fun ScoreAdjAnalysisScreen(
     val activity = LocalContext.current as? Activity
     val viewState by viewModel.scoreAjdReportState.collectAsState()
     val listState = rememberLazyListState()
+
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+    )
 
     LaunchedEffect(listState) {
         snapshotFlow {
@@ -172,7 +178,11 @@ fun ScoreAdjAnalysisScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportPdf(context)
+                                if (viewState.scoreAdjReportData.isNotEmpty()){
+                                    exportLaunchers.pdfLauncher("score_adjustment_report.pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -235,7 +245,11 @@ fun ScoreAdjAnalysisScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-                                viewModel.exportExcel(context)
+                                if (viewState.scoreAdjReportData.isNotEmpty()){
+                                    exportLaunchers.excelLauncher("score_adjustment_report.xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }

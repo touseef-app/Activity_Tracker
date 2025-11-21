@@ -105,13 +105,14 @@ class SpecificAppUserReportViewModel @Inject constructor(
         }
     }
 
-    fun exportExcel(context: Context) {
+    fun exportExcel(context: Context, uri: Uri) {
         if (_systemReportState.value.systemReportData.isNotEmpty()){
             viewModelScope.launch(Dispatchers.IO) {
                 showExcelLoader.value = true
                 try {
-                    exportExcelFile(
+                    exportExcelFileToUri(
                         context = context,
+                        uri = uri,
                         data = _systemReportState.value.systemReportData,
                         headers = listOf(
                             "Month",

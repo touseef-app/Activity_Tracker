@@ -6,7 +6,7 @@ data class SpecificAppUserReportData(
     @SerializedName("count")
     val count: SpecificAppUserCount = SpecificAppUserCount(),
     @SerializedName("users")
-    val users: List<Any> = emptyList(),
+    val users: List<SpecificAppUser> = emptyList(),
     @SerializedName("unassigned-devices")
     val unassignedDevices: List<Any> = emptyList(),
 )
@@ -20,4 +20,14 @@ data class SpecificAppUserCount(
     val otherDevices: Int = 0,
     @SerializedName("users")
     val users: Int = 0,
+)
+data class SpecificAppUser(
+    @SerializedName("user_id")
+    val userId: Int? = null,
+    @SerializedName("name_tx")
+    val name: String? = null,
+    @SerializedName("email_tx")
+    val email: String? = null,
+    @SerializedName("devices")
+    val devices: Int? = null,
 )

@@ -45,7 +45,7 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
-import com.weatec.weatecportalv3.features.reports.data.SystemReportData
+import com.weatec.weatecportalv3.features.reports.data.SpecificAppUser
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 
 @Composable
@@ -105,12 +105,18 @@ fun SpecificAppUserReportScreen(
                     item {}
 
                     item {
-                        FilterAndReportInfoCard(
-                            filterInfo = viewModel.getReportRequest,
-                            totalUsers = viewState.data?.count?.users ?: 0,
-                            numberOfPhones = viewState.data?.count?.phoneDevices ?: 0,
-                            numberOfDevices = viewState.data?.count?.otherDevices ?: 0,
-                        )
+                        AnimatedVisibility(
+                            visible = (!viewModel.showLoader.value && viewState.data != null),
+                            enter = fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            FilterAndReportInfoCard(
+                                filterInfo = viewModel.getReportRequest,
+                                totalUsers = viewState.data?.count?.users ?: 0,
+                                numberOfPhones = viewState.data?.count?.phoneDevices ?: 0,
+                                numberOfDevices = viewState.data?.count?.otherDevices ?: 0,
+                            )
+                        }
                     }
 
                     item {
@@ -127,14 +133,16 @@ fun SpecificAppUserReportScreen(
                     }
 
                     items(viewState.data?.users ?: emptyList()) { item ->
-//                        SystemReportCard(item, {})
+                        SpecificAppUserUserCard(item, {})
                     }
+                    item {  }
 
                 }
 
                 Row(
                     Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
+/*
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -163,6 +171,7 @@ fun SpecificAppUserReportScreen(
                             }
                         }
                     }
+                    */
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -269,7 +278,7 @@ private fun FilterAndReportInfoCard(
 }
 
 @Composable
-fun SystemReportCard(data: SystemReportData, onClick: () -> Unit) {
+fun SpecificAppUserUserCard(data: SpecificAppUser, onClick: () -> Unit) {
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -282,54 +291,21 @@ fun SystemReportCard(data: SystemReportData, onClick: () -> Unit) {
             Row {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
-                    headingText = "Month",
-                    text = data.month ?: "N/A",
+                    headingText = stringResource(R.string.full_name),
+                    text = data.name ?: "N/A",
                 )
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
-                    headingText = "Users",
-                    text = data.users ?: "N/A",
+                    headingText = stringResource(R.string.email),
+                    text = data.email ?: "N/A",
                 )
             }
 
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Devices",
-                    text = data.devices ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "UsageTotal",
-                    text = data.usageTotal ?: "N/A",
-                )
-            }
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Phone Devices",
-                    text = data.phoneDevices ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Incdt/Month",
-                    text = data.incidents.toString() ?: "N/A",
-                )
-            }
-
-            Row {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Percent",
-                    text = String.format("%.4f", data.percent) + "%",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Send to Local",
-                    text = data.sentToLocal ?: "N/A",
-                )
-            }
+            HeadingWithText(
+                modifier = Modifier.fillMaxWidth(),
+                headingText = "Number of Devices",
+                text = data.devices.toString(),
+            )
 
 
         }

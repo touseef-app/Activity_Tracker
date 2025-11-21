@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.processed_incidents
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -8,9 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.exportExcelFile
-import com.weatec.weatecportalv3.core.utils.exportPdfFile
-import com.weatec.weatecportalv3.core.utils.toSnakeCase
+import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentItem
@@ -114,131 +114,123 @@ class ProcessedIncidentsViewModel @Inject constructor(
         }
     }
 
-    fun exportPdf(context: Context) {
-        if (_processedIncidentsState.value.processedIncidentsData.isNotEmpty() || _processedIncidentsState.value.processedLocalIncidentsData?.items?.isNotEmpty() == true){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
-                try {
-                    if(getReportRequest.code == "localIncidentsProcessedByWmrc"){
-                        exportPdfFile<ProcessedLocalIncidentItem>(
-                            context,
-                            _processedIncidentsState.value.processedLocalIncidentsData?.items
-                                ?: emptyList(),
-                            fileName = (getReportRequest.code.toSnakeCase()),
-                            title = "Processed Incident Report",
-                            dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                            headers = listOf(
-                                "Congregations",
-                                "Total Incidents",
-                                "Incident Closed",
-                                "Open Incident"
-                            ),
-                            includeHeaders = true
-                        ) { item ->
-                            mapOf(
-                                "Congregations" to item.name,
-                                "Total Incidents" to item.totalIncidents,
-                                "Incident Closed" to item.incidentClosed,
-                                "Open Incident" to item.newIncidents,
-                            )
-                        }
+    fun exportPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+            try {
+                if(getReportRequest.code == "localIncidentsProcessedByWmrc"){
+                    exportPdfFileToUri<ProcessedLocalIncidentItem>(
+                        context,
+                        uri = uri,
+                        _processedIncidentsState.value.processedLocalIncidentsData?.items
+                            ?: emptyList(),
+                        title = "Processed Incident Report",
+                        dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf(
+                            "Congregations",
+                            "Total Incidents",
+                            "Incident Closed",
+                            "Open Incident"
+                        ),
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Congregations" to item.name,
+                            "Total Incidents" to item.totalIncidents,
+                            "Incident Closed" to item.incidentClosed,
+                            "Open Incident" to item.newIncidents,
+                        )
                     }
-                    else {
-                        exportPdfFile<ProcessedIncidentReport>(
-                            context,
-                            _processedIncidentsState.value.processedIncidentsData,
-                            fileName = (getReportRequest.code?.toSnakeCase() ?: "report"),
-                            title = "Processed Incident Report",
-                            dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                            headers = listOf(
-                                "Full Name",
-                                "Sent To Local",
-                                "Adjusted Score",
-                                "Total"
-                            ),
-                            includeHeaders = true
-                        ) { item ->
-                            mapOf(
-                                "Full Name" to item.name,
-                                "Sent To Local" to item.sendToLocal,
-                                "Adjusted Score" to item.scoreAdjusted,
-                                "Total" to item.total
-                            )
-                        }
-
-                    }
-
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
                 }
+                else {
+                    exportPdfFileToUri<ProcessedIncidentReport>(
+                        context,
+                        uri = uri,
+                        _processedIncidentsState.value.processedIncidentsData,
+                        title = "Processed Incident Report",
+                        dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf(
+                            "Full Name",
+                            "Sent To Local",
+                            "Adjusted Score",
+                            "Total"
+                        ),
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Full Name" to item.name,
+                            "Sent To Local" to item.sendToLocal,
+                            "Adjusted Score" to item.scoreAdjusted,
+                            "Total" to item.total
+                        )
+                    }
+
+                }
+
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
-    fun exportExcel(context: Context) {
-        if (_processedIncidentsState.value.processedIncidentsData.isNotEmpty() || _processedIncidentsState.value.processedLocalIncidentsData?.items?.isNotEmpty() == true){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
 
-                    if(getReportRequest.code == "localIncidentsProcessedByWmrc"){
-                        exportExcelFile(
-                            context = context,
-                            data = _processedIncidentsState.value.processedLocalIncidentsData?.items
-                                ?: emptyList(),
-                            headers = listOf(
-                                "Congregations",
-                                "Total Incidents",
-                                "Incident Closed",
-                                "Open Incident"
-                            ),
-                            fileName = (getReportRequest.code.toSnakeCase() ?: "report"),
-                            sheetName = "Processed Incident Report",
-                            includeHeaders = true
-                        ) { item ->
-                            mapOf(
-                                "Congregations" to item.name,
-                                "Total Incidents" to item.totalIncidents,
-                                "Incident Closed" to item.incidentClosed,
-                                "Open Incident" to item.newIncidents,
-                            )
-                        }
-                    }else{
-                        exportExcelFile(
-                            context = context,
-                            data = _processedIncidentsState.value.processedIncidentsData,
-                            headers = listOf(
-                                "Full Name",
-                                "Sent To Local",
-                                "Adjusted Score",
-                                "Total",
-                            ),
-                            fileName = (getReportRequest.code?.toSnakeCase() ?: "report"),
-                            sheetName = "Processed Incident Report",
-                            includeHeaders = true
-                        ) { item ->
-                            mapOf(
-                                "Full Name" to item.name,
-                                "Sent To Local" to item.sendToLocal,
-                                "Adjusted Score" to item.scoreAdjusted,
-                                "Total" to item.total,
-                            )
-                        }
+                if(getReportRequest.code == "localIncidentsProcessedByWmrc"){
+                    exportExcelFileToUri(
+                        context = context,
+                        uri = uri,
+                        data = _processedIncidentsState.value.processedLocalIncidentsData?.items
+                            ?: emptyList(),
+                        headers = listOf(
+                            "Congregations",
+                            "Total Incidents",
+                            "Incident Closed",
+                            "Open Incident"
+                        ),
+                        sheetName = "Processed Incident Report",
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Congregations" to item.name,
+                            "Total Incidents" to item.totalIncidents,
+                            "Incident Closed" to item.incidentClosed,
+                            "Open Incident" to item.newIncidents,
+                        )
                     }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
+                }else{
+                    exportExcelFileToUri(
+                        context = context,
+                        uri = uri,
+                        data = _processedIncidentsState.value.processedIncidentsData,
+                        headers = listOf(
+                            "Full Name",
+                            "Sent To Local",
+                            "Adjusted Score",
+                            "Total",
+                        ),
+                        sheetName = "Processed Incident Report",
+                        includeHeaders = true
+                    ) { item ->
+                        mapOf(
+                            "Full Name" to item.name,
+                            "Sent To Local" to item.sendToLocal,
+                            "Adjusted Score" to item.scoreAdjusted,
+                            "Total" to item.total,
+                        )
+                    }
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

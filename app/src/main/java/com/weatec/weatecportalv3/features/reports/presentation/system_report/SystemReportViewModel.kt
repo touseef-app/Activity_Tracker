@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.system_report
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -8,8 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.exportExcelFile
-import com.weatec.weatecportalv3.core.utils.exportPdfFile
+import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.SystemReportData
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetSystemReportUseCase
@@ -68,95 +69,87 @@ class SystemReportViewModel @Inject constructor(
         }
     }
 
-    fun exportPdf(context: Context) {
-        if (_systemReportState.value.systemReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
+    fun exportPdf(context: Context,uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
 
-                try {
-                    exportPdfFile(
-                        context,
-                        _systemReportState.value.systemReportData,
-                        fileName = "system_report",
-                        title = "System Report",
-                        dateRange = "",
-                        headers = listOf(
-                            "Month",
-                            "Users",
-                            "Devices",
-                            "URL/Month",
-                            "URL/Day",
-                            "Incdt/Month",
-                            "Percent",
-                            "Sent To Local",
-                        ),
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Month" to item.month,
-                            "Users" to item.users,
-                            "Devices" to item.devices,
-                            "URL/Month" to item.urls,
-                            "URL/Day" to item.urlsDay,
-                            "Incdt/Month" to item.incidents,
-                            "Percent" to item.percent,
-                            "Sent To Local" to item.sentToLocal,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
+            try {
+                exportPdfFileToUri(
+                    context,
+                    uri = uri,
+                    _systemReportState.value.systemReportData,
+                    title = "System Report",
+                    dateRange = "",
+                    headers = listOf(
+                        "Month",
+                        "Users",
+                        "Devices",
+                        "URL/Month",
+                        "URL/Day",
+                        "Incdt/Month",
+                        "Percent",
+                        "Sent To Local",
+                    ),
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Month" to item.month,
+                        "Users" to item.users,
+                        "Devices" to item.devices,
+                        "URL/Month" to item.urls,
+                        "URL/Day" to item.urlsDay,
+                        "Incdt/Month" to item.incidents,
+                        "Percent" to item.percent,
+                        "Sent To Local" to item.sentToLocal,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
-    fun exportExcel(context: Context) {
-        if (_systemReportState.value.systemReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportExcelFile(
-                        context = context,
-                        data = _systemReportState.value.systemReportData,
-                        headers = listOf(
-                            "Month",
-                            "Users",
-                            "Devices",
-                            "URL/Month",
-                            "URL/Day",
-                            "Incdt/Month",
-                            "Percent",
-                            "Sent To Local",
-                        ),
-                        fileName = "system_report",
-                        sheetName = "System Report",
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Month" to item.month,
-                            "Users" to item.users,
-                            "Devices" to item.devices,
-                            "URL/Month" to item.urls,
-                            "URL/Day" to item.urlsDay,
-                            "Incdt/Month" to item.incidents,
-                            "Percent" to item.percent,
-                            "Sent To Local" to item.sentToLocal,
-                        )
-                    }
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportExcelFileToUri(
+                    context = context,
+                    uri = uri,
+                    data = _systemReportState.value.systemReportData,
+                    headers = listOf(
+                        "Month",
+                        "Users",
+                        "Devices",
+                        "URL/Month",
+                        "URL/Day",
+                        "Incdt/Month",
+                        "Percent",
+                        "Sent To Local",
+                    ),
+                    sheetName = "System Report",
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "Month" to item.month,
+                        "Users" to item.users,
+                        "Devices" to item.devices,
+                        "URL/Month" to item.urls,
+                        "URL/Day" to item.urlsDay,
+                        "Incdt/Month" to item.incidents,
+                        "Percent" to item.percent,
+                        "Sent To Local" to item.sentToLocal,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

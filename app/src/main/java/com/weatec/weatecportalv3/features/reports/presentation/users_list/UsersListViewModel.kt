@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.users_list
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -8,8 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.exportUsersWithDevicesExcel
-import com.weatec.weatecportalv3.core.utils.exportUsersWithDevicesPdf
+import com.weatec.weatecportalv3.core.utils.exportUsersWithDevicesExcelToUri
+import com.weatec.weatecportalv3.core.utils.exportUsersWithDevicesPdfToUri
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetUsersWithDevicesUseCase
@@ -80,58 +81,50 @@ class UsersListViewModel @Inject constructor(
         }
     }
 
-    fun exportPdf(context: Context) {
-        if (_usersState.value.usersData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
+    fun exportPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
 
-                try {
-                    exportUsersWithDevicesPdf(
-                        context = context,
-                        data = _usersState.value.usersData,
-                        fileName = "user_list_report",
-                        dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.endDate}",
-                        deviceHeaders = listOf("Device Name", "Platform", "Type", "Notes"),
-                        deviceRowMapper = { device ->
-                            mapOf(
-                                "Device Name" to device.deviceName,
-                                "Platform" to device.platform,
-                                "Type" to device.source,
-                                "Notes" to device.notes,
-                            )
-                        },
-                    )
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
-                }
+            try {
+                exportUsersWithDevicesPdfToUri(
+                    context = context,
+                    uri = uri,
+                    data = _usersState.value.usersData,
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.endDate}",
+                    deviceHeaders = listOf("Device Name", "Platform", "Type", "Notes"),
+                    deviceRowMapper = { device ->
+                        mapOf(
+                            "Device Name" to device.deviceName,
+                            "Platform" to device.platform,
+                            "Type" to device.source,
+                            "Notes" to device.notes,
+                        )
+                    },
+                )
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 
-    fun exportExcel(context: Context) {
-        if (_usersState.value.usersData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportUsersWithDevicesExcel(
-                        context = context,
-                        data = _usersState.value.usersData,
-                        fileName = "user_list_report",
-                    )
-                } catch (e:Exception){
-                    Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
-                }
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportUsersWithDevicesExcelToUri(
+                    context = context,
+                    uri = uri,
+                    data = _usersState.value.usersData,
+                )
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
-        } else{
-            Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
         }
     }
 

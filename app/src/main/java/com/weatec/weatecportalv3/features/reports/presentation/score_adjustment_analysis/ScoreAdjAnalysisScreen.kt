@@ -42,6 +42,7 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.presentation.components.IncidentCard
@@ -59,8 +60,13 @@ fun ScoreAdjAnalysisScreen(
     val listState = rememberLazyListState()
 
     val exportLaunchers = rememberExportLaunchers(
-        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
-        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+        exportPdf = { ctx, uri ->
+            viewModel.saveExportedCsvAsPdf(ctx, uri)
+        },
+        exportExcel = { ctx, uri -> { } },
+        exportCsv = { ctx, uri ->
+            viewModel.saveExportedCsv(ctx, uri)
+        }
     )
 
     LaunchedEffect(listState) {
@@ -73,6 +79,20 @@ fun ScoreAdjAnalysisScreen(
                 }
             }
         }
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.exportState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> { }
+                    is DataState.Success -> { }
+                    is DataState.Error -> {
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
     }
 
     LaunchedEffect(Unit) {
@@ -187,40 +207,6 @@ fun ScoreAdjAnalysisScreen(
                         }
                     }
 
-                    /*AppOutlinedFilledButton(
-                        text = "Pdf",
-                    ) {
-                        activity?.let {
-                            if (checkAndRequestStoragePermission(activity)){
-                                exportPdfFile(
-                                    context,
-                                    viewState.scoreAdjReportData,
-                                    fileName = "score_adjustment_analysis",
-                                    title = "Score Adjustment Analysis Report",
-                                    dateRange = "Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf(
-                                        "Date",
-                                        "User Name",
-                                        "Incident Name",
-                                        "Description",
-                                        "Score Change",
-                                        "Current Score",
-                                        "Current Status"),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Date" to item.createdAt,
-                                        "User Name" to item.userName,
-                                        "Incident Name" to item.name,
-                                        "Description" to item.description,
-                                        "Score Change" to item.scoreChangeTotal,
-                                        "Current Score" to item.score,
-                                        "Current Status" to item.status,
-                                    )
-                                }
-                            }
-                        }
-                    }*/
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -246,7 +232,7 @@ fun ScoreAdjAnalysisScreen(
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
                                 if (viewState.scoreAdjReportData.isNotEmpty()){
-                                    exportLaunchers.excelLauncher("score_adjustment_report.xls")
+                                    exportLaunchers.csvLauncher("score_adjustment_report.csv")
                                 }else{
                                     Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
@@ -267,6 +253,10 @@ fun ScoreAdjAnalysisScreen(
         ) {
             Loader()
         }
+    }
+
+    if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+        ProgressDialog()
     }
 
 }

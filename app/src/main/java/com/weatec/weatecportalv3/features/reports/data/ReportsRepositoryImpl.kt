@@ -21,6 +21,7 @@ import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcAvgResponseTimeData
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
 import com.weatec.weatecportalv3.features.reports.domain.repository.ReportsRepository
+import okhttp3.ResponseBody
 
 
 class ReportsRepositoryImpl(
@@ -70,6 +71,21 @@ class ReportsRepositoryImpl(
             apiCall = { service.getReviewsByCongregation(request) },
             mapper = { it.data }
         )
+    }
+
+    override suspend fun exportCsv(request: DetailedReportRequest): Result<ResponseBody> {
+        return try {
+            val response = service.exportCsv(request)
+            if (response.isSuccessful) {
+                response.body()?.let { body ->
+                    Result.success(body)
+                } ?: Result.failure(Exception("Empty CSV body"))
+            } else {
+                Result.failure(Exception("Export failed: ${response.code()} ${response.message()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     override suspend fun getProcessedIncidentReport(request: BasicReportRequest): Result<List<ProcessedIncidentReport>> {
@@ -159,14 +175,14 @@ class ReportsRepositoryImpl(
         )
     }
 
-    override suspend fun getWmrcAvgResponseTimeReport(request: BasicReportRequest): Result<List<WmrcAvgResponseTimeData>> {
+    override suspend fun getWmrcAvgResponseTimeReport(request: BasicReportRequest): Result<PaginationResponse<List<WmrcAvgResponseTimeData>>> {
         return getResult(
             apiCall = { service.getWmrcAvgResponseTimeReport(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getCommentRequestReport(request: BasicReportRequest): Result<List<CommentRequestData>> {
+    override suspend fun getCommentRequestReport(request: BasicReportRequest): Result<PaginationResponse<List<CommentRequestData>>> {
         return getResult(
             apiCall = { service.getCommentRequestReport(request) },
             mapper = { it.data }

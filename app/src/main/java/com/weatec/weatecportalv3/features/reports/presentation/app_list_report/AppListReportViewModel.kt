@@ -25,6 +25,7 @@ import javax.inject.Inject
 class AppListReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getAppListReportUseCase: GetAppListReportUseCase,
+//    private val getCsvWithDetailedRequestBodyUseCase: GetCsvWithDetailedRequestBodyUseCase,
 ) : ViewModel() {
     private val appListReportRoute: AppListReport = savedStateHandle.toRoute<AppListReport>()
     val getReportRequest =
@@ -53,7 +54,7 @@ class AppListReportViewModel @Inject constructor(
     private fun getAppListReport(request: DetailedReportRequest) {
         viewModelScope.launch {
             setAppListReportState(DataState.Loading, emptyList())
-            getAppListReportUseCase.invoke(request)
+            getAppListReportUseCase.invoke(request.copy(export = "N", pagination = "true"))
                 .onSuccess { result ->
                     currentPage = result.currentPage
                     totalPages = result.totalPages
@@ -75,90 +76,52 @@ class AppListReportViewModel @Inject constructor(
         }
     }
 
-    /*
-    fun exportPdf(context: Context) {
-        if (_scoreAjdReportState.value.scoreAdjReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
-                try {
-                    exportPdfFile(
-                        context,
-                        _scoreAjdReportState.value.scoreAdjReportData,
-                        fileName = "score_adjustment_analysis",
-                        title = "Score Adjustment Analysis Report",
-                        dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                        headers = listOf(
-                            "Date",
-                            "User Name",
-                            "Incident Name",
-                            "Description",
-                            "Score Change",
-                            "Current Score",
-                            "Current Status"),
-                        includeHeaders = true
-                    ){ item ->
-                        mapOf(
-                            "Date" to item.createdAt,
-                            "User Name" to item.userName,
-                            "Incident Name" to item.name,
-                            "Description" to item.description,
-                            "Score Change" to item.scoreChangeTotal,
-                            "Current Score" to item.score,
-                            "Current Status" to item.status,
-                        )
-                    }
-                } catch (e:Exception){
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
+/*
+    fun exportExcel(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportExcelFileToUri(
+                    context = context,
+                    uri = uri,
+                    data = _appListReportState.value.exportedData,
+                    headers = listOf(
+                        "App Id",
+                        "User Name",
+                        "Created At",
+                        "App Description",
+                        "App Name",
+                        "App Package Name",
+                    ),
+                    sheetName = "App List Report",
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "App Id" to item.appId,
+                        "User Name" to item.userName,
+                        "Created At" to item.createdAt,
+                        "App Description" to item.appDescription,
+                        "App Name" to item.appName,
+                        "App Package Name" to item.appPackageName,
+                    )
                 }
+
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
         }
     }
-
-    fun exportExcel(context: Context) {
-        if (_scoreAjdReportState.value.scoreAdjReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportExcelFile(
-                        context = context,
-                        data = _scoreAjdReportState.value.scoreAdjReportData,
-                        headers = listOf(
-                            "Date",
-                            "User Name",
-                            "Incident Name",
-                            "Description",
-                            "Score Change",
-                            "Current Score",
-                            "Current Status"),
-                        fileName = "score_adjustment_report",
-                        sheetName = "Score Adjustment",
-                        includeHeaders = true
-                    ){ item ->
-                        mapOf(
-                            "Date" to item.createdAt,
-                            "User Name" to item.userName,
-                            "Incident Name" to item.name,
-                            "Description" to item.description,
-                            "Score Change" to item.scoreChangeTotal,
-                            "Current Score" to item.score,
-                            "Current Status" to item.status,
-                        )
-                    }
-                } catch (e:Exception){
-                    println(e.message)
-                }finally {
-                    showExcelLoader.value = false
-                }
-            }
-        }
-    }*/
+    */
 
 }
 
 data class AppListReportState(
 
+//    val exportState: DataState = DataState.Idle,
+//    val exportedData: List<App> = emptyList(),
     val dataState: DataState = DataState.Idle,
     val apps: List<App> = emptyList(),
     )

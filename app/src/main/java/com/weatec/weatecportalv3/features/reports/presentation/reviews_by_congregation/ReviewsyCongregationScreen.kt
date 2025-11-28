@@ -48,6 +48,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.core.utils.toSnakeCase
@@ -67,8 +68,13 @@ fun ReviewsByCongregationScreen(
     val listState = rememberLazyListState()
 
     val exportLaunchers = rememberExportLaunchers(
-        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
-        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+        exportPdf = { ctx, uri ->
+            viewModel.saveExportedCsvAsPdf(ctx, uri)
+        },
+        exportExcel = { ctx, uri -> { } },
+        exportCsv = { ctx, uri ->
+            viewModel.saveExportedCsv(ctx, uri)
+        }
     )
 
     LaunchedEffect(listState) {
@@ -94,6 +100,20 @@ fun ReviewsByCongregationScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.exportState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> { }
+                    is DataState.Success -> { }
+                    is DataState.Error -> {
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
@@ -203,39 +223,6 @@ fun ReviewsByCongregationScreen(
                         }
                     }
 
-                    /*AppOutlinedFilledButton(
-                        text = "Pdf",
-                    ) {
-                        activity?.let {
-                            if (checkAndRequestStoragePermission(activity)) {
-                                exportPdfFile(
-                                    context,
-                                    viewState.reviewsByCongregationData,
-                                    fileName = viewModel.getReportRequest.code?.toSnakeCase() ?: "report",
-                                    title = context.getString(
-                                            if (viewModel.getReportRequest.code == "localReviewsByCongregation")
-                                                R.string.local_review_by_congregation
-                                            else R.string.initial_review_by_congregation
-                                    ),
-                                    dateRange = "Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf(
-                                        "Incident Name",
-                                        "Incident Description",
-                                        "Reviewed By",
-                                        "Created In"
-                                    ),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Incident Name" to item.name,
-                                        "Incident Description" to item.description,
-                                        "Reviewed By" to item.reviewedByName,
-                                        "Created In" to item.groupName,
-                                    )
-                                }
-                            }
-                        }
-                    }*/
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -261,7 +248,7 @@ fun ReviewsByCongregationScreen(
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
                                 if (viewState.reviewsByCongregationData.isNotEmpty()){
-                                    exportLaunchers.excelLauncher((viewModel.getReportRequest.code?.toSnakeCase() ?: "report") + ".xls")
+                                    exportLaunchers.csvLauncher((viewModel.getReportRequest.code?.toSnakeCase() ?: "report") + ".csv")
                                 }else{
                                     Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
@@ -280,6 +267,10 @@ fun ReviewsByCongregationScreen(
         ) {
             Loader()
         }
+    }
+
+    if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+        ProgressDialog()
     }
 
 }

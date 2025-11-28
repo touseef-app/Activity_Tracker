@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.reports.presentation.current_user_rep
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -14,8 +13,8 @@ import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCurrentUserReportUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.CurrentOrNewUserReport
 import com.weatec.weatecportalv3.core.utils.AppConstants
-import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
-import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,12 +24,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class CurrentOrNewUserReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCurrentUserReportUseCase: GetCurrentUserReportUseCase,
+    private val exportCsvUseCase: ExportCsvUseCase,
 ) : ViewModel() {
     private val currentUserReport: CurrentOrNewUserReport = savedStateHandle.toRoute<CurrentOrNewUserReport>()
     val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), currentUserReport.requestData)
@@ -41,6 +42,9 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
     val isNewUserReport = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    private var cachedCsvFile: File? = null
+    private val csvMutex = Mutex()
 
     private var _currentUserReportState = MutableStateFlow(CurrentOrNewUserReportState())
     val currentUserReportState = _currentUserReportState.asStateFlow()
@@ -62,7 +66,7 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
     private fun getCurrentOrNewUserReport(request: DetailedReportRequest) {
         viewModelScope.launch {
             setCurrentOrNewUserReportState(DataState.Loading, emptyList())
-            getCurrentUserReportUseCase.invoke(request)
+            getCurrentUserReportUseCase.invoke(request.copy(export = "N", pagination = "true"))
                 .onSuccess { result ->
                     currentPage = result.currentPage
                     totalPages = result.totalPages
@@ -84,6 +88,81 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
         }
     }
 
+
+    private suspend fun getCsvTempFile(context: Context): File {
+        return csvMutex.withLock {
+            cachedCsvFile?.let { cached ->
+                return@withLock cached
+            }
+
+            val response = exportCsvUseCase.invoke(
+                request = getReportRequest.copy(export = "Y", pagination = "false")
+            ).getOrThrow()
+
+            val tempFile = File.createTempFile("export", ".csv", context.cacheDir)
+
+            tempFile.outputStream().use { fileOut ->
+                response.byteStream().use { apiStream ->
+                    apiStream.copyTo(fileOut)
+                }
+            }
+
+            cachedCsvFile = tempFile
+            tempFile  // last expression in lambda is returned
+        }
+    }
+
+    fun saveExportedCsv(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    tempFile.inputStream().copyTo(out)  // just copy
+                }
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _currentUserReportState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            } finally {
+                showExcelLoader.value = false
+            }
+        }
+    }
+
+    fun saveExportedCsvAsPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                createPdfFromCsvStream(
+                    context,
+                    tempFile.inputStream(),
+                    uri,
+                    title = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
+                    dateRange = "",
+                    tableHeaders = listOf(
+                        "Full Name",
+                        "Company",
+                        "Email",
+                        "Phone",
+                        "Congregation",
+                        "Device Count",
+                    )
+                )
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _currentUserReportState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            }
+            finally {
+                showPdfLoader.value = false
+            }
+        }
+    }
+    /*
     fun exportPdf(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showPdfLoader.value = true
@@ -159,11 +238,13 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
             }
         }
     }
+    */
 
 }
 
 data class CurrentOrNewUserReportState(
 
+    val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val currentOrNewUserReportData: List<CurrentUserReportData> = emptyList(),
 

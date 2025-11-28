@@ -11,6 +11,7 @@ import com.weatec.weatecportalv3.features.reports.data.ReportData
 import com.weatec.weatecportalv3.features.reports.data.ReviewedIncident
 import com.weatec.weatecportalv3.features.reports.data.SpecificAppUserReportData
 import com.weatec.weatecportalv3.features.reports.data.SystemReportData
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -36,6 +37,9 @@ interface ReportsService {
 
     @POST(EndPoint.REPORT_DATA)
     suspend fun getReviewsByCongregation(@Body body: DetailedReportRequest): Response<ApiResponse<PaginationResponse<List<ReviewedIncident>>>>
+
+    @POST(EndPoint.REPORT_DATA)
+    suspend fun exportCsv(@Body body: DetailedReportRequest): Response<ResponseBody>
 
     @POST(EndPoint.REPORT_DATA)
     suspend fun getProcessedIncidentsReport(@Body body: BasicReportRequest): Response<ApiResponse<List<ProcessedIncidentReport>>>
@@ -70,10 +74,10 @@ interface ReportsService {
         @Body body: UpdateContactNotificationRequest): Response<ApiResponse<NoData>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getWmrcAvgResponseTimeReport(@Body body: BasicReportRequest): Response<ApiResponse<List<WmrcAvgResponseTimeData>>>
+    suspend fun getWmrcAvgResponseTimeReport(@Body body: BasicReportRequest): Response<ApiResponse<PaginationResponse<List<WmrcAvgResponseTimeData>>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getCommentRequestReport(@Body body: BasicReportRequest): Response<ApiResponse<List<CommentRequestData>>>
+    suspend fun getCommentRequestReport(@Body body: BasicReportRequest): Response<ApiResponse<PaginationResponse<List<CommentRequestData>>>>
 
     @POST(EndPoint.REPORT_DATA)
     suspend fun getOpenIncidentsPerWmrcReport(@Body body: BasicReportRequest): Response<ApiResponse<List<OpenIncidentsWmrctData>>>

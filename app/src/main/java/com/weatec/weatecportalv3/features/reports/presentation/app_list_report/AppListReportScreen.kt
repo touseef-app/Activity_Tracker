@@ -42,11 +42,13 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.components.AppInfoCard
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun AppListReportScreen(
@@ -61,6 +63,14 @@ fun AppListReportScreen(
     val viewState by viewModel.appListReportState.collectAsState()
     val listState = rememberLazyListState()
 
+//    val exportLaunchers = rememberExportLaunchers(
+//        exportPdf = { ctx, uri -> },
+//        exportExcel = { ctx, uri -> { } },
+//        exportCsv = { ctx, uri ->
+//            viewModel.saveExportedCsv(ctx, uri)
+//        }
+//    )
+
     LaunchedEffect(listState) {
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
@@ -73,6 +83,20 @@ fun AppListReportScreen(
         }
     }
 
+//    LaunchedEffect(Unit) {
+//
+//        snapshotFlow { viewState.exportState }
+//            .collect { dataState ->
+//                when (dataState) {
+//                    is DataState.Loading -> { }
+//                    is DataState.Success -> { }
+//                    is DataState.Error -> {
+//                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+//                    }
+//                    else -> {}
+//                }
+//            }
+//    }
     LaunchedEffect(Unit) {
 
         snapshotFlow { viewState.dataState }
@@ -208,7 +232,11 @@ fun AppListReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-//                                viewModel.exportExcel(context)
+                                if (viewState.apps.isNotEmpty()){
+//                                    exportLaunchers.csvLauncher("app_list_report.csv")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -226,6 +254,10 @@ fun AppListReportScreen(
         ) {
             Loader()
         }
+    }
+
+    if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+        ProgressDialog()
     }
 
 }

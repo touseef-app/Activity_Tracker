@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.reports.presentation.reviews_by_congr
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -15,8 +14,8 @@ import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetReviewsByCongregationUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.ReviewsByCongregation
 import com.weatec.weatecportalv3.core.utils.AppConstants
-import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
-import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,12 +25,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
+import kotlin.collections.listOf
 
 @HiltViewModel
 class ReviewsByCongregationViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getReviewsByCongregationUseCase: GetReviewsByCongregationUseCase,
+    private val exportCsvUseCase: ExportCsvUseCase,
 ) : ViewModel() {
     private val reviewsByCongregation: ReviewsByCongregation = savedStateHandle.toRoute<ReviewsByCongregation>()
     val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), reviewsByCongregation.requestData)
@@ -41,6 +43,9 @@ class ReviewsByCongregationViewModel @Inject constructor(
     val showLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    private var cachedCsvFile: File? = null
+    private val csvMutex = Mutex()
 
     private var _reviewsByCongregationState = MutableStateFlow(ReviewsByCongregationState())
     val reviewsByCongregationState = _reviewsByCongregationState.asStateFlow()
@@ -59,7 +64,7 @@ class ReviewsByCongregationViewModel @Inject constructor(
     private fun getReviewsByCongregation(request: DetailedReportRequest) {
         viewModelScope.launch {
             setReviewByCongregationState(DataState.Loading, emptyList())
-            getReviewsByCongregationUseCase.invoke(request)
+            getReviewsByCongregationUseCase.invoke(request.copy(export = "N", pagination = "true"))
                 .onSuccess { result ->
                     setReviewByCongregationState(DataState.Success, result.data ?: emptyList())
                     currentPage = result.currentPage
@@ -81,6 +86,78 @@ class ReviewsByCongregationViewModel @Inject constructor(
         }
     }
 
+
+    private suspend fun getCsvTempFile(context: Context): File {
+        return csvMutex.withLock {
+            cachedCsvFile?.let { cached ->
+                return@withLock cached
+            }
+
+            val response = exportCsvUseCase.invoke(
+                request = getReportRequest.copy(export = "Y", pagination = "false")
+            ).getOrThrow()
+
+            val tempFile = File.createTempFile("export", ".csv", context.cacheDir)
+
+            tempFile.outputStream().use { fileOut ->
+                response.byteStream().use { apiStream ->
+                    apiStream.copyTo(fileOut)
+                }
+            }
+
+            cachedCsvFile = tempFile
+            tempFile  // last expression in lambda is returned
+        }
+    }
+
+    fun saveExportedCsv(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    tempFile.inputStream().copyTo(out)  // just copy
+                }
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _reviewsByCongregationState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            } finally {
+                showExcelLoader.value = false
+            }
+        }
+    }
+
+    fun saveExportedCsvAsPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                createPdfFromCsvStream(
+                    context,
+                    tempFile.inputStream(),
+                    uri,
+                    title = context.getString(
+                        if (getReportRequest.code == "localReviewsByCongregation")
+                            R.string.local_review_by_congregation
+                        else R.string.initial_review_by_congregation
+                    ),
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                    tableHeaders = listOf("Incident Name", "Description", "Reviewed By", "Created In"))
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _reviewsByCongregationState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            }
+            finally {
+                showPdfLoader.value = false
+            }
+        }
+    }
+
+   /*
     fun exportPdf(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showPdfLoader.value = true
@@ -151,11 +228,13 @@ class ReviewsByCongregationViewModel @Inject constructor(
             }
         }
     }
+    */
 
 }
 
 data class ReviewsByCongregationState(
 
+    val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val reviewsByCongregationData: List<ReviewedIncident> = emptyList(),
 

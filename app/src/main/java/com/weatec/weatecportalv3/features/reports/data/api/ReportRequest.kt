@@ -11,6 +11,8 @@ data class BasicReportRequest(
     val endDate: String? = null,
     @SerializedName("export")
     val export: String? = null,
+    @SerializedName("pagination")
+    val pagination: String? = null,
     @SerializedName("startDate")
     val startDate: String? = null,
     @SerializedName("userId")
@@ -29,6 +31,10 @@ data class BasicReportRequest(
     val month: String? = null,
     @SerializedName("status")
     val status: String? = null,
+    @SerializedName("page")
+    val page: Int? = null,
+    @SerializedName("per_page")
+    val perPage: Int? = null,
 )
 
 
@@ -40,6 +46,8 @@ data class DetailedReportRequest(
     val endDate: String? = null,
     @SerializedName("export")
     val export: String? = null,
+    @SerializedName("pagination")
+    val pagination: String? = null,
     @SerializedName("startDate")
     val startDate: String? = null,
     @SerializedName("congregationId")

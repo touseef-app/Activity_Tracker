@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.reports.presentation.score_adjustment
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -14,8 +13,8 @@ import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetScoreAdjReportUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.ScoreAdjustmentAnalysis
 import com.weatec.weatecportalv3.core.utils.AppConstants
-import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
-import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,12 +24,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class ScoreAdjAnalysisViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getScoreAdjReportUseCase: GetScoreAdjReportUseCase,
+    private val exportCsvUseCase: ExportCsvUseCase,
 ) : ViewModel() {
     private val scoreAdjAnalysisRoute: ScoreAdjustmentAnalysis =
         savedStateHandle.toRoute<ScoreAdjustmentAnalysis>()
@@ -42,6 +43,9 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
     val showPdfLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    private var cachedCsvFile: File? = null
+    private val csvMutex = Mutex()
 
     private var _scoreAjdReportState = MutableStateFlow(ScoreAjdReportState())
     val scoreAjdReportState = _scoreAjdReportState.asStateFlow()
@@ -60,7 +64,7 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
     private fun getScoreAdjReport(request: DetailedReportRequest) {
         viewModelScope.launch {
             setScoreAdjAnalysisState(DataState.Loading, emptyList())
-            getScoreAdjReportUseCase.invoke(request)
+            getScoreAdjReportUseCase.invoke(request.copy(export = "N", pagination = "true"))
                 .onSuccess { result ->
                     currentPage = result.currentPage
                     totalPages = result.totalPages
@@ -82,6 +86,82 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
         }
     }
 
+
+    private suspend fun getCsvTempFile(context: Context): File {
+        return csvMutex.withLock {
+            cachedCsvFile?.let { cached ->
+                return@withLock cached
+            }
+
+            val response = exportCsvUseCase.invoke(
+                request = getReportRequest.copy(export = "Y", pagination = "false")
+            ).getOrThrow()
+
+            val tempFile = File.createTempFile("export", ".csv", context.cacheDir)
+
+            tempFile.outputStream().use { fileOut ->
+                response.byteStream().use { apiStream ->
+                    apiStream.copyTo(fileOut)
+                }
+            }
+
+            cachedCsvFile = tempFile
+            tempFile  // last expression in lambda is returned
+        }
+    }
+
+    fun saveExportedCsv(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    tempFile.inputStream().copyTo(out)  // just copy
+                }
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _scoreAjdReportState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            } finally {
+                showExcelLoader.value = false
+            }
+        }
+    }
+
+    fun saveExportedCsvAsPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                createPdfFromCsvStream(
+                    context,
+                    tempFile.inputStream(),
+                    uri,
+                    title = "Score Adjustment Analysis Report",
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                    tableHeaders = listOf(
+                        "Date",
+                        "User Name",
+                        "Incident Name",
+                        "Description",
+                        "Score Change",
+                        "Current Score",
+                        "Current Status"
+                    )
+                )
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _scoreAjdReportState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            }
+            finally {
+                showPdfLoader.value = false
+            }
+        }
+    }
+/*
     fun exportPdf(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showPdfLoader.value = true
@@ -160,11 +240,13 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
             }
         }
     }
+    */
 
 }
 
 data class ScoreAjdReportState(
 
+    val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val scoreAdjReportData: List<Incident> = emptyList(),
 

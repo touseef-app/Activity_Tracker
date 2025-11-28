@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
@@ -38,20 +39,31 @@ class WmrcAverageResponseTimeViewModel @Inject constructor(
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
 
+    var currentPage: Int = 1
+    var totalPages: Int = 1
+
     private var _wmrcAvgResponseTimeState = MutableStateFlow(WmrcAvgResponseTimeState())
     val wmrcAvgResponseTimeState = _wmrcAvgResponseTimeState.asStateFlow()
     private val dataStateMutex = Mutex()
 
     init {
-        getWmrcResponseTimeReport(getReportRequest)
+        getWmrcResponseTimeReport(getReportRequest, currentPage)
     }
 
-    private fun getWmrcResponseTimeReport(request: BasicReportRequest) {
+    fun loadNextPage() {
+        if (currentPage < totalPages && !showLoader.value) {
+            getWmrcResponseTimeReport(request = getReportRequest, page = currentPage + 1)
+        }
+    }
+
+    private fun getWmrcResponseTimeReport(request: BasicReportRequest, page: Int) {
         viewModelScope.launch {
             setWmrcResponseTimeState(DataState.Loading, emptyList())
-            getWmrcAvgResponseTimeUseCase.invoke(request)
+            getWmrcAvgResponseTimeUseCase.invoke(request.copy(page = page, perPage = AppConstants.PER_PAGE))
                 .onSuccess { result ->
-                    setWmrcResponseTimeState(DataState.Success, result)
+                    currentPage = result.currentPage
+                    totalPages = result.totalPages
+                    setWmrcResponseTimeState(DataState.Success, result.data ?: emptyList())
                 }.onFailure { error ->
                     setWmrcResponseTimeState(DataState.Error(error.message ?: "No record found"), emptyList())
                 }
@@ -61,7 +73,7 @@ class WmrcAverageResponseTimeViewModel @Inject constructor(
     private suspend fun setWmrcResponseTimeState(state: DataState, data: List<WmrcAvgResponseTimeData>) {
         dataStateMutex.withLock {
             _wmrcAvgResponseTimeState.update {
-                it.copy(dataState = state, wmrcAvgResponseTimeReportData = data)
+                it.copy(dataState = state, wmrcAvgResponseTimeReportData = it.wmrcAvgResponseTimeReportData + data)
             }
         }
     }

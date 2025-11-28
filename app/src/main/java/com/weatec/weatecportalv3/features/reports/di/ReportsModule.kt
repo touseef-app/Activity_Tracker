@@ -4,6 +4,7 @@ import android.content.Context
 import com.weatec.weatecportalv3.features.reports.data.ReportsRepositoryImpl
 import com.weatec.weatecportalv3.features.reports.data.api.ReportsService
 import com.weatec.weatecportalv3.features.reports.domain.repository.ReportsRepository
+import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAppListReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCommentRequestUseCase
@@ -83,6 +84,11 @@ object ReportsModule {
     @Provides
     fun provideGetReviewsByCongregationUseCase(repository: ReportsRepository): GetReviewsByCongregationUseCase {
         return GetReviewsByCongregationUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideExportCsvUseCase(repository: ReportsRepository): ExportCsvUseCase {
+        return ExportCsvUseCase(repository = repository)
     }
 
     @Provides

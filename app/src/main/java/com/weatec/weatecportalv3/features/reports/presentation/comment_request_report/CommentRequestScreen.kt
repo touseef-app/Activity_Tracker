@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +58,7 @@ fun CommentRequestScreen(
     val context = LocalContext.current
     val activity = LocalContext.current as? Activity
     val viewState by viewModel.commentRequestState.collectAsState()
+    val listState = rememberLazyListState()
 
     val exportLaunchers = rememberExportLaunchers(
         exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
@@ -80,6 +82,17 @@ fun CommentRequestScreen(
                 }
             }
     }
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            index?.let{
+                if ((index - 2) == viewState.commentRequestReportData.lastIndex) {
+                    viewModel.loadNextPage()
+                }
+            }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -93,7 +106,7 @@ fun CommentRequestScreen(
             Column(Modifier.padding(paddingValues).fillMaxWidth().padding(dimensionResource(R.dimen.padding_screens)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))) {
                 LazyColumn(
-//                state = listState,
+                state = listState,
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {

@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
@@ -37,31 +38,41 @@ class CommentRequestViewModel @Inject constructor(
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
+    var currentPage: Int = 1
+    var totalPages: Int = 1
 
     private var _commentRequestState = MutableStateFlow(CommentRequestState())
     val commentRequestState = _commentRequestState.asStateFlow()
     private val dataStateMutex = Mutex()
 
     init {
-        getWmrcResponseTimeReport(getReportRequest)
+        getCommentRequestReport(getReportRequest, currentPage)
     }
 
-    private fun getWmrcResponseTimeReport(request: BasicReportRequest) {
+    fun loadNextPage() {
+        if (currentPage < totalPages && !showLoader.value) {
+            getCommentRequestReport(request = getReportRequest, page = currentPage + 1)
+        }
+    }
+
+    private fun getCommentRequestReport(request: BasicReportRequest, page: Int) {
         viewModelScope.launch {
-            setWmrcResponseTimeState(DataState.Loading, emptyList())
-            getCommentRequestUseCase.invoke(request)
+            setCommentRequestState(DataState.Loading, emptyList())
+            getCommentRequestUseCase.invoke(request.copy(page = page, perPage = 10/*AppConstants.PER_PAGE*/))
                 .onSuccess { result ->
-                    setWmrcResponseTimeState(DataState.Success, result)
+                    currentPage = result.currentPage
+                    totalPages = result.totalPages
+                    setCommentRequestState(DataState.Success, result.data ?: emptyList())
                 }.onFailure { error ->
-                    setWmrcResponseTimeState(DataState.Error(error.message ?: "No record found"), emptyList())
+                    setCommentRequestState(DataState.Error(error.message ?: "No record found"), emptyList())
                 }
         }
     }
 
-    private suspend fun setWmrcResponseTimeState(state: DataState, data: List<CommentRequestData>) {
+    private suspend fun setCommentRequestState(state: DataState, data: List<CommentRequestData>) {
         dataStateMutex.withLock {
             _commentRequestState.update {
-                it.copy(dataState = state, commentRequestReportData = data)
+                it.copy(dataState = state, commentRequestReportData = it.commentRequestReportData + data)
             }
         }
     }

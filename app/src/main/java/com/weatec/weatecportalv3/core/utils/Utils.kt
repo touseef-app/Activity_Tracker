@@ -11,7 +11,6 @@ import android.icu.util.TimeZone
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
@@ -32,6 +31,7 @@ import com.itextpdf.text.BaseColor
 import com.itextpdf.text.Document
 import com.itextpdf.text.Element
 import com.itextpdf.text.Font
+import com.itextpdf.text.FontFactory
 import com.itextpdf.text.PageSize
 import com.itextpdf.text.Paragraph
 import com.itextpdf.text.Phrase
@@ -41,8 +41,9 @@ import com.itextpdf.text.pdf.PdfWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
-import java.io.File
-import java.io.FileOutputStream
+import java.io.BufferedReader
+import java.io.InputStream
+import java.io.InputStreamReader
 import java.text.DateFormatSymbols
 import java.text.ParseException
 import java.time.Month
@@ -238,6 +239,98 @@ fun openExcel(uri: Uri, context: Context){
         Toast.makeText(context, "No Excel viewer app installed", Toast.LENGTH_LONG).show()
     }
 }
+
+suspend fun createPdfFromCsvStream(
+    context: Context,
+    csvInputStream: InputStream,
+    outputUri: Uri,
+    title: String = "Exported Data",
+    dateRange: String,
+    tableHeaders: List<String>,
+) {
+    val document = Document()
+
+    context.contentResolver.openOutputStream(outputUri)?.use { os ->
+        PdfWriter.getInstance(document, os)
+        document.open()
+
+        val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+
+        // Add title
+        val titleParagraph = Paragraph(title, titleFont)
+        titleParagraph.alignment = Element.ALIGN_CENTER
+        document.add(titleParagraph)
+
+        document.add(Paragraph(dateRange))
+        document.add(Paragraph("\n"))
+
+        // Table with FIXED column count
+        val table = PdfPTable(tableHeaders.size)
+        table.widthPercentage = 100f
+        table.headerRows = 1   // ← repeat header on each page
+
+        val headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f)
+        val rowFont = FontFactory.getFont(FontFactory.HELVETICA, 10f)
+
+        // Add table headers once
+        tableHeaders.forEach { h ->
+            val cell = PdfPCell(Paragraph(h, headerFont))
+            cell.horizontalAlignment = Element.ALIGN_CENTER
+            table.addCell(cell)
+        }
+
+        // Read CSV line by line — NO memory growth
+        BufferedReader(InputStreamReader(csvInputStream)).use { reader ->
+            var line: String?
+            reader.readLine() // skip first header row from CSV
+
+            while (reader.readLine().also { line = it } != null) {
+                val row = parseCsvRow(line!!)
+
+                // Add cells
+                for (i in tableHeaders.indices) {
+                    val value = if (i < row.size) row[i] else ""
+                    table.addCell(PdfPCell(Paragraph(value, rowFont)))
+                }
+
+                // Important:
+                // If table gets too big, flush it to PDF and clear rows
+                if (table.rows.size > 200) {   // batches of 200 rows
+                    document.add(table)
+                    table.deleteBodyRows() // delete only body rows
+                }
+            }
+        }
+
+        // Add remaining rows
+        if (table.rows.isNotEmpty()) {
+            document.add(table)
+        }
+
+        document.close()
+    }
+}
+
+private fun parseCsvRow(line: String): List<String> {
+    val result = mutableListOf<String>()
+    var current = StringBuilder()
+    var insideQuotes = false
+
+    for (char in line) {
+        when {
+            char == '"' -> insideQuotes = !insideQuotes
+            char == ',' && !insideQuotes -> {
+                result.add(current.toString())
+                current = StringBuilder()
+            }
+            else -> current.append(char)
+        }
+    }
+    result.add(current.toString())
+
+    return result.map { it.trim().trim('"') }
+}
+
 
 suspend fun <T> exportExcelFileToUri(
     context: Context,

@@ -21,6 +21,7 @@ import com.weatec.weatecportalv3.features.reports.data.api.UpdateContactNotifica
 import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcAvgResponseTimeData
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
+import okhttp3.ResponseBody
 
 interface ReportsRepository {
 
@@ -35,6 +36,8 @@ interface ReportsRepository {
     suspend fun getUsersWithDevices(request: DetailedReportRequest): Result<List<UserWithDevices>>
 
     suspend fun getReviewsByCongregation(request: DetailedReportRequest): Result<PaginationResponse<List<ReviewedIncident>>>
+
+    suspend fun exportCsv(request: DetailedReportRequest): Result<ResponseBody>
 
     suspend fun getProcessedIncidentReport(request: BasicReportRequest): Result<List<ProcessedIncidentReport>>
 
@@ -54,9 +57,9 @@ interface ReportsRepository {
 
     suspend fun getUrlsVsIncidentsReport(request: BasicReportRequest): Result<ReportData>
 
-    suspend fun getWmrcAvgResponseTimeReport(request: BasicReportRequest): Result<List<WmrcAvgResponseTimeData>>
+    suspend fun getWmrcAvgResponseTimeReport(request: BasicReportRequest): Result<PaginationResponse<List<WmrcAvgResponseTimeData>>>
 
-    suspend fun getCommentRequestReport(request: BasicReportRequest): Result<List<CommentRequestData>>
+    suspend fun getCommentRequestReport(request: BasicReportRequest): Result<PaginationResponse<List<CommentRequestData>>>
 
     suspend fun getOpenIncidentsPerWmrcReport(request: BasicReportRequest): Result<List<OpenIncidentsWmrctData>>
 

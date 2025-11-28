@@ -1,13 +1,18 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incidents_list
 
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.api.User
+import com.weatec.weatecportalv3.features.devices.data.DeviceType
+import com.weatec.weatecportalv3.features.devices.domain.use_case.GetDeviceTypesUseCase
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentListFilters
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
@@ -26,6 +31,7 @@ import javax.inject.Inject
 class IncidentsListViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getFilteredIncidentsUseCase: GetFilteredIncidentsUseCase,
+    private val getDeviceTypesUSeCase: GetDeviceTypesUseCase,
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -41,6 +47,9 @@ class IncidentsListViewModel @Inject constructor(
     private var _incidents = mutableStateOf<List<Incident>>(emptyList())
     val incidents: MutableState<List<Incident>> = _incidents
 
+    private var _devicesList = mutableStateOf<List<DeviceType>>(emptyList())
+    val devicesList: MutableState<List<DeviceType>> = _devicesList
+
     var offset: Int = 0
     var total: Int = 1
 
@@ -52,6 +61,7 @@ class IncidentsListViewModel @Inject constructor(
     init {
         val details = savedStateHandle.toRoute<MyIncidentsList>()
         _userId = details.userId
+        getDeviceTypes()
     }
 
     fun updateFilters(newFilters: IncidentListFilters) {
@@ -104,6 +114,14 @@ class IncidentsListViewModel @Inject constructor(
             }.onFailure { error ->
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
+        }
+    }
+
+    private fun getDeviceTypes() {
+        viewModelScope.launch {
+            getDeviceTypesUSeCase.invoke().onSuccess {
+                _devicesList.value = it
+            }.onFailure { }
         }
     }
 

@@ -413,7 +413,7 @@ fun ReportsListScreen(
                                         code = viewModel.selectedReportType.value?.code,
                                         export = "N",
                                         month = viewModel.selectedMonth.value?.second.toString(),
-                                        status = viewModel.selectedIncidentStatus.value?.refStatusCd.toString(),
+                                        status = viewModel.selectedIncidentStatus.value?.refStatusCd,
                                     )
                                 )
                             }

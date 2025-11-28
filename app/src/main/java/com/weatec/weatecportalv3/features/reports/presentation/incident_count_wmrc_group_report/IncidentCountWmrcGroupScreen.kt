@@ -248,7 +248,6 @@ fun OpenIncidentsReportCard(data: IncidentCountWmrcGroupData){
     CustomElevatedCard(
         modifier = Modifier
             .fillMaxWidth(),
-        onClick = { },
     ) {
         FlowRow(
             Modifier

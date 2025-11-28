@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incidents_list
 
 import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -57,6 +58,7 @@ import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_f
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.features.devices.data.DeviceType
 
 @Composable
 fun IncidentsListScreen(
@@ -213,7 +215,7 @@ fun IncidentsListScreen(
 
             val list = viewModel.incidents.value
             items(list) { item ->
-                IncidentInfoCard(item) {
+                IncidentInfoCard(item, getDeviceIcon(item, viewModel.devicesList.value)) {
                     if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.View)) || PermissionsManager.canViewModule(
                             Module.LocalIncidents.View
                         )
@@ -246,6 +248,15 @@ fun IncidentsListScreen(
     }
 }
 
+@DrawableRes
+private fun getDeviceIcon(incident: Incident, deviceTypes: List<DeviceType>): Int {
+    val type = deviceTypes.firstOrNull { it.typeId == incident.deviceCategoryTypeNr }
+    return if (type?.name?.contains("Phone") == true) {
+        R.drawable.ic_mobile
+    } else {
+        R.drawable.tab_devices
+    }
+}
 
 @Preview(showBackground = true)
 @Composable

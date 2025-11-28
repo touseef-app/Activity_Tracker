@@ -316,7 +316,10 @@ class ReportsListViewModel @Inject constructor(
         viewModelScope.launch {
             setStatusesState(DataState.Loading, emptyList())
             getIncidentsStatusUseCase.invoke().onSuccess {
-                setStatusesState(DataState.Success, it)
+                val arr = listOf(
+                    IncidentStatus(description = "All")
+                ) + it
+                setStatusesState(DataState.Success, arr)
             }.onFailure {
                 setStatusesState(DataState.Error(it.message ?: ""), emptyList())
             }

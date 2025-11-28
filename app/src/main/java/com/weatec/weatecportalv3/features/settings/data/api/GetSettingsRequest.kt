@@ -10,6 +10,10 @@ data class GetSettingsRequest(
     val type: String? = null,
     @SerializedName("description")
     val description: String? = null,
+    @SerializedName("name")
+    val name: String? = null,
+    @SerializedName("value")
+    val value: String? = null,
 
     @SerializedName("page")
     val page: Int,

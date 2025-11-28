@@ -17,6 +17,7 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.presentation.AppTextField
 import com.weatec.weatecportalv3.core.presentation.CustomDialog
 import com.weatec.weatecportalv3.core.presentation.FormDropdown
+import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.features.settings.data.SettingsListFilter
 import com.weatec.weatecportalv3.features.settings.presentation.system_settings.CommonDataViewModel
 import com.weatec.weatecportalv3.ui.theme.LocalColors
@@ -35,6 +36,8 @@ fun SettingsListFiltersScreen(
     var module = remember { mutableStateOf<String?>(filters.module) }
     var type = remember { mutableStateOf<String?>(filters.type) }
     var description = remember { mutableStateOf<String?>(filters.description) }
+    var name = remember { mutableStateOf<String?>(filters.name) }
+    var value = remember { mutableStateOf<String?>(filters.value) }
 
     CustomDialog(
         primaryButtonTitle = stringResource(R.string.search), onPrimaryClick = {
@@ -43,6 +46,8 @@ fun SettingsListFiltersScreen(
                     module.value,
                     type.value,
                     description.value,
+                    name = name.value,
+                    value = value.value
                 )
             )
         }, secondaryButtonTitle = "Reset", onSecondaryClick = {
@@ -76,6 +81,18 @@ fun SettingsListFiltersScreen(
                 showClearButton = type.value != null,
                 onClearDropDown = { type.value = null },
                 validator = null,
+            )
+
+            FormTextField(
+                value = name.value ?: "",
+                onValueChange = { name.value = it.ifEmpty { null }},
+                label = stringResource(R.string.name)
+            )
+
+            FormTextField(
+                value = value.value ?: "",
+                onValueChange = { value.value = it.ifEmpty { null }},
+                label = stringResource(R.string.value)
             )
 
             AppTextField(

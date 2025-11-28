@@ -68,9 +68,11 @@ class SettingsListViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             getSettingsListUseCase.invoke(
                 GetSettingsRequest(
-                    module = if (_selectedFilters.value.module != null) _selectedFilters.value.module else null,
-                    type = if (_selectedFilters.value.type != null) _selectedFilters.value.type else null,
+                    module = _selectedFilters.value.module,
+                    type = _selectedFilters.value.type,
                     description = if (_selectedFilters.value.description != null) "like:" + _selectedFilters.value.description else null,
+                    name = if (_selectedFilters.value.name != null) "like:" + _selectedFilters.value.name else null,
+                    value = _selectedFilters.value.value,
                     page = page,
                 )
             ).onSuccess { result ->

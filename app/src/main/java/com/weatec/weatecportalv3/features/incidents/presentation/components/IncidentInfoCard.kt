@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 @Composable
 fun IncidentInfoCard(
     incident: Incident,
+    @DrawableRes deviceIcon: Int = R.drawable.tab_devices,
     hideCongregation: Boolean = false,
     cardColors: CardColors = CardDefaults.elevatedCardColors(),
     onClick: (() -> Unit)? = null
@@ -154,7 +156,7 @@ fun IncidentInfoCard(
                     IconAndTextRow(
                         modifier = Modifier,//.weight(1f),
                         incident.deviceName ?: "",
-                        painterResource(R.drawable.tab_devices),
+                        painterResource(deviceIcon),
                     )
                 }
                 if (!hideCongregation) {

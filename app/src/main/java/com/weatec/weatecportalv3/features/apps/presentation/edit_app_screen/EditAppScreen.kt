@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,14 +44,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
@@ -318,8 +324,10 @@ fun EditAppScreen(
                 )
             }
 
-            item {
-                AppImageCard()
+            if (dataState.appInfo.id != null) {
+                item {
+                    AppImageCard(dataState.appInfo.appImage)
+                }
             }
 
             item {
@@ -419,9 +427,9 @@ fun EditAppScreen(
             actionColor = MaterialTheme.colorScheme.error,
             onAction = {
                 showDeleteDialog.value = false
-                if (isShowingUserAppList){
+                if (isShowingUserAppList) {
                     viewModel.deleteUserAssignedApp()
-                }else {
+                } else {
                     viewModel.deleteApp()
                 }
             },
@@ -567,7 +575,7 @@ private fun AppInfoCard(
 }
 
 @Composable
-private fun AppImageCard() {
+private fun AppImageCard(image: String?) {
 
     CustomElevatedCard(
 
@@ -580,15 +588,45 @@ private fun AppImageCard() {
         ) {
             Box(
                 Modifier.fillMaxSize()
-//                    .aspectRatio(2f)
+                    .aspectRatio(2f)
             ) {
-                NoContentView(
-                    "Sorry Cannot Load Page Image",
-                    painterResource(R.drawable.tab_incident),
-                    textStyle = TextStyle(
-                        fontSize = 14.sp
+                if (image != null) {
+                    SubcomposeAsyncImage(
+                        model = image,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                        loading = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    CircularProgressIndicator()
+                                    Text(
+                                        "Loading app image",
+                                        color = LocalColors.current.textFieldHint,
+                                        fontSize = 14.sp
+                                    )
+                                }
+                            }
+                        },
+                        error = {
+                            Text("Sorry Cannot Load Page Image")
+                        }
                     )
-                )
+                } else {
+                    NoContentView(
+                        "Sorry Cannot Load Page Image",
+                        painterResource(R.drawable.tab_incident),
+                        textStyle = TextStyle(
+                            fontSize = 14.sp
+                        )
+                    )
+                }
             }
         }
     }

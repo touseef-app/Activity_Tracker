@@ -60,6 +60,8 @@ data class App(
     val userId: Int? = null,
     @SerializedName("name_tx")
     val userName: String? = null,
+    @SerializedName("app_image_url")
+    val appImage: String? = null,
     @SerializedName("sources")
     val sources: List<Int?>? = null,
 

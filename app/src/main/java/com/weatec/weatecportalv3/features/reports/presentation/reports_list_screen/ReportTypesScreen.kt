@@ -563,7 +563,7 @@ fun ReportFiltersView(
                 getLabel = { it.name ?: "" },
                 label = stringResource(R.string.wmrc),
                 isLoading = false,
-                showClearButton = true,
+                showClearButton = selectedWmrc != null,
                 onClearDropDown = { onClearWmrc() },
                 validator = DropDownValidator(stringResource(R.string.wmrc)),
                 isFormSubmit = false,
@@ -577,7 +577,7 @@ fun ReportFiltersView(
                 getLabel = { it.name ?: "" },
                 label = stringResource(R.string.congregation),
                 isLoading = false,
-                showClearButton = true,
+                showClearButton = selectedCongregation != null,
                 onClearDropDown = { onClearCongregation() },
                 validator = DropDownValidator(stringResource(R.string.congregation)),
                 isFormSubmit = false

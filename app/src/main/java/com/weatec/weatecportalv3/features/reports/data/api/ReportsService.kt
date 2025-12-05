@@ -65,9 +65,18 @@ interface ReportsService {
     @GET(EndPoint.CONTACTS)
     suspend fun getAltIncidentContacts(
         @Query("order") order: String? = null,
-        @Query("pagination") pagination: Boolean,
+        @Query("pagination") pagination: Boolean = false,
         @Query("export") export: String? = null,
         ): Response<ApiResponse<List<Contact>>>
+
+    @GET(EndPoint.CONTACTS)
+    suspend fun getAltIncidentContactsPaginated(
+        @Query("order") order: String? = null,
+        @Query("pagination") pagination: Boolean = true,
+        @Query("export") export: String? = null,
+        @Query("page") page: Int? = null,
+        @Query("per_page") perPage: Int? = null,
+        ): Response<ApiResponse<PaginationResponse<List<Contact>>>>
 
     @POST(EndPoint.UPDATE_CONTACT_ALTERNATE_NOTIFICATION)
     suspend fun updateContactAlternateNotification(
@@ -80,10 +89,10 @@ interface ReportsService {
     suspend fun getCommentRequestReport(@Body body: BasicReportRequest): Response<ApiResponse<PaginationResponse<List<CommentRequestData>>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getOpenIncidentsPerWmrcReport(@Body body: BasicReportRequest): Response<ApiResponse<List<OpenIncidentsWmrctData>>>
+    suspend fun getOpenIncidentsPerWmrcReport(@Body body: BasicReportRequest): Response<ApiResponse<PaginationResponse<List<OpenIncidentsWmrctData>>>>
 
     @POST(EndPoint.REPORT_DATA)
-    suspend fun getIncidentCountWmrcGroupReport(@Body body: BasicReportRequest): Response<ApiResponse<List<IncidentCountWmrcGroupData>>>
+    suspend fun getIncidentCountWmrcGroupReport(@Body body: BasicReportRequest): Response<ApiResponse<PaginationResponse<List<IncidentCountWmrcGroupData>>>>
 
     private object EndPoint {
         const val REPORTS = "reports"

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -61,12 +62,24 @@ fun IncidentCountWmrcGroupScreen(
     val context = LocalContext.current
     val activity = LocalContext.current as? Activity
     val viewState by viewModel.incidentCountWmrcGroupState.collectAsState()
+    val listState = rememberLazyListState()
 
     val exportLaunchers = rememberExportLaunchers(
         exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
         exportExcel = { ctx, uri ->  }
     )
 
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            index?.let {
+                if (index == viewState.incidentCountWmrcGroupData.lastIndex) {
+                    viewModel.loadNextPage()
+                }
+            }
+        }
+    }
     LaunchedEffect(Unit) {
 
         snapshotFlow { viewState.dataState }
@@ -97,18 +110,11 @@ fun IncidentCountWmrcGroupScreen(
             Column(Modifier.padding(paddingValues).fillMaxWidth().padding(dimensionResource(R.dimen.padding_screens)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))) {
                 LazyColumn(
-//                state = listState,
+                state = listState,
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
-//                    item {
-//                        Text(
-//                            "Below is a summary of open incidents between " +
-//                                    viewModel.getReportRequest.startDate + " and " + viewModel.getReportRequest.endDate,
-//                            style = MaterialTheme.typography.bodyMedium
-//                        )
-//                    }
 
                     items(viewState.incidentCountWmrcGroupData) { item ->
                         OpenIncidentsReportCard(item)

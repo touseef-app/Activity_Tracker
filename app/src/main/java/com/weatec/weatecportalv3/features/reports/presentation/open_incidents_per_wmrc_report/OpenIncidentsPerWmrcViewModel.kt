@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
@@ -37,13 +38,21 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
+    var currentPage: Int = 1
+    var totalPages: Int = 1
 
     private var _openIncidentsState = MutableStateFlow(OpenIncidentsReportState())
     val openIncidentsState = _openIncidentsState.asStateFlow()
     private val dataStateMutex = Mutex()
 
     init {
-        getOpenIncidentsReport(getReportRequest)
+        getOpenIncidentsReport(getReportRequest.copy(page = currentPage, perPage = AppConstants.PER_PAGE))
+    }
+
+    fun loadNextPage() {
+        if (currentPage < totalPages && !showLoader.value) {
+            getOpenIncidentsReport(getReportRequest.copy(page = currentPage + 1, perPage = AppConstants.PER_PAGE))
+        }
     }
 
     private fun getOpenIncidentsReport(request: BasicReportRequest) {
@@ -51,7 +60,9 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
             setOpenIncidentsReportState(DataState.Loading, emptyList())
             getOpenIncidentsPerWmrcUseCase.invoke(request)
                 .onSuccess { result ->
-                    setOpenIncidentsReportState(DataState.Success, result)
+                    currentPage = result.currentPage
+                    totalPages = result.totalPages
+                    setOpenIncidentsReportState(DataState.Success, result.data ?: emptyList())
                 }.onFailure { error ->
                     setOpenIncidentsReportState(DataState.Error(error.message ?: "No record found"), emptyList())
                 }
@@ -61,7 +72,7 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
     private suspend fun setOpenIncidentsReportState(state: DataState, data: List<OpenIncidentsWmrctData>) {
         dataStateMutex.withLock {
             _openIncidentsState.update {
-                it.copy(dataState = state, openIncidentsData = data)
+                it.copy(dataState = state, openIncidentsData = it.openIncidentsData + data)
             }
         }
     }

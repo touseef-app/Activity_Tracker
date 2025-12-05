@@ -5,6 +5,7 @@ import com.weatec.weatecportalv3.features.reports.data.ReportsRepositoryImpl
 import com.weatec.weatecportalv3.features.reports.data.api.ReportsService
 import com.weatec.weatecportalv3.features.reports.domain.repository.ReportsRepository
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsPaginatedUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAppListReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCommentRequestUseCase
@@ -109,6 +110,11 @@ object ReportsModule {
     @Provides
     fun provideGetAltIncidentContactsUseCase(repository: ReportsRepository): GetAltIncidentContactsUseCase {
         return GetAltIncidentContactsUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAltIncidentContactsPaginatedUseCase(repository: ReportsRepository): GetAltIncidentContactsPaginatedUseCase {
+        return GetAltIncidentContactsPaginatedUseCase(repository = repository)
     }
 
     @Provides

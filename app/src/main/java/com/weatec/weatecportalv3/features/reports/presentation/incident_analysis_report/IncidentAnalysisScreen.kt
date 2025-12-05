@@ -6,9 +6,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +23,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,6 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +47,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
@@ -45,8 +59,9 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
-import com.weatec.weatecportalv3.features.reports.data.ReportData
+import com.weatec.weatecportalv3.features.reports.data.IncidentCountReportItem
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
+import kotlin.math.atan2
 
 @Composable
 fun IncidentAnalysisScreen(
@@ -121,6 +136,10 @@ fun IncidentAnalysisScreen(
                     }
                 }
 
+                item {
+                    StatsPieChartScreen(viewState.incidentAnalysisData, onToggleItem = viewModel::toggleItem)
+                }
+
                 item{
 
                     TonalButton(
@@ -155,29 +174,6 @@ fun IncidentAnalysisScreen(
                         }
                     }
 
-                    /*AppOutlinedFilledButton(
-                        text = "Pdf",
-                    ) {
-                        activity?.let {
-                            if (checkAndRequestStoragePermission(activity)) {
-
-                                exportPdfFile(
-                                    context,
-                                    viewState.incidentAnalysisData,
-                                    fileName = "incident_analysis_report",
-                                    title = "Incident Analysis Report",
-                                    dateRange = "Report Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                                    headers = listOf("Types", "Count"),
-                                    includeHeaders = true
-                                ){ item ->
-                                    mapOf(
-                                        "Types" to item.name,
-                                        "Count" to item.count
-                                    )
-                                }
-                            }
-                        }
-                    }*/
                 }
 
                 item{
@@ -230,7 +226,7 @@ fun IncidentAnalysisScreen(
 }
 
 @Composable
-fun ReportCard(data: ReportData){
+fun ReportCard(data: IncidentCountReportItem){
 
     CustomElevatedCard(
         modifier = Modifier
@@ -248,3 +244,167 @@ fun ReportCard(data: ReportData){
     }
 
 }
+
+@Composable
+fun StatsPieChartScreen(statsList: List<IncidentCountReportItem>, onToggleItem: (String) -> Unit) {
+
+    var selectedSlice by remember { mutableStateOf<IncidentCountReportItem?>(null) }
+
+    LaunchedEffect(statsList.map { it.code to it.enabled to it.count }) {
+        if (selectedSlice != null && statsList.none { it.code == selectedSlice?.code && it.enabled }) {
+            selectedSlice = null
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(300.dp),
+            contentAlignment = Alignment.Center
+        ) {
+
+            PieChart(
+                items = statsList.filter { it.enabled },
+                onSliceLongPress = { selectedSlice = it },
+                onSliceRelease = { selectedSlice = null },
+                modifier = Modifier.size(250.dp)
+            )
+
+            // TOOLTIP
+            selectedSlice?.let { slice ->
+                Box(
+                    modifier = Modifier
+                        .background(Color.White, RoundedCornerShape(12.dp))
+                        .border(1.dp, Color.LightGray, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = "${slice.shortName}: ${slice.count}",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black
+                    )
+                }
+            }
+        }
+        // Toggle list (select/deselect)
+        FlowRow(
+            maxItemsInEachRow = 2,
+            modifier = Modifier.fillMaxWidth(),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            statsList.forEach { item ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .clickable { onToggleItem(item.code ?: "") }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = item.enabled,
+                        colors = CheckboxDefaults.colors().copy(
+                            checkedBoxColor = item.color,
+                            checkedBorderColor = item.color,
+                            uncheckedBorderColor = item.color
+                        ),
+                        onCheckedChange = { onToggleItem(item.code ?: "") }
+                    )
+
+
+                    Text(item.shortName ?: "", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+
+    }
+}
+
+@Composable
+fun PieChart(
+    items: List<IncidentCountReportItem>,
+    onSliceLongPress: (IncidentCountReportItem) -> Unit,
+    onSliceRelease: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // Detect changes in items (count / enabled / code)
+    val itemsKey = remember(items) { items.map { it.code to it.enabled to it.count } }
+
+    // Only visible slices should matter
+    val visibleItems = items.filter { it.enabled }
+    val total = remember(visibleItems) { visibleItems.sumOf { it.count }.toFloat() }
+
+    Canvas(
+        modifier = modifier
+            .pointerInput(itemsKey) {
+                detectTapGestures(
+                    onPress = { offset ->
+
+                        // Compute slice angles here (fresh each time)
+                        var startAngle = 0f
+                        val sliceAngles = visibleItems.map { item ->
+                            val sweep = if (total == 0f) 0f else (item.count / total) * 360f
+                            val result = Triple(item, startAngle, sweep)
+                            startAngle += sweep
+                            result
+                        }
+
+                        if (sliceAngles.isEmpty()) {
+                            tryAwaitRelease()
+                            onSliceRelease()
+                            return@detectTapGestures
+                        }
+
+                        // Convert press position to angle
+                        val centerX = size.width / 2f
+                        val centerY = size.height / 2f
+
+                        val dx = offset.x - centerX
+                        val dy = offset.y - centerY
+
+                        val rawAngle = Math.toDegrees(atan2(dy, dx).toDouble()).toFloat()
+                        val fixedAngle = if (rawAngle < 0f) rawAngle + 360f else rawAngle
+
+                        // Match which slice was pressed
+                        val matched = sliceAngles.firstOrNull { (_, start, sweep) ->
+                            sweep > 0f && fixedAngle >= start && fixedAngle <= start + sweep
+                        }
+
+                        matched?.let { (item, _, _) ->
+                            onSliceLongPress(item)
+                        }
+
+                        tryAwaitRelease()
+                        onSliceRelease()
+                    }
+                )
+            }
+    ) {
+
+        // Draw pie
+        var startAngle = 0f
+        visibleItems.forEach { item ->
+            val sweep = if (total == 0f) 0f else (item.count / total) * 360f
+
+            if (sweep > 0) {
+                drawArc(
+                    color = item.color,
+                    startAngle = startAngle,
+                    sweepAngle = sweep,
+                    useCenter = true
+                )
+            }
+
+            startAngle += sweep
+        }
+    }
+}
+
+
+

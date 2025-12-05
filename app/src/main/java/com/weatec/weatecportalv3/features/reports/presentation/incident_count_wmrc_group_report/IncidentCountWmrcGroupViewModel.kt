@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
@@ -37,21 +38,31 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
+    var currentPage: Int = 1
+    var totalPages: Int = 1
 
     private var _incidentCountWmrcGroupState = MutableStateFlow(IncidentCountWmrcGroupState())
     val incidentCountWmrcGroupState = _incidentCountWmrcGroupState.asStateFlow()
     private val dataStateMutex = Mutex()
 
     init {
-        getOpenIncidentsReport(getReportRequest)
+        getIncidentCountWmrcGroup(getReportRequest.copy(page = currentPage, perPage = AppConstants.PER_PAGE))
     }
 
-    private fun getOpenIncidentsReport(request: BasicReportRequest) {
+    fun loadNextPage() {
+        if (currentPage < totalPages && !showLoader.value) {
+            getIncidentCountWmrcGroup(getReportRequest.copy(page = currentPage + 1, perPage = AppConstants.PER_PAGE))
+        }
+    }
+
+    private fun getIncidentCountWmrcGroup(request: BasicReportRequest) {
         viewModelScope.launch {
             setIncidentCountWmrcGroupState(DataState.Loading, emptyList())
             getIncidentCountWmrcGroupUseCase.invoke(request)
                 .onSuccess { result ->
-                    setIncidentCountWmrcGroupState(DataState.Success, result)
+                    currentPage = result.currentPage
+                    totalPages = result.totalPages
+                    setIncidentCountWmrcGroupState(DataState.Success, result.data ?: emptyList())
                 }.onFailure { error ->
                     setIncidentCountWmrcGroupState(DataState.Error(error.message ?: "No record found"), emptyList())
                 }
@@ -61,7 +72,7 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
     private suspend fun setIncidentCountWmrcGroupState(state: DataState, data: List<IncidentCountWmrcGroupData>) {
         dataStateMutex.withLock {
             _incidentCountWmrcGroupState.update {
-                it.copy(dataState = state, incidentCountWmrcGroupData = data)
+                it.copy(dataState = state, incidentCountWmrcGroupData = it.incidentCountWmrcGroupData + data)
             }
         }
     }

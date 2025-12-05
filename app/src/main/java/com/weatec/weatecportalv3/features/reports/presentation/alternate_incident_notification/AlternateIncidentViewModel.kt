@@ -7,10 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.contacts.data.Contact
-import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAltIncidentContactsPaginatedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,27 +24,36 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AlternateIncidentViewModel @Inject constructor(
-    private val getAltIncidentContactsUseCase: GetAltIncidentContactsUseCase,
+    private val getAltIncidentContactsPaginatedUseCase: GetAltIncidentContactsPaginatedUseCase,
 ) : ViewModel() {
 
     val showLoader = mutableStateOf(true)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
+    var currentPage: Int = 1
+    var totalPages: Int = 1
 
     private var _alternateIncidentReportState = MutableStateFlow(AlternateIncidentReportState())
     val alternateIncidentReportState = _alternateIncidentReportState.asStateFlow()
     private val dataStateMutex = Mutex()
 
     init {
-        getAlternateIncidentContacts()
+        getAlternateIncidentContacts(page = currentPage)
+    }
+    fun loadNextPage() {
+        if (currentPage < totalPages && !showLoader.value) {
+            getAlternateIncidentContacts(page = currentPage + 1)
+        }
     }
 
-    private fun getAlternateIncidentContacts() {
+    private fun getAlternateIncidentContacts(page: Int) {
         viewModelScope.launch {
             setContactsState(DataState.Loading, emptyList())
-            getAltIncidentContactsUseCase.invoke(order = null, pagination = false, export = "N")
+            getAltIncidentContactsPaginatedUseCase.invoke(order = null, export = "N", page = page, perPage = AppConstants.PER_PAGE)
                 .onSuccess { result ->
-                    setContactsState(DataState.Success, result)
+                    currentPage = result.currentPage
+                    totalPages = result.totalPages
+                    setContactsState(DataState.Success, result.data ?: emptyList())
                 }.onFailure { error ->
                     setContactsState(
                         DataState.Error(error.message ?: "No record found"),
@@ -56,7 +66,7 @@ class AlternateIncidentViewModel @Inject constructor(
     private suspend fun setContactsState(state: DataState, data: List<Contact>) {
         dataStateMutex.withLock {
             _alternateIncidentReportState.update {
-                it.copy( contactsState = state, contactsData = data )
+                it.copy( contactsState = state, contactsData = it.contactsData + data )
             }
         }
     }

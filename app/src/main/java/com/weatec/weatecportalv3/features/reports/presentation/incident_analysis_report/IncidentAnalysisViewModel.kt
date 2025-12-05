@@ -11,8 +11,9 @@ import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
-import com.weatec.weatecportalv3.features.reports.data.ReportData
+import com.weatec.weatecportalv3.features.reports.data.IncidentCountReportItem
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
+import com.weatec.weatecportalv3.features.reports.data.toIncidentCountReportItem
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetIncidentAnalysisReportUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.IncidentAnalysis
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,19 +47,29 @@ class IncidentAnalysisViewModel @Inject constructor(
         getIncidentAnalysisReport(getReportRequest)
     }
 
+    fun toggleItem(code: String) {
+        val updated = _incidentAnalysisState.value.incidentAnalysisData.map {
+            if (it.code == code) it.copy(enabled = !it.enabled) else it
+        }
+
+        _incidentAnalysisState.update {
+            it.copy(incidentAnalysisData = updated)
+        }
+    }
     private fun getIncidentAnalysisReport(request: BasicReportRequest) {
         viewModelScope.launch {
             setIncidentAnalysisState(DataState.Loading, emptyList())
             getIncidentAnalysisReportUseCase.invoke(request)
                 .onSuccess { result ->
-                    setIncidentAnalysisState(DataState.Success, result)
+                    val data: List<IncidentCountReportItem> = result.map { it.toIncidentCountReportItem() }
+                    setIncidentAnalysisState(DataState.Success, data)
                 }.onFailure { error ->
                     setIncidentAnalysisState(DataState.Error(error.message ?: "No record found"), emptyList())
                 }
         }
     }
 
-    private suspend fun setIncidentAnalysisState(state: DataState, data: List<ReportData>) {
+    private suspend fun setIncidentAnalysisState(state: DataState, data: List<IncidentCountReportItem>) {
         dataStateMutex.withLock {
             _incidentAnalysisState.update {
                 it.copy(incidentAnalysisState = state, incidentAnalysisData = data)
@@ -124,6 +135,6 @@ class IncidentAnalysisViewModel @Inject constructor(
 data class IncidentAnalysisState(
 
     val incidentAnalysisState: DataState = DataState.Idle,
-    val incidentAnalysisData: List<ReportData> = emptyList(),
+    val incidentAnalysisData: List<IncidentCountReportItem> = emptyList(),
 
     )

@@ -147,6 +147,16 @@ class ReportsRepositoryImpl(
         )
     }
 
+    override suspend fun getAltIncidentContactsPaginated(
+        order: String?,
+        export: String?, page: Int, perPage: Int
+    ): Result<PaginationResponse<List<Contact>>> {
+        return getResult(
+            apiCall = { service.getAltIncidentContactsPaginated(order, true, export, page = page, perPage = perPage ) },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun updateContactNotification(request: UpdateContactNotificationRequest): Result<String> {
         return getResult(
             apiCall = { service.updateContactAlternateNotification(request) },
@@ -189,14 +199,14 @@ class ReportsRepositoryImpl(
         )
     }
 
-    override suspend fun getOpenIncidentsPerWmrcReport(request: BasicReportRequest): Result<List<OpenIncidentsWmrctData>> {
+    override suspend fun getOpenIncidentsPerWmrcReport(request: BasicReportRequest): Result<PaginationResponse<List<OpenIncidentsWmrctData>>> {
         return getResult(
             apiCall = { service.getOpenIncidentsPerWmrcReport(request) },
             mapper = { it.data }
         )
     }
 
-    override suspend fun getIncidentCountWmrcGroupReport(request: BasicReportRequest): Result<List<IncidentCountWmrcGroupData>> {
+    override suspend fun getIncidentCountWmrcGroupReport(request: BasicReportRequest): Result<PaginationResponse<List<IncidentCountWmrcGroupData>>> {
         return getResult(
             apiCall = { service.getIncidentCountWmrcGroupReport(request) },
             mapper = { it.data }

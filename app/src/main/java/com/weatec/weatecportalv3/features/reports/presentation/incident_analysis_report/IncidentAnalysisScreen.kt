@@ -118,7 +118,7 @@ fun IncidentAnalysisScreen(
                 item{}
 
                 item {
-                    Text(viewModel.getReportRequest.startDate + " and " + viewModel.getReportRequest.endDate, style = MaterialTheme.typography.bodyMedium)
+                    Text(viewModel.getReportRequest.startDate + " to " + viewModel.getReportRequest.endDate, style = MaterialTheme.typography.bodyMedium)
                 }
                 items(viewState.incidentAnalysisData) { item ->
                     ReportCard(item)

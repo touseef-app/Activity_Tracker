@@ -1,5 +1,8 @@
 package com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -14,7 +17,6 @@ import com.weatec.weatecportalv3.core.data.api.User
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.features.apps.data.App
-import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
 import com.weatec.weatecportalv3.features.apps.data.AppDeviceCategory
 import com.weatec.weatecportalv3.features.apps.data.AppGroup
 import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
@@ -26,6 +28,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.AssignAppToUserUse
 import com.weatec.weatecportalv3.features.apps.domain.usecase.CategorizeNewAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteUserAssignedAppUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppDetailsUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppInstallerSourcesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsUseCase
@@ -36,7 +39,9 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.GetUserAssignedApp
 import com.weatec.weatecportalv3.features.apps.domain.usecase.SkipNewAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.UnGroupAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.UpdateAppDetailsUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.UploadAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.navigation.EditApp
+import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
 import com.weatec.weatecportalv3.features.usage_record.data.Event
 import com.weatec.weatecportalv3.features.usage_record.data.api.GetAppEventsRequest
 import com.weatec.weatecportalv3.features.usage_record.data.api.GetEventsCountRequest
@@ -70,7 +75,9 @@ class EditAppViewModel @Inject constructor(
     private val getAppsUseCase: GetAppsUseCase,
     private val getUserAssignedAppDetailsUseCase: GetUserAssignedAppDetailsUseCase,
     private val assignAppToUserUseCase: AssignAppToUserUseCase,
-    private val getNewAppsCountUseCase: GetNewAppsCountUseCase
+    private val getNewAppsCountUseCase: GetNewAppsCountUseCase,
+    private val generateAppImageUseCase: GenerateAppImageUseCase,
+    private val uploadAppImageUseCase: UploadAppImageUseCase
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
@@ -149,7 +156,7 @@ class EditAppViewModel @Inject constructor(
 //            getSameCategoryApps(appId)
         } else {
             isNewApp = true
-            getUniqueNewApp(0)
+            getUniqueNewApp(appId ?: 0)
             getNewAppsCount()
         }
     }
@@ -438,6 +445,7 @@ class EditAppViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             getUniqueNewAppUseCase.invoke(appId).onSuccess {
                 setAppDetailsState(it)
+                checkForImage(it)
                 reviewerNotes.value = it.appDescription ?: ""
                 getEventsCount(1)
                 getEventsCount(2)
@@ -454,6 +462,7 @@ class EditAppViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             getUserAssignedAppDetailsUseCase.invoke(id).onSuccess {
                 setAppDetailsState(it)
+                checkForImage(it)
                 reviewerNotes.value = it.appDescription ?: ""
                 getEventsCount(1)
                 getEventsCount(2)
@@ -469,6 +478,7 @@ class EditAppViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             getAppDetailsUseCase.invoke(id).onSuccess {
                 setAppDetailsState(it)
+                checkForImage(it)
                 reviewerNotes.value = it.appDescription ?: ""
                 getEventsCount(1)
                 getEventsCount(2)
@@ -476,6 +486,19 @@ class EditAppViewModel @Inject constructor(
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
+    }
+
+    private fun checkForImage(appInfo: App) {
+        if (appInfo.appImage != null) {
+            setAppImageState(DataState.Success, appInfo.appImage)
+        } else if (appInfo.appPackageName != null) {
+            setAppImageState(DataState.Loading, "")
+            if (appInfo.trackViewUrl != null) {
+                generateAppImage(appInfo.trackViewUrl)
+            } else {
+                generateAppImage("https://play.google.com/store/apps/details?id=${appInfo.appPackageName}")
             }
         }
     }
@@ -596,6 +619,39 @@ class EditAppViewModel @Inject constructor(
             }
         }
     }
+
+    private fun setAppImageState(state: DataState, data: String, bitmap: Bitmap? = null) {
+        _dataState.update {
+            it.copy(appImageState = state, appImageUrl = data, appImage = bitmap)
+        }
+    }
+
+    private fun generateAppImage(url: String) {
+        viewModelScope.launch {
+            generateAppImageUseCase.invoke(url).onSuccess { bitmap ->
+                setAppImageState(DataState.Success, "", bitmap = bitmap)
+                uploadAppImage(bitmap)
+            }.onFailure { error ->
+                setAppImageState(DataState.Idle, "")
+            }
+        }
+    }
+
+    private fun uploadAppImage(bitmap: Bitmap) {
+        val id = _dataState.value.appInfo.appId ?: _dataState.value.appInfo.id
+        if (id != null) {
+            viewModelScope.launch {
+                uploadAppImageUseCase.invoke(
+                    id,
+                    image = bitmap
+                ).onSuccess { result ->
+
+                }.onFailure { error ->
+
+                }
+            }
+        }
+    }
 }
 
 data class DataState(
@@ -612,5 +668,9 @@ data class DataState(
 
     val appEventsState: DataState = DataState.Idle,
     val appEventsList: List<Event> = emptyList(),
+
+    val appImageState: DataState = DataState.Idle,
+    val appImageUrl: String = "",
+    val appImage: Bitmap? = null,
 
     )

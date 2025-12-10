@@ -89,6 +89,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
     implementation(libs.coil.compose)
+    implementation(libs.converter.scalars)
     implementation(libs.richeditor.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     ksp(libs.hilt.android.compiler)

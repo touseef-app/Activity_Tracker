@@ -128,6 +128,7 @@ sealed class Module(val name: String, val capability: String) {
         object Create : Module("apps", "create")
         object AppGroupList : Module("apps", "app_group_list")
         object Edit : Module("apps", "edit")
+        object GoToNextNewApp : Module("apps", "go_to_next_new_app")
     }
 
     object UsageRecord {

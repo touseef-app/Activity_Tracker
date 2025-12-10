@@ -9,12 +9,15 @@ import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
 import com.weatec.weatecportalv3.features.apps.data.AppType
 import com.weatec.weatecportalv3.features.apps.data.AppUsage
 import com.weatec.weatecportalv3.features.apps.data.InstallerSource
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -125,6 +128,10 @@ interface AppsService {
     @GET(EndPoint.GET_NEW_APPS_COUNT)
     suspend fun getNewAppsCount(): Response<ApiResponse<GetNewAppsCountResponse>>
 
+    @Multipart
+    @POST(EndPoint.UPLOAD_APP_IMAGE)
+    suspend fun uploadAppImage(@Path("app_id") appId: Int, @Part image: MultipartBody.Part,): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val ASSIGN_APP_TO_USER = "app_list_user"
         const val GET_USER_ASSIGNED_APP_DETAILS = "app_list_user/{app_id}"
@@ -154,5 +161,6 @@ interface AppsService {
         const val APP_GROUP = "app_groups/{group_id}"
         const val APP_USAGE_LENGTH = "app_usage_length/filter"
         const val GET_NEW_APPS_COUNT = "app_list/get_new_app_count"
+        const val UPLOAD_APP_IMAGE = "app_list/upload_app_image/{app_id}"
     }
 }

@@ -139,7 +139,14 @@ class CommonDataViewModel @Inject constructor(
     ) {
         dataStateMutex.withLock {
             _dataState.update {
-                it.copy(guidelinesCategoriesState = state, guidelinesCategoriesList = data)
+                it.copy(
+                    guidelinesCategoriesState = state,
+                    guidelinesCategoriesList = data
+                        .toSortedMap()
+                        .mapValues { (_, list) ->
+                            list.sortedBy { it -> it.name }
+                        }
+                )
             }
         }
     }

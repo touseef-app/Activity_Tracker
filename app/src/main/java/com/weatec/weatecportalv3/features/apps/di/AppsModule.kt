@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.apps.di
 
 import android.content.Context
+import com.weatec.weatecportalv3.core.data.api.ExternalApiService
 import com.weatec.weatecportalv3.features.apps.data.AppsRepositoryImpl
 import com.weatec.weatecportalv3.features.apps.data.api.AppsService
 import com.weatec.weatecportalv3.features.apps.domain.usecase.CreateAppGroupUseCase
@@ -18,6 +19,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.CreateAppCategoryU
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteAppGuidelineCategoryUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteUserAssignedAppUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppGroupDetailUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppTypesUseCase
@@ -34,6 +36,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.UnGroupAppUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.UpdateAppDetailsUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.UpdateAppGroupUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.UpdateAppGuidelineCategoryUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.UploadAppImageUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -55,15 +58,16 @@ object AppsModule {
         return retrofit.create(AppsService::class.java)
     }
 
-
     @Provides
     fun provideAppsRepository(
         @ApplicationContext context: Context,
-        service: AppsService
+        @Named("externalApi") externalApiService: ExternalApiService,
+        service: AppsService,
     ): AppsRepository {
         return AppsRepositoryImpl(
             context = context,
-            service = service
+            service = service,
+            externalService = externalApiService
         )
     }
 
@@ -215,6 +219,16 @@ object AppsModule {
     @Provides
     fun provideDeleteUserAssignedAppUseCase(repository: AppsRepository): DeleteUserAssignedAppUseCase {
         return DeleteUserAssignedAppUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGenerateAppImageUseCase(repository: AppsRepository): GenerateAppImageUseCase {
+        return GenerateAppImageUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideUploadAppImageUseCase(repository: AppsRepository): UploadAppImageUseCase {
+        return UploadAppImageUseCase(repository = repository)
     }
 
 }

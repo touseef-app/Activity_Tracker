@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -19,11 +20,13 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +74,16 @@ fun <T> AppDropDownWithSections(
     var expanded by remember { mutableStateOf(false) }
     val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
     val focusManager = LocalFocusManager.current
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(selectedOption, expanded) {
+        if (expanded && selectedOption != null) {
+            val index = calculateItemIndex(options, selectedOption)
+            if (index != null) {
+                listState.scrollToItem(index)
+            }
+        }
+    }
 
     Column(
         modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -119,10 +132,12 @@ fun <T> AppDropDownWithSections(
                 )
 
                 ExposedDropdownMenu(
-                    expanded = expanded, onDismissRequest = {
+                    expanded = expanded,
+                    onDismissRequest = {
                         expanded = false
                         focusManager.clearFocus()
-                    }, containerColor = if (isDarkTheme) MenuDefaults.containerColor else MaterialTheme.colorScheme.background
+                    },
+                    containerColor = if (isDarkTheme) MenuDefaults.containerColor else MaterialTheme.colorScheme.background
                 ) {
                     if (isLoading) {
                         DropdownMenuItem(
@@ -151,7 +166,9 @@ fun <T> AppDropDownWithSections(
                                 height = 300.dp
                             )
                         ) {
-                            LazyColumn {
+                            LazyColumn(
+                                state = listState
+                            ) {
                                 options.forEach {
 
                                     item {
@@ -179,8 +196,14 @@ fun <T> AppDropDownWithSections(
                                     }
 
                                     items(it.value.size) { index ->
+                                        val isSelected = it.value[index] == selectedOption
                                         DropdownMenuItem(
-                                            text = { Text(getLabel(it.value[index])) },
+                                            text = {
+                                                Text(
+                                                    getLabel(it.value[index]),
+                                                    color = if (isSelected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                                                )
+                                            },
                                             onClick = {
                                                 onOptionSelected(it.value[index])
                                                 expanded = false
@@ -220,4 +243,25 @@ fun <T> AppDropDownWithSections(
             )
         }
     }
+}
+
+fun <T> calculateItemIndex(
+    options: Map<String, List<T>>,
+    selected: T
+): Int? {
+    var index = 0
+
+    options.forEach { (_, list) ->
+        index += 1 // header row
+
+        list.forEachIndexed { i, item ->
+            if (item == selected) {
+                return index + i
+            }
+        }
+
+        index += list.size
+    }
+
+    return null // not found
 }

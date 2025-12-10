@@ -140,6 +140,8 @@ class MainViewModel @Inject constructor(
                 if (PermissionsManager.canViewModule(Module.Contacts.List)) DrawerItem.Contacts else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.Apps.List)) DrawerItem.Apps else null
+            ) + listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.Apps.CategorizeApp)) DrawerItem.CategorizeNewApp else null
             ) + listOf(
                 DrawerItem.AppInformation
             ) + listOfNotNull(

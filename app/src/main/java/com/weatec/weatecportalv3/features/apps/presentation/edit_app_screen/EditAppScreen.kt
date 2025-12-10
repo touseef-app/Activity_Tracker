@@ -1,7 +1,10 @@
 package com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Base64
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -24,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,11 +43,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -54,6 +60,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
@@ -76,6 +83,7 @@ import com.weatec.weatecportalv3.core.presentation.NextButton
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.core.utils.UrlValidator
 import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
@@ -85,10 +93,12 @@ import com.weatec.weatecportalv3.features.apps.data.AppType
 import com.weatec.weatecportalv3.features.apps.data.InstallerSource
 import com.weatec.weatecportalv3.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
 import com.weatec.weatecportalv3.features.apps.presentation.components.DeviceCategorizationInfo
+import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.UsageRecordCard
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import kotlin.collections.forEach
@@ -97,12 +107,14 @@ import kotlin.collections.forEach
 fun EditAppScreen(
     viewModel: EditAppViewModel,
     commonDataViewModel: CommonDataViewModel,
+    fromDrawer: Boolean = false,
     onBackClick: () -> Unit,
     onAppDelete: (App) -> Unit,
     onAppUpdate: () -> Unit,
     onSearchNewAppClick: () -> Unit
 ) {
 
+    val drawerController = LocalDrawerController.current
     val dataState by viewModel.dataState.collectAsState()
     val commonDataState by commonDataViewModel.dataState.collectAsState()
     val isShowingUserAppList by viewModel.isShowingUserAppList.collectAsState()
@@ -112,6 +124,8 @@ fun EditAppScreen(
     val showAddDialog = remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
     val showUngroupDialog = remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     val canDeleteApp = if (isShowingUserAppList) {
         PermissionsManager.canViewModule(Module.UsersAssignedAppList.Delete)
@@ -123,6 +137,7 @@ fun EditAppScreen(
     } else {
         PermissionsManager.canViewModule(Module.Apps.Update)
     }
+    val canGoToNextNewApp = PermissionsManager.canViewModule(Module.Apps.GoToNextNewApp)
 
     LaunchedEffect(commonDataState) {
         viewModel.updateDataSelection(commonDataState)
@@ -174,8 +189,12 @@ fun EditAppScreen(
                 id = if (isShowingUserAppList) R.string.edit_app_list_specific_user else {
                     if (viewModel.isNewApp) R.string.categorize_new_app else R.string.edit_app_list
                 }
-            ), leftIcon = painterResource(R.drawable.ic_back), onLeftClick = {
-                onBackClick()
+            ), leftIcon = painterResource(
+                if (fromDrawer) R.drawable.hamburger
+                else R.drawable.ic_back
+            ), onLeftClick = {
+                if (fromDrawer) drawerController.open()
+                else onBackClick()
             }, rightView = {
                 Row(
                     modifier = Modifier
@@ -200,7 +219,7 @@ fun EditAppScreen(
                             )
                         }
                     }
-                    if (canDeleteApp) {
+                    if (canDeleteApp && !viewModel.isNewApp) {
                         IconButton(
                             onClick = {
                                 showDeleteDialog.value = true
@@ -233,6 +252,7 @@ fun EditAppScreen(
         )
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
@@ -326,7 +346,7 @@ fun EditAppScreen(
 
             if (dataState.appInfo.id != null) {
                 item {
-                    AppImageCard(dataState.appInfo.appImage)
+                    AppImageCard(viewModel)
                 }
             }
 
@@ -383,10 +403,13 @@ fun EditAppScreen(
                 }
             }
 
-            if (viewModel.isNewApp) {
+            if (viewModel.isNewApp && canGoToNextNewApp) {
                 item {
                     NextButton("Next New App") {
                         viewModel.skipNewApp()
+                        scope.launch {
+                            listState.animateScrollToItem(0)
+                        }
                     }
                 }
             }
@@ -575,7 +598,9 @@ private fun AppInfoCard(
 }
 
 @Composable
-private fun AppImageCard(image: String?) {
+private fun AppImageCard(viewModel: EditAppViewModel) {
+
+    val dataState by viewModel.dataState.collectAsState()
 
     CustomElevatedCard(
 
@@ -587,49 +612,79 @@ private fun AppImageCard(image: String?) {
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
             Box(
-                Modifier.fillMaxSize()
+                Modifier
+                    .fillMaxSize()
                     .aspectRatio(2f)
             ) {
-                if (image != null) {
-                    SubcomposeAsyncImage(
-                        model = image,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize(),
-                        loading = {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    CircularProgressIndicator()
-                                    Text(
-                                        "Loading app image",
-                                        color = LocalColors.current.textFieldHint,
-                                        fontSize = 14.sp
-                                    )
+                when (dataState.appImageState) {
+                    DataState.Success -> {
+                        if (UrlValidator().validate(dataState.appImageUrl).isValid) {
+                            SubcomposeAsyncImage(
+                                model = dataState.appImageUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize(),
+                                loading = {
+                                    ImageLoading()
+                                },
+                                error = {
+                                    ImageError()
                                 }
+                            )
+                        } else if (dataState.appImage != null) {
+                            dataState.appImage?.asImageBitmap()?.let {
+                                Image(
+                                    it,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                             }
-                        },
-                        error = {
-                            Text("Sorry Cannot Load Page Image")
                         }
-                    )
-                } else {
-                    NoContentView(
-                        "Sorry Cannot Load Page Image",
-                        painterResource(R.drawable.tab_incident),
-                        textStyle = TextStyle(
-                            fontSize = 14.sp
-                        )
-                    )
+                    }
+
+                    DataState.Loading -> {
+                        ImageLoading()
+                    }
+
+                    else -> {
+                        ImageError()
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ImageLoading() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            CircularProgressIndicator()
+            Text(
+                "Loading app image",
+                color = LocalColors.current.textFieldHint,
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun ImageError() {
+    NoContentView(
+        "Sorry Cannot Load Page Image",
+        painterResource(R.drawable.tab_incident),
+        textStyle = TextStyle(
+            fontSize = 14.sp
+        )
+    )
 }
 
 @Composable

@@ -67,6 +67,7 @@ import com.weatec.weatecportalv3.features.apps.navigation.AppCategories
 import com.weatec.weatecportalv3.features.apps.navigation.AppsInformationList
 import com.weatec.weatecportalv3.features.apps.navigation.AppsList
 import com.weatec.weatecportalv3.features.apps.navigation.CheckApps
+import com.weatec.weatecportalv3.features.apps.navigation.EditApp
 import com.weatec.weatecportalv3.features.categories.navigation.CategoriesList
 import com.weatec.weatecportalv3.features.congregation_groups.navigation.CongregationDefaults
 import com.weatec.weatecportalv3.features.congregation_groups.navigation.UserGroups
@@ -281,7 +282,13 @@ sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: S
     object AppInformation : DrawerItem(
         R.string.app_information, R.drawable.ic_drawer_app_info,
 //                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
-        "EmailTemplates"
+        "AppsInformationList"
+    )
+
+    object CategorizeNewApp : DrawerItem(
+        R.string.cat_new_app, R.drawable.ic_drawer_cat_new,
+//                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
+        "EditApp"
     )
 
 
@@ -876,6 +883,16 @@ fun onDrawerItemSelection(
 
         DrawerItem.AppInformation -> {
             navController.navigate(AppsInformationList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.CategorizeNewApp -> {
+            navController.navigate(EditApp(null, fromDrawer = true)) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

@@ -1,9 +1,10 @@
 package com.weatec.weatecportalv3.features.apps.domain.repository
 
+import android.graphics.Bitmap
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
-import com.weatec.weatecportalv3.features.apps.data.AppGroup
 import com.weatec.weatecportalv3.features.apps.data.App
+import com.weatec.weatecportalv3.features.apps.data.AppGroup
 import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
 import com.weatec.weatecportalv3.features.apps.data.AppType
 import com.weatec.weatecportalv3.features.apps.data.AppUsage
@@ -78,5 +79,9 @@ interface AppsRepository {
     suspend fun getAppGroupDetail(groupId: Int): Result<List<AppGroup>>
 
     suspend fun updateAppGroup(groupId: Int, body: UpdateAppGroupRequest): Result<String>
+
+    suspend fun generateImageForApp(url: String): Result<Bitmap>
+
+    suspend fun uploadAppImage(appId: Int, image: Bitmap): Result<NoData>
 
 }

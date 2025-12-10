@@ -1,25 +1,39 @@
 package com.weatec.weatecportalv3.features.apps.data
 
+import android.R.attr.bitmap
+import android.R.attr.externalService
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import com.weatec.weatecportalv3.core.data.api.ExternalApiService
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
 import com.weatec.weatecportalv3.core.domain.repository.BaseRepository
+import com.weatec.weatecportalv3.core.domain.repository.NetworkException
 import com.weatec.weatecportalv3.features.apps.data.api.AppsService
 import com.weatec.weatecportalv3.features.apps.data.api.CreateAppCategoryRequest
 import com.weatec.weatecportalv3.features.apps.data.api.CreateAppGroupRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppGroupsRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppGuidelineCategoriesRequest
+import com.weatec.weatecportalv3.core.data.api.GetImageBrowserlessRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppUsageLengthRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsInGroupRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetInstallerSourcesRequest
 import com.weatec.weatecportalv3.features.apps.data.api.UpdateAppGroupRequest
 import com.weatec.weatecportalv3.features.apps.domain.repository.AppsRepository
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import org.apache.poi.hssf.usermodel.HeaderFooter.file
+import java.io.ByteArrayOutputStream
 
 
 class AppsRepositoryImpl(
     private val context: Context,
-    private val service: AppsService
+    private val service: AppsService,
+    private val externalService: ExternalApiService
 ) : AppsRepository, BaseRepository(context = context) {
 
     override suspend fun getNewAppsCount(): Result<Int> {
@@ -143,12 +157,15 @@ class AppsRepositoryImpl(
 
     override suspend fun getInstallerSources(params: GetInstallerSourcesRequest): Result<PaginationResponse<List<InstallerSource>>> {
         return getResult(
-            apiCall = { service.getInstallerSources(
-                page = params.page,
-                perPage = params.perPage,
-                select = params.select,
-                globalSearch = params.globalSearch
-            /*params*/) },
+            apiCall = {
+                service.getInstallerSources(
+                    page = params.page,
+                    perPage = params.perPage,
+                    select = params.select,
+                    globalSearch = params.globalSearch
+                    /*params*/
+                )
+            },
             mapper = {
                 it.data
             })
@@ -237,16 +254,23 @@ class AppsRepositoryImpl(
         )
     }
 
-    override suspend fun getAppsInGroup(groupId: String, order: String, page: Int, appName: String?): Result<PaginationResponse<List<App>>> {
+    override suspend fun getAppsInGroup(
+        groupId: String,
+        order: String,
+        page: Int,
+        appName: String?
+    ): Result<PaginationResponse<List<App>>> {
         return getResult(
-            apiCall = { service.getAppsInGroup(
-                body = GetAppsInGroupRequest(
-                    appGroupId = groupId,
-                    order = order,
-                    page = page,
-                    appName = appName
+            apiCall = {
+                service.getAppsInGroup(
+                    body = GetAppsInGroupRequest(
+                        appGroupId = groupId,
+                        order = order,
+                        page = page,
+                        appName = appName
+                    )
                 )
-            ) },
+            },
             mapper = { it.data }
         )
     }
@@ -263,5 +287,46 @@ class AppsRepositoryImpl(
             apiCall = { service.updateAppGroup(groupId, body) },
             mapper = { it.message }
         )
+    }
+
+    override suspend fun generateImageForApp(url: String): Result<Bitmap> {
+        try {
+            val response = externalService.generateImageForApp(
+                "https://chrome.browserless.io/screenshot?token=0d7ade27-c5fd-449a-95fc-02903fb27827&blockAds&stealth&--user-data-dir=~/browserless-cache-userdata&--window-size=1200",
+                GetImageBrowserlessRequest.create(url)
+            )
+            return Result.success(base64ToBitmap(response))
+        } catch (exception: Exception) {
+            val exp = handleException(exception = exception).let {
+                NetworkException(
+                    it.first, it.second, ""
+                )
+            }
+            return Result.failure(exp)
+        }
+    }
+
+    override suspend fun uploadAppImage(appId: Int, image: Bitmap): Result<NoData> {
+
+        val imagePart = bitmapToMultipart(image, "image")
+
+        return getResult(
+            apiCall = { service.uploadAppImage(appId, imagePart) },
+            mapper = { it.data }
+        )
+    }
+
+    fun bitmapToMultipart(bitmap: Bitmap, paramName: String, fileName: String = "app-image.jpg"): MultipartBody.Part {
+        val bos = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 80, bos)
+        val bytes = bos.toByteArray()
+
+        val requestBody = RequestBody.create("image/jpeg".toMediaType(), bytes)
+        return MultipartBody.Part.createFormData(paramName, fileName, requestBody)
+    }
+
+    fun base64ToBitmap(base64Str: String): Bitmap {
+        val bytes = Base64.decode(base64Str, Base64.DEFAULT)
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 }

@@ -197,25 +197,28 @@ fun NavGraphBuilder.appsNavGraph(
         }
 
         composable<EditApp> { backStackEntry ->
-
+            val params: EditApp = backStackEntry.toRoute()
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppsGraph)
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
             val listViewModel: AppsListViewModel = hiltViewModel(parentEntry)
 
-            EditAppScreen(viewModel = hiltViewModel(), commonDataViewModel, onBackClick = {
-                navController.popBackStack()
-            }, onAppDelete = { app ->
-                navController.popBackStack()
-                listViewModel.appDeleted(app.id ?: -1)
-            }, onAppUpdate = {
-                listViewModel.presetFilters()
-                navController.popBackStack()
-            }, onSearchNewAppClick = {
-                navController.popBackStack()
-                navController.navigate(FilteredAppsList(newAppList = true))
-            })
+            EditAppScreen(
+                viewModel = hiltViewModel(), commonDataViewModel,
+                fromDrawer = params.fromDrawer,
+                onBackClick = {
+                    navController.popBackStack()
+                }, onAppDelete = { app ->
+                    navController.popBackStack()
+                    listViewModel.appDeleted(app.id ?: -1)
+                }, onAppUpdate = {
+                    listViewModel.presetFilters()
+                    navController.popBackStack()
+                }, onSearchNewAppClick = {
+                    navController.popBackStack()
+                    navController.navigate(FilteredAppsList(newAppList = true))
+                })
         }
 
         composable<AppCategories> { backStackEntry ->

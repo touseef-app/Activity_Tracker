@@ -4,6 +4,7 @@ activationVersion = "1.1.1"
 agp = "8.13.0"
 coilCompose = "2.4.0"
 composequill = "1.0.4"
+converterScalars = "3.0.0"
 coreSplashscreen = "1.0.1"
 hiltAndroid = "2.56.1"
 hiltNavigationCompose = "1.2.0"
@@ -39,6 +40,7 @@ poi = "3.17"
 [libraries]
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 composequill = { module = "io.github.the-best-is-best:composequill", version.ref = "composequill" }
+converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "converterScalars" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 itextg = { group = "com.itextpdf", name = "itextg", version = "5.5.10" }
 poi = { module = "org.apache.poi:poi", version.ref = "poi" }

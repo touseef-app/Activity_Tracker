@@ -67,7 +67,6 @@ import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_f
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import com.weatec.weatecportalv3.core.presentation.Loader
-import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
 @Composable
@@ -75,6 +74,7 @@ fun CloseMultipleIncidentsScreen(
     viewModel: CloseMultipleIncidentsViewModel = hiltViewModel(),
     filtersViewModel: IncidentListFilterViewModel,
     onFilterClick: () -> Unit,
+    onIncidentClick: (Int) -> Unit = {}
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -83,6 +83,13 @@ fun CloseMultipleIncidentsScreen(
 
     val filtersState by filtersViewModel.filtersState.collectAsState()
 
+    val scrollToIndex by viewModel.scrollToIndex.collectAsState()
+    LaunchedEffect(scrollToIndex) {
+        scrollToIndex?.let { index ->
+            listState.animateScrollToItem(index + 4)
+            viewModel.clearScrollRequest()
+        }
+    }
     LaunchedEffect(filtersState) {
         if (filtersState.statusesList.isNotEmpty() && viewModel.selectedFilters.value == null) {
             viewModel.presetFilters(filtersState.statusesList)
@@ -253,7 +260,7 @@ fun CloseMultipleIncidentsScreen(
                     }
 
                     item {
-                        FormDropdown<IncidentStatus>(
+                        FormDropdown(
                             modifier = Modifier.fillMaxWidth(),
                             options = filtersState.statusesList,
                             selectedOption = viewModel.status.value,
@@ -315,7 +322,7 @@ fun CloseMultipleIncidentsScreen(
 
                     val list = viewModel.incidents.value
                     items(list) { item ->
-                        IncidentInfoCard(item)
+                        IncidentInfoCard(item, onClick = onIncidentClick)
                     }
 
                     item {

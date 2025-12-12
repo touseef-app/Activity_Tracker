@@ -54,7 +54,7 @@ fun AddUserScreen(
     navController: NavHostController,
     viewModel: AddUserViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onAssignContactClick: (ContactCategory) -> Unit = {}
+    onAssignContactClick: (ContactCategory, Contact) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
@@ -148,7 +148,20 @@ fun AddUserScreen(
                 onSubmit = {},
             )
 
-            ContactsList(bringIntoViewRequester = bringIntoViewRequester, primaryContactError.value, onAssignContactClick, selectedContacts)
+            ContactsList(bringIntoViewRequester = bringIntoViewRequester, primaryContactError.value,
+                onAssignContactClick = { category -> onAssignContactClick(category, Contact(
+                    name = viewModel.personalInfoViewModel.userInfo.fullName,
+                    companyName = viewModel.personalInfoViewModel.userInfo.companyName,
+                    email = viewModel.personalInfoViewModel.userInfo.email,
+                    alternateEmail = "",
+                    address = viewModel.personalInfoViewModel.userInfo.address,
+                    phone = viewModel.personalInfoViewModel.userInfo.primaryPhone,
+                    cell = viewModel.personalInfoViewModel.userInfo.secondaryPhone,
+                    city = viewModel.personalInfoViewModel.userInfo.city,
+                    state = viewModel.personalInfoViewModel.userInfo.state?.abbreviation ?: "",
+                    zipCode = viewModel.personalInfoViewModel.userInfo.zipCode,
+                ))},
+                selectedContacts)
 
             AppFilledButton(
                 modifier = Modifier.fillMaxWidth(),

@@ -13,7 +13,7 @@ data class UsersList(val fromDashboard: String = "")
 
 @Serializable object AddUser
 
-@Serializable data class AssignContact(val contactLabel: ContactCategory)
+@Serializable data class AssignContact(val contactLabel: ContactCategory, val fromAddUserScreen: Boolean = false, val contactJson: String? = null)
 
 @Serializable data class EditContact(val contactCategory: ContactCategory, val contactJson: String)
 

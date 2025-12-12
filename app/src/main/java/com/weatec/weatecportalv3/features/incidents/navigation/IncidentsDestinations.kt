@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object IncidentsFilter
 
-@Serializable data class IncidentDetails(val id: Int, val userId: Int? = null)
+@Serializable data class IncidentDetails(val id: Int, val userId: Int? = null, val fromCloseMultiple: Boolean = false)
 
 @Serializable data class MyIncidentsList(val userId: Int? = null)
 
@@ -21,5 +21,7 @@ import kotlinx.serialization.Serializable
 @Serializable object UnreviewedFlags
 
 @Serializable object CloseMultipleIncidents
+
+@Serializable data class CloseMultipleIncidentsDetail(val id: Int)
 
 @Serializable object CloseMultipleIncidentsFilter

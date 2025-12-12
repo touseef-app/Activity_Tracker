@@ -5,7 +5,6 @@ import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.reports.data.CurrentUserReportData
-import com.weatec.weatecportalv3.features.reports.data.IncidentCountReportItem
 import com.weatec.weatecportalv3.features.reports.data.ReportData
 import com.weatec.weatecportalv3.features.reports.data.ReviewedIncident
 import com.weatec.weatecportalv3.features.reports.data.SpecificAppUserReportData
@@ -51,6 +50,8 @@ interface ReportsRepository {
     suspend fun getAltIncidentContacts(order: String?, pagination: Boolean, export: String?): Result<List<Contact>>
 
     suspend fun getAltIncidentContactsPaginated(order: String?, export: String?, page: Int, perPage: Int): Result<PaginationResponse<List<Contact>>>
+
+    suspend fun exportAltIncidentContacts(order: String?): Result<ResponseBody>
 
     suspend fun updateContactNotification(request: UpdateContactNotificationRequest): Result<String>
 

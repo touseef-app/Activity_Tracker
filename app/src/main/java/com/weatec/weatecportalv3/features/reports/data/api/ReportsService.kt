@@ -78,6 +78,13 @@ interface ReportsService {
         @Query("per_page") perPage: Int? = null,
         ): Response<ApiResponse<PaginationResponse<List<Contact>>>>
 
+    @GET(EndPoint.CONTACTS)
+    suspend fun exportAltIncidentContacts(
+        @Query("order") order: String? = null,
+        @Query("pagination") pagination: Boolean = true,
+        @Query("export") export: String? = null,
+        ): Response<ResponseBody>
+
     @POST(EndPoint.UPDATE_CONTACT_ALTERNATE_NOTIFICATION)
     suspend fun updateContactAlternateNotification(
         @Body body: UpdateContactNotificationRequest): Response<ApiResponse<NoData>>

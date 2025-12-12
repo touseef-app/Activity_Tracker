@@ -63,13 +63,15 @@ fun AppListReportScreen(
     val viewState by viewModel.appListReportState.collectAsState()
     val listState = rememberLazyListState()
 
-//    val exportLaunchers = rememberExportLaunchers(
-//        exportPdf = { ctx, uri -> },
-//        exportExcel = { ctx, uri -> { } },
-//        exportCsv = { ctx, uri ->
-//            viewModel.saveExportedCsv(ctx, uri)
-//        }
-//    )
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri ->
+//            viewModel.saveExportedCsvAsPdf(ctx, uri)
+        },
+        exportExcel = { ctx, uri -> { } },
+        exportCsv = { ctx, uri ->
+            viewModel.saveExportedCsv(ctx, uri)
+        }
+    )
 
     LaunchedEffect(listState) {
         snapshotFlow {
@@ -83,20 +85,20 @@ fun AppListReportScreen(
         }
     }
 
-//    LaunchedEffect(Unit) {
-//
-//        snapshotFlow { viewState.exportState }
-//            .collect { dataState ->
-//                when (dataState) {
-//                    is DataState.Loading -> { }
-//                    is DataState.Success -> { }
-//                    is DataState.Error -> {
-//                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
-//                    }
-//                    else -> {}
-//                }
-//            }
-//    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.exportState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> { }
+                    is DataState.Success -> { }
+                    is DataState.Error -> {
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
     LaunchedEffect(Unit) {
 
         snapshotFlow { viewState.dataState }
@@ -179,7 +181,6 @@ fun AppListReportScreen(
                     Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
-                    /*
                     TonalButton(
                         modifier = Modifier.weight(1f)
                             .height(dimensionResource(id = R.dimen.button_large_height)),
@@ -203,11 +204,14 @@ fun AppListReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
-//                                viewModel.exportPdf(context)
+                                if (viewState.apps.isNotEmpty()){
+//                                    exportLaunchers.pdfLauncher("app_list_report.pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
-                    */
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -233,7 +237,7 @@ fun AppListReportScreen(
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
                                 if (viewState.apps.isNotEmpty()){
-//                                    exportLaunchers.csvLauncher("app_list_report.csv")
+                                    exportLaunchers.csvLauncher("app_list_report.csv")
                                 }else{
                                     Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }

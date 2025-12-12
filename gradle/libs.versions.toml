@@ -32,19 +32,18 @@ coroutines = "1.10.1"
 loggingInterceptor = "5.0.0-alpha.12"
 datastore = "1.1.6"
 version = "1.1.0-alpha.5"
-#security_crypt = "1.1.0-alpha07"
-#for min sdk 26
-#poi = "5.2.3"
 poi = "3.17"
+app-update = "2.1.0"
 
 [libraries]
+app-update = { module = "com.google.android.play:app-update", version.ref = "app-update" }
+app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "app-update" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 composequill = { module = "io.github.the-best-is-best:composequill", version.ref = "composequill" }
 converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "converterScalars" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 itextg = { group = "com.itextpdf", name = "itextg", version = "5.5.10" }
 poi = { module = "org.apache.poi:poi", version.ref = "poi" }
-#poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
 accompanist-reorderable = { module = "com.google.accompanist:accompanist-reorderable", version.ref = "accompanistReorderable" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 image-viewer = { module = "com.jvziyaoyao.scale:image-viewer", version.ref = "version" }
@@ -81,7 +80,6 @@ okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-i
 datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 richeditor-compose = { module = "com.mohamedrejeb.richeditor:richeditor-compose", version.ref = "richeditorCompose" }
 sampling-decoder = { module = "com.jvziyaoyao.scale:sampling-decoder", version.ref = "version" }
-#security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "security_crypt" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

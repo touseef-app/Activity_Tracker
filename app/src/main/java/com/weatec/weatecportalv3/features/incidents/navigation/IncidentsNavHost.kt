@@ -116,18 +116,27 @@ fun NavGraphBuilder.incidentsNavGraph(
             }
             val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
 
+            val parentEntryCloseMultiple = remember(backStackEntry) {
+                navController.getBackStackEntry(CloseMultipleIncidents)
+            }
+            val closeMultipleViewModel: CloseMultipleIncidentsViewModel = hiltViewModel(parentEntryCloseMultiple )
+
             IncidentDetailsScreen(onBackClick = {
                 navController.popBackStack()
             }, onNextIncidentClick = { currentIncident ->
-                val list = viewModel.incidents.value
+                val list = if(args.fromCloseMultiple) closeMultipleViewModel.incidents.value else viewModel.incidents.value
                 val nextIndex = list.indexOfFirst { it.incidentId == currentIncident.incidentId } + 1
                 if (nextIndex < list.size) {
-                    viewModel.requestScrollTo(nextIndex)
+                    if(args.fromCloseMultiple) {
+                        closeMultipleViewModel.requestScrollTo(nextIndex)
+                    } else {
+                        viewModel.requestScrollTo(nextIndex)
+                    }
                     return@IncidentDetailsScreen list[nextIndex].incidentId
                 }
                 navController.popBackStack()
                 // If opened from a comment (empty list case), load the Incidents tab to follow web flow.
-                if (list.isEmpty()){
+                if (list.isEmpty() && !(args.fromCloseMultiple)){
                     tabNavController.navigate(IncidentsList(filterStatus = "Not Closed")) {
                         launchSingleTop = true
                         restoreState = true
@@ -201,7 +210,7 @@ fun NavGraphBuilder.incidentsNavGraph(
 
             CloseMultipleIncidentsScreen(viewModel, filterViewModel, onFilterClick = {
                 navController.navigate(CloseMultipleIncidentsFilter)
-            })
+            }, onIncidentClick = {id -> navController.navigate(IncidentDetails(id = id, fromCloseMultiple = true))})
         }
 
 

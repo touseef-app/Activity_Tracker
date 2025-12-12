@@ -41,6 +41,7 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactInfoCard
@@ -58,8 +59,9 @@ fun AlternateIncidentScreen(
     val listState = rememberLazyListState()
 
     val exportLaunchers = rememberExportLaunchers(
-        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
-        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+        exportPdf = { ctx, uri -> viewModel.saveExportedCsvAsPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> /*viewModel.exportExcel(ctx, uri)*/ },
+        exportCsv = { ctx, uri -> viewModel.saveExportedCsv(ctx, uri) }
     )
 
     LaunchedEffect(listState) {
@@ -85,6 +87,20 @@ fun AlternateIncidentScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.exportState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> { }
+                    is DataState.Success -> { }
+                    is DataState.Error -> {
                         Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
@@ -179,39 +195,6 @@ fun AlternateIncidentScreen(
                         }
                     }
 
-                    /*AppOutlinedFilledButton(
-                        text = "Pdf",
-                    ) {
-                        exportPdfFile(
-                            context,
-                            viewState.contactsData,
-                            fileName = "alternate_incident_notification_report",
-                            title = "Alternate Incident Report",
-                            dateRange = "",
-                            headers = listOf(
-                                "Full Name",
-                                "Address",
-                                "City",
-                                "Email",
-                                "Secondary Email",
-                                "Phone",
-                                "Cell",
-                                "Alt Notification",
-                            ),
-                            includeHeaders = true
-                        ){ item ->
-                            mapOf(
-                                "Full Name" to item.name,
-                                "Address" to item.address,
-                                "City" to item.city,
-                                "Email" to item.email,
-                                "Secondary Email" to item.alternateEmail,
-                                "Phone" to item.phone,
-                                "Cell" to item.cell,
-                                "Alt Notification" to item.smsAlertYN,
-                            )
-                        }
-                    }*/
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -237,7 +220,8 @@ fun AlternateIncidentScreen(
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
                                 if (viewState.contactsData.isNotEmpty()){
-                                    exportLaunchers.excelLauncher("alternate_incident_notification_report.xls")
+                                    exportLaunchers.csvLauncher("alternate_incident_notification_report.csv")
+//                                    exportLaunchers.excelLauncher("alternate_incident_notification_report.xls")
                                 }else{
                                     Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
@@ -258,6 +242,9 @@ fun AlternateIncidentScreen(
         ) {
             Loader()
         }
+    }
+    if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+        ProgressDialog()
     }
 
 }

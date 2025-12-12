@@ -131,10 +131,12 @@ fun NavGraphBuilder.usersNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onAssignContactClick = { label ->
+                onAssignContactClick = { label, contact ->
+                    val contactJson = Json.encodeToString(Contact.serializer(), contact)
                     navController.navigate(
                         AssignContact(
-                            contactLabel = label
+                            contactLabel = label, fromAddUserScreen = true,
+                            contactJson = contactJson
                         )
                     )
                 }
@@ -146,11 +148,15 @@ fun NavGraphBuilder.usersNavGraph(
             AssignContactScreen(
                 navController = navController,
                 contactLabel = obj.contactLabel,
+                fromAddUserScreen = obj.fromAddUserScreen,
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onAddNewClick = {
-                    navController.navigate(NewContact)
+                    navController.navigate(NewContact())
+                },
+                onAddFromUserInfoClick = {
+                    navController.navigate(NewContact(obj.contactJson))
                 }
             )
         }
@@ -167,6 +173,7 @@ fun NavGraphBuilder.usersNavGraph(
                 navController = navController,
                 contactCategory = params.contactCategory,
                 contact = contact,
+                isUpdating = true,
                 onBackClick = {
                     navController.popBackStack()
                 }, onContactAdd = {

@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun NewContactScreen(
     navController: NavHostController,
     contactCategory: ContactCategory? = null,
+    isUpdating: Boolean = false,
     contact: Contact? = null,
     viewModel: NewContactScreenViewModel = hiltViewModel(),
     contactFormViewModel: ContactFormViewModel = hiltViewModel(),
@@ -71,7 +72,7 @@ fun NewContactScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
                     Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
-                    if (contact != null){
+                    if (isUpdating && contact != null){
                         navController.previousBackStackEntry
                             ?.savedStateHandle
                             ?.set("updated_contact_result", Pair(
@@ -81,6 +82,13 @@ fun NewContactScreen(
                                     .copy(
                                         smsAlertYN = contact.smsAlertYN,
                                         enableSmsNr = contact.enableSmsNr )
+                            ))
+                    } else if(!isUpdating){
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set("newly_added_contact_result", Pair(
+                                contactCategory,
+                                viewModel.newlyAddedContact
                             ))
                     }
                     onContactAdd()
@@ -124,7 +132,7 @@ fun NewContactScreen(
                         text = stringResource(id = R.string.save),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (contact != null) {
+                        if (isUpdating && contact != null) {
                             contactFormViewModel.validateForm()?.let {
                                 viewModel.onUpdateContact(it, contact.smsAlertYN ?: "")
                             }

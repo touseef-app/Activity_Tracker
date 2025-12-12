@@ -19,7 +19,7 @@ android {
         applicationId = "com.weatec.weatecportalv3"
         minSdk = 24
         targetSdk = 35
-        versionCode = 17
+        versionCode = 20
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -118,4 +118,7 @@ dependencies {
     // Needed for converting data classes to dynamic maps using reflection
     // and reading @SerializedName annotations at runtime.
     implementation(libs.kotlin.reflect)
+
+    implementation(libs.app.update)
+    implementation(libs.app.update.ktx)
 }

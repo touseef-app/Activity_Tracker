@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.UiEvent
+import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.contacts.data.ContactInfo
 import com.weatec.weatecportalv3.features.contacts.data.toContact
 import com.weatec.weatecportalv3.features.contacts.domain.usecase.AddNewContactUseCase
@@ -24,13 +25,15 @@ class NewContactScreenViewModel @Inject constructor(
     private val _uiEvent = MutableSharedFlow<UiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
     val showLoader = mutableStateOf(false)
+    var newlyAddedContact: Contact? = null
 
     fun onSave(contactInfo: ContactInfo) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             addNewContactUseCase.invoke(
                 contactInfo.toContact()
-            ).onSuccess {
+            ).onSuccess { result ->
+                newlyAddedContact = result
                 _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Contact added successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: "Error Occurred"))

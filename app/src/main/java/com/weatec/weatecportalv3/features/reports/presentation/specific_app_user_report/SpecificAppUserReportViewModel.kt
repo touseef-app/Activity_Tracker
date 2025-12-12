@@ -1,16 +1,22 @@
 package com.weatec.weatecportalv3.features.reports.presentation.specific_app_user_report
 
+import android.content.Context
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.SpecificAppUserReportData
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetSpecificAppUserReportUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.SpecificAppUserReport
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -60,98 +66,74 @@ class SpecificAppUserReportViewModel @Inject constructor(
             }
         }
     }
-/*
-    fun exportPdf(context: Context) {
-        if (_systemReportState.value.systemReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showPdfLoader.value = true
 
-                try {
-                    exportPdfFile(
-                        context,
-                        _systemReportState.value.systemReportData,
-                        fileName = "system_report",
-                        title = "System Report",
-                        dateRange = "",
-                        headers = listOf(
-                            "Month",
-                            "Users",
-                            "Devices",
-                            "URL/Month",
-                            "URL/Day",
-                            "Incdt/Month",
-                            "Percent",
-                            "Sent To Local",
-                        ),
-                        includeHeaders = true
-                    ){ item ->
-                        mapOf(
-                            "Month" to item.month,
-                            "Users" to item.users,
-                            "Devices" to item.devices,
-                            "URL/Month" to item.urls,
-                            "URL/Day" to item.urlsDay,
-                            "Incdt/Month" to item.incidents,
-                            "Percent" to item.percent,
-                            "Sent To Local" to item.sentToLocal,
-                        )
-                    }
-                } catch (e:Exception){
-                    println(e.message)
-                } finally {
-                    showPdfLoader.value = false
+    fun exportPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+            try {
+                exportPdfFileToUri(
+                    context,
+                    uri = uri,
+                    _specificAppUserReportState.value.data?.users ?: emptyList(),
+                    title = "Specific App User Report",
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                    headers = listOf(
+                        "User Name",
+                        "Email",
+                        "Devices",
+                    ),
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "User Name" to item.name,
+                        "Email" to item.email,
+                        "Devices" to item.devices,
+                    )
                 }
+            } catch (e:Exception){
+                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                println(e.message)
+            } finally {
+                showPdfLoader.value = false
             }
         }
     }
 
     fun exportExcel(context: Context, uri: Uri) {
-        if (_systemReportState.value.systemReportData.isNotEmpty()){
-            viewModelScope.launch(Dispatchers.IO) {
-                showExcelLoader.value = true
-                try {
-                    exportExcelFileToUri(
-                        context = context,
-                        uri = uri,
-                        data = _systemReportState.value.systemReportData,
-                        headers = listOf(
-                            "Month",
-                            "Users",
-                            "Devices",
-                            "URL/Month",
-                            "URL/Day",
-                            "Incdt/Month",
-                            "Percent",
-                            "Sent To Local",
-                        ),
-                        fileName = "system_report",
-                        sheetName = "System Report",
-                        includeHeaders = true
-                    ) { item ->
-                        mapOf(
-                            "Month" to item.month,
-                            "Users" to item.users,
-                            "Devices" to item.devices,
-                            "URL/Month" to item.urls,
-                            "URL/Day" to item.urlsDay,
-                            "Incdt/Month" to item.incidents,
-                            "Percent" to item.percent,
-                            "Sent To Local" to item.sentToLocal,
-                        )
-                    }
-                } catch (e:Exception){
-                    println(e.message)
-                } finally {
-                    showExcelLoader.value = false
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+            try {
+                exportExcelFileToUri(
+                    context = context,
+                    uri = uri,
+                    data = _specificAppUserReportState.value.data?.users ?: emptyList(),
+                    headers = listOf(
+                        "User Name",
+                        "Email",
+                        "Devices",
+                    ),
+                    sheetName = "Specific App User Report",
+                    includeHeaders = true
+                ) { item ->
+                    mapOf(
+                        "User Name" to item.name,
+                        "Email" to item.email,
+                        "Devices" to item.devices,
+                    )
                 }
+            } catch (e:Exception){
+                println(e.message)
+            } finally {
+                showExcelLoader.value = false
             }
         }
-    }*/
+    }
 
 }
 
 data class SpecificAppUserState(
 
+    val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val data: SpecificAppUserReportData? = null,
 

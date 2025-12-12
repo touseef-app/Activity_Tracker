@@ -1,9 +1,12 @@
 package com.weatec.weatecportalv3
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -25,28 +28,64 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
-import com.weatec.weatecportalv3.MainViewModel
-import com.weatec.weatecportalv3.MainViewState
 import com.weatec.weatecportalv3.features.drawer.presentation.Drawer
 import com.weatec.weatecportalv3.navigation.AuthNav
 import com.weatec.weatecportalv3.navigation.RootNavHost
 import com.weatec.weatecportalv3.navigation.TabsNav
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.model.InstallStatus
 
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels()
+    private lateinit var appUpdateManager: AppUpdateManager
+    private lateinit var updateLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { mainViewModel.mainViewState.value == MainViewState.Default }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        appUpdateManager = AppUpdateManagerFactory.create(this)
+        updateLauncher = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if (result.resultCode != RESULT_OK) {
+                // Update canceled or failed
+            }
+        }
         setContent {
             val viewState by mainViewModel.mainViewState.collectAsState()
             val insets = WindowInsets.navigationBars.asPaddingValues()
             val navController = rememberNavController() // Create a single NavController here
+
+            var showUpdateBottomSheet by remember { mutableStateOf(false) }
+            var downloadProgress by remember { mutableFloatStateOf(0f) }
+
+            // Check for updates
+            LaunchedEffect(Unit) {
+                checkForAppUpdates { progress ->
+                    downloadProgress = progress
+                    showUpdateBottomSheet = progress in 0f..99f
+                }
+            }
 
             CompositionLocalProvider(LocalActivity provides this@MainActivity) {
                 WeatecTheme {
@@ -89,9 +128,67 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+
+                // Flexible update progress bottom sheet
+                if (showUpdateBottomSheet) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        tonalElevation = 8.dp,
+                        shadowElevation = 8.dp
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = "Downloading Update...",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LinearProgressIndicator(progress = { downloadProgress })
+                        }
+                    }
+                }
+
             }
         }
     }
+    /**
+     * Checks for in-app updates and triggers flexible or immediate update.
+     */
+    private fun checkForAppUpdates(onProgress: (Float) -> Unit) {
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+
+                // Flexible update
+                if (info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                    val options = AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                    appUpdateManager.startUpdateFlow(info, this, options)
+
+                    // Track download progress
+                    appUpdateManager.registerListener { state ->
+                        if (state.installStatus() == InstallStatus.DOWNLOADING) {
+                            val bytesDownloaded = state.bytesDownloaded()
+                            val totalBytes = state.totalBytesToDownload()
+                            if (totalBytes > 0) {
+                                onProgress(bytesDownloaded.toFloat() / totalBytes)
+                            }
+                        }
+                        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+                            appUpdateManager.completeUpdate()
+                        }
+                    }
+                }
+
+                // Immediate update
+                else if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
+                    val options = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                    appUpdateManager.startUpdateFlow(info, this, options)
+                }
+            }
+        }
+    }
+
 }
 
 val LocalActivity = staticCompositionLocalOf<ComponentActivity> {

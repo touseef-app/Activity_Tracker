@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list
 
 import android.R.attr.maxLines
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -69,7 +69,7 @@ fun ScoreAdjustmentReasonsListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

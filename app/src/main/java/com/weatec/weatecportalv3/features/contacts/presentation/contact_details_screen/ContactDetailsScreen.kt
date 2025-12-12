@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.contacts.presentation.contact_details_screen
 
+
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -51,16 +52,18 @@ import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
+import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.contacts.data.ContactLinkUser
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactForm
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactFormViewModel
 import kotlinx.coroutines.flow.collectLatest
-import com.weatec.weatecportalv3.core.presentation.Loader
 
 @Composable
 fun ContactDetailsScreen(
@@ -97,17 +100,17 @@ fun ContactDetailsScreen(
 
                 is DefaultUiEvent.Error -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onContactUpdate()
                 }
 
                 is DefaultUiEvent.RecordDeleted -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onContactDelete(detailsState.contact ?: Contact())
                 }
 

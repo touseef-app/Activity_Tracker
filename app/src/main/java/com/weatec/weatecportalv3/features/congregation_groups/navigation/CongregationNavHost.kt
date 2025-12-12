@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.congregation_groups.navigation
 
+
 import android.widget.Toast
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -16,6 +17,8 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.ContactCategory
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.congregation_groups.presentation.congregation_defaults.CongregationDefaultsScreen
 import com.weatec.weatecportalv3.features.congregation_groups.presentation.create_user_group.CreateUserGroupScreen
 import com.weatec.weatecportalv3.features.congregation_groups.presentation.user_group_details.UserGroupDetailsScreen
@@ -73,7 +76,7 @@ fun NavGraphBuilder.congregationNavGraph(
                 if (PermissionsManager.canViewModule(Module.Groups.View)) {
                     navController.navigate(UserGroupDetails(it.groupId))
                 } else {
-                    Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                         .show()
                 }
             })

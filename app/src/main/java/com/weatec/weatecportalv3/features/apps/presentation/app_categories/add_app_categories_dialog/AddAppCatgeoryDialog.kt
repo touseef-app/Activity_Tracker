@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.apps.presentation.app_categories.add_app_categories_dialog
 
 import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.TonalButton
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
@@ -98,13 +100,13 @@ fun AddAppCategoryDialog(
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                     onUpdate()
                 }
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

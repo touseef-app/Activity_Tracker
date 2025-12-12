@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.alternate_incident_notification
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -87,7 +87,7 @@ fun AlternateIncidentScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -101,7 +101,7 @@ fun AlternateIncidentScreen(
                     is DataState.Loading -> { }
                     is DataState.Success -> { }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -189,7 +189,7 @@ fun AlternateIncidentScreen(
                                 if (viewState.contactsData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher("alternate_incident_notification_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -223,7 +223,7 @@ fun AlternateIncidentScreen(
                                     exportLaunchers.csvLauncher("alternate_incident_notification_report.csv")
 //                                    exportLaunchers.excelLauncher("alternate_incident_notification_report.xls")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

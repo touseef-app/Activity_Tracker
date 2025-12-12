@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.settings.presentation.score_adjustment_flags.edit_score_adjustment_flag
 
-import android.widget.Toast
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,18 +68,18 @@ fun EditScoreAdjustmentFlagScreen(
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onUpdate()
                 }
 
                 is DefaultUiEvent.RecordDeleted -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onUpdate()
                 }
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 else -> {}

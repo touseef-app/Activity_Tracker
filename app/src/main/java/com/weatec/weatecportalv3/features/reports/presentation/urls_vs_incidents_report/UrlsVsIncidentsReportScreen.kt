@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.reports.presentation.urls_vs_incidents_report
 
-import android.widget.Toast
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,7 +49,7 @@ fun UrlsVsIncidentsScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }

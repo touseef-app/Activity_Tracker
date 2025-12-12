@@ -193,7 +193,7 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
                     )
                 }
             } catch (e:Exception){
-                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
                 println(e.message)
             } finally {
                 showPdfLoader.value = false
@@ -231,7 +231,7 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
                 }
 
             } catch (e:Exception){
-                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
                 println(e.message)
             } finally {
                 showExcelLoader.value = false

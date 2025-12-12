@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.settings.presentation.system_settings.edit_setting
 
 import android.icu.util.TimeZone
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,13 +64,13 @@ fun EditSettingScreen(
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onBackClick()
                 }
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 else -> {}

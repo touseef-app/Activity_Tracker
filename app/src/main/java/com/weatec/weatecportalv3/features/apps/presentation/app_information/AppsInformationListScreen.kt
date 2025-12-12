@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.apps.presentation.app_information
 
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -47,6 +48,8 @@ import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.weatec.weatecportalv3.features.apps.presentation.components.AppInfoCard
@@ -79,7 +82,7 @@ fun AppsInformationListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

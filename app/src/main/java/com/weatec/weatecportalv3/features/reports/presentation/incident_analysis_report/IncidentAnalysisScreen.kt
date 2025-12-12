@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.incident_analysis_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -90,7 +90,7 @@ fun IncidentAnalysisScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -168,7 +168,7 @@ fun IncidentAnalysisScreen(
                                 if (viewState.incidentAnalysisData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher("incident_analysis_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -201,7 +201,7 @@ fun IncidentAnalysisScreen(
                                 if (viewState.incidentAnalysisData.isNotEmpty()){
                                     exportLaunchers.excelLauncher("incident_analysis_report.xls")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

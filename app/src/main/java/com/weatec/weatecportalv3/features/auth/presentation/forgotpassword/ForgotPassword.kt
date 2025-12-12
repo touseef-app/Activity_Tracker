@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.auth.presentation.forgotpassword
 
+
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +30,8 @@ import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.EmailValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
@@ -57,12 +60,12 @@ fun ForgotPassword(
                     }
                     is DataState.SuccessWithMessage -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                         navigateToOtpScreen(viewModel.forgotPasswordInfo)
                     }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -76,10 +79,10 @@ fun ForgotPassword(
                 when (dataState) {
                     is DataState.Loading -> { }
                     is DataState.NoDataFound -> {
-                        Toast.makeText(context, "Username not found.", Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, "Username not found.", Toast.LENGTH_SHORT).show()
                     }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -94,7 +97,7 @@ fun ForgotPassword(
                     is DataState.Loading -> { }
                     is DataState.Success -> { }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }

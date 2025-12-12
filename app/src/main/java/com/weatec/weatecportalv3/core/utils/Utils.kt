@@ -11,6 +11,7 @@ import android.icu.util.TimeZone
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
@@ -236,7 +237,7 @@ fun openExcel(uri: Uri, context: Context){
     try {
         context.startActivity(openIntent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "No Excel viewer app installed", Toast.LENGTH_LONG).show()
+        AppToast.makeText(context, "No Excel viewer app installed", Toast.LENGTH_LONG).show()
     }
 }
 
@@ -384,14 +385,14 @@ suspend fun <T> exportExcelFileToUri(
         workbook.close()
 
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Excel saved successfully!", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Excel saved successfully!", Toast.LENGTH_LONG).show()
             openExcel(uri, context)
         }
 
     } catch (e: Exception) {
         e.printStackTrace()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -453,14 +454,14 @@ suspend fun exportUsersWithDevicesExcelToUri(
         workbook.close()
 
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Excel saved successfully!", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Excel saved successfully!", Toast.LENGTH_LONG).show()
             openExcel(uri, context)
         }
 
     } catch (e: Exception) {
         e.printStackTrace()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -520,12 +521,12 @@ suspend fun <T> exportExcelFile(
         }
         workbook.close()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
         }
     } catch (e: Exception) {
         e.printStackTrace()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -588,12 +589,12 @@ suspend fun exportUsersWithDevicesExcel(
         }
         workbook.close()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Excel saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
         }
     } catch (e: Exception) {
         e.printStackTrace()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Error saving Excel: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -610,7 +611,7 @@ fun openPdf(uri: Uri, context: Context){
     try {
         context.startActivity(openIntent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "No PDF viewer app installed", Toast.LENGTH_LONG).show()
+        AppToast.makeText(context, "No PDF viewer app installed", Toast.LENGTH_LONG).show()
     }
 }
 
@@ -626,7 +627,7 @@ suspend fun <T> exportPdfFileToUri(
 ) {
     if (data.isEmpty()) {
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+            AppToast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
         }
         return
     }
@@ -682,13 +683,13 @@ suspend fun <T> exportPdfFileToUri(
         document.close()
 
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "PDF saved!", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "PDF saved!", Toast.LENGTH_LONG).show()
             openPdf(uri, context)
         }
 
     } catch (e: Exception) {
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -704,7 +705,7 @@ suspend fun exportUsersWithDevicesPdfToUri(
 ) {
     if (data.isEmpty()) {
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+            AppToast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
         }
         return
     }
@@ -776,13 +777,13 @@ suspend fun exportUsersWithDevicesPdfToUri(
 
         document.close()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "PDF saved!", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "PDF saved!", Toast.LENGTH_LONG).show()
             openPdf(uri, context)
         }
 
     } catch (e: Exception) {
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -799,7 +800,7 @@ suspend fun <T> exportPdfFile(
     rowMapper: (T) -> Map<String, Any?>
 ) {
     if (data.isEmpty()) {
-        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        AppToast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
         return
     }
 
@@ -862,12 +863,12 @@ suspend fun <T> exportPdfFile(
         document.close()
 
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
         }
     } catch (e: Exception) {
         e.printStackTrace()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -882,7 +883,7 @@ suspend fun exportUsersWithDevicesPdf(
     deviceRowMapper: (Device) -> Map<String, Any?>,
 ) {
     if (data.isEmpty()) {
-        Toast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        AppToast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
         return
     }
 
@@ -954,12 +955,12 @@ suspend fun exportUsersWithDevicesPdf(
 
         document.close()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "PDF saved at: ${file.absolutePath}", Toast.LENGTH_LONG).show()
         }
     } catch (e: Exception) {
         e.printStackTrace()
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.makeText(context, "Failed to generate PDF: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }

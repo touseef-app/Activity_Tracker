@@ -2,7 +2,7 @@ package com.weatec.weatecportalv3.features.system_rules.presentation.rules_list_
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -98,7 +98,7 @@ fun RulesListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

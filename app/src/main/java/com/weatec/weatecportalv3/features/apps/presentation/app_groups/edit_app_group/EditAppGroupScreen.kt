@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.apps.presentation.app_groups.edit_app_group
 
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -47,6 +48,8 @@ import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.core.utils.MinimumCharacterValidator
 import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
 import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
@@ -95,7 +98,7 @@ fun EditAppGroupScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}
@@ -110,12 +113,12 @@ fun EditAppGroupScreen(
                 when (dataState) {
                     is DataState.Loading -> { }
                     is DataState.SuccessWithMessage -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                         onGroupUpdate()
                         onBackClick()
                     }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }

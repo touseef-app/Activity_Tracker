@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.app_list_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -93,7 +93,7 @@ fun AppListReportScreen(
                     is DataState.Loading -> { }
                     is DataState.Success -> { }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -110,7 +110,7 @@ fun AppListReportScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -207,7 +207,7 @@ fun AppListReportScreen(
                                 if (viewState.apps.isNotEmpty()){
 //                                    exportLaunchers.pdfLauncher("app_list_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -239,7 +239,7 @@ fun AppListReportScreen(
                                 if (viewState.apps.isNotEmpty()){
                                     exportLaunchers.csvLauncher("app_list_report.csv")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

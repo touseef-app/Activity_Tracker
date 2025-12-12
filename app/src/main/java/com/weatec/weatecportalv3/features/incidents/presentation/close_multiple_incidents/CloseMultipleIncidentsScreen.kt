@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents
 
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -125,12 +125,12 @@ fun CloseMultipleIncidentsScreen(
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}
@@ -143,14 +143,14 @@ fun CloseMultipleIncidentsScreen(
             when (event) {
 
                 is DefaultUiEvent.SuccessWithMessage -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                     // Reset filters & fetch all incidents after successful operation
                     viewModel.filterForStatus = "ALL"
                     viewModel.presetFilters(filtersState.statusesList)
                 }
 
                 is DefaultUiEvent.Error -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

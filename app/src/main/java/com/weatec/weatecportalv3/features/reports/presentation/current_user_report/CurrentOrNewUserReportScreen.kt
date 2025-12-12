@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.current_user_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -91,7 +91,7 @@ fun CurrentOrNewUserReportScreen(
                     is DataState.Loading -> { }
                     is DataState.Success -> { }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -108,7 +108,7 @@ fun CurrentOrNewUserReportScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -198,7 +198,7 @@ fun CurrentOrNewUserReportScreen(
                                 if (viewState.currentOrNewUserReportData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher(if (viewModel.isNewUserReport.value) "new_user_report" else "current_user_report"+".pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -230,7 +230,7 @@ fun CurrentOrNewUserReportScreen(
                                 if (viewState.currentOrNewUserReportData.isNotEmpty()){
                                     exportLaunchers.csvLauncher(if (viewModel.isNewUserReport.value) "new_user_report" else "current_user_report"+".csv")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.users.presentation.component
 
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +32,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.features.users.data.RuleData
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
@@ -57,7 +58,7 @@ fun RulesSpecificToUser(
                     }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }

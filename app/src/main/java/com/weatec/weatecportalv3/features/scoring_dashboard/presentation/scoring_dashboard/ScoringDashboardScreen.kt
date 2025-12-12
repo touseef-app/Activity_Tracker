@@ -2,7 +2,7 @@ package com.weatec.weatecportalv3.features.scoring_dashboard.presentation.scorin
 
 import android.R.attr.label
 import android.icu.util.TimeZone
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -98,12 +98,12 @@ fun ScoringDashboardScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 else -> {}

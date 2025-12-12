@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.apps.presentation.apps_list_screen
 
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -50,6 +51,8 @@ import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.components.AppInfoCard
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
@@ -94,13 +97,13 @@ fun AppsListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 is DefaultUiEvent.RecordDeleted -> {
                     viewModel.showLoader.value = false
                     appIdToDelete.value = null
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

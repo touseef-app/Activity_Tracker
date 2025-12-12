@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.reports.navigation
 
-import android.widget.Toast
+
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -297,7 +297,7 @@ fun NavGraphBuilder.reportsNavGraph(
                             navController.navigate(EditApp(it.id ?: 0))
                         }
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 },

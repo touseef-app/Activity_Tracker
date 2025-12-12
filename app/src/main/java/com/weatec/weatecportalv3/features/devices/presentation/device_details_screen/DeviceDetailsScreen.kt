@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.devices.presentation.device_details_screen
 
 //import com.example.weatec.core.presentation.IconWithText
-import android.widget.Toast
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +60,7 @@ import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.devices.data.DeviceType
 import com.weatec.weatecportalv3.ui.theme.LocalColors
@@ -90,17 +91,17 @@ fun DeviceDetailsScreen(
 
                 is DefaultUiEvent.Error -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onDeviceUpdate()
                 }
 
                 is DefaultUiEvent.RecordDeleted -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onDeviceDelete(viewModel.device.value)
                 }
 

@@ -2,7 +2,7 @@ package com.weatec.weatecportalv3.features.reports.presentation.specific_app_use
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
+
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -91,7 +91,7 @@ class SpecificAppUserReportViewModel @Inject constructor(
                     )
                 }
             } catch (e:Exception){
-                Toast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
+                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
                 println(e.message)
             } finally {
                 showPdfLoader.value = false

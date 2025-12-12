@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.devices.presentation.devices_list
 
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,8 +49,10 @@ import com.weatec.weatecportalv3.core.presentation.ColorType
 import com.weatec.weatecportalv3.core.presentation.ColoredLabel
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
+import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
@@ -58,7 +60,6 @@ import com.weatec.weatecportalv3.features.drawer.presentation.DrawerController
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
-import com.weatec.weatecportalv3.core.presentation.Loader
 
 @Composable
 fun DevicesListScreen(
@@ -93,7 +94,7 @@ fun DevicesListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

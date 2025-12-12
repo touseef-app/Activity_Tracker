@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.congregation_groups.presentation.user
 
 import android.R.attr.maxLines
 import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -46,6 +47,8 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
@@ -75,7 +78,7 @@ fun UserGroupsListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

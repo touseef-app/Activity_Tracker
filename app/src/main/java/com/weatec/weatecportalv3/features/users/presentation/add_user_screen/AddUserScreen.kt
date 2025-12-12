@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.users.presentation.add_user_screen
 
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +49,7 @@ import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 
+
 @Composable
 fun AddUserScreen(
     navController: NavHostController,
@@ -86,12 +87,12 @@ fun AddUserScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onBackClick()
                 }
 

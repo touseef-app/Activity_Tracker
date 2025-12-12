@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog
 
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -86,7 +86,7 @@ fun AdjustScoreDialog(
 
 //        LaunchedEffect(dataState.updateScoreState) {
 //            if (dataState.updateScoreState == DataState.Success) {
-//                Toast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
+//                AppToast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
 //                onUpdate()
 //            }
 //        }
@@ -98,13 +98,13 @@ fun AdjustScoreDialog(
                         is DataState.Loading -> { viewModel.showLoader.value = true }
                         is DataState.SuccessWithMessage -> {
                             viewModel.showLoader.value = false
-                            Toast.makeText(context, dataState.message, Toast.LENGTH_LONG).show()
+                            AppToast.makeText(context, dataState.message, Toast.LENGTH_LONG).show()
                             onUpdate()
                             viewModel.setUnreviewedRuleAndScoreAdjState(DataState.Idle)
                         }
                         is DataState.Error -> {
                             viewModel.showLoader.value = false
-                            Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                            AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                             viewModel.setUnreviewedRuleAndScoreAdjState(DataState.Idle)
                         }
                         else -> {}
@@ -119,13 +119,13 @@ fun AdjustScoreDialog(
                         is DataState.Loading -> { viewModel.showLoader.value = true }
                         is DataState.Success -> {
                             viewModel.showLoader.value = false
-                            Toast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
+                            AppToast.makeText(context, "Score updated successfully", Toast.LENGTH_LONG).show()
                             onUpdate()
                             viewModel.setUpdateScoreState(DataState.Idle)
                         }
                         is DataState.Error -> {
                             viewModel.showLoader.value = false
-                            Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                            AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                             viewModel.setUpdateScoreState(DataState.Idle)
                         }
                         else -> {}

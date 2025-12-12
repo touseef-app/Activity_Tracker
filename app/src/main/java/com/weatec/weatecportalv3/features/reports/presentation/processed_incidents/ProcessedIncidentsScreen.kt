@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.processed_incidents
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,7 +79,7 @@ fun ProcessedIncidentsScreen(
 
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
 
                     else -> {}
@@ -102,7 +102,7 @@ fun ProcessedIncidentsScreen(
 
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
 
                     else -> {}
@@ -295,7 +295,7 @@ fun ProcessedIncidentsScreen(
                                             ?: "report") + ".pdf"
                                     )
                                 } else {
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG)
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG)
                                         .show()
                                 }
                             }
@@ -359,7 +359,7 @@ fun ProcessedIncidentsScreen(
                                             ?: "report") + ".xls"
                                     )
                                 } else {
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG)
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG)
                                         .show()
                                 }
                             }

@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.specific_app_user_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,7 +77,7 @@ fun SpecificAppUserReportScreen(
                     is DataState.Loading -> { }
                     is DataState.Success -> { }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -95,7 +95,7 @@ fun SpecificAppUserReportScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -193,7 +193,7 @@ fun SpecificAppUserReportScreen(
                                 if (!viewState.data?.users.isNullOrEmpty()){
                                     exportLaunchers.pdfLauncher("specific_app_user_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
 //                                viewModel.exportPdf(context)
                             }
@@ -226,7 +226,7 @@ fun SpecificAppUserReportScreen(
                                 if (!viewState.data?.users.isNullOrEmpty()){
                                     exportLaunchers.excelLauncher("specific_app_user_report.xls")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
 //                                viewModel.exportExcel(context)
                             }

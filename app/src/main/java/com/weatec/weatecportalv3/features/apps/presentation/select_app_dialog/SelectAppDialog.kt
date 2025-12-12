@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.apps.presentation.select_app_dialog
 
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -52,6 +53,8 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.components.SelectableAppCard
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
@@ -90,7 +93,7 @@ fun SelectAppDialog(
 
                     is DefaultUiEvent.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                     }
 
                     else -> {}

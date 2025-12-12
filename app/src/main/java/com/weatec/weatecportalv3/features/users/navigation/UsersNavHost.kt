@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.users.navigation
 
 import android.annotation.SuppressLint
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -21,6 +21,7 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
+
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.contacts.navigation.NewContact
 import com.weatec.weatecportalv3.features.contacts.presentation.assign_contact_screen.AssignContactScreen
@@ -78,7 +79,7 @@ fun NavGraphBuilder.usersTabNavGraph(
                     if (PermissionsManager.canViewModule(Module.Users.View)) {
                         rootController.navigate(EditUser(user.userId ?: 0))
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 })

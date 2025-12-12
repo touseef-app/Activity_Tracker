@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.wmrc_average_response_time_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,7 +77,7 @@ fun WmrcAverageResponseTimeScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -180,7 +180,7 @@ fun WmrcAverageResponseTimeScreen(
                                 if (viewState.wmrcAvgResponseTimeReportData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher("wmrc_avg_response_time_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -212,7 +212,7 @@ fun WmrcAverageResponseTimeScreen(
                                 if (viewState.wmrcAvgResponseTimeReportData.isNotEmpty()){
                                     exportLaunchers.excelLauncher("wmrc_avg_response_time_report.xls")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

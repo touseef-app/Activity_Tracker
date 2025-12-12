@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.users.presentation.component
 
-import android.widget.Toast
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +47,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.features.users.data.ChurchDirectoryLogin
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
@@ -75,7 +76,7 @@ fun ChurchDirectoryLogins(
                     }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                         viewModel.updateChurchDirectoryState()
                     }
                     else -> {}
@@ -93,13 +94,13 @@ fun ChurchDirectoryLogins(
                     is DataState.SuccessWithMessage -> {
                         viewModel.showLoader.value = false
                         itemToDelete = null
-                        Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                         viewModel.updateDeleteLoginState()
                     }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         itemToDelete = null
-                        Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                         viewModel.updateDeleteLoginState()
                     }
                     else -> {}

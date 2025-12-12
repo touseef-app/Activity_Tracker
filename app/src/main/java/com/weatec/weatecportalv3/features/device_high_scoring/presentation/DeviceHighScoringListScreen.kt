@@ -3,7 +3,7 @@ package com.weatec.weatecportalv3.features.device_high_scoring.presentation
 import android.content.Context
 import android.icu.util.TimeZone
 import android.net.Uri
-import android.widget.Toast
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -44,6 +44,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+
 import com.weatec.weatecportalv3.features.device_high_scoring.data.DeviceHighScoring
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.usage_record.data.UsageRecordListFilters
@@ -71,7 +72,7 @@ fun DeviceHighScoringListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}
@@ -95,7 +96,7 @@ fun DeviceHighScoringListScreen(
     ) { uri ->
         uri?.let {
             saveCsvToUri(context, it, generateCsv(viewModel.devicesHighScoringList.value))
-            Toast.makeText(context, "File Saved to: $it", Toast.LENGTH_SHORT).show()
+            AppToast.makeText(context, "File Saved to: $it", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -152,7 +153,7 @@ fun DeviceHighScoringListScreen(
                         viewModel.selectedDate.value = it
                         viewModel.resetList()
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 },

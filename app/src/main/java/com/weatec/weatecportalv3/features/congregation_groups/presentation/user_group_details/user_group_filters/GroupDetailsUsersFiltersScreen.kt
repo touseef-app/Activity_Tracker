@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.congregation_groups.presentation.user_group_details.user_group_filters
 
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.devices.navigation
 
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext

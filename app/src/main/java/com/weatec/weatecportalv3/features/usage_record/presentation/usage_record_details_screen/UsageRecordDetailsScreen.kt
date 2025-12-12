@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.usage_record.presentation.usage_record_details_screen
 
-import android.widget.Toast
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -116,7 +116,7 @@ fun UsageRecordDetailsScreen(
 
                 is DefaultUiEvent.Error -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

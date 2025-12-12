@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.email_templates.presentation.email_templates_list
 
-import android.widget.Toast
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,7 +81,7 @@ fun EmailTemplatesListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}
@@ -172,7 +172,7 @@ fun EmailTemplatesListScreen(
                                 viewModel.selectedTemplate.value = item
                                 showPreviewDialog.value = true
                             } else {
-                                Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
+                                AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT).show()
                             }
                         },
                         onDeleteClick = {

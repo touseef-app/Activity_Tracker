@@ -28,6 +28,8 @@ import com.weatec.weatecportalv3.features.apps.presentation.app_usage_length.app
 import com.weatec.weatecportalv3.features.apps.presentation.app_usage_length.app_usage_length_list.AppUsageLengthScreen
 import com.weatec.weatecportalv3.features.apps.presentation.app_usage_length.app_usage_length_list.AppUsageLengthViewModel
 import com.example.weatec.features.apps.presentation.apps_filter_screen.AppGroupsFilterScreen
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.apps.presentation.app_information.AppsInformationListScreen
 import com.weatec.weatecportalv3.features.apps.presentation.apps_filter_screen.AppsFilterScreen
 import com.weatec.weatecportalv3.features.apps.presentation.apps_filter_screen.AppsFilterViewModel
@@ -75,7 +77,7 @@ fun NavGraphBuilder.appsNavGraph(
                             navController.navigate(EditApp(it.id ?: 0))
                         }
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 },
@@ -157,7 +159,7 @@ fun NavGraphBuilder.appsNavGraph(
                     if (PermissionsManager.canViewModule(Module.AppGroup.View)) {
                         navController.navigate(EditAppGroup(selectedAppGroupId))
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 },
@@ -260,7 +262,7 @@ fun NavGraphBuilder.appsNavGraph(
                             )
                         )
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 }
@@ -406,7 +408,7 @@ fun NavGraphBuilder.appsNavGraph(
                             navController.navigate(EditApp(it.id ?: 0, userAppList = true))
                         }
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 },

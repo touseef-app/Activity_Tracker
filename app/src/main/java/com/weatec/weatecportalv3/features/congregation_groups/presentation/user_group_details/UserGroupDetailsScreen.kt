@@ -1,7 +1,6 @@
 package com.weatec.weatecportalv3.features.congregation_groups.presentation.user_group_details
 
-import android.R.attr.label
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -81,11 +79,12 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.core.utils.drawBorder
-import com.weatec.weatecportalv3.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
 import com.weatec.weatecportalv3.features.congregation_groups.data.DevicesInfo
 import com.weatec.weatecportalv3.features.congregation_groups.data.GroupContact
@@ -94,9 +93,7 @@ import com.weatec.weatecportalv3.features.congregation_groups.data.GroupUser
 import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
 import com.weatec.weatecportalv3.features.congregation_groups.presentation.user_group_details.user_group_filters.GroupDetailsUsersFiltersScreen
 import com.weatec.weatecportalv3.features.contacts.data.Contact
-import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactInfoCard
 import com.weatec.weatecportalv3.features.system_rules.data.Rule
-import com.weatec.weatecportalv3.features.users.presentation.users_list_screen.UserInfoCard
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
@@ -146,7 +143,7 @@ fun UserGroupDetailsScreen(
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     if (viewModel.name.value != viewModel.userGroup.value?.name) {
                         onUpdate()
                     }
@@ -154,13 +151,13 @@ fun UserGroupDetailsScreen(
 
                 is DefaultUiEvent.RecordDeleted -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     onDelete(viewModel.userGroup.value)
                 }
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 else -> {}

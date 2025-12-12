@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.contacts.navigation
 
+
 import android.widget.Toast
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -14,6 +15,8 @@ import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.contacts.presentation.contact_details_screen.ContactDetailsScreen
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_filter_screen.ContactsFilterScreen
@@ -44,7 +47,7 @@ fun NavGraphBuilder.contactsNavGraph(
                 if (PermissionsManager.canViewModule(Module.Contacts.View)) {
                     navController.navigate(ContactDetails(it.contactId))
                 } else {
-                    Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                         .show()
                 }
             })

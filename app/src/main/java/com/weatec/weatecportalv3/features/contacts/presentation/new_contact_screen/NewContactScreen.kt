@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.contacts.presentation.new_contact_screen
 
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -21,15 +21,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.weatec.weatecportalv3.R
-import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
-import com.weatec.weatecportalv3.features.contacts.data.toContact
+import com.weatec.weatecportalv3.core.domain.ContactCategory
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+
+import com.weatec.weatecportalv3.features.contacts.data.Contact
+import com.weatec.weatecportalv3.features.contacts.data.toContact
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactForm
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactFormViewModel
-import com.weatec.weatecportalv3.core.domain.ContactCategory
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -66,12 +67,12 @@ fun NewContactScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     if (isUpdating && contact != null){
                         navController.previousBackStackEntry
                             ?.savedStateHandle

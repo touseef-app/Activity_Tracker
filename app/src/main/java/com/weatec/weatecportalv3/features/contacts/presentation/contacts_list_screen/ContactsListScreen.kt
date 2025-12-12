@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.contacts.presentation.contacts_list_screen
 
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -40,13 +41,15 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.features.contacts.data.Contact
-import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactInfoCard
+import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
-import com.weatec.weatecportalv3.core.presentation.Loader
 
 
 @Composable
@@ -74,7 +77,7 @@ fun ContactsListScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}

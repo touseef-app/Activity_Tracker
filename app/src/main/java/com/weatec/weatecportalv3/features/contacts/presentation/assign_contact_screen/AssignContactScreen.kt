@@ -1,7 +1,6 @@
 package com.weatec.weatecportalv3.features.contacts.presentation.assign_contact_screen
 
-import android.util.Log
-import android.widget.Toast
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,25 +36,27 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
+import com.weatec.weatecportalv3.core.domain.ContactCategory
 import com.weatec.weatecportalv3.core.presentation.AppCheckbox
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
+import com.weatec.weatecportalv3.core.presentation.FormTextField
+import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.SearchTextField
+import com.weatec.weatecportalv3.core.utils.AppToast
+
+import com.weatec.weatecportalv3.core.utils.EmailValidator
+import com.weatec.weatecportalv3.core.utils.PhoneNumberVisualTransformation
+import com.weatec.weatecportalv3.core.utils.PhoneValidator
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.contacts.data.ContactsListFilters
 import com.weatec.weatecportalv3.features.contacts.presentation.components.ContactInfoCard
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
-import com.weatec.weatecportalv3.core.domain.ContactCategory
-import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
-import com.weatec.weatecportalv3.core.presentation.Loader
-import com.weatec.weatecportalv3.core.utils.EmailValidator
-import com.weatec.weatecportalv3.core.utils.PhoneNumberVisualTransformation
-import com.weatec.weatecportalv3.core.utils.PhoneValidator
 
 @Composable
 fun AssignContactScreen(
@@ -121,7 +122,7 @@ fun AssignContactScreen(
 
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}
@@ -315,7 +316,7 @@ fun AssignContactScreen(
                     text = "OK", modifier = Modifier.weight(1f)
                 ) {
                     if (selectedUser.value == null) {
-                        Toast.makeText(context, "Please select a contact first", Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, "Please select a contact first", Toast.LENGTH_SHORT)
                             .show()
                         return@AppFilledButton
                     }

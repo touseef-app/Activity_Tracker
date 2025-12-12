@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.incident_count_wmrc_group_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -91,7 +91,7 @@ fun IncidentCountWmrcGroupScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -177,7 +177,7 @@ fun IncidentCountWmrcGroupScreen(
                                 if (viewState.incidentCountWmrcGroupData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher("incident_count_wmrc_group_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -232,7 +232,7 @@ fun IncidentCountWmrcGroupScreen(
                                 if (viewState.incidentCountWmrcGroupData.isNotEmpty()){
                                     exportLaunchers.excelLauncher("incident_count_wmrc_group_report.xls")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

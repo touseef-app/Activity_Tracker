@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.congregation_groups.presentation.add_group_dialog
 
+
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,8 @@ import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.TonalButton
+import com.weatec.weatecportalv3.core.utils.AppToast
+
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
@@ -75,13 +78,13 @@ fun AddGroupDialog(
 
                     is DefaultUiEvent.SuccessWithMessage -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                         onCreate()
                     }
 
                     is DefaultUiEvent.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                     }
 
                     else -> {}

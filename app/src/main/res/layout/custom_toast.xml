@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/toast_layout_container"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="8dp"
-    android:background="@android:color/holo_green_dark"
-    android:gravity="center_vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_toast"
+    android:elevation="2dp"
+    android:padding="0dp">
+
+    <ImageView
+        android:id="@+id/toast_image"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:paddingStart="8dp"
+        android:src="@mipmap/ic_launcher_round" />
 
     <TextView
         android:id="@+id/toast_message"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="18sp"
-        android:textColor="@android:color/white"
-        android:layout_toEndOf="@+id/toast_image"
-        android:layout_marginStart="8dp"/>
-
-    <ImageView
-        android:id="@+id/toast_image"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"/>
-
-</RelativeLayout>
+        android:textSize="15sp"
+        android:textColor="@color/toast_text"
+        android:padding="8dp"
+        android:maxLines="15" />
+</LinearLayout>

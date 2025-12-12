@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.auth.presentation
 
 import android.widget.Toast
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import com.weatec.weatecportalv3.core.presentation.AppTextButton
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
@@ -61,7 +63,7 @@ fun LoginScreen(
 
                 is LoginUiEvent.ShowError -> {
                     showLoader.value = false
-                    Toast.makeText(context, event.errorMessage, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.errorMessage, Toast.LENGTH_SHORT).show()
 //                    loginValidationMessage.value = event.errorMessage
 //                    showLoginValidationDialog.value = true
                 }

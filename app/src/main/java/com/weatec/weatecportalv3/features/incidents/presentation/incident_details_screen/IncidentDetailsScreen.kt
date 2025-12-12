@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -219,7 +219,7 @@ fun IncidentDetailsScreen(
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                     val next = onNextIncidentClick(dataState.incident)
                     if (next != null) {
                         viewModel.loadIncident(next)
@@ -228,7 +228,7 @@ fun IncidentDetailsScreen(
 
                 is DefaultUiEvent.Error -> {
                     showLoader = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
 
                 else -> {}
@@ -451,7 +451,7 @@ fun IncidentDetailsScreen(
                 viewModel.combineSelectedIncidents(it) {
                     showCombineIncidentsDialog.value = false
                     viewModel.loadIncidentsToCombine()
-                    Toast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG)
+                    AppToast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG)
                         .show()
                 }
             })
@@ -476,7 +476,7 @@ fun IncidentDetailsScreen(
 //            viewModel.combineSelectedIncidents(it) {
 //                showCombineSystemIncidentsDialog.value = false
 //                viewModel.loadIncidentsToCombine()
-//                Toast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG).show()
+//                AppToast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG).show()
 //            }
             })
     }

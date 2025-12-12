@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.comment_request_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -76,7 +76,7 @@ fun CommentRequestScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -179,7 +179,7 @@ fun CommentRequestScreen(
                                 if (viewState.commentRequestReportData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher("comment_request_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -233,7 +233,7 @@ fun CommentRequestScreen(
                                 if (viewState.commentRequestReportData.isNotEmpty()){
                                     exportLaunchers.excelLauncher("comment_request_report.xls")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

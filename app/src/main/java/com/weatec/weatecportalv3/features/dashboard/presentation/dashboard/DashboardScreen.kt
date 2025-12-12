@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.dashboard.presentation.dashboard
 
+
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -87,6 +88,7 @@ import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+
 import com.weatec.weatecportalv3.features.dashboard.data.api.DaySeries
 import com.weatec.weatecportalv3.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentCard

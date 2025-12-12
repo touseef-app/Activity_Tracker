@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.reviews_by_congregation
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -100,7 +100,7 @@ fun ReviewsByCongregationScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -114,7 +114,7 @@ fun ReviewsByCongregationScreen(
                     is DataState.Loading -> { }
                     is DataState.Success -> { }
                     is DataState.Error -> {
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -217,7 +217,7 @@ fun ReviewsByCongregationScreen(
                                 if (viewState.reviewsByCongregationData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher((viewModel.getReportRequest.code?.toSnakeCase() ?: "report") + ".pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -250,7 +250,7 @@ fun ReviewsByCongregationScreen(
                                 if (viewState.reviewsByCongregationData.isNotEmpty()){
                                     exportLaunchers.csvLauncher((viewModel.getReportRequest.code?.toSnakeCase() ?: "report") + ".csv")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

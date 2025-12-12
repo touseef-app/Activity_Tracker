@@ -1,7 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.wmrc_time_report
 
 import android.app.Activity
-import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,6 +43,7 @@ import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
+
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
@@ -73,7 +74,7 @@ fun WmrcResponseTimeScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
-                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
                 }
@@ -165,7 +166,7 @@ fun WmrcResponseTimeScreen(
                                 if (viewState.wmrcResponseTimeReportData.isNotEmpty()){
                                     exportLaunchers.pdfLauncher("wmrc_response_time_report.pdf")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -219,7 +220,7 @@ fun WmrcResponseTimeScreen(
                                 if (viewState.wmrcResponseTimeReportData.isNotEmpty()){
                                     exportLaunchers.excelLauncher("wmrc_response_time_report.xls")
                                 }else{
-                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

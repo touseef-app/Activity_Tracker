@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.settings.navigation
 
-import android.widget.Toast
+
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -64,7 +64,7 @@ fun NavGraphBuilder.settingsNavGraph(
                         )
                     )
                 } else {
-                    Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                         .show()
                 }
             })
@@ -131,7 +131,7 @@ fun NavGraphBuilder.settingsNavGraph(
                             )
                         )
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 }
@@ -169,7 +169,7 @@ fun NavGraphBuilder.settingsNavGraph(
                             )
                         )
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 }
@@ -207,7 +207,7 @@ fun NavGraphBuilder.settingsNavGraph(
                             )
                         )
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 }
@@ -247,7 +247,7 @@ fun NavGraphBuilder.settingsNavGraph(
                             EditContactTypeDetails(it.refContactTypeCd ?: "")
                         )
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 }
@@ -284,7 +284,7 @@ fun NavGraphBuilder.settingsNavGraph(
                             EditHeaderLinkDetails(it.linkId)
                         )
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 },
@@ -326,7 +326,7 @@ fun NavGraphBuilder.settingsNavGraph(
                             EditScoreAdjustmentFlag(it.flagId)
                         )
                     } else {
-                        Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                             .show()
                     }
                 },

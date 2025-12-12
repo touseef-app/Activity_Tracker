@@ -9,4 +9,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="primary">#FF1668E3</color>
 
+    <color name="toast_bg">#FFFFFFFF</color>
+    <color name="toast_text">#FF000000</color>
+
 </resources>

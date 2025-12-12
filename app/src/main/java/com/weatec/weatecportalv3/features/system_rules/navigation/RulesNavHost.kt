@@ -1,6 +1,6 @@
 package com.weatec.weatecportalv3.features.system_rules.navigation
 
-import android.widget.Toast
+
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
@@ -13,6 +13,7 @@ import androidx.navigation.navigation
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+
 import com.weatec.weatecportalv3.features.categories.navigation.CategoriesList
 import com.weatec.weatecportalv3.features.system_rules.presentation.CommonDataViewModel
 import com.weatec.weatecportalv3.features.system_rules.presentation.edit_rule_screen.EditRuleScreen
@@ -41,7 +42,7 @@ fun NavGraphBuilder.rulesNavGraph(
                 if (PermissionsManager.canViewModule(Module.Contacts.View)) {
                     navController.navigate(EditRuleDetails(it.pointsRuleId))
                 } else {
-                    Toast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
                         .show()
                 }
             })

@@ -157,6 +157,23 @@ class ReportsRepositoryImpl(
         )
     }
 
+    override suspend fun exportAltIncidentContacts(
+        order: String?,
+    ): Result<ResponseBody> {
+        return try {
+            val response = service.exportAltIncidentContacts(order, false, "Y" )
+            if (response.isSuccessful) {
+                response.body()?.let { body ->
+                    Result.success(body)
+                } ?: Result.failure(Exception("Empty CSV body"))
+            } else {
+                Result.failure(Exception("Export failed: ${response.code()} ${response.message()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     override suspend fun updateContactNotification(request: UpdateContactNotificationRequest): Result<String> {
         return getResult(
             apiCall = { service.updateContactAlternateNotification(request) },

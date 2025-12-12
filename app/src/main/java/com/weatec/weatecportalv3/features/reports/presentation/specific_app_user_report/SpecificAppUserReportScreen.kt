@@ -43,10 +43,12 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.SpecificAppUser
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
+import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 
 @Composable
 fun SpecificAppUserReportScreen(
@@ -59,6 +61,28 @@ fun SpecificAppUserReportScreen(
     val viewState by viewModel.specificAppUserReportState.collectAsState()
 //    val listState = rememberLazyListState()
 
+    val exportLaunchers = rememberExportLaunchers(
+        exportPdf = { ctx, uri ->
+            viewModel.exportPdf(ctx, uri)
+        },
+        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) },
+        exportCsv = { ctx, uri -> }
+    )
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.exportState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> { }
+                    is DataState.Success -> { }
+                    is DataState.Error -> {
+                        Toast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
 
     LaunchedEffect(Unit) {
 
@@ -142,7 +166,6 @@ fun SpecificAppUserReportScreen(
                 Row(
                     Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
-/*
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -167,11 +190,15 @@ fun SpecificAppUserReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
+                                if (!viewState.data?.users.isNullOrEmpty()){
+                                    exportLaunchers.pdfLauncher("specific_app_user_report.pdf")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
 //                                viewModel.exportPdf(context)
                             }
                         }
                     }
-                    */
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -196,6 +223,11 @@ fun SpecificAppUserReportScreen(
                     ) {
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
+                                if (!viewState.data?.users.isNullOrEmpty()){
+                                    exportLaunchers.excelLauncher("specific_app_user_report.xls")
+                                }else{
+                                    Toast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                }
 //                                viewModel.exportExcel(context)
                             }
                         }
@@ -213,6 +245,9 @@ fun SpecificAppUserReportScreen(
         ) {
             Loader()
         }
+    }
+    if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+        ProgressDialog()
     }
 
 }

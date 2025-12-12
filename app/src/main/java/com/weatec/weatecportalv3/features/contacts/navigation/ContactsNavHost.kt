@@ -10,15 +10,18 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.contacts.presentation.contact_details_screen.ContactDetailsScreen
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_filter_screen.ContactsFilterScreen
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_filter_screen.ContactsFilterViewModel
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_list_screen.ContactsListScreen
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
 import com.weatec.weatecportalv3.features.contacts.presentation.new_contact_screen.NewContactScreen
+import kotlinx.serialization.json.Json
 
 fun NavGraphBuilder.contactsNavGraph(
     navController: NavHostController
@@ -50,6 +53,10 @@ fun NavGraphBuilder.contactsNavGraph(
 
 
         composable<NewContact> { backStackEntry ->
+            val params: NewContact = backStackEntry.toRoute()
+            val contact: Contact? = params.contactJson?.let { json ->
+                Json.decodeFromString(Contact.serializer(), json)
+            }
 
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(ContactsGraph)
@@ -58,11 +65,14 @@ fun NavGraphBuilder.contactsNavGraph(
 
             NewContactScreen(
                 navController = navController,
+                contact = contact,
                 onBackClick = {
                     navController.popBackStack()
                 }, onContactAdd = {
                     navController.popBackStack()
-                    viewModel.presetFilters()
+                    if (contact ==  null) {
+                        viewModel.presetFilters()
+                    }
                 })
         }
 

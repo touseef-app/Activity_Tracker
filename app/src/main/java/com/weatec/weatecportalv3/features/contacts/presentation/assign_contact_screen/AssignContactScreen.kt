@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.contacts.presentation.assign_contact_screen
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -61,13 +63,16 @@ fun AssignContactScreen(
     viewModel: ContactsListViewModel = hiltViewModel(),
     title: String = stringResource(id = R.string.add_contact),
     showWMRCFilters: Boolean = false,
+    fromAddUserScreen: Boolean = false,
     contactLabel: ContactCategory,
     onBackClick: () -> Unit = {},
     onAddNewClick: () -> Unit = {},
+    onAddFromUserInfoClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val selectedUser = remember { mutableStateOf<Contact?>(null) }
     val listState = rememberLazyListState()
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
 
     val name = remember { mutableStateOf<String?>(null) }
     val company = remember { mutableStateOf<String?>(null) }
@@ -78,6 +83,19 @@ fun AssignContactScreen(
 //    LaunchedEffect(Unit) {
 //        performSearch.value = true
 //    }
+
+    // receive result from NewContactScreen
+    LaunchedEffect(savedStateHandle?.get<Pair<ContactCategory, Contact>?>("newly_added_contact_result")) {
+        val result = savedStateHandle?.remove<Pair<ContactCategory, Contact>>("newly_added_contact_result")
+        result?.let { (label, contact) ->
+            // send result back to the previous screen
+            navController.previousBackStackEntry
+                ?.savedStateHandle
+                ?.set("selected_contact_result", Pair(contactLabel, contact))
+
+            navController.popBackStack()
+        }
+    }
 
     LaunchedEffect(performSearch.value) {
         if (performSearch.value) {
@@ -308,6 +326,15 @@ fun AssignContactScreen(
                         ?.set("selected_contact_result", Pair(contactLabel, selectedUser.value))
                     navController.popBackStack()
 
+                }
+            }
+            if (fromAddUserScreen){
+                AppOutlinedFilledButton(
+                    text = "New From User Info", modifier = Modifier
+                        .fillMaxWidth()
+                        .height(dimensionResource(R.dimen.button_large_height))
+                ) {
+                    onAddFromUserInfoClick()
                 }
             }
         }

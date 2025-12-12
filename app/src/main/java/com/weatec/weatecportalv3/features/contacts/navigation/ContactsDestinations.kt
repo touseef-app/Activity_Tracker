@@ -9,6 +9,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable object ContactsFilter
 
-@Serializable object NewContact
+@Serializable data class NewContact(val contactJson: String? = null)
 
 @Serializable data class ContactDetails(val id: Int)

@@ -50,11 +50,11 @@ fun IncidentInfoCard(
     @DrawableRes deviceIcon: Int = R.drawable.tab_devices,
     hideCongregation: Boolean = false,
     cardColors: CardColors = CardDefaults.elevatedCardColors(),
-    onClick: (() -> Unit)? = null
+    onClick: ((Int) -> Unit)? = null
 ) {
     CustomElevatedCard(
         colors = cardColors,
-        onClick = onClick
+        onClick = { onClick?.invoke(incident.incidentId ?: 0) }
     ) {
         Column(
             modifier = Modifier

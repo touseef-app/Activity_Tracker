@@ -105,13 +105,6 @@ fun CongregationDefaultsScreen(
         }
     }
 
-//    LaunchedEffect(savedStateHandle.get<Pair<ContactCategory, Contact>?>("updated_contact_result")) {
-//        val result = savedStateHandle.remove<Pair<ContactCategory, Contact>>("updated_contact_result")
-//        result?.let { (label, contact) ->
-//            Log.d("MainClass","updated contact -> ${contact.name}")
-////            viewModel.userContactsViewModel.setContactForCategory(label, contact)
-//        }
-//    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->

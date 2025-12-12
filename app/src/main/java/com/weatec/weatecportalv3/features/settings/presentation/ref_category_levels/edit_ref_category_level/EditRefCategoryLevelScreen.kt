@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.settings.presentation.ref_category_levels.edit_ref_category_level
 
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,6 +29,7 @@ import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.IntValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import kotlinx.coroutines.flow.collectLatest

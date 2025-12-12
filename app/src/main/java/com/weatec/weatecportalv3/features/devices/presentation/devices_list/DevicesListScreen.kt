@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.devices.presentation.devices_list
 
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,6 +53,7 @@ import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.features.devices.data.Device

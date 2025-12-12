@@ -3,6 +3,7 @@ package com.weatec.weatecportalv3.features.device_high_scoring.presentation
 import android.content.Context
 import android.icu.util.TimeZone
 import android.net.Uri
+import android.widget.Toast
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +45,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.features.device_high_scoring.data.DeviceHighScoring
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController

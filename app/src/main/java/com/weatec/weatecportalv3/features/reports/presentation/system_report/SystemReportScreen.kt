@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.presentation.system_report
 
 import android.app.Activity
+import android.widget.Toast
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -44,6 +45,7 @@ import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.TonalButton
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.SystemReportData
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers

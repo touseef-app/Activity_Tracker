@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen
 
 import WebViewScreenshot
+import android.widget.Toast
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -92,6 +93,7 @@ import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.FlagColor
 import com.weatec.weatecportalv3.core.utils.UrlValidator
 import com.weatec.weatecportalv3.core.utils.formatDateString

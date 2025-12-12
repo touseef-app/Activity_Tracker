@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.devices.navigation
 
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -18,6 +19,7 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.devices.data.DeviceListFilters
 import com.weatec.weatecportalv3.features.devices.presentation.device_details_screen.DeviceDetailsScreen
 import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterScreen
@@ -62,7 +64,7 @@ fun NavGraphBuilder.devicesTabNavGraph(
                         if (PermissionsManager.canViewModule(Module.Devices.View)) {
                             rootController.navigate(DeviceDetails(device.deviceId ?: -1))
                         } else {
-                            Toast.makeText(
+                            AppToast.makeText(
                                 context,
                                 R.string.access_denied_message,
                                 Toast.LENGTH_SHORT

@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.usage_record.presentation.usage_record_details_screen
 
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,7 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.LoadingRecordsView
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
 import com.weatec.weatecportalv3.features.usage_record.data.Event

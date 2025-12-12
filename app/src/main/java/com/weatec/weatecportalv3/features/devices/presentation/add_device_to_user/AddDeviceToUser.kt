@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.devices.presentation.add_device_to_user
 
 import android.R.attr.value
+import android.widget.Toast
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -73,6 +74,7 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterState
 import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel

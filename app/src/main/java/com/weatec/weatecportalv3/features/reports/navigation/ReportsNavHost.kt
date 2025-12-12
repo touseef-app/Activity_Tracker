@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.reports.navigation
 
 
+import android.widget.Toast
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -11,6 +12,7 @@ import androidx.navigation.navigation
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.apps.navigation.EditApp
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest

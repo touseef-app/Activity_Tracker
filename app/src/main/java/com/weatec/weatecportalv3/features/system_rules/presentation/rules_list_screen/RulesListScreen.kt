@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.system_rules.presentation.rules_list_
 
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,6 +56,7 @@ import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.system_rules.data.Rule

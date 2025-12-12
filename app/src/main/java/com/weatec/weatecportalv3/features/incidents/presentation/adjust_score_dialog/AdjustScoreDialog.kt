@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog
 
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,7 @@ import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.core.utils.ScoreValidator
 import com.weatec.weatecportalv3.core.utils.formatDateString

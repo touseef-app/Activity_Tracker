@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.email_templates.presentation.edit_Email_template
 
 import WebViewQuillEditor
+import android.widget.Toast
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -48,6 +49,7 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
+import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.core.utils.Validator

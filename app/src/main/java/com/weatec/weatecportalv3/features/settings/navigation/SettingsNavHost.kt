@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.settings.navigation
 
 
+import android.widget.Toast
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -15,6 +16,7 @@ import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.settings.presentation.contact_types.contact_types_list.ContactTypesListScreen
 import com.weatec.weatecportalv3.features.settings.presentation.contact_types.contact_types_list.ContactTypesListViewModel
 import com.weatec.weatecportalv3.features.settings.presentation.contact_types.edit_contact_type.EditContactTypeScreen

@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.settings.presentation.score_adjustment_reasons.adjustment_reasons_list
 
 import android.R.attr.maxLines
+import android.widget.Toast
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -42,6 +43,7 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.settings.data.ScoreAdjustmentReason
 import com.weatec.weatecportalv3.features.settings.presentation.score_adjustment_reasons.add_score_adjustment_reason_dialog.AddScoreAdjustmentReasonDialog

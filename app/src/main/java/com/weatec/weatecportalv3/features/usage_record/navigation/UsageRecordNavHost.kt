@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.usage_record.navigation
 
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -20,6 +21,7 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.users.navigation.EditUser
 import com.weatec.weatecportalv3.features.devices.navigation.DeviceDetails
@@ -80,7 +82,7 @@ fun NavGraphBuilder.usageRecordTabNavGraph(
                         if (PermissionsManager.canViewModule(Module.UsageRecord.View)) {
                             rootController.navigate(UsageRecordDetails(id = obj.eventId ?: 0))
                         } else {
-                            Toast.makeText(
+                            AppToast.makeText(
                                 context,
                                 R.string.access_denied_message,
                                 Toast.LENGTH_SHORT

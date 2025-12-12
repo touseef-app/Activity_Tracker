@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents
 
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -67,6 +68,7 @@ import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_f
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
 @Composable

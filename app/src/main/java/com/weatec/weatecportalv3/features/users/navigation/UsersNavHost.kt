@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.users.navigation
 
 import android.annotation.SuppressLint
+import android.widget.Toast
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +22,7 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
+import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.contacts.navigation.NewContact

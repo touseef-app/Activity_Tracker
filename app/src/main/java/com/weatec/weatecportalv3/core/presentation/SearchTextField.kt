@@ -18,12 +18,14 @@ fun SearchTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String = "",
+    label: String? = null,
     color: Color = Color.White,
     onActionClicked: () -> Unit = {},
 ) {
     AppTextField(
         value,
         onValueChange,
+        label = label,
         placeholder = placeholder,
         modifier = modifier,
         height = 40.dp,

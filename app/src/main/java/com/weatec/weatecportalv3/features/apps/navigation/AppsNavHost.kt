@@ -202,7 +202,15 @@ fun NavGraphBuilder.appsNavGraph(
                 navController.getBackStackEntry(AppsGraph)
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
-            val listViewModel: AppsListViewModel = hiltViewModel(parentEntry)
+
+            val parentEntry2 = remember(backStackEntry) {
+                val route = when {
+                    params.userAppList == true -> FilteredAppsList(userAppList = true)
+                    else -> AppsGraph
+                }
+                navController.getBackStackEntry(route)
+            }
+            val listViewModel: AppsListViewModel = hiltViewModel(parentEntry2)
 
             EditAppScreen(
                 viewModel = hiltViewModel(), commonDataViewModel,

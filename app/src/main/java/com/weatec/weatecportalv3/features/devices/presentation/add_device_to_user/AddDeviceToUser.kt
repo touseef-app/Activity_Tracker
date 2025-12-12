@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.devices.presentation.add_device_to_user
 
+import android.R.attr.value
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
@@ -22,11 +24,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -35,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.presentation.AppCheckbox
@@ -55,6 +63,8 @@ import com.weatec.weatecportalv3.core.utils.getStatusBarHeight
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.devices.data.DeviceListFilters
 import com.weatec.weatecportalv3.core.data.DropdownItem
+import com.weatec.weatecportalv3.core.presentation.FormDropdown
+import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.features.devices.presentation.components.DeviceInfoCard
 import com.weatec.weatecportalv3.features.devices.presentation.devices_list.DeviceType
 import com.weatec.weatecportalv3.features.devices.presentation.devices_list.DevicesListViewModel
@@ -63,10 +73,15 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterState
+import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
+import okio.`-DeprecatedOkio`.source
 
 @Composable
 fun AddDeviceToUserScreen(
     viewModel: DevicesListViewModel = hiltViewModel(),
+    filtersViewModel: DevicesFilterViewModel = hiltViewModel(),
     userId: Int? = null,
     onCloseClick: () -> Unit
 ) {
@@ -77,8 +92,18 @@ fun AddDeviceToUserScreen(
     val selectedDeviceType = remember { mutableStateOf<DeviceType?>(null) }
     val showDialog = remember { mutableStateOf(false) }
 
-    val searchQuery = remember { mutableStateOf("") }
-
+    val filtersState by filtersViewModel.filtersState.collectAsState()
+    val filters = remember {
+        mutableStateOf(
+            DeviceListFilters(
+                deviceAssignment = DropdownItem(
+                    label = "",
+                    value = "IS_NULL"
+                ),
+                deviceStatus = "Y"
+            )
+        )
+    }
     val performSearch = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -98,7 +123,8 @@ fun AddDeviceToUserScreen(
 
                 is DefaultUiEvent.SuccessWithMessage -> {
                     viewModel.showLoader.value = false
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    onCloseClick()
+                    AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
                 }
 
                 is DefaultUiEvent.Error -> {
@@ -114,14 +140,7 @@ fun AddDeviceToUserScreen(
     LaunchedEffect(performSearch.value) {
         if (performSearch.value) {
             viewModel.updateFilters(
-                DeviceListFilters(
-                    deviceName = searchQuery.value,
-                    deviceAssignment = DropdownItem(
-                        label = "",
-                        value = "IS_NULL"
-                    ),
-                    deviceStatus = "Y"
-                )
+                filters.value
             )
         }
         performSearch.value = false
@@ -137,6 +156,15 @@ fun AddDeviceToUserScreen(
         }
     }
 
+    if (viewModel.showLoader.value && viewModel.devices.value.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Loader()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -149,26 +177,112 @@ fun AddDeviceToUserScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            Text(
-                stringResource(R.string.select_devices_for_user),
-                modifier = Modifier.fillMaxWidth(),
-                style = TextStyle(
-                    fontFamily = primaryFontFamily,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center
-                )
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onCloseClick,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_cross),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
 
-            SearchTextField(
-                value = searchQuery.value,
-                onValueChange = { searchQuery.value = it },
-                placeholder = stringResource(id = R.string.search_device),
-                color = LocalColors.current.textFieldHint,
-                onActionClicked = {
+                Text(
+                    stringResource(R.string.select_devices_for_user),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = TextStyle(
+                        fontFamily = primaryFontFamily,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
+                    )
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                FormDropdown(
+                    modifier = Modifier.weight(1f),
+                    options = filtersState.platformsList,
+                    selectedOption = filters.value.devicePlatform,
+                    onOptionSelected = { filters.value = filters.value.copy(devicePlatform = it) },
+                    getLabel = { it.label },
+                    label = stringResource(R.string.device_platform) + ":",
+                    placeholder = if (filters.value.devicePlatform == null) "Select..." else "",
+                    showClearButton = filters.value.devicePlatform != null,
+                    onClearDropDown = { filters.value = filters.value.copy(devicePlatform = null) },
+                    validator = null,
+                )
+                FormDropdown(
+                    modifier = Modifier.weight(1f),
+                    options = filtersState.sourcesList,
+                    selectedOption = filters.value.deviceSource,
+                    onOptionSelected = { filters.value = filters.value.copy(deviceSource = it) },
+                    getLabel = { it.label },
+                    label = stringResource(R.string.device_source) + ":",
+                    placeholder = if (filters.value.deviceSource == null) "Select..." else "",
+                    showClearButton = filters.value.deviceSource != null,
+                    onClearDropDown = { filters.value = filters.value.copy(deviceSource = null) },
+                    validator = null,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                FormDropdown(
+                    modifier = Modifier.weight(1f),
+                    options = filtersState.devicesList,
+                    selectedOption = filters.value.deviceType,
+                    onOptionSelected = { filters.value = filters.value.copy(deviceType = it) },
+                    getLabel = { it.name ?: "" },
+                    label = stringResource(R.string.device_type) + ":",
+                    placeholder = if (filters.value.deviceType == null) "Select..." else "",
+                    showClearButton = filters.value.deviceType != null,
+                    onClearDropDown = { filters.value = filters.value.copy(deviceType = null) },
+                    validator = null,
+                )
+                FormTextField(
+                    modifier = Modifier.weight(1f),
+                    value = filters.value.globalSearch ?: "",
+                    onValueChange = { filters.value = filters.value.copy(globalSearch = it) },
+                    placeholder = stringResource(id = R.string.search_device),
+                    label = stringResource(R.string.search) + ":",
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+            ) {
+                val badge = filters.value.appliedFiltersCount()
+                if (badge > 1) {
+                    AppOutlinedFilledButton(
+                        text = "Clear",
+                        modifier = Modifier
+                            .weight(1f)
+                    ) {
+                        filters.value = filters.value.copy(
+                            globalSearch = null,
+                            deviceType = null,
+                            deviceSource = null,
+                            devicePlatform = null
+                        )
+                        performSearch.value = true
+                    }
+                }
+                AppFilledButton(
+                    modifier = Modifier
+                        .weight(1f),
+                    stringResource(R.string.search),
+                ) {
                     performSearch.value = true
                 }
-            )
+            }
 
             LazyColumn(
                 state = listState,
@@ -219,30 +333,36 @@ fun AddDeviceToUserScreen(
                 }
             }
 
-            Row(
+            if (selectedDevice.value != null) {
+                Row(
 //                modifier = Modifier.padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-            ) {
-                AppOutlinedFilledButton(
-                    text = stringResource(R.string.cancel),
-                    modifier = Modifier
-                        .weight(1f)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                 ) {
-                    onCloseClick()
-                }
+//                AppOutlinedFilledButton(
+//                    text = stringResource(R.string.cancel),
+//                    modifier = Modifier
+//                        .weight(1f)
+//                ) {
+//                    onCloseClick()
+//                }
 
-                AppFilledButton(
-                    modifier = Modifier
-                        .weight(1f),
-                    stringResource(R.string.ok),
-                ) {
-                    if (selectedDevice.value == null) {
-                        Toast.makeText(context, "Please select a device first", Toast.LENGTH_SHORT)
-                            .show()
-                        return@AppFilledButton
-                    }
-                    showDialog.value = true
+                    AppFilledButton(
+                        modifier = Modifier
+                            .weight(1f),
+                        stringResource(R.string.ok),
+                    ) {
+                        if (selectedDevice.value == null) {
+                            Toast.makeText(
+                                context,
+                                "Please select a device first",
+                                Toast.LENGTH_SHORT
+                            )
+                                .show()
+                            return@AppFilledButton
+                        }
+                        showDialog.value = true
 //                    viewModel.addDeviceToUser(userId = userId ?: 0, deviceId = selectedDevice.value?.deviceId ?: 0, categoryNumber = "2")
+                    }
                 }
             }
         }
@@ -254,7 +374,11 @@ fun AddDeviceToUserScreen(
         onDismiss = { showDialog.value = false },
         onConfirm = {
             showDialog.value = false
-            viewModel.addDeviceToUser(userId = userId ?: 0, deviceId = selectedDevice.value?.deviceId ?: 0, categoryNumber = "2")
+            viewModel.addDeviceToUser(
+                userId = userId ?: 0,
+                deviceId = selectedDevice.value?.deviceId ?: 0,
+                categoryNumber = "2"
+            )
         }
     )
 }
@@ -268,7 +392,7 @@ fun DeviceTypeSelectorDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     actionColor: Color = MaterialTheme.colorScheme.primary,
-    ) {
+) {
     if (showDialog) {
 
         Dialog(
@@ -310,9 +434,11 @@ fun DeviceTypeSelectorDialog(
 
                 FlowRow {
 
-                    DeviceType.entries.forEach{ type ->
-                        Row(verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(end = 10.dp)) {
+                    DeviceType.entries.forEach { type ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(end = 10.dp)
+                        ) {
                             RadioButton(
                                 selected = selectedOption == type,
                                 onClick = { onDeviceTypeChange(type) }

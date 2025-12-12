@@ -9,9 +9,10 @@ data class DeviceListFilters(
     var deviceAssignment: DropdownItem? = null,
     var deviceType: DeviceType? = null,
     var deviceStatus: String? = null,
+    var globalSearch: String? = null,
 ) {
     fun appliedFiltersCount():Int  {
-        val list = listOf(deviceName,deviceSource,devicePlatform,deviceAssignment,deviceType)
+        val list = listOf(deviceName,deviceSource,devicePlatform,deviceAssignment,deviceType,globalSearch)
         return list.filter { it != null }.size
     }
 }

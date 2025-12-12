@@ -17,6 +17,8 @@ data class GetDevicesRequest(
     var assignment: String? = null,
     @SerializedName("devices,name_tx")
     var name: String? = null,
+    @SerializedName("global_search")
+    var globalSearch: String? = null,
     @SerializedName("per_page")
     val perPage: Int = AppConstants.PER_PAGE,
     @SerializedName("page")

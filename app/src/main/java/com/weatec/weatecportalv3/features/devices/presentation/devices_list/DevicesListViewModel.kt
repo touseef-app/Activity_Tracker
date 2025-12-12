@@ -49,6 +49,7 @@ class DevicesListViewModel @Inject constructor(
     fun getDevices(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
+            _addDeviceUiEvent.emit(DefaultUiEvent.Loading)
             getFilteredDevicesUseCase.invoke(
                 GetDevicesRequest(
                     platform = if (_selectedFilters.value?.devicePlatform != null) _selectedFilters.value?.devicePlatform?.value else null,
@@ -56,6 +57,8 @@ class DevicesListViewModel @Inject constructor(
                     deviceType = if (_selectedFilters.value?.deviceType != null) _selectedFilters.value?.deviceType?.typeId else null,
                     assignment = if (_selectedFilters.value?.deviceAssignment != null) _selectedFilters.value?.deviceAssignment?.value else null,
                     name = if (_selectedFilters.value?.deviceName != null) "like:" + _selectedFilters.value?.deviceName else null,
+                    globalSearch = _selectedFilters.value?.globalSearch,
+                    order = if(_selectedFilters.value?.globalSearch != null) "desc" else "asc",
                     currentPage = page,
                     status = _selectedFilters.value?.deviceStatus
                 )
@@ -64,8 +67,10 @@ class DevicesListViewModel @Inject constructor(
                 currentPage = result.currentPage
                 totalPages = result.totalPages
                 _uiEvent.emit(DefaultUiEvent.Success)
+                _addDeviceUiEvent.emit(DefaultUiEvent.Success)
             }.onFailure { error ->
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+                _addDeviceUiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }
     }

@@ -320,7 +320,7 @@ fun AppsListScreen(
                     ),
                     onDelete = {
                         showDeleteDialog.value = true
-                        appIdToDelete.value = item.appId ?: 0
+                        appIdToDelete.value = item.id ?: 0
                     }
                     ) {
                     onAppClick(item)

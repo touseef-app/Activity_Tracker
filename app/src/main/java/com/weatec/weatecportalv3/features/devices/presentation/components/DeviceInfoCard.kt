@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,7 +31,10 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 
 @Composable
 fun DeviceInfoCard(
-    modifier: Modifier = Modifier, isAddingDeviceToUser: Boolean = false, device: Device, rightView: (@Composable () -> Unit)? = null
+    modifier: Modifier = Modifier,
+    isAddingDeviceToUser: Boolean = false,
+    device: Device,
+    rightView: (@Composable () -> Unit)? = null
 ) {
     CustomElevatedCard(
         modifier = modifier
@@ -103,7 +107,7 @@ fun DeviceInfoCard(
                         icon = painterResource(R.drawable.ic_device_notes),
                     )
                 }
-                if (isAddingDeviceToUser){
+                if (isAddingDeviceToUser) {
 
                     device.email?.let {
                         IconAndTextRow(
@@ -112,7 +116,13 @@ fun DeviceInfoCard(
                             icon = painterResource(R.drawable.ic_email),
                         )
                     }
-
+                }
+            }
+            if (isAddingDeviceToUser) {
+                FlowRow(
+                    modifier = Modifier.padding(bottom = 6.dp),
+                    maxItemsInEachRow = 2,
+                ) {
                     device.createdDate?.let {
                         HeadingWithText(
                             modifier = Modifier.weight(1f),
@@ -127,10 +137,8 @@ fun DeviceInfoCard(
                             text = it,
                         )
                     }
-
                 }
             }
-
         }
     }
 }

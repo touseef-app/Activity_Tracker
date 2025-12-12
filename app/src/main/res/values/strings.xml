@@ -159,7 +159,7 @@
     <string name="enter_new_contact">"Enter New Contact"</string>
     <string name="contact_details">"Contact Details"</string>
     <string name="edit_user">"Edit User"</string>
-    <string name="select_devices_for_user">"Select the devices you wish to add to this user and click ok."</string>
+    <string name="select_devices_for_user">"Select the devices you wish to add to this user"</string>
     <string name="device_name">"Device Name"</string>
     <string name="device_usage">"Device Usage"</string>
     <string name="device">"Device"</string>

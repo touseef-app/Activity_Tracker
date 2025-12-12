@@ -166,6 +166,7 @@ class AppsListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             deleteUserAssignedAppUseCase.invoke(appId).onSuccess {
+                appDeleted(appId)
                 _uiEvent.emit(DefaultUiEvent.RecordDeleted("App deleted successfully"))
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))

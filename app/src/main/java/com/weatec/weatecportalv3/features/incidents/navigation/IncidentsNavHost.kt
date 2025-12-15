@@ -116,19 +116,23 @@ fun NavGraphBuilder.incidentsNavGraph(
             }
             val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
 
-            val parentEntryCloseMultiple = remember(backStackEntry) {
-                navController.getBackStackEntry(CloseMultipleIncidents)
+            var closeMultipleViewModel: CloseMultipleIncidentsViewModel? = null
+            if(args.fromCloseMultiple) {
+                val parentEntryCloseMultiple = remember(backStackEntry) {
+                    navController.getBackStackEntry(CloseMultipleIncidents)
+                }
+                closeMultipleViewModel =
+                    hiltViewModel(parentEntryCloseMultiple)
             }
-            val closeMultipleViewModel: CloseMultipleIncidentsViewModel = hiltViewModel(parentEntryCloseMultiple )
 
             IncidentDetailsScreen(onBackClick = {
                 navController.popBackStack()
             }, onNextIncidentClick = { currentIncident ->
-                val list = if(args.fromCloseMultiple) closeMultipleViewModel.incidents.value else viewModel.incidents.value
+                val list = if(args.fromCloseMultiple && closeMultipleViewModel != null) closeMultipleViewModel.incidents.value else viewModel.incidents.value
                 val nextIndex = list.indexOfFirst { it.incidentId == currentIncident.incidentId } + 1
                 if (nextIndex < list.size) {
                     if(args.fromCloseMultiple) {
-                        closeMultipleViewModel.requestScrollTo(nextIndex)
+                        closeMultipleViewModel?.requestScrollTo(nextIndex)
                     } else {
                         viewModel.requestScrollTo(nextIndex)
                     }

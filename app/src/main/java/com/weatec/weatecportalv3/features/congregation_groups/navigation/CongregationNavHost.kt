@@ -27,6 +27,7 @@ import com.weatec.weatecportalv3.features.congregation_groups.presentation.user_
 import com.weatec.weatecportalv3.features.congregation_groups.presentation.user_groups_filter_screen.UserGroupsFilterScreen
 import com.weatec.weatecportalv3.features.contacts.navigation.NewContact
 import com.weatec.weatecportalv3.features.contacts.presentation.assign_contact_screen.AssignContactScreen
+import com.weatec.weatecportalv3.features.users.navigation.EditUser
 
 fun NavGraphBuilder.congregationNavGraph(
     navController: NavHostController
@@ -127,6 +128,7 @@ fun NavGraphBuilder.congregationNavGraph(
         }
 
         composable<UserGroupDetails> { backStackEntry ->
+            val context = LocalContext.current
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(UserGroups)
             }
@@ -150,6 +152,14 @@ fun NavGraphBuilder.congregationNavGraph(
                 },
                 onUpdateContactClick = {
                     navController.navigate(AssignCongregationContact(it))
+                },
+                onUserClick = {
+                    if (PermissionsManager.canViewModule(Module.Users.View)) {
+                        navController.navigate(EditUser(it))
+                    } else {
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
                 }
             )
         }

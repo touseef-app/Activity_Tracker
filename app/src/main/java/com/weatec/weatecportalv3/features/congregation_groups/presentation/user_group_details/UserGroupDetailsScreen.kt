@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -107,7 +108,8 @@ fun UserGroupDetailsScreen(
     onUpdate: () -> Unit,
     onDelete: (CongregationGroup?) -> Unit,
     onSelectContactClick: () -> Unit,
-    onUpdateContactClick: (type: String) -> Unit
+    onUpdateContactClick: (type: String) -> Unit,
+    onUserClick: (Int) -> Unit
 ) {
 
     val context = LocalContext.current
@@ -119,7 +121,7 @@ fun UserGroupDetailsScreen(
         stringResource(R.string.group_details),
         stringResource(R.string.group_rules)
     )
-    var tabIndex by remember { mutableIntStateOf(0) }
+    val tabIndex = viewModel.tabIndex
 
     val detailsState by viewModel.detailsState.collectAsState()
 
@@ -173,7 +175,7 @@ fun UserGroupDetailsScreen(
     ) {
 
         NavBar(
-            stringResource(R.string.group_info),
+            viewModel.userGroup.value?.name ?: stringResource(R.string.group_info),
             onLeftClick = {
                 onBackClick()
             }, rightView = {
@@ -242,7 +244,7 @@ fun UserGroupDetailsScreen(
                         Tab(
                             text = { Text(title) },
                             selected = tabIndex == index,
-                            onClick = { tabIndex = index })
+                            onClick = { viewModel.onTabSelected(index) })
                     }
                 }
                 when (tabIndex) {
@@ -519,7 +521,6 @@ fun UserGroupDetailsScreen(
                                             items(users) { item ->
                                                 UserInfoCard(
                                                     item,
-                                                    viewModel.userGroup.value?.name ?: "",
                                                     isSelected = (item in viewModel.selectedUsers),
                                                     onCheck = {
                                                         if (item in viewModel.selectedUsers) {
@@ -528,10 +529,11 @@ fun UserGroupDetailsScreen(
                                                             viewModel.selectedUsers.add(item)
                                                         }
                                                     },
-                                                    viewModel.wmrcGroupsList,
-                                                    {
-                                                        viewModel.onGroupSelection(item, it)
-                                                    }
+                                                    onUserClick = onUserClick
+//                                                    viewModel.wmrcGroupsList,
+//                                                    {
+//                                                        viewModel.onGroupSelection(item, it)
+//                                                    }
                                                 )
                                             }
                                             item {}
@@ -1128,11 +1130,9 @@ private fun ContactInfoCard(
 @Composable
 private fun UserInfoCard(
     groupUser: GroupUser,
-    groupName: String,
     isSelected: Boolean,
     onCheck: (Boolean) -> Unit,
-    wmrcGroups: List<String>,
-    onGroupSelection: (String) -> Unit
+    onUserClick: (Int) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1156,7 +1156,16 @@ private fun UserInfoCard(
                     ),
             ) {
 
+                val interactionSource = remember { MutableInteractionSource() }
                 IconAndTextRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onClick = {
+                                onUserClick(groupUser.userId ?: -1)
+                            }),
                     text = groupUser.username ?: "",
                     icon = painterResource(R.drawable.ic_name),
                     border = SideBorder.BOTTOM,
@@ -1169,10 +1178,12 @@ private fun UserInfoCard(
                     },
                 )
 
-                IconAndTextRow(
-                    text = groupName,
-                    icon = painterResource(R.drawable.ic_congregation),
-                )
+                groupUser.linkedGroups?.firstOrNull()?.groupContactWmrc?.selectedType?.let {
+                    IconAndTextRow(
+                        text = it,
+                        icon = painterResource(R.drawable.ic_congregation),
+                    )
+                }
                 groupUser.companyName?.let {
                     IconAndTextRow(
                         text = it,
@@ -1205,27 +1216,8 @@ private fun UserInfoCard(
                             ),
                         )
                     },
-                    border = SideBorder.BOTTOM,
                 )
 
-                FormTextField(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    label = "WMRC Group",
-                    value = groupUser.linkedGroups?.firstOrNull()?.groupContactWmrc?.selectedType
-                        ?: "",
-                    onValueChange = {},
-                    isEnabled = false
-                )
-
-//            FormDropdown<String>(
-//                options = wmrcGroups,
-//                selectedOption = groupUser.linkedGroups?.firstOrNull()?.groupContactWmrc?.selectedType,
-//                onOptionSelected = { onGroupSelection(it) },
-//                getLabel = { it },
-//                placeholder = "Select...",
-//                label = "WMRC Group",
-//                modifier = Modifier.padding(vertical = 8.dp)
-//            )
             }
         }
     }

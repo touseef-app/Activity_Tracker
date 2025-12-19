@@ -127,7 +127,7 @@ class AppListReportViewModel @Inject constructor(
         }
     }
 
-    /*fun saveExportedCsvAsPdf(context: Context, uri: Uri) {
+    fun saveExportedCsvAsPdf(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showPdfLoader.value = true
 
@@ -137,16 +137,22 @@ class AppListReportViewModel @Inject constructor(
                     context,
                     tempFile.inputStream(),
                     uri,
-                    title = "Score Adjustment Analysis Report",
+                    title = "App List Report",
                     dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
                     tableHeaders = listOf(
-                        "Date",
-                        "User Name",
-                        "Incident Name",
-                        "Description",
-                        "Score Change",
-                        "Current Score",
-                        "Current Status"
+                        "Id",
+                        "App Name",
+                        "Platform",
+                        "Package",
+                        "First seen on",
+                        "Group name",
+                        "Reviewer notes",
+                        "Date Modified",
+                        "Device Type",
+                        "Device Category",
+                        "Device score level",
+                        "Phone type",
+                        "Phone score level",
                     )
                 )
             } catch (e: Exception) {
@@ -158,7 +164,7 @@ class AppListReportViewModel @Inject constructor(
                 showPdfLoader.value = false
             }
         }
-    }*/
+    }
 
 
 }
@@ -166,7 +172,6 @@ class AppListReportViewModel @Inject constructor(
 data class AppListReportState(
 
     val exportState: DataState = DataState.Idle,
-//    val exportedData: List<App> = emptyList(),
     val dataState: DataState = DataState.Idle,
     val apps: List<App> = emptyList(),
     )

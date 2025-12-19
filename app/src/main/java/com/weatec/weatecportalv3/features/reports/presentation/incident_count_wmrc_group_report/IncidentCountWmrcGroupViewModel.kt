@@ -12,10 +12,13 @@ import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
+import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.IncidentCountWmrcGroupData
+import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetIncidentCountWmrcGroupUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.IncidentCountWmrcGroupReport
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,12 +30,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class IncidentCountWmrcGroupViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getIncidentCountWmrcGroupUseCase: GetIncidentCountWmrcGroupUseCase,
+    private val exportCsvUseCase: ExportCsvUseCase,
 ) : ViewModel() {
     private val wmrcResponseTime: IncidentCountWmrcGroupReport = savedStateHandle.toRoute<IncidentCountWmrcGroupReport>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), wmrcResponseTime.requestData)
@@ -43,6 +48,8 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
     var currentPage: Int = 1
     var totalPages: Int = 1
 
+    private var cachedCsvFile: File? = null
+    private val csvMutex = Mutex()
     private var _incidentCountWmrcGroupState = MutableStateFlow(IncidentCountWmrcGroupState())
     val incidentCountWmrcGroupState = _incidentCountWmrcGroupState.asStateFlow()
     private val dataStateMutex = Mutex()
@@ -79,6 +86,86 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
         }
     }
 
+    private suspend fun getCsvTempFile(context: Context): File {
+        return csvMutex.withLock {
+            cachedCsvFile?.let { cached ->
+                return@withLock cached
+            }
+
+            val response = exportCsvUseCase.invoke(
+                request = DetailedReportRequest(
+                    code = getReportRequest.code,
+                    startDate = getReportRequest.startDate,
+                    endDate = getReportRequest.endDate,
+                    export = "Y",
+                    pagination = "false" )
+            ).getOrThrow()
+
+            val tempFile = File.createTempFile("export", ".csv", context.cacheDir)
+
+            tempFile.outputStream().use { fileOut ->
+                response.byteStream().use { apiStream ->
+                    apiStream.copyTo(fileOut)
+                }
+            }
+
+            cachedCsvFile = tempFile
+            tempFile  // last expression in lambda is returned
+        }
+    }
+
+    fun saveExportedCsv(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    tempFile.inputStream().copyTo(out)  // just copy
+                }
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _incidentCountWmrcGroupState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            } finally {
+                showExcelLoader.value = false
+            }
+        }
+    }
+
+    fun saveExportedCsvAsPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                createPdfFromCsvStream(
+                    context,
+                    tempFile.inputStream(),
+                    uri,
+                    title = "Incident Count WMRC Group Report",
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                    tableHeaders = listOf(
+                        "Group Name",
+                        "WMRC Group",
+                        "Contact Name",
+                        "Year-Month",
+                        "Incident Count",
+                        "Status",
+                    )
+                )
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _incidentCountWmrcGroupState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            }
+            finally {
+                showPdfLoader.value = false
+            }
+        }
+    }
+
+    /*
     fun exportPdf(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showPdfLoader.value = true
@@ -158,11 +245,13 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
             }
         }
     }
+    */
 
 }
 
 data class IncidentCountWmrcGroupState(
 
+    val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val incidentCountWmrcGroupData: List<IncidentCountWmrcGroupData> = emptyList(),
 

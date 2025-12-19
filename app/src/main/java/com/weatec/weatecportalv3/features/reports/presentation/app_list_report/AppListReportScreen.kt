@@ -67,7 +67,7 @@ fun AppListReportScreen(
 
     val exportLaunchers = rememberExportLaunchers(
         exportPdf = { ctx, uri ->
-//            viewModel.saveExportedCsvAsPdf(ctx, uri)
+            viewModel.saveExportedCsvAsPdf(ctx, uri)
         },
         exportExcel = { ctx, uri -> { } },
         exportCsv = { ctx, uri ->
@@ -207,7 +207,7 @@ fun AppListReportScreen(
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
                                 if (viewState.apps.isNotEmpty()){
-//                                    exportLaunchers.pdfLauncher("app_list_report.pdf")
+                                    exportLaunchers.pdfLauncher("app_list_report.pdf")
                                 }else{
                                     AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }

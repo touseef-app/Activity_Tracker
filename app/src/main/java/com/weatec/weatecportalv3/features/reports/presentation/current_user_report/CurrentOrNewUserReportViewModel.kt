@@ -146,8 +146,7 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
                     tableHeaders = listOf(
                         "Full Name",
                         "Company",
-                        "Email",
-                        "Phone",
+                        "Address",
                         "Congregation",
                         "Device Count",
                     )

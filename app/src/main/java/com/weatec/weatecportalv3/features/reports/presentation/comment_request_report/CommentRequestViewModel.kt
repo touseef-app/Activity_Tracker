@@ -2,20 +2,17 @@ package com.weatec.weatecportalv3.features.reports.presentation.comment_request_
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
-
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
-import com.weatec.weatecportalv3.core.utils.AppConstants
-import com.weatec.weatecportalv3.core.utils.AppToast
-import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
-import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.CommentRequestData
+import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
+import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCommentRequestUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.CommentRequestReport
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,12 +24,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class CommentRequestViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCommentRequestUseCase: GetCommentRequestUseCase,
+    private val exportCsvUseCase: ExportCsvUseCase,
 ) : ViewModel() {
     private val wmrcResponseTime: CommentRequestReport = savedStateHandle.toRoute<CommentRequestReport>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), wmrcResponseTime.requestData)
@@ -43,6 +42,8 @@ class CommentRequestViewModel @Inject constructor(
     var currentPage: Int = 1
     var totalPages: Int = 1
 
+    private var cachedCsvFile: File? = null
+    private val csvMutex = Mutex()
     private var _commentRequestState = MutableStateFlow(CommentRequestState())
     val commentRequestState = _commentRequestState.asStateFlow()
     private val dataStateMutex = Mutex()
@@ -79,6 +80,83 @@ class CommentRequestViewModel @Inject constructor(
         }
     }
 
+    private suspend fun getCsvTempFile(context: Context): File {
+        return csvMutex.withLock {
+            cachedCsvFile?.let { cached ->
+                return@withLock cached
+            }
+
+            val response = exportCsvUseCase.invoke(
+                request = DetailedReportRequest(
+                    code = getReportRequest.code,
+                    startDate = getReportRequest.startDate,
+                    endDate = getReportRequest.endDate,
+                    export = "Y",
+                    pagination = "false" )
+            ).getOrThrow()
+
+            val tempFile = File.createTempFile("export", ".csv", context.cacheDir)
+
+            tempFile.outputStream().use { fileOut ->
+                response.byteStream().use { apiStream ->
+                    apiStream.copyTo(fileOut)
+                }
+            }
+
+            cachedCsvFile = tempFile
+            tempFile  // last expression in lambda is returned
+        }
+    }
+
+    fun saveExportedCsv(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showExcelLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    tempFile.inputStream().copyTo(out)  // just copy
+                }
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _commentRequestState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            } finally {
+                showExcelLoader.value = false
+            }
+        }
+    }
+
+    fun saveExportedCsvAsPdf(context: Context, uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            showPdfLoader.value = true
+
+            try {
+                val tempFile = getCsvTempFile(context)
+                createPdfFromCsvStream(
+                    context,
+                    tempFile.inputStream(),
+                    uri,
+                    title = "Comment Request Report",
+                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                    tableHeaders = listOf(
+                        "User Id",
+                        "WMRC Name",
+                        "Comment Request Count",
+                    )
+                )
+            } catch (e: Exception) {
+                dataStateMutex.withLock {
+                    _commentRequestState.update { it.copy( exportState = DataState.Error(e.message.toString()) ) }
+                }
+            }
+            finally {
+                showPdfLoader.value = false
+            }
+        }
+    }
+
+    /*
     fun exportPdf(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showPdfLoader.value = true
@@ -142,11 +220,13 @@ class CommentRequestViewModel @Inject constructor(
             }
         }
     }
+    */
 
 }
 
 data class CommentRequestState(
 
+    val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val commentRequestReportData: List<CommentRequestData> = emptyList(),
 

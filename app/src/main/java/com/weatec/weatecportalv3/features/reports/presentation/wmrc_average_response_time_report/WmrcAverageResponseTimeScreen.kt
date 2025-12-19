@@ -45,6 +45,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
@@ -64,8 +65,9 @@ fun WmrcAverageResponseTimeScreen(
     val listState = rememberLazyListState()
 
     val exportLaunchers = rememberExportLaunchers(
-        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
-        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+        exportPdf = { ctx, uri -> viewModel.saveExportedCsvAsPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> /*viewModel.exportExcel(ctx, uri)*/ },
+        exportCsv = { ctx, uri -> viewModel.saveExportedCsv(ctx, uri) }
     )
 
     LaunchedEffect(Unit) {
@@ -79,6 +81,20 @@ fun WmrcAverageResponseTimeScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.exportState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> { }
+                    is DataState.Success -> { }
+                    is DataState.Error -> {
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
@@ -126,18 +142,6 @@ fun WmrcAverageResponseTimeScreen(
                         WmrcAvgResponseTimeCard(item)
                     }
 
-                    item {
-                        AnimatedVisibility(
-                            visible = (!viewModel.showLoader.value && viewState.wmrcAvgResponseTimeReportData.isEmpty()),
-                            enter = fadeIn(),
-                            exit = fadeOut()
-                        ) {
-                            NoContentView(
-                                "There are no records to display",
-                                icon = painterResource(R.drawable.tab_incident),
-                            )
-                        }
-                    }
                     if (viewModel.showLoader.value) {
                         item {
                             Box(
@@ -148,6 +152,18 @@ fun WmrcAverageResponseTimeScreen(
                             ) {
                                 Loader()
                             }
+                        }
+                    }
+                    item {
+                        AnimatedVisibility(
+                            visible = (!viewModel.showLoader.value && viewState.wmrcAvgResponseTimeReportData.isEmpty()),
+                            enter = fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            NoContentView(
+                                "There are no records to display",
+                                icon = painterResource(R.drawable.tab_incident),
+                            )
                         }
                     }
                 }
@@ -212,7 +228,7 @@ fun WmrcAverageResponseTimeScreen(
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
                                 if (viewState.wmrcAvgResponseTimeReportData.isNotEmpty()){
-                                    exportLaunchers.excelLauncher("wmrc_avg_response_time_report.xls")
+                                    exportLaunchers.csvLauncher("wmrc_avg_response_time_report.csv")
                                 }else{
                                     AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
@@ -221,6 +237,9 @@ fun WmrcAverageResponseTimeScreen(
                     }
 
                 }
+            }
+            if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+                ProgressDialog()
             }
 
         }
@@ -263,7 +282,7 @@ fun WmrcAvgResponseTimeCard(data: WmrcAvgResponseTimeData){
             data.avgResponseSeconds?.let {
                 HeadingWithText(
                     modifier = Modifier.weight(1f),
-                    "Average Response Seconds",
+                    "Average Response (Seconds)",
                     text = data.avgResponseSeconds
                 )
             }

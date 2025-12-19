@@ -45,6 +45,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
@@ -63,8 +64,9 @@ fun OpenIncidentsPerWmrcScreen(
     val listState = rememberLazyListState()
 
     val exportLaunchers = rememberExportLaunchers(
-        exportPdf = { ctx, uri -> viewModel.exportPdf(ctx, uri) },
-        exportExcel = { ctx, uri -> viewModel.exportExcel(ctx, uri) }
+        exportPdf = { ctx, uri -> viewModel.saveExportedCsvAsPdf(ctx, uri) },
+        exportExcel = { ctx, uri -> /*viewModel.exportExcel(ctx, uri)*/ },
+        exportCsv = { ctx, uri -> viewModel.saveExportedCsv(ctx, uri) }
     )
     LaunchedEffect(listState) {
         snapshotFlow {
@@ -76,6 +78,21 @@ fun OpenIncidentsPerWmrcScreen(
                 }
             }
         }
+    }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.exportState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> { }
+                    is DataState.Success -> { }
+                    is DataState.Error -> {
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
     }
 
     LaunchedEffect(Unit) {
@@ -188,28 +205,6 @@ fun OpenIncidentsPerWmrcScreen(
                         }
                     }
 
-                    /*AppOutlinedFilledButton(
-                        text = "Pdf",
-                    ) {
-                        exportPdfFile(
-                            context,
-                            viewState.wmrcResponseTimeReportData,
-                            fileName = "wmrc_response_time_report",
-                            title = "WRC Response Time Report",
-                            dateRange = "Date Range: ${viewModel.getReportRequest.startDate} - ${viewModel.getReportRequest.startDate}",
-                            headers = listOf(
-                                "All WMRC Response Time",
-                                "Selected WMRC Response Time"
-                            ),
-                            includeHeaders = true
-                        ){ item ->
-                            mapOf(
-                                "All WMRC Response Time" to item.allWmrcTime,
-                                "Selected WMRC Response Time" to item.myWmrcTime,
-                            )
-                        }
-                    }*/
-
                     TonalButton(
                         modifier = Modifier.weight(1f)
                             .height(dimensionResource(id = R.dimen.button_large_height)),
@@ -234,7 +229,7 @@ fun OpenIncidentsPerWmrcScreen(
                         activity?.let {
                             if (checkAndRequestStoragePermission(activity)) {
                                 if (viewState.openIncidentsData.isNotEmpty()){
-                                    exportLaunchers.excelLauncher("open_incidents_per_wmrc_report.xls")
+                                    exportLaunchers.csvLauncher("open_incidents_per_wmrc_report.csv")
                                 }else{
                                     AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
                                 }
@@ -243,6 +238,10 @@ fun OpenIncidentsPerWmrcScreen(
                     }
 
                 }
+            }
+
+            if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+                ProgressDialog()
             }
 
         }

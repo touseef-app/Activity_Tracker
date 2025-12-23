@@ -143,7 +143,9 @@ class IncidentDetailsViewModel @Inject constructor(
             _uiEvent.emit(DefaultUiEvent.Loading)
             getIncidentDetailsUseCase.invoke(id).onSuccess {
                 setDetailsState(it)
-                getUserContacts()
+                if (it.userId != null) {
+                    getUserContacts()
+                }
                 loadIncidentsToCombine()
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
@@ -167,6 +169,10 @@ class IncidentDetailsViewModel @Inject constructor(
                 activeYN = "Y"
             ).onSuccess {
 //                selectedContactRecipients.add(it.data?.values?.first()?.contactLinkId)
+                it.data?.filter { it -> it.key.name.contains("PRIMARY") }?.let { it ->
+                    selectedContactRecipients.add(it.values.first().contactLinkId)
+                }
+                includeAttachment.value = true
                 setUserContactsState(it.data ?: emptyMap())
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
@@ -341,7 +347,10 @@ class IncidentDetailsViewModel @Inject constructor(
                     setCombineSystemIncidentsState(DataState.Success, it)
                 }.onFailure {
                     if (it !is CancellationException) {
-                        setCombineSystemIncidentsState(DataState.Error(it.message ?: ""), emptyList())
+                        setCombineSystemIncidentsState(
+                            DataState.Error(it.message ?: ""),
+                            emptyList()
+                        )
                     }
                 }
             }

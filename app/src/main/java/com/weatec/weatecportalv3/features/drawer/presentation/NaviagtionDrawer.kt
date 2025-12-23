@@ -1,10 +1,13 @@
 package com.weatec.weatecportalv3.features.drawer.presentation
 
+import android.content.Intent
+import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -20,12 +23,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
@@ -46,12 +56,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.weatec.weatecportalv3.BuildConfig
@@ -90,12 +103,14 @@ import com.weatec.weatecportalv3.features.settings.navigation.RefCategoryLevelsL
 import com.weatec.weatecportalv3.features.settings.navigation.RefLevelsList
 import com.weatec.weatecportalv3.features.settings.navigation.ScoreAdjustmentReasonsList
 import com.weatec.weatecportalv3.features.settings.navigation.SettingsList
+import com.weatec.weatecportalv3.features.settings.presentation.header_quick_links.header_links_list.HeaderLinksListViewModel
 import com.weatec.weatecportalv3.features.system_rules.navigation.RulesList
 import com.weatec.weatecportalv3.navigation.TabsNav
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.core.net.toUri
 
 //fun String.parseNavDestination(): String {
 //    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
@@ -300,14 +315,17 @@ fun String.capitalizeWords(): String =
 
 @Composable
 fun Drawer(
-    navController: NavHostController, mainViewModel: MainViewModel, content: @Composable () -> Unit
+    navController: NavHostController,
+    mainViewModel: MainViewModel,
+    headerQuickLicks: HeaderLinksListViewModel = hiltViewModel(),
+    content: @Composable () -> Unit
 ) {
 
     // Collect the pre-calculated lists from the ViewModel
     val drawerItems by mainViewModel.drawerItems.collectAsState()
     val adminPanelItems by mainViewModel.adminPanelItems.collectAsState()
     val settingsItems by mainViewModel.settingsItems.collectAsState()
-
+    val context = LocalContext.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -386,7 +404,9 @@ fun Drawer(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     InitialsAvatar("Admin")
-                                    Column {
+                                    Column(
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         Text(
                                             (AppState.currentUser.value?.name
                                                 ?: "Admin").capitalizeWords()
@@ -398,6 +418,18 @@ fun Drawer(
                                                 color = LocalColors.current.textFieldHint
                                             )
                                         )
+                                    }
+                                    if (PermissionsManager.canViewModule(Module.HeaderQuickLinks.DisplayInHeader)) {
+                                        HeaderLinksMenu(headerQuickLicks) {
+                                            it?.let {
+                                                val intent = Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    it.toUri()
+                                                )
+                                                context.startActivity(intent)
+                                            }
+                                            scope.launch { drawerState.close() }
+                                        }
                                     }
                                 }
                             }
@@ -974,6 +1006,54 @@ private fun NavigationDrawerSectionItem(item: DrawerItem, onItemSelected: () -> 
                 color = MaterialTheme.colorScheme.onSurface
             )
         )
+    }
+}
+
+@Composable
+fun HeaderLinksMenu(
+    headerQuickLicks: HeaderLinksListViewModel,
+    onOpenLink: (String?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val isDarkTheme = isSystemInDarkTheme()
+
+    Box {
+
+        IconButton(
+            onClick = {
+                expanded = true
+            },
+            modifier = Modifier
+                .border(
+                    width = 2.dp,
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = CircleShape
+                )
+                .size(34.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.QuestionMark,
+                contentDescription = "Favorite",
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = if (isDarkTheme) MenuDefaults.containerColor else MaterialTheme.colorScheme.background
+        ) {
+            val listData = headerQuickLicks.listData.value
+            listData.forEach { link ->
+                DropdownMenuItem(
+                    text = { Text(link.linkTx ?: "") },
+                    onClick = {
+                        expanded = false
+                        onOpenLink(link.linkUrl)
+                    }
+                )
+            }
+        }
     }
 }
 

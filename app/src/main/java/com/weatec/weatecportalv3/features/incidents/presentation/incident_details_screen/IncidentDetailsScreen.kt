@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextFieldDefaults.contentPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -112,6 +115,7 @@ import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import com.weatec.weatecportalv3.features.incidents.presentation.components.EventCard
+import com.weatec.weatecportalv3.features.incidents.presentation.components.IncidentInfoCard
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
 import java.net.URLEncoder
@@ -512,7 +516,7 @@ private fun ActionsView(
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if (canSendMailToRecipients) {
+            if (canSendMailToRecipients && dataState.incident.userId != null) {
                 Text(
                     "Select Recipient", style = titleStyle
                 )
@@ -535,10 +539,11 @@ private fun ActionsView(
                                     }
                                 },
                                 enabled = dataState.contacts[item]?.contactLinkId != null,
-                                label = "Email To " + item.apiName.lowercase().replace("_", " ")
-                                    .split(" ").joinToString(" ") { word ->
-                                        word.replaceFirstChar { if (it.isLowerCase()) it.titlecaseChar() else it }
-                                    },
+                                label = "Email To " + item.displayName.replace("*", ""),
+//                                label = "Email To " + item.apiName.lowercase().replace("_", " ")
+//                                    .split(" ").joinToString(" ") { word ->
+//                                        word.replaceFirstChar { if (it.isLowerCase()) it.titlecaseChar() else it }
+//                                    },
                                 colors = CheckboxDefaults.colors(
                                     checkedColor = tintColor,
                                     uncheckedColor = tintColor,
@@ -568,88 +573,108 @@ private fun ActionsView(
                         fontWeight = FontWeight.Normal
                     ),
                 )
+                Spacer(modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_horizontal_buttons)))
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
+
+            Text(
+                "Send and save by selecting a status button", style = titleStyle
+            )
+
+            FlowRow(
+                modifier = Modifier,
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
             ) {
+                if (canUpdateStatus) {
+                    SaveButton(viewModel, onOptionSelection = {
+                        viewModel.saveIncident(it)
+                    })
+                }
                 if (canUpdateScore) {
                     AppOutlinedFilledButton(
-                        text = stringResource(R.string.adjust_Score), modifier = Modifier.weight(1f)
+                        text = stringResource(R.string.adjust_Score),
+                        modifier = Modifier.weight(1f)
                     ) {
                         onAdjustScore()
                     }
                 }
-                if (canUpdateStatus) {
-                    Box(
+                if (!canUpdateStatus && canSave) {
+                    AppFilledButton(
+                        text = stringResource(R.string.save),
                         modifier = Modifier.weight(1f)
                     ) {
-                        SaveButton(viewModel, onOptionSelection = {
-                            viewModel.saveIncident(it)
-                        })
+                        viewModel.saveComment(viewModel.newComment.value)
                     }
                 }
-                if (!canUpdateStatus && canSave) {
-                    TonalButton(
-                        text = stringResource(R.string.save),
-                        contentPadding = PaddingValues(2.dp),
-                        iconAlignment = Alignment.CenterEnd,
-                        onClick = {
-                            viewModel.saveComment(viewModel.newComment.value)
-                        },
-                        modifier = Modifier
-                            .height(dimensionResource(id = R.dimen.button_large_height)),
-                    )
-                }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SaveButton(
+private fun FlowRowScope.SaveButton(
     viewModel: IncidentDetailsViewModel, onOptionSelection: (IncidentStatus) -> Unit
 ) {
-
     val dataState by viewModel.dataState.collectAsState()
-
-    var expanded by remember { mutableStateOf(false) }
     val options = dataState.statusesList
 
-    ExposedDropdownMenuBox(
-        expanded = expanded, onExpandedChange = { expanded = !expanded }) {
-        TonalButton(
-            text = stringResource(R.string.send_and_save),
-            contentPadding = PaddingValues(2.dp),
-            icon = {
-                Icon(
-                    Icons.Default.ArrowDropDown,
-                    modifier = Modifier.size(24.dp),
-                    contentDescription = "drawable_icons",
-                    tint = Color.White
-                )
-            },
-            iconAlignment = Alignment.CenterEnd,
-            onClick = { },
-            modifier = Modifier
-                .menuAnchor(MenuAnchorType.PrimaryEditable)
-                .height(dimensionResource(id = R.dimen.button_large_height)),
+    options.forEach { option ->
+        AppOutlinedFilledButton(
+            modifier = Modifier.weight(1f),
+            text = option.displayName,
+            contentPadding = PaddingValues( horizontal = 2.dp, vertical = ButtonDefaults.ContentPadding.calculateTopPadding()),
         )
-
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        ) {
-            options.forEach { option ->
-                DropdownMenuItem(text = { Text(option.displayName) }, onClick = {
-                    onOptionSelection(option)
-                    expanded = false
-                })
-            }
+        {
+            onOptionSelection(option)
         }
     }
 }
+//@OptIn(ExperimentalMaterial3Api::class)
+//@Composable
+//private fun SaveButton(
+//    viewModel: IncidentDetailsViewModel, onOptionSelection: (IncidentStatus) -> Unit
+//) {
+//
+//    val dataState by viewModel.dataState.collectAsState()
+//
+//    var expanded by remember { mutableStateOf(false) }
+//    val options = dataState.statusesList
+//
+//    ExposedDropdownMenuBox(
+//        expanded = expanded, onExpandedChange = { expanded = !expanded }) {
+//        TonalButton(
+//            text = stringResource(R.string.send_and_save),
+//            contentPadding = PaddingValues(2.dp),
+//            icon = {
+//                Icon(
+//                    Icons.Default.ArrowDropDown,
+//                    modifier = Modifier.size(24.dp),
+//                    contentDescription = "drawable_icons",
+//                    tint = Color.White
+//                )
+//            },
+//            iconAlignment = Alignment.CenterEnd,
+//            onClick = { },
+//            modifier = Modifier
+//                .menuAnchor(MenuAnchorType.PrimaryEditable)
+//                .height(dimensionResource(id = R.dimen.button_large_height)),
+//        )
+//
+//        ExposedDropdownMenu(
+//            expanded = expanded,
+//            onDismissRequest = { expanded = false },
+//            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+//        ) {
+//            options.forEach { option ->
+//                DropdownMenuItem(text = { Text(option.displayName) }, onClick = {
+//                    onOptionSelection(option)
+//                    expanded = false
+//                })
+//            }
+//        }
+//    }
+//}
 
 @Composable
 private fun IncidentImage(
@@ -883,7 +908,7 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
                 }
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    text = incident.statusDescription ?: "",
+                    text = incident.statusDescription ?: incident.status ?: "",
                     icon = painterResource(R.drawable.ic_info),
                 )
             }
@@ -1064,7 +1089,11 @@ private fun CommentsView(
                             ) {
                                 Column(
                                     modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+                                    verticalArrangement = Arrangement.spacedBy(
+                                        dimensionResource(
+                                            R.dimen.padding_between_form_components
+                                        )
+                                    )
                                 ) {
                                     AppTextField(
                                         viewModel.newComment.value,
@@ -1094,7 +1123,8 @@ private fun CommentsView(
                                                             text = (index + 1).toString(),
                                                             modifier = Modifier.size(30.dp),
                                                             contentPadding = PaddingValues(
-                                                                vertical = 0.dp, horizontal = 8.dp
+                                                                vertical = 0.dp,
+                                                                horizontal = 8.dp
                                                             ),
                                                             textStyle = MaterialTheme.typography.bodySmall.copy(
                                                                 color = tintColor
@@ -1118,7 +1148,11 @@ private fun CommentsView(
                                                     onClick = {
                                                         onPresetCommentsClick()
                                                     },
-                                                    shape = RoundedCornerShape(dimensionResource(R.dimen.padding_8)),
+                                                    shape = RoundedCornerShape(
+                                                        dimensionResource(
+                                                            R.dimen.padding_8
+                                                        )
+                                                    ),
                                                     colors = ButtonDefaults.outlinedButtonColors(
                                                         contentColor = tintColor,
                                                         containerColor = Color.Transparent,

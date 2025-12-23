@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,12 +43,14 @@ fun InitialsAvatar(
     Box(
         modifier = modifier
             .size(60.dp) // Avatar size
-            .border(width = 2.dp, color = MaterialTheme.colorScheme.primary, shape = CircleShape),
+            .clip(CircleShape)
+            .background( MaterialTheme.colorScheme.primary),
+//            .border(width = 2.dp, color = MaterialTheme.colorScheme.primary, shape = CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = initials,
-            color = MaterialTheme.colorScheme.primary,
+            color = Color.White/*MaterialTheme.colorScheme.primary*/,
             fontSize = 14.sp,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center

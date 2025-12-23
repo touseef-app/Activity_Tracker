@@ -9,7 +9,7 @@ enum class ContactCategory(val displayName: String, val apiName: String) {
     HOME_DEACON("Home Deacon", "DEACON"),
     WMRC("WMRC", "WMRC"),
     WEATEC_DEACON("Weatec Deacon", "WEATEC_DEACON"),
-    ALT_CONTACT("Bill Contacts", "ALT_CONTACT");
+    ALT_CONTACT("Bill Contact", "ALT_CONTACT");
 
     companion object {
         fun fromDisplayName(displayName: String): ContactCategory? =

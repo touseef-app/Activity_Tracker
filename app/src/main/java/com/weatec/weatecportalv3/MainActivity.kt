@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -40,6 +42,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -47,10 +50,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.InstallStatus
+import androidx.core.net.toUri
 
 
 @AndroidEntryPoint
@@ -58,11 +63,19 @@ class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels()
     private lateinit var appUpdateManager: AppUpdateManager
     private lateinit var updateLauncher: ActivityResultLauncher<Intent>
+    private lateinit var defaultBrowserLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { mainViewModel.mainViewState.value == MainViewState.Default }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val incomingUrl = intent?.dataString
+
+        defaultBrowserLauncher = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            // Optional: handle result if user changed default browser
+        }
         appUpdateManager = AppUpdateManagerFactory.create(this)
         updateLauncher = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
@@ -76,6 +89,8 @@ class MainActivity : ComponentActivity() {
             val insets = WindowInsets.navigationBars.asPaddingValues()
             val navController = rememberNavController() // Create a single NavController here
 
+            var showDefaultBrowserDialog by remember { mutableStateOf(!isDefaultBrowser()) }
+            val context = LocalContext.current
             var showUpdateBottomSheet by remember { mutableStateOf(false) }
             var downloadProgress by remember { mutableFloatStateOf(0f) }
 
@@ -85,6 +100,9 @@ class MainActivity : ComponentActivity() {
                     downloadProgress = progress
                     showUpdateBottomSheet = progress in 0f..99f
                 }
+                if (!isDefaultBrowser()) {
+                    showDefaultBrowserDialog = true
+                }
             }
 
             CompositionLocalProvider(LocalActivity provides this@MainActivity) {
@@ -93,12 +111,18 @@ class MainActivity : ComponentActivity() {
                     Box(
                         modifier = Modifier.background(MaterialTheme.colorScheme.background)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(insets)
-                        ) {
-                            Scaffold(
-                                modifier = Modifier.consumeWindowInsets(insets)
-                            ) { p ->
+                        Scaffold(
+                            modifier = Modifier.consumeWindowInsets(insets),
+                            contentWindowInsets = WindowInsets.systemBars
+                        ) { p ->
+                            if (!incomingUrl.isNullOrEmpty()) {
+                                // If app launched via a URL
+                                if (isUrlAllowed(context = context,incomingUrl)) {
+                                    BrowserScreen(incomingUrl, modifier = Modifier.padding(p))
+                                } else {
+                                    BlockedPageScreen(incomingUrl)
+                                }
+                            } else {
                                 when (viewState) {
                                     MainViewState.Default -> {
                                         // Custom Splash Screen for future use
@@ -124,6 +148,17 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 }
+                            }
+                            if (showDefaultBrowserDialog) {
+                                DefaultBrowserPrompt(
+                                    onAction = {
+                                        requestDefaultBrowser()
+                                        showDefaultBrowserDialog = false
+                                    },
+                                    onCancel = {
+                                        showDefaultBrowserDialog = false
+                                    }
+                                )
                             }
                         }
                     }
@@ -187,6 +222,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun requestDefaultBrowser() {
+        val intent = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+        defaultBrowserLauncher.launch(intent)
+    }
+
+    private fun isDefaultBrowser(): Boolean {
+        val pm = packageManager
+        val intent = Intent(Intent.ACTION_VIEW, "http://".toUri())
+        val resolveInfo = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        return resolveInfo?.activityInfo?.packageName == packageName
     }
 
 }

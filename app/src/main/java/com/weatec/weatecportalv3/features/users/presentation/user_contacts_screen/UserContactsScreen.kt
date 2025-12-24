@@ -185,33 +185,38 @@ private fun ContactInfoCard(
             IconAndTextRow(
                 text = category.displayName,
                 icon = painterResource(R.drawable.ic_contact_type),
-            )
-
-            IconAndTextRow(
-                text = contact.name ?: "", icon = null,
                 border = SideBorder.BOTTOM
             )
 
-            IconAndTextRow(
-                text = contact.email ?: "",
-                icon = painterResource(R.drawable.ic_email),
-            )
-
+            contact.name?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_name),
+                )
+            }
+            contact.email?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_email),
+                )
+            }
             /*IconAndTextRow(
                 text = category.displayName,
                 icon = painterResource(R.drawable.ic_contact_type),
             )*/
-
-            IconAndTextRow(
-                text = contact.phone ?: "",
-                icon = painterResource(R.drawable.ic_phone),
-            )
-            IconAndTextRow(
-                text = contact.cell ?: "",
-                icon = painterResource(R.drawable.ic_call),
-                border = SideBorder.BOTTOM
-            )
-
+            contact.phone?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_phone),
+                )
+            }
+            contact.cell?.let {
+                IconAndTextRow(
+                    text = it,
+                    icon = painterResource(R.drawable.ic_call),
+                    border = SideBorder.BOTTOM
+                )
+            }
             if (PermissionsManager.canViewModule(Module.Users.Update)) {
                 Row(
                     modifier = Modifier

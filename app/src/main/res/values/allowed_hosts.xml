@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="allowed_hosts">
+        <!-- Weatec URLs -->
+        <item>report.weatec.com</item>
+        <item>report3.weatec.com</item>
+        <item>staging.weatec.com</item>
+        <item>stagingv3.weatec.com</item>
+        <item>weatec.com</item>
+        <item>new.weatec.com</item>
+        <item>mail.weatec.com</item>
+        <item>us9.campaign-archive.com</item>
+        <item>eepurl.com</item>
+        <item>weatec.us9.list-manage.com</item>
+        <item>mail.ionos.com</item>
+
+        <!-- QB URLs -->
+        <item>connect.intuit.com</item>
+        <item>links.notification.intuit.com</item>
+
+        <!-- CloudVeil URLs -->
+        <item>cloudveil.org</item>
+        <item>messenger.cloudveil.org</item>
+
+        <!-- Ever Accountable URLs -->
+        <item>home.everaccountable.com</item>
+        <item>ea-drip.s3.amazonaws.com</item>
+
+        <!-- Stripe URLs -->
+        <item>stripecdn.com</item>
+        <item>stripe.com</item>
+        <item>stripe.network</item>
+        <item>bbpos.com</item>
+        <item>stripe-point-of-sale-us-west-2.s3.us-west-2.amazonaws.com</item>
+        <item>time.android.com</item>
+        <item>time.cloudflare.com</item>
+        <item>2.android.pool.ntp.org</item>
+        <item>stripe-terminal-local-reader.net</item>
+
+        <!-- Tech Support One URLs -->
+        <item>ts1llc.com</item>
+        <item>techsupportonellc.com</item>
+        <item>techsupportonellc.com</item>
+        <item>www.facebook.com/</item>
+
+    </string-array>
+</resources>

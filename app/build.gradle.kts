@@ -19,7 +19,7 @@ android {
         applicationId = "com.weatec.weatecportalv3"
         minSdk = 24
         targetSdk = 35
-        versionCode = 24
+        versionCode = 25
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

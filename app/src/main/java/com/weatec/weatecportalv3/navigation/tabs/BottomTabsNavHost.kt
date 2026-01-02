@@ -20,6 +20,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +39,9 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.weatec.features.incidents.data.UserType
 import com.weatec.weatecportalv3.R
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.features.dashboard.navigation.DashboardGraph
@@ -119,16 +122,21 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
 
 @Composable
 private fun BottomNavigationBar(navController: NavController) {
-    val items = listOf(
-        BottomScreens.Usage,
-        BottomScreens.LocalIncidents
+    val appState = AppState.currentUser.collectAsState()
+    val items = if (appState.value?.role == UserType.USER.label) {
+        listOf(
+            BottomScreens.Usage,
+            BottomScreens.Dashboard,
+            BottomScreens.Devices
+        )
+    } else listOf(
+        BottomScreens.Usage, BottomScreens.LocalIncidents
     ) + listOfNotNull(
         if (PermissionsManager.canViewModule(Module.Dashboard.List)) BottomScreens.Dashboard else {
             if (PermissionsManager.canViewModule(Module.MyAccount.List)) BottomScreens.MyAccount else null
         }
     ) + listOf(
-        BottomScreens.Devices,
-        BottomScreens.Users
+        BottomScreens.Devices, BottomScreens.Users
     )
     Box(
         modifier = Modifier
@@ -150,39 +158,37 @@ private fun BottomNavigationBar(navController: NavController) {
                     currentDestination?.hierarchy?.any { it.route == item.route::class.qualifiedName } == true
                 NavigationBarItem(
                     icon = {
-                        Icon(
-                            painterResource(id = item.icon),
-                            contentDescription = item.name,
-                            modifier = Modifier.size(24.dp)
+                    Icon(
+                        painterResource(id = item.icon),
+                        contentDescription = item.name,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }, label = {
+                    Text(
+                        text = item.name, style = TextStyle(
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 10.sp,
+                            textAlign = TextAlign.Center,
                         )
-                    }, label = {
-                        Text(
-                            text = item.name, style = TextStyle(
-                                fontFamily = primaryFontFamily,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 10.sp,
-                                textAlign = TextAlign.Center,
-                            )
-                        )
-                    }, colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = LocalColors.current.tabItemSelected,
-                        unselectedIconColor = LocalColors.current.tabItemUnSelected,
-                        selectedTextColor = LocalColors.current.tabItemSelected,
-                        unselectedTextColor = LocalColors.current.tabItemUnSelected,
-                        indicatorColor = Color.Transparent
-                    ), alwaysShowLabel = true,
-                    selected = isSelected,
-                    onClick = {
-                        navController.navigate(item.route) {
-                            launchSingleTop = true
-                            restoreState = true
-                            navController.graph.startDestinationRoute?.let { route ->
-                                popUpTo(route) {
-                                    saveState = true
-                                }
+                    )
+                }, colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = LocalColors.current.tabItemSelected,
+                    unselectedIconColor = LocalColors.current.tabItemUnSelected,
+                    selectedTextColor = LocalColors.current.tabItemSelected,
+                    unselectedTextColor = LocalColors.current.tabItemUnSelected,
+                    indicatorColor = Color.Transparent
+                ), alwaysShowLabel = true, selected = isSelected, onClick = {
+                    navController.navigate(item.route) {
+                        launchSingleTop = true
+                        restoreState = true
+                        navController.graph.startDestinationRoute?.let { route ->
+                            popUpTo(route) {
+                                saveState = true
                             }
                         }
-                    })
+                    }
+                })
             }
         }
         val icon =

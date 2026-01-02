@@ -3,6 +3,7 @@ package com.weatec.weatecportalv3.features.dashboard.navigation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.painterResource
@@ -12,9 +13,10 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import androidx.navigation.toRoute
+import com.example.weatec.features.incidents.data.UserType
 import com.weatec.weatecportalv3.MainViewModel
 import com.weatec.weatecportalv3.R
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
@@ -28,6 +30,8 @@ import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerControl
 import com.weatec.weatecportalv3.features.drawer.presentation.onDrawerItemSelection
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentDetails
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentsList
+import com.weatec.weatecportalv3.features.incidents.navigation.MyIncidentsList
+import com.weatec.weatecportalv3.features.incidents.navigation.UserIncidentDetails
 import com.weatec.weatecportalv3.features.users.navigation.UsersList
 import com.weatec.weatecportalv3.navigation.TabsNav
 
@@ -49,13 +53,14 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                 val parentEntry = remember(backStackEntry) {
                     rootController.getBackStackEntry(TabsNav)
                 }
+                val appState = AppState.currentUser.collectAsState()
                 val viewModel: DashboardViewModel = hiltViewModel(parentEntry)
                 val mainViewModel: MainViewModel = hiltViewModel(parentEntry)
                 val drawerState = rememberDrawerState(DrawerValue.Closed)
                 val coroutineScope = rememberCoroutineScope()
-
                 DashboardScreen(
                     viewModel,
+                    userId = if (appState.value?.role == UserType.USER.label) appState.value?.userId else null,
                     onSearchUserClick = { userName ->
                         tabNavController.navigate(UsersList(userName)) {
                             launchSingleTop = true
@@ -91,7 +96,24 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                             }
                         }
                     }, onIncidentClick = { id ->
-                        rootController.navigate(IncidentDetails(id = id))
+                        if (appState.value?.role == UserType.USER.label) {
+                            rootController.navigate(
+                                UserIncidentDetails(
+                                    id = id,
+                                    userId = appState.value?.userId
+                                )
+                            )
+                        } else {
+                            rootController.navigate(IncidentDetails(id = id))
+                        }
+                    }, onViewMoreIncidentClick = {
+                        rootController.navigate(MyIncidentsList(appState.value?.userId)) {
+                            popUpTo(rootController.graph.startDestinationId) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 )
             }
@@ -100,7 +122,10 @@ fun NavGraphBuilder.dashboardTabNavGraph(
 
 }
 
-fun NavGraphBuilder.dashboardNavGraph(navController: NavHostController, tabsNavController: NavHostController) {
+fun NavGraphBuilder.dashboardNavGraph(
+    navController: NavHostController,
+    tabsNavController: NavHostController
+) {
     navigation<DashboardGraph>(startDestination = OpenIncidents) {
         composable<OpenIncidents> {
             OpenIncidentsScreen(
@@ -121,8 +146,10 @@ fun NavGraphBuilder.dashboardNavGraph(navController: NavHostController, tabsNavC
         }
 
         composable<DashboardComments> { backStackEntry ->
+            val appState = AppState.currentUser.collectAsState()
             DashboardCommentsScreen(
-                 onBackClick = {
+                userId = if (appState.value?.role == UserType.USER.label) appState.value?.userId else null,
+                onBackClick = {
                     navController.popBackStack()
                 }, onIncidentClick = { id ->
                     navController.navigate(IncidentDetails(id = id))

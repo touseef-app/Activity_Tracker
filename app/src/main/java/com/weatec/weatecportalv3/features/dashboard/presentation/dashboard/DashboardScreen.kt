@@ -93,6 +93,7 @@ import com.weatec.weatecportalv3.features.dashboard.data.api.DaySeries
 import com.weatec.weatecportalv3.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentCard
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsViewModel
+import com.weatec.weatecportalv3.features.incidents.presentation.components.IncidentInfoCard
 import com.weatec.weatecportalv3.ui.theme.DeepAquaText
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import kotlinx.coroutines.launch
@@ -102,11 +103,13 @@ import kotlin.collections.listOf
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
     commentsViewModel: DashboardCommentsViewModel = hiltViewModel(),
+    userId: Int? = null,
     onSearchUserClick: (String) -> Unit,
     onOpenIncidentsClick: () -> Unit,
     onViewCommentsClick: () -> Unit,
     onOpenLocalIncidents: (String) -> Unit,
-    onIncidentClick: (Int) -> Unit
+    onIncidentClick: (Int) -> Unit,
+    onViewMoreIncidentClick: () -> Unit
 ) {
 
     val scrollState = rememberLazyListState()
@@ -124,7 +127,8 @@ fun DashboardScreen(
     LaunchedEffect(Unit) {
         if (commentsState.commentsList.isEmpty()) {
             commentsViewModel.perPage = 10
-            commentsViewModel.loadData()
+            commentsViewModel.userId = userId
+            commentsViewModel.loadDashboardComments()
         }
     }
 
@@ -162,10 +166,26 @@ fun DashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
 
-                SearchUserView(
-                    viewModel,
-                    onSearchUserClick = { name -> onSearchUserClick(name) })
-
+                if (userId != null) {
+                    val drawerController = LocalDrawerController.current
+                    NavBar(
+                        title = "Dashboard",
+                        titleStyle = TextStyle(
+                            color = Color.White
+                        ),
+                        background = MaterialTheme.colorScheme.tertiaryContainer,
+                        showDivider = false,
+                        leftIcon = painterResource(id = R.drawable.hamburger),
+                        leftIconTint = Color.White,
+                        onLeftClick = {
+                            drawerController.open()
+                        },
+                    )
+                } else {
+                    SearchUserView(
+                        viewModel,
+                        onSearchUserClick = { name -> onSearchUserClick(name) })
+                }
                 WelcomeBanner(user = user)
 
             }
@@ -180,39 +200,73 @@ fun DashboardScreen(
         ) {
             item {}
 
-            if (PermissionsManager.canViewModule(Module.Dashboard.Statistics)) {
+            if (userId != null) {
                 item {
-                    IncidentOptions(state = dashboardState, onOpenLocalIncidents)
+                    DashboardHeaderView(
+                        "My Incidents",
+                        { onViewMoreIncidentClick() },
+                        commentsState.commentsList.isNotEmpty()
+                    )
                 }
-            }
-
-            item {
-                UnreviewedIncidentReport(
-                    viewModel, state = dashboardState,
-                    onViewReportClick = {
-                        coroutineScope.launch {
-                            val lastIndex = scrollState.layoutInfo.totalItemsCount - 1
-                            if (lastIndex >= 0) {
-                                scrollState.animateScrollToItem(lastIndex)
-                            }
+                if (dashboardState.incidentsState == DataState.Loading) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Loader()
                         }
-                        viewModel.getUnreviewedIncidentsReport()
-                    })
-            }
+                    }
+                } else {
+                    items(dashboardState.incidentsList) { item ->
+                        IncidentInfoCard(item) {
+                            onIncidentClick(item.incidentId ?: -1)
+                        }
+                    }
+                }
+            } else {
+                if (PermissionsManager.canViewModule(Module.Dashboard.Statistics)) {
+                    item {
+                        IncidentOptions(state = dashboardState, onOpenLocalIncidents)
+                    }
+                }
 
-            if (PermissionsManager.canViewModule(Module.Dashboard.OpenIncidents)) {
                 item {
-                    AppFilledButton(
-                        Modifier.fillMaxWidth(),
-                        stringResource(id = R.string.open_incidents),
-                    ) {
-                        onOpenIncidentsClick()
+                    UnreviewedIncidentReport(
+                        viewModel, state = dashboardState,
+                        onViewReportClick = {
+                            coroutineScope.launch {
+                                val lastIndex = scrollState.layoutInfo.totalItemsCount - 1
+                                if (lastIndex >= 0) {
+                                    scrollState.animateScrollToItem(lastIndex)
+                                }
+                            }
+                            viewModel.getUnreviewedIncidentsReport()
+                        })
+                }
+
+                if (PermissionsManager.canViewModule(Module.Dashboard.OpenIncidents)) {
+                    item {
+                        AppFilledButton(
+                            Modifier.fillMaxWidth(),
+                            stringResource(id = R.string.open_incidents),
+                        ) {
+                            onOpenIncidentsClick()
+                        }
                     }
                 }
             }
 
             item {
-                CommentsHeaderView(onViewCommentsClick, commentsState.commentsList.isNotEmpty())
+                DashboardHeaderView(
+                    if (userId != null) stringResource(id = R.string.my_comments_header) else stringResource(
+                        id = R.string.comments_header
+                    ),
+                    onViewCommentsClick,
+                    commentsState.commentsList.isNotEmpty()
+                )
             }
 
             if (commentsState.commentsState == DataState.Loading) {
@@ -370,7 +424,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun CommentsHeaderView(onViewCommentsClick: () -> Unit, showViewMore: Boolean) {
+fun DashboardHeaderView(title: String, onViewCommentsClick: () -> Unit, showViewMore: Boolean) {
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -378,7 +432,7 @@ private fun CommentsHeaderView(onViewCommentsClick: () -> Unit, showViewMore: Bo
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                stringResource(id = R.string.comments_header), style = TextStyle(
+                title, style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
@@ -551,7 +605,7 @@ private fun IncidentReportCard(duration: String, numberOfIncidents: Int) {
 //}
 
 @Composable
-private fun WelcomeBanner(user: CurrentUser?) {
+fun WelcomeBanner(user: CurrentUser?) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -621,11 +675,12 @@ private fun IncidentOptions(state: DashboardState, onOpenIncidents: (String) -> 
     } else {
         Modifier
     }
-    val unReviewedFlagsModifier = if (PermissionsManager.canViewModule(Module.LocalIncidents.List)) {
-        Modifier
-    } else {
-        Modifier.padding(horizontal = 8.dp)
-    }
+    val unReviewedFlagsModifier =
+        if (PermissionsManager.canViewModule(Module.LocalIncidents.List)) {
+            Modifier
+        } else {
+            Modifier.padding(horizontal = 8.dp)
+        }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
@@ -980,7 +1035,9 @@ private fun GreetingPreview() {
                 onOpenIncidentsClick = {},
                 onViewCommentsClick = {},
                 onOpenLocalIncidents = {},
-                onIncidentClick = {})
+                onIncidentClick = {},
+                onViewMoreIncidentClick = {}
+            )
         }
     }
 }

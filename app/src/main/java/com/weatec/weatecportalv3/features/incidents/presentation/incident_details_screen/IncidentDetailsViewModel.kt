@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen
 
+import android.R.attr.bitmap
 import android.graphics.Bitmap
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,10 @@ import kotlinx.coroutines.CancellationException
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.ContactCategory
+import com.weatec.weatecportalv3.core.utils.UrlValidator
+import com.weatec.weatecportalv3.features.apps.data.App
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppScrapeDataUseCase
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.data.Incident
@@ -53,6 +58,8 @@ class IncidentDetailsViewModel @Inject constructor(
     private val getIncidentsToCombineUseCase: GetIncidentsToCombineUseCase,
     private val combineIncidentsUseCase: CombineIncidentsUseCase,
     private val getIncidentAppUseCase: GetIncidentAppUseCase,
+    private val generateAppImageUseCase: GenerateAppImageUseCase,
+    private val getAppScrapeDataUseCase: GetAppScrapeDataUseCase,
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
@@ -63,7 +70,7 @@ class IncidentDetailsViewModel @Inject constructor(
     private val dataStateMutex = Mutex()
 
 
-    var bitmap = mutableStateOf<Bitmap?>(null)
+    //    var bitmap = mutableStateOf<Bitmap?>(null)
     var bitmapTitle = mutableStateOf<String?>(null)
     var bitmapDescription = mutableStateOf<String?>(null)
     var selectedContactRecipients = mutableStateListOf<Int?>()
@@ -126,12 +133,13 @@ class IncidentDetailsViewModel @Inject constructor(
             selectedContactRecipients.clear()
             includeAttachment.value = false
             newComment.value = ""
-            bitmap.value = null
+//            bitmap.value = null
             bitmapTitle.value = ""
             bitmapDescription.value = ""
             setDetailsState(Incident())
             setCommentsState(DataState.Idle, emptyList())
             setCombineSystemIncidentsState(DataState.Idle, emptyList())
+            setAppImageState(DataState.Idle, "", null)
             getDetails(id)
             getEvents(id)
             getIncidentApp(id)
@@ -313,9 +321,53 @@ class IncidentDetailsViewModel @Inject constructor(
                 id
             ).onSuccess {
                 setIncidentAppState(DataState.Success, it)
+                checkForImage(it)
             }.onFailure {
                 setIncidentAppState(DataState.Error(it.message ?: ""), null)
             }
+        }
+    }
+
+    private fun checkForImage(appInfo: IncidentApp?) {
+        if (appInfo?.appPackageName != null) {
+            if (appInfo.trackViewUrl != null) {
+                generateAppImage(appInfo.trackViewUrl)
+            } else {
+                generateAppImage("https://play.google.com/store/apps/details?id=${appInfo.appPackageName}")
+            }
+        } else if (_dataState.value.incident.name != null && UrlValidator().validate(_dataState.value.incident.name!!).isValid) {
+            generateAppImage(_dataState.value.incident.name!!)
+        }
+    }
+
+    private fun generateAppImage(url: String) {
+        viewModelScope.launch {
+            fetchAppScrapeData(url)
+            val score: Double = _dataState.value.incident.score?.toDoubleOrNull() ?: 0.0
+            if (score <= 900) {
+                setAppImageState(DataState.Loading, "")
+                generateAppImageUseCase.invoke(url).onSuccess { bitmap ->
+                    setAppImageState(DataState.Success, "", bitmap = bitmap)
+                }.onFailure { error ->
+                    setAppImageState(DataState.Idle, "")
+                }
+            }
+        }
+    }
+
+    private fun fetchAppScrapeData(url: String) {
+        viewModelScope.launch {
+            getAppScrapeDataUseCase.invoke(url).onSuccess { data ->
+                bitmapTitle.value = data.title
+                bitmapDescription.value = data.description
+            }.onFailure { error ->
+            }
+        }
+    }
+
+    private fun setAppImageState(state: DataState, data: String, bitmap: Bitmap? = null) {
+        _dataState.update {
+            it.copy(appImageState = state, appImageUrl = data, appImage = bitmap)
         }
     }
 
@@ -372,6 +424,10 @@ data class IncidentDetailsState(
 
     val incidentAppState: DataState = DataState.Idle,
     val incidentApp: IncidentApp? = null,
+
+    val appImageState: DataState = DataState.Idle,
+    val appImageUrl: String = "",
+    val appImage: Bitmap? = null,
 
     val eventsState: DataState = DataState.Loading,
     val events: List<Event> = emptyList(),

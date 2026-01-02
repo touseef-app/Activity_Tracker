@@ -3,7 +3,6 @@ package com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comm
 import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
@@ -12,18 +11,19 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentC
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.features.dashboard.data.api.DismissCommentsRequest
 import com.weatec.weatecportalv3.features.dashboard.domain.use_case.DismissCommentsUseCase
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetUserIncidentCommentsDashboardUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.apache.poi.hssf.usermodel.HeaderFooter.page
 import javax.inject.Inject
 
 @HiltViewModel
 class DashboardCommentsViewModel @Inject constructor(
     private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
+    private val getUserIncidentCommentsDashboardUseCase: GetUserIncidentCommentsDashboardUseCase,
     private val dismissCommentsUseCase: DismissCommentsUseCase,
 ) : ViewModel() {
 
@@ -31,6 +31,7 @@ class DashboardCommentsViewModel @Inject constructor(
     val incidentCommentsState = _incidentCommentsState.asStateFlow()
     var currentPage: Int = 0
     var totalPages: Int = 1
+    var userId: Int? = null
     var perPage = AppConstants.PER_PAGE
     val selectedComments = mutableStateListOf<CommentData>()
     val showLoader = mutableStateOf(false)
@@ -49,10 +50,10 @@ class DashboardCommentsViewModel @Inject constructor(
         _incidentCommentsState.update { it.copy(commentsState = state) }
     }
 
-    fun loadData() {
+    fun loadDashboardComments() {
         currentPage = 1
         selectedComments.clear()
-        updateCommentsList( emptyList())
+        updateCommentsList(emptyList())
         getIncidentComments(1)
     }
 
@@ -65,16 +66,36 @@ class DashboardCommentsViewModel @Inject constructor(
     private fun getIncidentComments(page: Int) {
         updateCommentsState(DataState.Loading)
         viewModelScope.launch(Dispatchers.IO) {
-            getIncidentCommentsUseCase.invoke(page = page, perPage = perPage)
-                .onSuccess {
-                    updateCommentsState(DataState.Success)
-                    updateCommentsList(incidentCommentsState.value.commentsList + (it.data ?: emptyList()))
-                    totalPages = it.totalPages
-                    currentPage = it.currentPage
-                }
-                .onFailure {
-                    updateCommentsState(DataState.Error(it.message ?: ""))
-                }
+            if (userId != null) {
+                getUserIncidentCommentsDashboardUseCase.invoke(
+                    page = page, perPage = perPage,
+                    userId = userId!!
+                )
+                    .onSuccess {
+                        updateCommentsState(DataState.Success)
+                        updateCommentsList(
+                            incidentCommentsState.value.commentsList + (it.data ?: emptyList())
+                        )
+                        totalPages = it.totalPages
+                        currentPage = it.currentPage
+                    }
+                    .onFailure {
+                        updateCommentsState(DataState.Error(it.message ?: ""))
+                    }
+            } else {
+                getIncidentCommentsUseCase.invoke(page = page, perPage = perPage)
+                    .onSuccess {
+                        updateCommentsState(DataState.Success)
+                        updateCommentsList(
+                            incidentCommentsState.value.commentsList + (it.data ?: emptyList())
+                        )
+                        totalPages = it.totalPages
+                        currentPage = it.currentPage
+                    }
+                    .onFailure {
+                        updateCommentsState(DataState.Error(it.message ?: ""))
+                    }
+            }
         }
     }
 
@@ -85,7 +106,7 @@ class DashboardCommentsViewModel @Inject constructor(
             dismissCommentsUseCase.invoke(DismissCommentsRequest(commentIds))
                 .onSuccess {
                     showLoader.value = false
-                    loadData()
+                    loadDashboardComments()
                 }
                 .onFailure {
                     showLoader.value = false

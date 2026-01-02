@@ -6,6 +6,7 @@ import com.weatec.weatecportalv3.core.data.api.PaginationResponse
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.data.AppGroup
 import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
+import com.weatec.weatecportalv3.features.apps.data.AppScrapeData
 import com.weatec.weatecportalv3.features.apps.data.AppType
 import com.weatec.weatecportalv3.features.apps.data.AppUsage
 import com.weatec.weatecportalv3.features.apps.data.InstallerSource
@@ -83,5 +84,7 @@ interface AppsRepository {
     suspend fun generateImageForApp(url: String): Result<Bitmap>
 
     suspend fun uploadAppImage(appId: Int, image: Bitmap): Result<NoData>
+
+    suspend fun fetchScrapeDataForApp(url: String): Result<AppScrapeData>
 
 }

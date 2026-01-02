@@ -77,6 +77,8 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.HeadingWithText
+import com.weatec.weatecportalv3.core.presentation.ImageError
+import com.weatec.weatecportalv3.core.presentation.ImageLoading
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.MultiSelectDropDown
 import com.weatec.weatecportalv3.core.presentation.NavBar
@@ -657,37 +659,6 @@ private fun AppImageCard(viewModel: EditAppViewModel) {
             }
         }
     }
-}
-
-@Composable
-private fun ImageLoading() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            CircularProgressIndicator()
-            Text(
-                "Loading app image",
-                color = LocalColors.current.textFieldHint,
-                fontSize = 14.sp
-            )
-        }
-    }
-}
-
-@Composable
-private fun ImageError() {
-    NoContentView(
-        "Sorry Cannot Load Page Image",
-        painterResource(R.drawable.tab_incident),
-        textStyle = TextStyle(
-            fontSize = 14.sp
-        )
-    )
 }
 
 @Composable

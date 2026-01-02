@@ -42,6 +42,12 @@ interface IncidentRepository {
 
     suspend fun getIncidentCommentsDashboard(page: Int, perPage: Int): Result<PaginationResponse<List<CommentData>>>
 
+    suspend fun getUserIncidentCommentsDashboard(
+        page: Int,
+        perPage: Int,
+        userId: Int
+    ): Result<PaginationResponse<List<CommentData>>>
+
     suspend fun updatePresetComment(comment: PresetComment):Result<NoData>
 
     suspend fun deletePresetComment(comment: PresetComment):Result<NoData>

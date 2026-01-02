@@ -20,6 +20,7 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidents
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsToCombineUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetPresetCommentsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetUnreviewedFlagsUseCase
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetUserIncidentCommentsDashboardUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.RequestRuleAndScoreAdjustmentUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.SkipIncidentUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.UpdateIncidentScoreUseCase
@@ -92,6 +93,12 @@ object IncidentModule {
     @Singleton
     fun provideGetIncidentCommentsDashboardUseCase(repository: IncidentRepository): GetIncidentCommentsDashboardUseCase {
         return GetIncidentCommentsDashboardUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetUserIncidentCommentsDashboardUseCase(repository: IncidentRepository): GetUserIncidentCommentsDashboardUseCase {
+        return GetUserIncidentCommentsDashboardUseCase(repository)
     }
 
     @Provides

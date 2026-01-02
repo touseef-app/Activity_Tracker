@@ -73,6 +73,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
@@ -87,6 +88,8 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.EmptyRecordsView
 import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
+import com.weatec.weatecportalv3.core.presentation.ImageError
+import com.weatec.weatecportalv3.core.presentation.ImageLoading
 import com.weatec.weatecportalv3.core.presentation.ImagePreview
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.LoadingRecordsView
@@ -373,7 +376,7 @@ fun IncidentDetailsScreen(
         if (vm != null) {
             EventUsageInfoDialog(
                 vm,
-                image = viewModel.bitmap.value,
+                image = dataState.appImage,
                 imageTitle = viewModel.bitmapTitle.value,
                 imageDescription = viewModel.bitmapDescription.value
             ) {
@@ -425,8 +428,8 @@ fun IncidentDetailsScreen(
     AnimatedVisibility(
         visible = showImagePreviewDialog.value, enter = fadeIn(), exit = fadeOut()
     ) {
-        if (viewModel.bitmap.value != null) {
-            ImagePreview(image = viewModel.bitmap.value!!, onBackClick = {
+        if (dataState.appImage != null) {
+            ImagePreview(image = dataState.appImage!!, onBackClick = {
                 showImagePreviewDialog.value = false
             })
         }
@@ -623,7 +626,10 @@ private fun FlowRowScope.SaveButton(
         AppOutlinedFilledButton(
             modifier = Modifier.weight(1f),
             text = option.displayName,
-            contentPadding = PaddingValues( horizontal = 2.dp, vertical = ButtonDefaults.ContentPadding.calculateTopPadding()),
+            contentPadding = PaddingValues(
+                horizontal = 2.dp,
+                vertical = ButtonDefaults.ContentPadding.calculateTopPadding()
+            ),
         )
         {
             onOptionSelection(option)
@@ -689,23 +695,23 @@ private fun IncidentImage(
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
-    val name = dataState.incident.name ?: ""
+//    val name = dataState.incident.name ?: ""
     val score: Double = dataState.incident.score?.toDoubleOrNull() ?: 0.0
-    val url: String? = when {
-        dataState.incidentAppState == DataState.Idle -> null
-
-        dataState.incidentApp != null -> "https://play.google.com/store/apps/details?id=${dataState.incidentApp!!.appPackageName}"
-
-        dataState.incidentAppState == DataState.Success -> if (UrlValidator().validate(name).isValid) {
-            name
-        } else {
-            "https://www.google.com/search?q=${
-                URLEncoder.encode(name, StandardCharsets.UTF_8.toString())
-            }"
-        }
-
-        else -> null
-    }
+//    val url: String? = when {
+//        dataState.incidentAppState == DataState.Idle -> null
+//
+//        dataState.incidentApp != null -> "https://play.google.com/store/apps/details?id=${dataState.incidentApp!!.appPackageName}"
+//
+//        dataState.incidentAppState == DataState.Success -> if (UrlValidator().validate(name).isValid) {
+//            name
+//        } else {
+//            "https://www.google.com/search?q=${
+//                URLEncoder.encode(name, StandardCharsets.UTF_8.toString())
+//            }"
+//        }
+//
+//        else -> null
+//    }
     val hideImage = remember { mutableStateOf(false) }
 
     CustomElevatedCard {
@@ -715,76 +721,125 @@ private fun IncidentImage(
             ,
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
-            if (score <= 900) {
-                if (!name.isEmpty()) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .aspectRatio(2f), contentAlignment = Alignment.TopEnd
-                    ) {
-                        if (!hideImage.value) {
-                            val bitmap = viewModel.bitmap.value
-                            if (bitmap != null) {
-                                Image(
-                                    bitmap = bitmap.asImageBitmap(),
-                                    contentDescription = null,
-                                    modifier = Modifier
+            Box(
+                modifier = Modifier
+                    .clickable(onClick = {
+                        showPreview.value = true
+                    })
+            ) {
+                if (score <= 900) {
+//                    if (!name.isEmpty()) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .aspectRatio(2f), contentAlignment = Alignment.TopEnd
+                        ) {
+                            if (!hideImage.value) {
+                                Box(
+                                    Modifier
                                         .fillMaxSize()
-                                        .clickable(onClick = {
-                                            showPreview.value = true
-                                        }),
-                                    contentScale = ContentScale.Crop,
-                                    alignment = Alignment.TopStart,
-//                                    contentScale = ContentScale.FillWidth
+                                        .aspectRatio(2f)
+                                ) {
+                                    when (dataState.appImageState) {
+                                        DataState.Success -> {
+                                            if (UrlValidator().validate(dataState.appImageUrl).isValid) {
+                                                SubcomposeAsyncImage(
+                                                    model = dataState.appImageUrl,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Fit,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    loading = {
+                                                        ImageLoading()
+                                                    },
+                                                    error = {
+                                                        ImageError()
+                                                    }
+                                                )
+                                            } else if (dataState.appImage != null) {
+                                                dataState.appImage?.asImageBitmap()?.let {
+                                                    Image(
+                                                        it,
+                                                        contentDescription = null,
+                                                        contentScale = ContentScale.Fit,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        DataState.Loading -> {
+                                            ImageLoading()
+                                        }
+
+                                        else -> {
+                                            ImageError()
+                                        }
+                                    }
+                                }
+//                            val bitmap = viewModel.bitmap.value
+//                            if (bitmap != null) {
+//                                Image(
+//                                    bitmap = bitmap.asImageBitmap(),
+//                                    contentDescription = null,
+//                                    modifier = Modifier
+//                                        .fillMaxSize()
+//                                        .clickable(onClick = {
+//                                            showPreview.value = true
+//                                        }),
+//                                    contentScale = ContentScale.Crop,
+//                                    alignment = Alignment.TopStart,
+////                                    contentScale = ContentScale.FillWidth
+//                                )
+//                            } else if (url != null) {
+//                                WebViewScreenshot(url) { bitmap, title, description ->
+//                                    viewModel.bitmap.value = bitmap
+//                                    viewModel.bitmapTitle.value = title
+//                                    viewModel.bitmapDescription.value = description
+//                                }
+//                            }
+                            } else {
+                                NoContentView(
+                                    "image hidden",
+                                    painterResource(R.drawable.ic_no_image),
+                                    textStyle = TextStyle(
+                                        fontSize = 14.sp
+                                    )
                                 )
-                            } else if (url != null) {
-                                WebViewScreenshot(url) { bitmap, title, description ->
-                                    viewModel.bitmap.value = bitmap
-                                    viewModel.bitmapTitle.value = title
-                                    viewModel.bitmapDescription.value = description
+                            }
+                            Box(
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content))
+                            ) {
+                                AppFilledButton(
+                                    text = if (hideImage.value) "show" else "hide",
+                                    contentPadding = PaddingValues(0.dp),
+                                    modifier = Modifier
+                                        .height(30.dp)
+                                        .alpha(0.9f),
+                                ) {
+                                    hideImage.value = !hideImage.value
                                 }
                             }
-                        } else {
-                            NoContentView(
-                                "image hidden",
-                                painterResource(R.drawable.ic_no_image),
-                                textStyle = TextStyle(
-                                    fontSize = 14.sp
-                                )
-                            )
                         }
-                        Box(
-                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content))
-                        ) {
-                            AppFilledButton(
-                                text = if (hideImage.value) "show" else "hide",
-                                contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier
-                                    .height(30.dp)
-                                    .alpha(0.9f),
-                            ) {
-                                hideImage.value = !hideImage.value
-                            }
-                        }
-                    }
-                } else if (name.isEmpty()) {
+//                    } else if (name.isEmpty()) {
+//                        NoContentView(
+//                            "no image available",
+//                            painterResource(R.drawable.ic_no_image),
+//                            textStyle = TextStyle(
+//                                fontSize = 14.sp
+//                            )
+//                        )
+//                    }
+                } else {
                     NoContentView(
-                        "no image available",
-                        painterResource(R.drawable.ic_no_image),
+                        "Image blocked Due To High Score",
+                        painterResource(R.drawable.ic_alert),
                         textStyle = TextStyle(
                             fontSize = 14.sp
                         )
                     )
                 }
-            } else {
-                NoContentView(
-                    "Image blocked Due To High Score",
-                    painterResource(R.drawable.ic_alert),
-                    textStyle = TextStyle(
-                        fontSize = 14.sp
-                    )
-                )
             }
+
             Column(
                 modifier = Modifier
                     .padding(horizontal = dimensionResource(R.dimen.padding_cards_content))

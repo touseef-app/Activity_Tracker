@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
+import com.google.gson.Gson
 import com.weatec.weatecportalv3.core.data.api.ExternalApiService
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
@@ -17,6 +18,8 @@ import com.weatec.weatecportalv3.features.apps.data.api.CreateAppGroupRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppGroupsRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppGuidelineCategoriesRequest
 import com.weatec.weatecportalv3.core.data.api.GetImageBrowserlessRequest
+import com.weatec.weatecportalv3.core.data.api.GetScrapeDataBrowserlessRequest
+import com.weatec.weatecportalv3.core.data.api.ScrapeResponse
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppUsageLengthRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsInGroupRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
@@ -292,7 +295,7 @@ class AppsRepositoryImpl(
     override suspend fun generateImageForApp(url: String): Result<Bitmap> {
         try {
             val response = externalService.generateImageForApp(
-                "https://chrome.browserless.io/screenshot?token=0d7ade27-c5fd-449a-95fc-02903fb27827&blockAds&stealth&--user-data-dir=~/browserless-cache-userdata&--window-size=1200",
+                "https://chrome.browserless.io/screenshot?token=1KkhBGRc7mZVsGR1f5e52ce9046681b6c38dbc934524c0fb1&blockAds&stealth&--user-data-dir=~/browserless-cache-userdata&--window-size=1200",
                 GetImageBrowserlessRequest.create(url)
             )
             return Result.success(base64ToBitmap(response))
@@ -304,6 +307,43 @@ class AppsRepositoryImpl(
             }
             return Result.failure(exp)
         }
+    }
+
+    override suspend fun fetchScrapeDataForApp(url: String): Result<AppScrapeData> {
+        try {
+            val jsonString = externalService.getScrapeDataForApp(
+                "https://chrome.browserless.io/scrape?token=1KkhBGRc7mZVsGR1f5e52ce9046681b6c38dbc934524c0fb1",
+                GetScrapeDataBrowserlessRequest.create(url)
+            )
+            val gson = Gson()
+            val response = gson.fromJson(jsonString, ScrapeResponse::class.java)
+            return Result.success(AppScrapeData(extractTitle(response), description = extractMetaDescription(response)))
+        } catch (exception: Exception) {
+            val exp = handleException(exception = exception).let {
+                NetworkException(
+                    it.first, it.second, ""
+                )
+            }
+            return Result.failure(exp)
+        }
+    }
+
+    fun extractTitle(response: ScrapeResponse): String? {
+        return response.data
+            .firstOrNull { it.selector == "title" }
+            ?.results
+            ?.firstOrNull()
+            ?.text
+    }
+
+    fun extractMetaDescription(response: ScrapeResponse): String? {
+        return response.data
+            .firstOrNull { it.selector == "meta[name='description']" }
+            ?.results
+            ?.firstOrNull()
+            ?.attributes
+            ?.firstOrNull { it.name == "content" }
+            ?.value
     }
 
     override suspend fun uploadAppImage(appId: Int, image: Bitmap): Result<NoData> {

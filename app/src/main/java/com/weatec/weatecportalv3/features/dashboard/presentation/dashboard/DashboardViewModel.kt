@@ -1,9 +1,11 @@
 package com.weatec.weatecportalv3.features.dashboard.presentation.dashboard
 
 import android.util.Log
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weatec.features.incidents.data.UserType
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.api.User
 import com.weatec.weatecportalv3.core.domain.state.AppState
@@ -18,6 +20,9 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentC
 import com.weatec.weatecportalv3.features.users.data.api.GetUsersRequest
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetUsersListUseCase
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import com.weatec.weatecportalv3.features.incidents.data.Incident
+import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsRequest
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +37,7 @@ class DashboardViewModel @Inject constructor(
     private val getUsersListUseCase: GetUsersListUseCase,
 //    private val getIncidentCommentsUseCase: GetIncidentCommentsDashboardUseCase,
     private val getUnreviewedIncidentsReportUseCase: GetUnreviewedIncidentsReportUseCase,
+    private val getFilteredIncidentsUseCase: GetFilteredIncidentsUseCase,
 ) : ViewModel() {
 
     private var _dashboardState = MutableStateFlow(DashboardState())
@@ -41,18 +47,46 @@ class DashboardViewModel @Inject constructor(
     var incidentReportSelectedUser = mutableStateOf<User?>(null)
 
     init {
-        if (PermissionsManager.canViewModule(Module.Dashboard.Statistics)) {
-            getIncidentStatusWise()
-        }
-        if (PermissionsManager.canViewModule(Module.Dashboard.ViewWmrcIncidentReport)) {
-            getFilterUsers()
+        if (AppState.currentUser.value?.role == UserType.USER.label) {
+            getIncidents()
         } else {
-            incidentReportSelectedUser.value = User(
-                userId = AppState.currentUser.value?.userId,
-                name = AppState.currentUser.value?.name
-            )
+            if (PermissionsManager.canViewModule(Module.Dashboard.Statistics)) {
+                getIncidentStatusWise()
+            }
+            if (PermissionsManager.canViewModule(Module.Dashboard.ViewWmrcIncidentReport)) {
+                getFilterUsers()
+            } else {
+                incidentReportSelectedUser.value = User(
+                    userId = AppState.currentUser.value?.userId,
+                    name = AppState.currentUser.value?.name
+                )
+            }
         }
 //        getIncidentComments()
+    }
+
+    fun getIncidents() {
+        viewModelScope.launch {
+            updateIncidentState(DataState.Loading, emptyList())
+            getFilteredIncidentsUseCase.invoke(
+                GetIncidentsRequest(
+                    status = "NOT CLOSED",
+                    userId = AppState.currentUser.value?.userId,
+                    offset = 0,
+                    perPage = 5
+                )
+            ).onSuccess { result ->
+                updateIncidentState(DataState.Success, result.data ?: emptyList())
+            }.onFailure { error ->
+                updateIncidentState(DataState.Error(error.message.toString()), emptyList())
+            }
+        }
+    }
+
+    private fun updateIncidentState(state: DataState, data: List<Incident>) {
+        _dashboardState.update {
+            it.copy(incidentsState = state, incidentsList = data)
+        }
     }
 
 
@@ -165,9 +199,9 @@ data class DashboardState(
     val unreviewedFilterUsersState: DataState = DataState.Idle,
     val unreviewedFilterUsersList: List<User> = emptyList(),
 
-//    val commentsState: DataState = DataState.Loading,
-//    val commentsList: List<CommentData> = emptyList(),
-
     val unreviewedIncidentsReportState: DataState = DataState.Idle,
     val unreviewedIncidentsReport: UnreviewedIncidentsReportResponse? = null,
+
+    val incidentsState: DataState = DataState.Loading,
+    val incidentsList: List<Incident> = emptyList(),
 )

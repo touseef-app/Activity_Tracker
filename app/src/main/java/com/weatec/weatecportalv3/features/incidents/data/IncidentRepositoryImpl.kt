@@ -120,6 +120,20 @@ class IncidentRepositoryImpl(
             })
     }
 
+    override suspend fun getUserIncidentCommentsDashboard(
+        page: Int,
+        perPage: Int,
+        userId: Int
+    ): Result<PaginationResponse<List<CommentData>>> {
+        return getResult(
+            apiCall = { service.getUserIncidentComments(page = page, perPage = perPage,
+                userId = userId
+            ) },
+            mapper = {
+                it.data
+            })
+    }
+
     override suspend fun updatePresetComment(comment: PresetComment): Result<NoData> {
         return getResult(
             apiCall = { service.updatePresetComment(commentId = comment.id ?: 0, body = comment) },

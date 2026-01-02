@@ -14,6 +14,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class IncidentDetails(val id: Int, val userId: Int? = null, val fromCloseMultiple: Boolean = false)
 
+@Serializable data class UserIncidentDetails(val id: Int, val userId: Int? = null, val fromCloseMultiple: Boolean = false)
+
 @Serializable data class MyIncidentsList(val userId: Int? = null)
 
 @Serializable data class MyIncidentsFilter(val userId: Int? = null)

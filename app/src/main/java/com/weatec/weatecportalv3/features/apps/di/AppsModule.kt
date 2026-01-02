@@ -22,6 +22,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.DeleteUserAssigned
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppGroupDetailUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppScrapeDataUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppTypesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppUsageLengthUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsInGroupUseCase
@@ -224,6 +225,11 @@ object AppsModule {
     @Provides
     fun provideGenerateAppImageUseCase(repository: AppsRepository): GenerateAppImageUseCase {
         return GenerateAppImageUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAppScrapeDataUseCase(repository: AppsRepository): GetAppScrapeDataUseCase {
+        return GetAppScrapeDataUseCase(repository = repository)
     }
 
     @Provides

@@ -13,6 +13,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.R
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
@@ -150,6 +151,23 @@ fun NavGraphBuilder.incidentsNavGraph(
                             }
                         }
                     }
+                }
+                return@IncidentDetailsScreen null
+            })
+        }
+
+        // used for incident details of role -> USER from UserDashboard
+        composable<UserIncidentDetails> { backStackEntry ->
+            IncidentDetailsScreen(onBackClick = {
+                navController.popBackStack()
+            }, onNextIncidentClick = { currentIncident ->
+                navController.popBackStack()
+                navController.navigate(MyIncidentsList(AppState.currentUser.value?.userId)) {
+                    popUpTo(navController.graph.startDestinationId) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
                 }
                 return@IncidentDetailsScreen null
             })

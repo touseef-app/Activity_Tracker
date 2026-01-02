@@ -1,6 +1,8 @@
 package com.weatec.weatecportalv3.core.data.api
 
 import com.google.gson.annotations.SerializedName
+import com.weatec.weatecportalv3.core.data.api.GetImageBrowserlessRequest.GotoOptions
+import com.weatec.weatecportalv3.core.data.api.GetImageBrowserlessRequest.Options
 
 class GetImageBrowserlessRequest private constructor(
     @SerializedName("url")
@@ -32,3 +34,66 @@ class GetImageBrowserlessRequest private constructor(
         val waitUntil: String = "networkidle2"
     )
 }
+
+class GetScrapeDataBrowserlessRequest private constructor (
+    @SerializedName("url")
+    val url: String,
+    @SerializedName("elements")
+    val elements: List<ScrapeElement>
+) {
+
+    companion object {
+        fun create(url: String): GetScrapeDataBrowserlessRequest {
+            return GetScrapeDataBrowserlessRequest(
+                url = url,
+                elements = listOf(
+                    ScrapeElement(selector = "title"),
+                    ScrapeElement(selector = "meta[name='description']"),
+                )
+            )
+        }
+    }
+
+    data class ScrapeElement(
+        val selector: String,
+        val properties: List<String>? = null
+    )
+}
+
+data class ScrapeResponse(
+    val data: List<ScrapedData>,
+    val debug: Debug
+)
+
+data class ScrapedData(
+    val selector: String,
+    val results: List<ScrapeResult>
+)
+
+data class ScrapeResult(
+    val html: String?,
+    val text: String?,
+    val width: Int,
+    val height: Int,
+    val top: Int,
+    val left: Int,
+    val attributes: List<Attribute>
+)
+
+data class Attribute(
+    val name: String,
+    val value: String
+)
+
+data class Debug(
+    val html: String?,
+    val screenshot: String?,
+    val cookies: String?,
+    val console: List<String>,
+    val network: Network
+)
+
+data class Network(
+    val outbound: List<Any>,
+    val inbound: List<Any>
+)

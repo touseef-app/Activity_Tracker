@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,7 +47,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.presentation.AppCheckbox
-import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
@@ -66,6 +64,7 @@ import com.weatec.weatecportalv3.ui.theme.LocalColors
 @Composable
 fun DashboardCommentsScreen(
     viewModel: DashboardCommentsViewModel = hiltViewModel(),
+    userId: Int? = null,
     onBackClick: () -> Unit = {},
     onIncidentClick: (Int) -> Unit
 ) {
@@ -77,7 +76,8 @@ fun DashboardCommentsScreen(
 
     LaunchedEffect(Unit) {
         if (state.commentsList.isEmpty()) {
-            viewModel.loadData()
+            viewModel.userId = userId
+            viewModel.loadDashboardComments()
         }
     }
 

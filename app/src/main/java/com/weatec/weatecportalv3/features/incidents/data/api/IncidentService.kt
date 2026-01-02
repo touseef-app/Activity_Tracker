@@ -51,6 +51,13 @@ interface IncidentService {
         @Query("page") page: Int,
     ): Response<ApiResponse<PaginationResponse<List<CommentData>>>>
 
+    @GET(EndPoint.INCIDENT_USER_COMMENTS)
+    suspend fun getUserIncidentComments(
+        @Query("per_page") perPage: Int,
+        @Query("page") page: Int,
+        @Query("user_id") userId: Int,
+    ): Response<ApiResponse<PaginationResponse<List<CommentData>>>>
+
     @POST(EndPoint.UPDATE_PRESET_COMMENT)
     suspend fun updatePresetComment(
         @Path("comment_id") commentId: Int,
@@ -129,6 +136,7 @@ interface IncidentService {
         const val GET_INCIDENT_COMMENTS = "incidents/get_incident_comments/{incident_id}?sort=creat_dt&order=desc"
         const val GET_PRESET_COMMENTS = "comments_preset?pagination=false"
         const val INCIDENT_COMMENTS = "wmrc_dashboard/getComments"
+        const val INCIDENT_USER_COMMENTS = "wmrc_dashboard/getCommentsUserWise"
         const val DELETE_PRESET_COMMENT = "comments_preset/{comment_id}"
         const val UPDATE_PRESET_COMMENT = "comments_preset/{comment_id}"
         const val CREATE_PRESET_COMMENT = "comments_preset"

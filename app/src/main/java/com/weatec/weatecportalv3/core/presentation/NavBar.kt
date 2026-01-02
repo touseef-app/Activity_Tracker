@@ -35,6 +35,7 @@ import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 @Composable
 fun NavBar(
     title: String? = null,
+    titleStyle: TextStyle? = null,
     background: Color = MaterialTheme.colorScheme.background,
     showDivider: Boolean = true,
     leftIcon: Painter = painterResource(R.drawable.ic_back),
@@ -82,7 +83,7 @@ fun NavBar(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurface
-                        )
+                        ).merge(titleStyle)
                     )
                 }
                 if (rightView != null) {

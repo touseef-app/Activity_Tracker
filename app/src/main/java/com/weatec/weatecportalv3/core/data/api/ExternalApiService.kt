@@ -8,4 +8,7 @@ import retrofit2.Response
 interface ExternalApiService {
     @POST
     suspend fun generateImageForApp(@Url fullUrl: String, @Body body: GetImageBrowserlessRequest): String
+
+    @POST
+    suspend fun getScrapeDataForApp(@Url fullUrl: String, @Body body: GetScrapeDataBrowserlessRequest): String
 }

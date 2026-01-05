@@ -1,11 +1,17 @@
 package com.weatec.weatecportalv3.features.incidents.presentation
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -23,9 +29,15 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,20 +58,25 @@ import com.weatec.weatecportalv3.features.usage_record.data.Event
 import com.weatec.weatecportalv3.features.usage_record.data.EventCategory
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventCategoryCard
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventRulesCard
+import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
 @Composable
 fun UsageInfoDialog(
     dialogLabel: String,
-    titles: List<String>,
-    tabIndex: MutableIntState,
     rulesState: DataState,
     rulesList: List<Rule>,
     categoryState: DataState,
     categoriesList: List<EventCategory>,
     event: Event?,
+    image: Bitmap? = null,
+    imageTitle: String? = null,
+    imageDescription: String? = null,
     onBackClick: () -> Unit = {},
 ) {
+
+    val titles = listOf("Rules For Usage", "Categories For Usage")
+    val tabIndex = remember { mutableIntStateOf(0) }
 
     val paddingTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val paddingBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -122,6 +139,39 @@ fun UsageInfoDialog(
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
                 ) {
 
+                    if (image != null) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .aspectRatio(2f), contentAlignment = Alignment.TopEnd
+                        ) {
+                            Image(
+                                bitmap = image.asImageBitmap(),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopStart,
+                            )
+                        }
+                    }
+                    if (imageTitle != null) {
+                        Text(
+                            imageTitle, style = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    }
+                    if (imageDescription != null) {
+                        Text(
+                            imageDescription, style = TextStyle(
+                                fontFamily = primaryFontFamily,
+                                fontSize = 12.sp, color = LocalColors.current.textFieldHint
+                            )
+                        )
+                    }
+
                     FormTextField(
                         value = event?.createdAt ?: "",
                         isEnabled = false,
@@ -178,6 +228,8 @@ fun UsageInfoDialog(
                                         }
                                     }
 
+                                    DataState.NoDataFound -> EmptyRecordsView()
+
                                     else -> {}
 
                                 }
@@ -203,6 +255,8 @@ fun UsageInfoDialog(
                                             }
                                         }
                                     }
+
+                                    DataState.NoDataFound -> EmptyRecordsView()
 
                                     else -> {}
 

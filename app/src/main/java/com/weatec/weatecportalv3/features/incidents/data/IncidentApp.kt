@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.incidents.data
 
 import com.google.gson.annotations.SerializedName
+import com.weatec.weatecportalv3.features.apps.data.AppCategorization
 
 data class IncidentApp(
     @SerializedName("id")
@@ -57,4 +58,6 @@ data class IncidentApp(
     val userName: String? = null,
     @SerializedName("sources")
     val sources: List<Int?>? = null,
+    @SerializedName("categorization")
+    val categorization: AppCategorization? = null,
 )

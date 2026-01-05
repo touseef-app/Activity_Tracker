@@ -109,6 +109,7 @@ import com.weatec.weatecportalv3.features.incidents.di.IncidentUsageInfoViewMode
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.CommentCard
+import com.weatec.weatecportalv3.features.incidents.presentation.UsageInfoDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.PresetCommentsViewModel
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventLogsDialog
@@ -119,6 +120,7 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import com.weatec.weatecportalv3.features.incidents.presentation.components.EventCard
 import com.weatec.weatecportalv3.features.incidents.presentation.components.IncidentInfoCard
+import com.weatec.weatecportalv3.features.usage_record.data.Event
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
 import java.net.URLEncoder
@@ -148,7 +150,7 @@ fun IncidentDetailsScreen(
     val showEventLogsDialog = remember { mutableStateOf<EventUsageInfoViewModel?>(null) }
     val showPresetCommentsDialog = remember { mutableStateOf(false) }
     val showAdjustScoreDialog = remember { mutableStateOf(false) }
-    val showImagePreviewDialog = remember { mutableStateOf(false) }
+    val showAppInfoDialog = remember { mutableStateOf(false) }
 
     val canSendMailToRecipients = if (viewModel.userId != null) {
         PermissionsManager.canViewModule(Module.MyIncidents.SendMailToRecipients)
@@ -294,7 +296,7 @@ fun IncidentDetailsScreen(
                     IncidentImage(
                         viewModel,
                         tintColor,
-                        showImagePreviewDialog,
+                        showAppInfoDialog,
                         showDeviceUsageDialog = showDeviceUsageDialog,
                         showCombineIncidentsDialog = showCombineIncidentsDialog,
                         showCombineSystemIncidentsDialog = showCombineSystemIncidentsDialog,
@@ -426,12 +428,32 @@ fun IncidentDetailsScreen(
     }
 
     AnimatedVisibility(
-        visible = showImagePreviewDialog.value, enter = fadeIn(), exit = fadeOut()
+        visible = showAppInfoDialog.value, enter = fadeIn(), exit = fadeOut()
     ) {
-        if (dataState.appImage != null) {
-            ImagePreview(image = dataState.appImage!!, onBackClick = {
-                showImagePreviewDialog.value = false
-            })
+        if (dataState.incidentApp != null) {
+            AppInfoDialog(
+                dataState.incidentApp!!,
+                image = dataState.appImage,
+                imageTitle = viewModel.bitmapTitle.value,
+                imageDescription = viewModel.bitmapDescription.value
+            ) {
+                showAppInfoDialog.value = false
+            }
+        } else {
+            UsageInfoDialog(
+                dialogLabel  = "Usage Info",
+                rulesState = DataState.NoDataFound,
+                rulesList = emptyList(),
+                categoryState = DataState.NoDataFound,
+                categoriesList = emptyList(),
+                event = Event(createdAt = dataState.incident.createdAt),
+                image = dataState.appImage,
+                imageTitle = viewModel.bitmapTitle.value,
+                imageDescription = viewModel.bitmapDescription.value,
+                onBackClick = {
+                    showAppInfoDialog.value = false
+                }
+            )
         }
     }
 
@@ -724,7 +746,9 @@ private fun IncidentImage(
             Box(
                 modifier = Modifier
                     .clickable(onClick = {
-                        showPreview.value = true
+                        if (!hideImage.value) {
+                            showPreview.value = true
+                        }
                     })
             ) {
                 if (score <= 900) {

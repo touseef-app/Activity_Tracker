@@ -858,7 +858,7 @@ private fun ReviewerNotes(viewModel: EditAppViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Reviewer Notes", style = TextStyle(
+                    stringResource(R.string.reviewer_notes), style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = primaryFontFamily,
                         fontWeight = FontWeight.Bold,

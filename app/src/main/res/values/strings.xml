@@ -91,6 +91,7 @@
     <string name="scoring_dashboard">Scoring Dashboard</string>
     <string name="email_templates">Email Templates</string>
     <string name="app_information">App Information</string>
+    <string name="app_data">App Data</string>
     <string name="cat_new_app">Categorize New App</string>
     <string name="email_history">Email History</string>
     <string name="edit_email_template">Edit Email Template</string>
@@ -236,6 +237,7 @@
     <string name="original_weight">Original Weight</string>
     <string name="category_weight">Category Weight</string>
     <string name="app_package_name">App Package Name</string>
+    <string name="reviewer_notes">"Reviewer Notes"</string>
     <string name="other_device_category_name">Other Device Category Name</string>
     <string name="other_device_score_level">Other Device Score Level</string>
     <string name="phone_category_name">Phone Category Name</string>

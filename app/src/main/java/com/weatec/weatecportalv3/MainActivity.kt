@@ -111,54 +111,58 @@ class MainActivity : ComponentActivity() {
                     Box(
                         modifier = Modifier.background(MaterialTheme.colorScheme.background)
                     ) {
-                        Scaffold(
-                            modifier = Modifier.consumeWindowInsets(insets),
-                            contentWindowInsets = WindowInsets.systemBars
-                        ) { p ->
-                            if (!incomingUrl.isNullOrEmpty()) {
-                                // If app launched via a URL
-                                if (isUrlAllowed(context = context,incomingUrl)) {
-                                    BrowserScreen(incomingUrl, modifier = Modifier.padding(p))
+                        Column(
+                            modifier = Modifier.padding(insets)
+                        ) {
+                            Scaffold(
+                                modifier = Modifier.consumeWindowInsets(insets),
+                                contentWindowInsets = WindowInsets.systemBars
+                            ) { p ->
+                                if (!incomingUrl.isNullOrEmpty()) {
+                                    // If app launched via a URL
+                                    if (isUrlAllowed(context = context, incomingUrl)) {
+                                        BrowserScreen(incomingUrl, modifier = Modifier.padding(p))
+                                    } else {
+                                        BlockedPageScreen(incomingUrl)
+                                    }
                                 } else {
-                                    BlockedPageScreen(incomingUrl)
-                                }
-                            } else {
-                                when (viewState) {
-                                    MainViewState.Default -> {
-                                        // Custom Splash Screen for future use
-                                    }
-
-                                    MainViewState.LoggedIn -> {
-                                        Drawer(navController, mainViewModel) {
-                                            RootNavHost(
-                                                navController = navController,
-                                                startDestination = TabsNav,
-                                                modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                                            )
+                                    when (viewState) {
+                                        MainViewState.Default -> {
+                                            // Custom Splash Screen for future use
                                         }
-                                    }
 
-                                    MainViewState.LoggedOut -> {
-                                        Drawer(navController, mainViewModel) {
-                                            RootNavHost(
-                                                navController = navController,
-                                                startDestination = AuthNav,
-                                                modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                                            )
+                                        MainViewState.LoggedIn -> {
+                                            Drawer(navController, mainViewModel) {
+                                                RootNavHost(
+                                                    navController = navController,
+                                                    startDestination = TabsNav,
+                                                    modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                                                )
+                                            }
+                                        }
+
+                                        MainViewState.LoggedOut -> {
+                                            Drawer(navController, mainViewModel) {
+                                                RootNavHost(
+                                                    navController = navController,
+                                                    startDestination = AuthNav,
+                                                    modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            if (showDefaultBrowserDialog) {
-                                DefaultBrowserPrompt(
-                                    onAction = {
-                                        requestDefaultBrowser()
-                                        showDefaultBrowserDialog = false
-                                    },
-                                    onCancel = {
-                                        showDefaultBrowserDialog = false
-                                    }
-                                )
+                                if (showDefaultBrowserDialog) {
+                                    DefaultBrowserPrompt(
+                                        onAction = {
+                                            requestDefaultBrowser()
+                                            showDefaultBrowserDialog = false
+                                        },
+                                        onCancel = {
+                                            showDefaultBrowserDialog = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }

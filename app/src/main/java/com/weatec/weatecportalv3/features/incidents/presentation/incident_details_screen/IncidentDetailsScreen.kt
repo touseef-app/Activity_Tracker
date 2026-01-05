@@ -598,12 +598,14 @@ private fun ActionsView(
                         fontWeight = FontWeight.Normal
                     ),
                 )
-                Spacer(modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_horizontal_buttons)))
+//                Spacer(modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_horizontal_buttons)))
             }
 
-            Text(
-                "Send and save by selecting a status button", style = titleStyle
-            )
+            if (canUpdateStatus) {
+                Text(
+                    "Send and save by selecting a status button", style = titleStyle
+                )
+            }
 
             FlowRow(
                 modifier = Modifier,

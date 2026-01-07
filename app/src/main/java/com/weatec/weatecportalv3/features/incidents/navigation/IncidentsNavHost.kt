@@ -6,6 +6,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -18,11 +19,14 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
+import com.weatec.weatecportalv3.features.dashboard.navigation.DashboardComments
+import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsViewModel
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.incidents.data.IncidentListFilters
 import com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
+import com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen.OpenedIncidentInfo
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_filters.IncidentListFilterViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_filters.IncidentListFiltersScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.incidents_list.IncidentsListScreen
@@ -116,7 +120,6 @@ fun NavGraphBuilder.incidentsNavGraph(
                 navController.getBackStackEntry(if (args.userId != null) MyIncidentsList(args.userId) else TabsNav)
             }
             val viewModel: IncidentsListViewModel = hiltViewModel(parentEntry)
-
             var closeMultipleViewModel: CloseMultipleIncidentsViewModel? = null
             if(args.fromCloseMultiple) {
                 val parentEntryCloseMultiple = remember(backStackEntry) {
@@ -126,22 +129,40 @@ fun NavGraphBuilder.incidentsNavGraph(
                     hiltViewModel(parentEntryCloseMultiple)
             }
 
+            val parentEntry2 = remember(backStackEntry) {
+                navController.getBackStackEntry(  if(args.fromDashboardComments) DashboardComments else TabsNav)
+            }
+            val commentsViewModel: DashboardCommentsViewModel = hiltViewModel(parentEntry2)
+
             IncidentDetailsScreen(onBackClick = {
                 navController.popBackStack()
-            }, onNextIncidentClick = { currentIncident ->
-                val list = if(args.fromCloseMultiple && closeMultipleViewModel != null) closeMultipleViewModel.incidents.value else viewModel.incidents.value
-                val nextIndex = list.indexOfFirst { it.incidentId == currentIncident.incidentId } + 1
-                if (nextIndex < list.size) {
-                    if(args.fromCloseMultiple) {
-                        closeMultipleViewModel?.requestScrollTo(nextIndex)
-                    } else {
-                        viewModel.requestScrollTo(nextIndex)
+            }, onNextIncidentClick = { obj ->
+                var emptyList: Boolean
+                if (args.fromDashboard || args.fromDashboardComments) {
+                    val list = commentsViewModel.incidentCommentsState.value.commentsList
+                    val nextIndex = list.indexOfFirst { it.commentId == obj.commentId } + 1
+                    if (nextIndex < list.size) {
+                        return@IncidentDetailsScreen OpenedIncidentInfo(list[nextIndex].linkedIncidentId,list[nextIndex].commentId)
                     }
-                    return@IncidentDetailsScreen list[nextIndex].incidentId
+                    emptyList = list.isEmpty()
+                } else {
+                    val list =
+                        if (args.fromCloseMultiple && closeMultipleViewModel != null) closeMultipleViewModel.incidents.value else viewModel.incidents.value
+                    val nextIndex =
+                        list.indexOfFirst { it.incidentId == obj.incidentId } + 1
+                    if (nextIndex < list.size) {
+                        if (args.fromCloseMultiple) {
+                            closeMultipleViewModel?.requestScrollTo(nextIndex)
+                        } else {
+                            viewModel.requestScrollTo(nextIndex)
+                        }
+                        return@IncidentDetailsScreen OpenedIncidentInfo(list[nextIndex].incidentId, null)
+                    }
+                    emptyList = list.isEmpty()
                 }
                 navController.popBackStack()
                 // If opened from a comment (empty list case), load the Incidents tab to follow web flow.
-                if (list.isEmpty() && !(args.fromCloseMultiple)){
+                if (emptyList && !(args.fromCloseMultiple)){
                     tabNavController.navigate(IncidentsList(filterStatus = "Not Closed")) {
                         launchSingleTop = true
                         restoreState = true
@@ -158,9 +179,23 @@ fun NavGraphBuilder.incidentsNavGraph(
 
         // used for incident details of role -> USER from UserDashboard
         composable<UserIncidentDetails> { backStackEntry ->
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry( TabsNav)
+            }
+            val commentsViewModel: DashboardCommentsViewModel = hiltViewModel(parentEntry)
             IncidentDetailsScreen(onBackClick = {
                 navController.popBackStack()
-            }, onNextIncidentClick = { currentIncident ->
+            }, onNextIncidentClick = { obj ->
+                if(obj.commentId != null) {
+                    val list = commentsViewModel.incidentCommentsState.value.commentsList
+                    val nextIndex = list.indexOfFirst { it.commentId == obj.commentId } + 1
+                    if (nextIndex < list.size) {
+                        return@IncidentDetailsScreen OpenedIncidentInfo(
+                            list[nextIndex].linkedIncidentId,
+                            list[nextIndex].commentId
+                        )
+                    }
+                }
                 navController.popBackStack()
                 navController.navigate(MyIncidentsList(AppState.currentUser.value?.userId)) {
                     popUpTo(navController.graph.startDestinationId) {

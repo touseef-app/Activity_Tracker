@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -54,6 +55,7 @@ import com.weatec.weatecportalv3.core.utils.MinimumCharacterValidator
 import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
 import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
 import com.weatec.weatecportalv3.features.apps.data.AppType
+import com.weatec.weatecportalv3.features.apps.presentation.components.CategorizationInfoCard
 import com.weatec.weatecportalv3.features.apps.presentation.components.DeviceCategorizationInfo
 import com.weatec.weatecportalv3.features.apps.presentation.components.SelectableAppCard
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
@@ -96,6 +98,12 @@ fun EditAppGroupScreen(
                     viewModel.showLoader.value = false
                 }
 
+                is DefaultUiEvent.SuccessWithMessage -> {
+                    AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    onGroupUpdate()
+                    onBackClick()
+                }
+
                 is DefaultUiEvent.Error -> {
                     viewModel.showLoader.value = false
                     AppToast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
@@ -106,24 +114,24 @@ fun EditAppGroupScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-
-        snapshotFlow { dataState.updateGroupState }
-            .collect { dataState ->
-                when (dataState) {
-                    is DataState.Loading -> { }
-                    is DataState.SuccessWithMessage -> {
-                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
-                        onGroupUpdate()
-                        onBackClick()
-                    }
-                    is DataState.Error -> {
-                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
-                    }
-                    else -> {}
-                }
-            }
-    }
+//    LaunchedEffect(Unit) {
+//
+//        snapshotFlow { dataState.updateGroupState }
+//            .collect { dataState ->
+//                when (dataState) {
+//                    is DataState.Loading -> { }
+//                    is DataState.SuccessWithMessage -> {
+//                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+//                        onGroupUpdate()
+//                        onBackClick()
+//                    }
+//                    is DataState.Error -> {
+//                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+//                    }
+//                    else -> {}
+//                }
+//            }
+//    }
 
     LaunchedEffect(listState) {
         snapshotFlow {
@@ -181,10 +189,11 @@ fun EditAppGroupScreen(
 
             item {
                 CategorizationInfoCard(
-                    viewModel,
+                    viewModel.categorizationInfoCardViewModel.value,
                     commonDataState.guidelinesCategoriesList,
                     commonDataState.categoryLevelsList,
-                    commonDataState.appTypesList
+                    commonDataState.appTypesList,
+                    true
                 )
             }
 
@@ -225,7 +234,7 @@ fun EditAppGroupScreen(
             item {
                 Spacer(modifier = Modifier.padding(5.dp))
             }
-            if (viewModel.showLoader.value && viewModel.appsInGroup.value.isNotEmpty()) {
+            if (viewModel.showAppsLoader.value && viewModel.appsInGroup.value.isNotEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -261,78 +270,138 @@ fun EditAppGroupScreen(
         })
     }
 
-    if (dataState.updateGroupState == DataState.Loading) {
+    if (viewModel.showLoader.value) {
         ProgressDialog()
     }
 }
 
-@Composable
-private fun CategorizationInfoCard(
-    viewModel: EditAppGroupViewModel,
-    groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
-    refCategoryLevelsList: List<RefCategoryLevel>,
-    appTypesList: List<AppType>
-) {
-
-    CustomElevatedCard(
-
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-            ) {
-                if (viewModel.otherDevicesState.value != null) {
-                    DeviceCategorizationInfo(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        title = stringResource(R.string.other_devices),
-                        deviceState = viewModel.otherDevicesState.value,
-                        onDeviceStateChange = {
-                            viewModel.updateOtherDeviceState(it)
-                        },
-                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        refCategoryLevelsList = refCategoryLevelsList,
-                        appTypesList = appTypesList,
-                        enabled = true
-                    )
-                }
-                VerticalDivider(
-                    modifier = Modifier
-                        .padding(horizontal = dimensionResource(R.dimen.padding_between_form_components)),
-                    color = MaterialTheme.colorScheme.primary,
-                    thickness = 0.5.dp
-                )
-                if (viewModel.phonesState.value != null) {
-                    DeviceCategorizationInfo(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        title = stringResource(R.string.phones),
-                        deviceState = viewModel.phonesState.value,
-                        onDeviceStateChange = {
-                            viewModel.updatePhoneState(it)
-                        },
-                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        refCategoryLevelsList = refCategoryLevelsList,
-                        appTypesList = appTypesList,
-                        enabled = viewModel.enablePhonesTraffic.value,
-                        checked = viewModel.enablePhonesTraffic.value,
-                        checkboxLabel = "Phones Traffic",
-                        onCheckedChange = {
-                            viewModel.enableDisablePhonesTraffic(it)
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
+//@Composable
+//private fun CategorizationInfoCard(
+//    viewModel: EditAppGroupViewModel,
+//    groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
+//    refCategoryLevelsList: List<RefCategoryLevel>,
+//    appTypesList: List<AppType>
+//) {
+//
+//    CustomElevatedCard(
+//
+//    ) {
+//        Column(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(dimensionResource(R.dimen.padding_cards_content)),
+//        ) {
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(IntrinsicSize.Min),
+//            ) {
+//                if (viewModel.otherDevicesState.value != null) {
+//                    DeviceCategorizationInfo(
+//                        modifier = Modifier
+//                            .weight(1f)
+//                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
+//                        title = stringResource(R.string.other_devices),
+//                        deviceState = viewModel.otherDevicesState.value,
+//                        onDeviceStateChange = {
+//                            viewModel.updateOtherDeviceState(it)
+//                        },
+//                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+//                        refCategoryLevelsList = refCategoryLevelsList,
+//                        appTypesList = appTypesList,
+//                        enabled = true
+//                    )
+//                }
+//                VerticalDivider(
+//                    modifier = Modifier
+//                        .padding(horizontal = dimensionResource(R.dimen.padding_between_form_components)),
+//                    color = MaterialTheme.colorScheme.primary,
+//                    thickness = 0.5.dp
+//                )
+//                if (viewModel.phonesState.value != null) {
+//                    DeviceCategorizationInfo(
+//                        modifier = Modifier
+//                            .weight(1f)
+//                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
+//                        title = stringResource(R.string.phones),
+//                        deviceState = viewModel.phonesState.value,
+//                        onDeviceStateChange = {
+//                            viewModel.updatePhoneState(it)
+//                        },
+//                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+//                        refCategoryLevelsList = refCategoryLevelsList,
+//                        appTypesList = appTypesList,
+//                        enabled = viewModel.enablePhonesTraffic.value,
+//                        checked = viewModel.enablePhonesTraffic.value,
+//                        checkboxLabel = "Phones Traffic",
+//                        onCheckedChange = {
+//                            viewModel.enableDisablePhonesTraffic(it)
+//                        }
+//                    )
+//                }
+//            }
+//
+//            HorizontalDivider(
+//                color = MaterialTheme.colorScheme.primary,
+//                thickness = 0.5.dp
+//            )
+//
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(IntrinsicSize.Min),
+//            ) {
+//                if (viewModel.otherMDMState.value != null) {
+//                    DeviceCategorizationInfo(
+//                        modifier = Modifier
+//                            .weight(1f)
+//                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
+//                        title = stringResource(R.string.other_mdm),
+//                        deviceState = viewModel.otherMDMState.value,
+//                        onDeviceStateChange = {
+//                            viewModel.updateOtherMDMState(it)
+//                        },
+//                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+//                        refCategoryLevelsList = refCategoryLevelsList,
+//                        appTypesList = appTypesList,
+//                        enabled = viewModel.enableOtherMDMTraffic.value,
+//                        checked = viewModel.enableOtherMDMTraffic.value,
+//                        checkboxLabel = "Other MDM Traffic",
+//                        onCheckedChange = {
+//                            viewModel.enableDisableOtherMDMTraffic(it)
+//                        }
+//                    )
+//                }
+//                VerticalDivider(
+//                    modifier = Modifier
+//                        .padding(horizontal = 10.dp),
+//                    color = MaterialTheme.colorScheme.primary,
+//                    thickness = 0.5.dp
+//                )
+//                if (viewModel.phonesMDMState.value != null) {
+//                    DeviceCategorizationInfo(
+//                        modifier = Modifier
+//                            .weight(1f)
+//                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
+//                        title = stringResource(R.string.phones_mdm),
+//                        deviceState = viewModel.phonesMDMState.value,
+//                        onDeviceStateChange = {
+//                            viewModel.updatePhonesMDMState(it)
+//                        },
+//                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
+//                        refCategoryLevelsList = refCategoryLevelsList,
+//                        appTypesList = appTypesList,
+//                        enabled = viewModel.enablePhonesMDMTraffic.value,
+//                        checked = viewModel.enablePhonesMDMTraffic.value,
+//                        checkboxLabel = "Phones MDM Traffic",
+//                        onCheckedChange = {
+//                            viewModel.enableDisablePhonesMDMTraffic(it)
+//                        }
+//                    )
+//                }
+//            }
+//        }
+//    }
+//}
 
 

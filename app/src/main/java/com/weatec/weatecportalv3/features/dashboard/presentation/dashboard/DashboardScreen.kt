@@ -108,7 +108,7 @@ fun DashboardScreen(
     onOpenIncidentsClick: () -> Unit,
     onViewCommentsClick: () -> Unit,
     onOpenLocalIncidents: (String) -> Unit,
-    onIncidentClick: (Int) -> Unit,
+    onIncidentClick: (incidentId: Int, commentId: Int?) -> Unit,
     onViewMoreIncidentClick: () -> Unit
 ) {
 
@@ -222,7 +222,7 @@ fun DashboardScreen(
                 } else {
                     items(dashboardState.incidentsList) { item ->
                         IncidentInfoCard(item) {
-                            onIncidentClick(item.incidentId ?: -1)
+                            onIncidentClick(item.incidentId ?: -1, null)
                         }
                     }
                 }
@@ -1035,7 +1035,7 @@ private fun GreetingPreview() {
                 onOpenIncidentsClick = {},
                 onViewCommentsClick = {},
                 onOpenLocalIncidents = {},
-                onIncidentClick = {},
+                onIncidentClick = {_,_ -> },
                 onViewMoreIncidentClick = {}
             )
         }

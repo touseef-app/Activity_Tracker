@@ -462,7 +462,7 @@ fun NavGraphBuilder.appsNavGraph(
                 viewModel = hiltViewModel(),
                 commonDataViewModel,
                 onGroupUpdate = {
-                    viewModel.resetList()
+                    viewModel.presetFilters()
                 },
                 onBackClick = {
                     navController.popBackStack()

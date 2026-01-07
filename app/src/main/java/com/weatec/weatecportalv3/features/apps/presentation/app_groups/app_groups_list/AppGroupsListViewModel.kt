@@ -58,7 +58,7 @@ class AppGroupsListViewModel @Inject constructor(
         }
     }
 
-    fun resetList() {
+    private fun resetList() {
         currentPage = 1
         totalPages = 1
         getGroupsList(currentPage)

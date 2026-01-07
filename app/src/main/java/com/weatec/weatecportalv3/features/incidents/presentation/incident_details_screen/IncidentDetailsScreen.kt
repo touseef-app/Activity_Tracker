@@ -73,6 +73,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
@@ -127,14 +128,17 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import kotlin.collections.forEach
 
-
+data class OpenedIncidentInfo(
+    val incidentId: Int?,
+    val commentId: Int?
+)
 @Composable
 fun IncidentDetailsScreen(
     viewModel: IncidentDetailsViewModel = hiltViewModel(),
     presetCommentsViewModel: PresetCommentsViewModel = hiltViewModel(),
     adjustScoreViewModel: AdjustScoreViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onNextIncidentClick: (currentIncident: Incident) -> Int? = { null },
+    onNextIncidentClick: (OpenedIncidentInfo) -> OpenedIncidentInfo? = { null},
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
@@ -231,9 +235,9 @@ fun IncidentDetailsScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     showLoader = false
                     AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
-                    val next = onNextIncidentClick(dataState.incident)
+                    val next = onNextIncidentClick(OpenedIncidentInfo(dataState.incident.incidentId, viewModel.fromCommentId))
                     if (next != null) {
-                        viewModel.loadIncident(next)
+                        viewModel.loadIncident(next.incidentId ?: 0, next.commentId)
                     }
                 }
 
@@ -264,9 +268,9 @@ fun IncidentDetailsScreen(
             ) {
                 Spacer(modifier = Modifier.weight(1f))
                 NextButton("Next Incident") {
-                    val next = onNextIncidentClick(dataState.incident)
+                    val next = onNextIncidentClick(OpenedIncidentInfo(dataState.incident.incidentId, viewModel.fromCommentId))
                     if (next != null) {
-                        viewModel.loadIncident(next)
+                        viewModel.loadIncident(next.incidentId ?: 0, next.commentId)
                     }
                 }
             }
@@ -423,7 +427,7 @@ fun IncidentDetailsScreen(
             },
             onUpdate = {
                 showAdjustScoreDialog.value = false
-                viewModel.loadIncident(dataState.incident.incidentId ?: 0)
+                viewModel.loadIncident(dataState.incident.incidentId ?: 0, viewModel.fromCommentId)
             })
     }
 

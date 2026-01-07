@@ -24,6 +24,7 @@ import com.weatec.weatecportalv3.core.presentation.NoAccessView
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard.DashboardScreen
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard.DashboardViewModel
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsScreen
+import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsViewModel
 import com.weatec.weatecportalv3.features.dashboard.presentation.openIncidents.OpenIncidentsScreen
 import com.weatec.weatecportalv3.features.drawer.presentation.DrawerItem
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
@@ -56,10 +57,12 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                 val appState = AppState.currentUser.collectAsState()
                 val viewModel: DashboardViewModel = hiltViewModel(parentEntry)
                 val mainViewModel: MainViewModel = hiltViewModel(parentEntry)
+                val commentsViewModel: DashboardCommentsViewModel = hiltViewModel(parentEntry)
                 val drawerState = rememberDrawerState(DrawerValue.Closed)
                 val coroutineScope = rememberCoroutineScope()
                 DashboardScreen(
                     viewModel,
+                    commentsViewModel = commentsViewModel,
                     userId = if (appState.value?.role == UserType.USER.label) appState.value?.userId else null,
                     onSearchUserClick = { userName ->
                         tabNavController.navigate(UsersList(userName)) {
@@ -95,16 +98,17 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                                 }
                             }
                         }
-                    }, onIncidentClick = { id ->
+                    }, onIncidentClick = { incidentId, commentId ->
                         if (appState.value?.role == UserType.USER.label) {
                             rootController.navigate(
                                 UserIncidentDetails(
-                                    id = id,
-                                    userId = appState.value?.userId
+                                    id = incidentId,
+                                    userId = appState.value?.userId,
+                                    commentId = commentId
                                 )
                             )
                         } else {
-                            rootController.navigate(IncidentDetails(id = id))
+                            rootController.navigate(IncidentDetails(id = incidentId,fromDashboard = true, commentId = commentId))
                         }
                     }, onViewMoreIncidentClick = {
                         rootController.navigate(MyIncidentsList(appState.value?.userId)) {
@@ -147,12 +151,17 @@ fun NavGraphBuilder.dashboardNavGraph(
 
         composable<DashboardComments> { backStackEntry ->
             val appState = AppState.currentUser.collectAsState()
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(DashboardComments)
+            }
+            val commentsViewModel: DashboardCommentsViewModel = hiltViewModel(parentEntry)
             DashboardCommentsScreen(
+                viewModel = commentsViewModel,
                 userId = if (appState.value?.role == UserType.USER.label) appState.value?.userId else null,
                 onBackClick = {
                     navController.popBackStack()
-                }, onIncidentClick = { id ->
-                    navController.navigate(IncidentDetails(id = id))
+                }, onIncidentClick = { incidentId, commentId ->
+                    navController.navigate(IncidentDetails(id = incidentId, fromDashboardComments = true, commentId = commentId))
                 })
         }
     }

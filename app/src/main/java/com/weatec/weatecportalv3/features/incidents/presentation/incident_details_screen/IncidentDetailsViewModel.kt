@@ -81,9 +81,14 @@ class IncidentDetailsViewModel @Inject constructor(
     val userId: Int?
         get() = _userId
 
+    private var _fromCommentId: Int? = null
+    val fromCommentId: Int?
+        get() = _fromCommentId
+
     init {
         val details = savedStateHandle.toRoute<IncidentDetails>()
         _userId = details.userId
+        _fromCommentId = details.commentId
         viewModelScope.launch {
             getDetails(details.id)
             getEvents(details.id)
@@ -128,7 +133,8 @@ class IncidentDetailsViewModel @Inject constructor(
         }
     }
 
-    fun loadIncident(id: Int) {
+    fun loadIncident(id: Int, commentId: Int?) {
+        _fromCommentId = commentId
         viewModelScope.launch {
             selectedContactRecipients.clear()
             includeAttachment.value = false

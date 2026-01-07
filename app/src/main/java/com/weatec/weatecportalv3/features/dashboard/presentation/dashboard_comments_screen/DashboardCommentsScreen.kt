@@ -66,7 +66,7 @@ fun DashboardCommentsScreen(
     viewModel: DashboardCommentsViewModel = hiltViewModel(),
     userId: Int? = null,
     onBackClick: () -> Unit = {},
-    onIncidentClick: (Int) -> Unit
+    onIncidentClick: (incidentId: Int, commentId: Int) -> Unit
 ) {
 
     val state by viewModel.incidentCommentsState.collectAsState()
@@ -315,7 +315,7 @@ fun DashboardCommentCard(
     commentData: CommentData,
     isSelected: Boolean,
     onCheck: (Boolean) -> Unit,
-    onIncidentClick: (Int) -> Unit
+    onIncidentClick: (incidentId: Int, commentId: Int) -> Unit
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     var isOverflow by remember { mutableStateOf(false) }
@@ -336,7 +336,7 @@ fun DashboardCommentCard(
         CustomElevatedCard(
             colors = cardColors,
             onClick = {
-                onIncidentClick(commentData.linkedIncidentId ?: 0)
+                onIncidentClick(commentData.linkedIncidentId ?: 0, commentData.commentId ?: 0)
             }
         ) {
             Column(
@@ -528,6 +528,6 @@ fun CommentCard(commentData: CommentData) {
 private fun GreetingPreview() {
     WeatecTheme {
         DashboardCommentsScreen(
-            onBackClick = {}, onIncidentClick = {})
+            onBackClick = {}, onIncidentClick = { _ ,_ ->})
     }
 }

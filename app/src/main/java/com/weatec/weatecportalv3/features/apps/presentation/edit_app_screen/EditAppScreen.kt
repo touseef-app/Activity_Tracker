@@ -97,6 +97,7 @@ import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
 import com.weatec.weatecportalv3.features.apps.data.AppType
 import com.weatec.weatecportalv3.features.apps.data.InstallerSource
 import com.weatec.weatecportalv3.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
+import com.weatec.weatecportalv3.features.apps.presentation.components.CategorizationInfoCard
 import com.weatec.weatecportalv3.features.apps.presentation.components.DeviceCategorizationInfo
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.UsageRecordCard
@@ -361,7 +362,7 @@ fun EditAppScreen(
 
             item {
                 CategorizationInfoCard(
-                    viewModel,
+                    viewModel.categorizationInfoCardViewModel.value,
                     commonDataState.guidelinesCategoriesList,
                     commonDataState.categoryLevelsList,
                     commonDataState.appTypesList,
@@ -708,136 +709,6 @@ private fun UsageCountInfoCard(viewModel: EditAppViewModel) {
                         outputFormat = AppConstants.DATE_DISPLAY_FORMAT
                     ) else "",
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategorizationInfoCard(
-    viewModel: EditAppViewModel,
-    groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
-    refCategoryLevelsList: List<RefCategoryLevel>,
-    appTypesList: List<AppType>,
-    canUpdateApp: Boolean
-) {
-
-    CustomElevatedCard(
-
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-            ) {
-                if (viewModel.otherDevicesState.value != null) {
-                    DeviceCategorizationInfo(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        title = stringResource(R.string.other_devices),
-                        deviceState = viewModel.otherDevicesState.value,
-                        onDeviceStateChange = {
-                            viewModel.updateOtherDeviceState(it)
-                        },
-                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        refCategoryLevelsList = refCategoryLevelsList,
-                        appTypesList = appTypesList,
-                        enabled = canUpdateApp
-                    )
-                }
-                VerticalDivider(
-                    modifier = Modifier
-                        .padding(horizontal = dimensionResource(R.dimen.padding_between_form_components)),
-                    color = MaterialTheme.colorScheme.primary,
-                    thickness = 0.5.dp
-                )
-                if (viewModel.phonesState.value != null) {
-                    DeviceCategorizationInfo(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        title = stringResource(R.string.phones),
-                        deviceState = viewModel.phonesState.value,
-                        onDeviceStateChange = {
-                            viewModel.updatePhoneState(it)
-                        },
-                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        refCategoryLevelsList = refCategoryLevelsList,
-                        appTypesList = appTypesList,
-                        enabled = viewModel.enablePhonesTraffic.value,
-                        checked = viewModel.enablePhonesTraffic.value,
-                        checkboxLabel = "Phones Traffic",
-                        onCheckedChange = {
-                            viewModel.enableDisablePhonesTraffic(it)
-                        }
-                    )
-                }
-            }
-
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.primary,
-                thickness = 0.5.dp
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-            ) {
-                if (viewModel.otherMDMState.value != null) {
-                    DeviceCategorizationInfo(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        title = stringResource(R.string.other_mdm),
-                        deviceState = viewModel.otherMDMState.value,
-                        onDeviceStateChange = {
-                            viewModel.updateOtherMDMState(it)
-                        },
-                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        refCategoryLevelsList = refCategoryLevelsList,
-                        appTypesList = appTypesList,
-                        enabled = viewModel.enableOtherMDMTraffic.value,
-                        checked = viewModel.enableOtherMDMTraffic.value,
-                        checkboxLabel = "Other MDM Traffic",
-                        onCheckedChange = {
-                            viewModel.enableDisableOtherMDMTraffic(it)
-                        }
-                    )
-                }
-                VerticalDivider(
-                    modifier = Modifier
-                        .padding(horizontal = 10.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    thickness = 0.5.dp
-                )
-                if (viewModel.phonesMDMState.value != null) {
-                    DeviceCategorizationInfo(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = dimensionResource(R.dimen.padding_between_form_components)),
-                        title = stringResource(R.string.phones_mdm),
-                        deviceState = viewModel.phonesMDMState.value,
-                        onDeviceStateChange = {
-                            viewModel.updatePhonesMDMState(it)
-                        },
-                        groupedAppGuidelineCategories = groupedAppGuidelineCategories,
-                        refCategoryLevelsList = refCategoryLevelsList,
-                        appTypesList = appTypesList,
-                        enabled = viewModel.enablePhonesMDMTraffic.value,
-                        checked = viewModel.enablePhonesMDMTraffic.value,
-                        checkboxLabel = "Phones MDM Traffic",
-                        onCheckedChange = {
-                            viewModel.enableDisablePhonesMDMTraffic(it)
-                        }
-                    )
-                }
             }
         }
     }

@@ -70,7 +70,7 @@ class DashboardViewModel @Inject constructor(
             updateIncidentState(DataState.Loading, emptyList())
             getFilteredIncidentsUseCase.invoke(
                 GetIncidentsRequest(
-                    status = "NOT CLOSED",
+                    status = "Not Closed",
                     userId = AppState.currentUser.value?.userId,
                     offset = 0,
                     perPage = 5

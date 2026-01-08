@@ -32,7 +32,6 @@ import com.weatec.weatecportalv3.features.drawer.presentation.onDrawerItemSelect
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentDetails
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentsList
 import com.weatec.weatecportalv3.features.incidents.navigation.MyIncidentsList
-import com.weatec.weatecportalv3.features.incidents.navigation.UserIncidentDetails
 import com.weatec.weatecportalv3.features.users.navigation.UsersList
 import com.weatec.weatecportalv3.navigation.TabsNav
 
@@ -101,10 +100,11 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                     }, onIncidentClick = { incidentId, commentId ->
                         if (appState.value?.role == UserType.USER.label) {
                             rootController.navigate(
-                                UserIncidentDetails(
+                                IncidentDetails(
                                     id = incidentId,
                                     userId = appState.value?.userId,
-                                    commentId = commentId
+                                    commentId = commentId,
+                                    fromDashboard = true
                                 )
                             )
                         } else {

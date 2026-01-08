@@ -27,14 +27,6 @@ data class IncidentDetails(
 )
 
 @Serializable
-data class UserIncidentDetails(
-    val id: Int,
-    val userId: Int? = null,
-    val fromCloseMultiple: Boolean = false,
-    val commentId: Int? = null,
-)
-
-@Serializable
 data class MyIncidentsList(val userId: Int? = null)
 
 @Serializable

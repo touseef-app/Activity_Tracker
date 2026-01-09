@@ -445,7 +445,7 @@ class EditUserViewModel @Inject constructor(
                     zip = personalInfoViewModel.userInfo.zipCode,
                 )
             ).onSuccess {
-                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("User added successfully"))
+                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("User updated successfully"))
             }.onFailure {
 
                 _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))

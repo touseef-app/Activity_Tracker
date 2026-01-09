@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,7 +86,9 @@ import com.weatec.weatecportalv3.features.users.presentation.component.PersonalI
 import com.weatec.weatecportalv3.features.users.presentation.component.RulesSpecificToUser
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun EditUserScreen(
@@ -273,6 +276,9 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
     val userOtherInfoState by viewModel.otherInfoViewModel.otherInfoState.collectAsState()
     val showWmrcListLoading = remember { mutableStateOf(false) }
     val validateForm = remember { mutableStateOf(false) }
+    val hasDivisionAccessChanged = remember { mutableStateOf(false) }
+    val hasGroupChanged = remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
 
@@ -355,19 +361,19 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                val hasDivisionAccessChanged =
+                hasDivisionAccessChanged.value =
                     (viewModel.otherInfoViewModel.otherInfoState.value.divisionAccess?.selected?.size ?: 0) !=
                             viewModel.otherInfoViewModel.otherInfo.divisionAccess.size
 
-                val hasGroupChanged =
+                hasGroupChanged.value =
                     viewModel.otherInfoViewModel.otherInfo.wmrcGroup?.groupId != viewModel.oldWmrcGroup?.groupId ||
                     viewModel.otherInfoViewModel.otherInfo.wmrcGroup?.type != viewModel.oldWmrcGroup?.type ||
                             viewModel.otherInfoViewModel.otherInfo.congregationGroup?.groupId != viewModel.oldCongregation?.groupId
 
-                showDivisionAccessDialogue.value = hasDivisionAccessChanged
-                showCongregationDialog.value = hasGroupChanged
+                showDivisionAccessDialogue.value = hasDivisionAccessChanged.value
+//                showCongregationDialog.value = hasGroupChanged
 
-                if (!hasDivisionAccessChanged && !hasGroupChanged) {
+                if (!hasDivisionAccessChanged.value && !hasGroupChanged.value) {
                     viewModel.updateUser(context)
                 }
             }
@@ -481,19 +487,33 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
             dismissOnClickOutside = true,
             onDismissRequest = {
                 showDivisionAccessDialogue.value = false
+                scope.launch {
+                    delay(1000)
+                    showCongregationDialog.value = hasGroupChanged.value
+                }
             },
             onAction = {
                 showDivisionAccessDialogue.value = false
                 viewModel.updateWmrcContactsOfAllUsers = true
-                if (!showCongregationDialog.value){
+                if (!hasGroupChanged.value){
                     viewModel.updateUser(context)
+                } else {
+                    scope.launch {
+                        delay(1000)
+                        showCongregationDialog.value = hasGroupChanged.value
+                    }
                 }
             },
             onCancel = {
                 showDivisionAccessDialogue.value = false
                 viewModel.updateWmrcContactsOfAllUsers = false
-                if (!showCongregationDialog.value){
+                if (!hasGroupChanged.value){
                     viewModel.updateUser(context)
+                } else {
+                    scope.launch {
+                        delay(1000)
+                        showCongregationDialog.value = hasGroupChanged.value
+                    }
                 }
             })
     }
@@ -512,16 +532,16 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
             onAction = {
                 showCongregationDialog.value = false
                 viewModel.autoUpdateWmrcForThisUser = true
-                if (!showDivisionAccessDialogue.value){
+//                if (!showDivisionAccessDialogue.value){
                     viewModel.updateUser(context)
-                }
+//                }
             },
             onCancel = {
                 showCongregationDialog.value = false
                 viewModel.autoUpdateWmrcForThisUser = false
-                if (!showDivisionAccessDialogue.value){
+//                if (!showDivisionAccessDialogue.value){
                     viewModel.updateUser(context)
-                }
+//                }
             })
     }
 }

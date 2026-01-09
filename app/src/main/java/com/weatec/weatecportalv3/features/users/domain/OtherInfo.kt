@@ -3,11 +3,12 @@ package com.weatec.weatecportalv3.features.users.domain
 import android.content.Context
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
+import com.weatec.weatecportalv3.features.congregation_groups.data.Division
 import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
 
 data class OtherInfo(
     val congregationGroup: CongregationGroup? = null,
-    val temporaryDivisionAccess: List<CongregationGroup> = emptyList(),
+    val divisionAccess: List<Division> = emptyList(),
     val wmrcGroup: WmrcGroupData? = null,
     val billableDevice: String = "",
     val autoDeviceBilling: Boolean = false,

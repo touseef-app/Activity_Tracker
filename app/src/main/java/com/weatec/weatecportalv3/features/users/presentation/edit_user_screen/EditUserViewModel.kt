@@ -7,12 +7,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.example.weatec.features.incidents.data.UserType
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.api.User
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.utils.EmailValidator
 import com.weatec.weatecportalv3.core.utils.formatPhoneNumber
 import com.weatec.weatecportalv3.core.utils.unformatPhoneNumber
+import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
+import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
 import com.weatec.weatecportalv3.features.contacts.domain.usecase.UpdateContactDetailsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.data.api.GetCongregationGroupsRequest
 import com.weatec.weatecportalv3.features.users.data.api.UpdateUserRequest
@@ -21,6 +25,8 @@ import com.weatec.weatecportalv3.features.users.domain.use_case.DeleteUserUseCas
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetAllStatesUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetChurchDirectoryLoginsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetDivisionAccessUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetLoginHistoryUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetRolesUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetTempDivisionUseCase
@@ -60,6 +66,8 @@ class EditUserViewModel @Inject constructor(
     private val getRolesUseCase: GetRolesUseCase,
     private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
+    private val getGroupsWmrcUseCase: GetGroupsWmrcUseCase,
+    private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
     private val getChurchDirectoryLoginsUseCase: GetChurchDirectoryLoginsUseCase,
     private val deleteChurchDirectoryLoginUseCase: DeleteChurchDirectoryLoginUseCase,
@@ -89,7 +97,17 @@ class EditUserViewModel @Inject constructor(
 
 //    val userId: Int = checkNotNull(savedStateHandle["userId"])
 
-    var userToUpdate: User = User()
+    private val _userToEdit = MutableStateFlow(User())
+    val userToEdit: StateFlow<User> = _userToEdit
+
+    fun updateUserToEdit(user: User) {
+        _userToEdit.value = user
+    }
+    var oldCongregation: CongregationGroup? = null
+    var oldWmrcGroup: WmrcGroupData? = null
+
+    var updateWmrcContactsOfAllUsers: Boolean? = null
+    var autoUpdateWmrcForThisUser: Boolean? = null
 
     private val _selectedTab = MutableStateFlow<TabInfo>(TabInfo.UserProfile)
     val selectedTab: StateFlow<TabInfo> = _selectedTab.asStateFlow()
@@ -101,7 +119,7 @@ class EditUserViewModel @Inject constructor(
     val personalInfoViewModel = PersonalInformationViewModel(true, getAllStatesUseCase)
     val loginInfoViewModel = LoginInformationViewModel(true, getRolesUseCase)
     val otherInfoViewModel =
-        OtherInformationViewModel(true, getCongregationGroupsUseCase, getWmrcGroupUseCase)
+        OtherInformationViewModel(true, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase)
     val churchDirectoryLoginsViewModel = ChurchDirectoryLoginsViewModel(
         getChurchDirectoryLoginsUseCase,
         deleteChurchDirectoryLoginUseCase,
@@ -120,7 +138,13 @@ class EditUserViewModel @Inject constructor(
     init {
         getLoginHistory()
         getAllStatesList()
-        getCongregationGroupsList()
+        // if admin is logged in fetch all congregations
+        if(AppState.currentUser.value?.role == UserType.ADMIN.label){
+            getCongregationGroupsList()
+        }else{
+            getCongregationGroupsWmrc(userId)
+        }
+//        getDivisionAccess(userId)
     }
 
     private fun getLoginHistory() {
@@ -176,7 +200,15 @@ class EditUserViewModel @Inject constructor(
                             getUserWmrcCongregationGroupsList(it)
                         }
                         data.first().user?.let { user ->
-                            userToUpdate = user
+                            Log.d("MainClass", "onFailure user = $user")
+
+                            if(
+                                (AppState.currentUser.value?.role == UserType.ADMIN.label || AppState.currentUser.value?.role == UserType.WMRC.label)
+                                && user.roleId == UserType.WMRC.id
+                                ){
+                                getDivisionAccess(userId)
+                            }
+                            updateUserToEdit(user)
                             otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(
                                 billableDevice = "",
                                 autoDeviceBilling = user.billableYn == "1",
@@ -203,12 +235,13 @@ class EditUserViewModel @Inject constructor(
                             )
                         }
                         data.first().group?.let {
+                            Log.d("MainClass", "onFailure congregationGroup = ${data.first().group}")
+                            oldCongregation = data.first().group
                             otherInfoViewModel.otherInfo =
                                 otherInfoViewModel.otherInfo.copy(congregationGroup = data.first().group)
                         }
                     }
 
-                    Log.d("MainClass", "onSuccess UserDetail = ${data.size}")
                 }
                 .onFailure {
                     Log.d("MainClass", "onFailure UserDetail = ${it.message}")
@@ -225,6 +258,8 @@ class EditUserViewModel @Inject constructor(
                     val selectedGroup =
                         wmrcGroupsList.find { it.type == it.groupLinking?.groupContactWmrc?.type }
 
+                    oldWmrcGroup = selectedGroup
+                    Log.d("MainClass", "onFailure WmrcGroup = $selectedGroup")
                     otherInfoViewModel.otherInfo =
                         otherInfoViewModel.otherInfo.copy(wmrcGroup = selectedGroup)
                     otherInfoViewModel.setWmrcGroupsState(DataState.Success, wmrcGroupsList, false)
@@ -247,9 +282,9 @@ class EditUserViewModel @Inject constructor(
                     order = "asc"
                 )
             ).onSuccess {
-                otherInfoViewModel.tempDivisionList.addAll(it)
+//                otherInfoViewModel.tempDivisionList.addAll(it)
                 otherInfoViewModel.setCongregationGroupsState(DataState.Success, it)
-                getTempDivisionAccess()
+//                getTempDivisionAccess()
             }.onFailure {
                 otherInfoViewModel.setCongregationGroupsState(
                     DataState.Error(it.message ?: ""),
@@ -259,6 +294,23 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
+    private fun getCongregationGroupsWmrc(userId: Int) {
+        otherInfoViewModel.setCongregationGroupsState(DataState.Loading, emptyList())
+        viewModelScope.launch {
+            getGroupsWmrcUseCase.invoke(userId)
+                .onSuccess {
+                    otherInfoViewModel.setCongregationGroupsState(DataState.Success, it)
+                }
+                .onFailure {
+                otherInfoViewModel.setCongregationGroupsState(
+                    DataState.Error(it.message ?: ""),
+                    emptyList()
+                )
+            }
+        }
+    }
+
+    /*
     private fun getTempDivisionAccess() {
         viewModelScope.launch {
             getTempDivisionUseCase.invoke(userId = userId)
@@ -272,6 +324,28 @@ class EditUserViewModel @Inject constructor(
                 }
                 .onFailure {
                 }
+        }
+    }
+    */
+    private fun getDivisionAccess(userId: Int) {
+        otherInfoViewModel.setDivisionAccessState(DataState.Loading, null)
+        viewModelScope.launch {
+            getDivisionAccessUseCase.invoke(userId).onSuccess { result ->
+                if (result.selected.isNotEmpty()) {
+                    otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(divisionAccess = result.selected)
+                    // Filter out already selected divisions based on 'value'
+                    val selectedValues = result.selected.mapNotNull { division -> division.value }.toSet()
+                    otherInfoViewModel.tempDivisionList.addAll(
+                        result.allGroups.filter { group -> group.value !in selectedValues }
+                    )
+                } else {
+                    // No selections yet, add all groups
+                    otherInfoViewModel.tempDivisionList.addAll(result.allGroups)
+                }
+                otherInfoViewModel.setDivisionAccessState(DataState.Success, result)
+            }.onFailure {
+                otherInfoViewModel.setDivisionAccessState(DataState.Error(it.message ?: ""), null)
+            }
         }
     }
 
@@ -315,7 +389,7 @@ class EditUserViewModel @Inject constructor(
                     userId = userId,
                     emailTo = personalInfoViewModel.userInfo.email,
                     forceChangePass = 1,
-                    name = personalInfoViewModel.userInfo.fullName.ifEmpty { userToUpdate.name },
+                    name = personalInfoViewModel.userInfo.fullName.ifEmpty { userToEdit.value.name },
                     password = loginInfoViewModel.loginInfo.password,
                     username = loginInfoViewModel.loginInfo.userName
                 )
@@ -339,9 +413,9 @@ class EditUserViewModel @Inject constructor(
                 return@launch
             }
             updateUserUseCase.invoke(
-                userId = userToUpdate.userId ?: 0,
+                userId = userToEdit.value.userId ?: 0,
                 body = UpdateUserRequest(
-                    activeYn = userToUpdate.activeYn,
+                    activeYn = userToEdit.value.activeYn,
                     address = personalInfoViewModel.userInfo.address,
                     wmrcGroup = otherInfoViewModel.otherInfo.wmrcGroup?.type,
                     billableYn = if (otherInfoViewModel.otherInfo.autoDeviceBilling) "1" else "0",
@@ -349,8 +423,12 @@ class EditUserViewModel @Inject constructor(
                     city = personalInfoViewModel.userInfo.city,
                     company = personalInfoViewModel.userInfo.companyName,
                     congregation = otherInfoViewModel.otherInfo.congregationGroup?.groupId ?: 0,
-                    deviceBillType = userToUpdate.deviceBillType,
-                    divisionAccess = otherInfoViewModel.otherInfo.temporaryDivisionAccess.mapNotNull { it.groupId },
+                    deviceBillType = userToEdit.value.deviceBillType,
+//                    divisionAccess = otherInfoViewModel.otherInfo.temporaryDivisionAccess.mapNotNull { it.groupId },
+                    divisionAccess = otherInfoViewModel.otherInfo.divisionAccess.mapNotNull { it.value },
+                    backupDivisionAccess = otherInfoViewModel.otherInfoState.value.divisionAccess?.selected?.mapNotNull { it.value } ?: emptyList(),
+                    updateCongregationUsersContacts = updateWmrcContactsOfAllUsers,
+                    updateUserContact = autoUpdateWmrcForThisUser,
                     email = personalInfoViewModel.userInfo.email,
                     name = personalInfoViewModel.userInfo.fullName,
                     note = otherInfoViewModel.otherInfo.note,
@@ -362,7 +440,7 @@ class EditUserViewModel @Inject constructor(
                     confirmPassword = if (loginInfoViewModel.loginInfo.confirmPassword == "") null else loginInfoViewModel.loginInfo.confirmPassword,
                     state = personalInfoViewModel.userInfo.state?.abbreviation,
                     wmrcType = otherInfoViewModel.otherInfo.wmrcGroup?.type,
-                    userId = userToUpdate.userId,
+                    userId = userToEdit.value.userId,
                     username = loginInfoViewModel.loginInfo.userName,
                     zip = personalInfoViewModel.userInfo.zipCode,
                 )

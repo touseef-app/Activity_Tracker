@@ -1,6 +1,5 @@
 package com.weatec.weatecportalv3.features.users.presentation.component
 
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -8,12 +7,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weatec.features.incidents.data.UserType
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
+import com.weatec.weatecportalv3.features.congregation_groups.data.Division
+import com.weatec.weatecportalv3.features.congregation_groups.data.DivisionAccess
 import com.weatec.weatecportalv3.features.congregation_groups.data.api.GetCongregationGroupsRequest
 import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
 import com.weatec.weatecportalv3.features.users.domain.OtherInfo
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetDivisionAccessUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -28,14 +33,26 @@ class OtherInformationViewModel @Inject constructor(
     val isUpdatingUser: Boolean,
     private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
+    private val getGroupsWmrcUseCase: GetGroupsWmrcUseCase,
+    private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
 ) : ViewModel() {
 
     init {
         viewModelScope.launch {
             delay(100)
+//            tempDivisionList.clear()
+//            otherInfo = OtherInfo()
             if (!isUpdatingUser){
-                Log.d("MainClass", "not updating the user")
-                getCongregationGroupsList()
+                /*Log.d("MainClass", "not updating the user")
+                getCongregationGroupsList()*/
+                if(AppState.currentUser.value?.role == UserType.ADMIN.label){
+                    getCongregationGroupsList()
+                }else{
+                    getCongregationGroupsWmrc(AppState.currentUser.value?.userId ?: -1)
+                }
+                if(AppState.currentUser.value?.role == UserType.ADMIN.label){
+                    getDivisionAccess(AppState.currentUser.value?.userId ?: -1)
+                }
             }
         }
     }
@@ -55,11 +72,19 @@ class OtherInformationViewModel @Inject constructor(
     private var _otherInfoState = MutableStateFlow(OtherInfoState())
     val otherInfoState = _otherInfoState.asStateFlow()
 
-    val tempDivisionList: SnapshotStateList<CongregationGroup> = mutableStateListOf()
+    val tempDivisionList: SnapshotStateList<Division> = mutableStateListOf()
 
     fun updateTempDivisionList() {
+        // Keep only options not already selected, comparing by 'value' since objects may differ due to different cancelable flag
+        val selectedValues = otherInfo.divisionAccess.mapNotNull { it.value }.toSet()
+
         tempDivisionList.clear()
-        tempDivisionList.addAll(otherInfoState.value.congregationGroupsList.filterNot { otherInfo.temporaryDivisionAccess.contains(it) })
+        tempDivisionList.addAll(
+            (otherInfoState.value.divisionAccess?.allGroups ?: emptyList())
+                .filter { it.value !in selectedValues }
+        )
+//        tempDivisionList.clear()
+//        tempDivisionList.addAll((otherInfoState.value.divisionAccess?.allGroups ?: emptyList() ).filterNot { otherInfo.divisionAccess.contains(it) })
     }
 
 
@@ -75,7 +100,7 @@ class OtherInformationViewModel @Inject constructor(
                     order = "asc"
                 )
             ).onSuccess {
-                tempDivisionList.addAll(it)
+//                tempDivisionList.addAll(it)
                 setCongregationGroupsState(DataState.Success, it)
             }.onFailure {
                 setCongregationGroupsState(DataState.Error(it.message ?: ""), emptyList())
@@ -85,6 +110,50 @@ class OtherInformationViewModel @Inject constructor(
     fun setCongregationGroupsState(state: DataState, data: List<CongregationGroup>) {
         _otherInfoState.update {
             it.copy(congregationGroupsState = state, congregationGroupsList = data)
+        }
+    }
+
+    private fun getCongregationGroupsWmrc(userId: Int) {
+        setCongregationGroupsState(DataState.Loading, emptyList())
+        viewModelScope.launch {
+            getGroupsWmrcUseCase.invoke(userId)
+                .onSuccess {
+                    setCongregationGroupsState(DataState.Success, it)
+                }
+                .onFailure {
+                    setCongregationGroupsState(
+                        DataState.Error(it.message ?: ""),
+                        emptyList()
+                    )
+                }
+        }
+    }
+
+
+    private fun getDivisionAccess(userId: Int) {
+        setDivisionAccessState(DataState.Loading, null)
+        viewModelScope.launch {
+            getDivisionAccessUseCase.invoke(userId).onSuccess { result ->
+                if (result.selected.isNotEmpty()) {
+                    otherInfo = otherInfo.copy(divisionAccess = result.selected)
+                    // Filter out already selected divisions based on 'value'
+                    val selectedValues = result.selected.mapNotNull { division -> division.value }.toSet()
+                    tempDivisionList.addAll(
+                        result.allGroups.filter { group -> group.value !in selectedValues }
+                    )
+                } else {
+                    // No selections yet, add all groups
+                    tempDivisionList.addAll(result.allGroups)
+                }
+                setDivisionAccessState(DataState.Success, result)
+            }.onFailure {
+                setDivisionAccessState(DataState.Error(it.message ?: ""), null)
+            }
+        }
+    }
+    fun setDivisionAccessState(state: DataState, data: DivisionAccess?) {
+        _otherInfoState.update {
+            it.copy(divisionAccessState = state, divisionAccess = data)
         }
     }
 
@@ -122,6 +191,9 @@ class OtherInformationViewModel @Inject constructor(
 data class OtherInfoState(
     val congregationGroupsState: DataState = DataState.Loading,
     val congregationGroupsList: List<CongregationGroup> = emptyList(),
+
+    val divisionAccessState: DataState = DataState.Loading,
+    val divisionAccess: DivisionAccess? = null,
 
     val wmrcGroupState: DataState = DataState.Loading,
     val wmrcGroupsList: List<WmrcGroupData> = emptyList(),

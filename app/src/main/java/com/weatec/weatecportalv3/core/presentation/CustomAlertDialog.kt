@@ -34,13 +34,18 @@ fun CustomAlertDialog(
     actionTitle: String? = "OK",
     actionColor: Color = MaterialTheme.colorScheme.primary,
     cancelTitle: String? = "Cancel",
+    dismissOnBackPress: Boolean = false,
+    dismissOnClickOutside: Boolean = false,
     onAction: () -> Unit = {},
     onCancel: () -> Unit = {},
     onDismissRequest: () -> Unit = {}
 ) {
 
     Dialog(
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = dismissOnClickOutside,
+            dismissOnBackPress = dismissOnBackPress),
         onDismissRequest = onDismissRequest
     ) {
         Column(

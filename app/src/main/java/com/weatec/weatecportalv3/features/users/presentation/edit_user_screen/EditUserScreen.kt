@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.users.presentation.edit_user_screen
 
 
+import android.util.Log
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
@@ -53,6 +54,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.example.weatec.features.incidents.data.UserType
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
@@ -264,7 +266,10 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
     val showReasonDialog = remember { mutableStateOf(false) }
 //    val showDeleteDialog = remember { mutableStateOf(false) }
     val showRelocateDialog = remember { mutableStateOf(false) }
+    val showDivisionAccessDialogue = remember { mutableStateOf(false) }
+    val showCongregationDialog = remember { mutableStateOf(false) }
 
+    val user by viewModel.userToEdit.collectAsState()
     val userOtherInfoState by viewModel.otherInfoViewModel.otherInfoState.collectAsState()
     val showWmrcListLoading = remember { mutableStateOf(false) }
     val validateForm = remember { mutableStateOf(false) }
@@ -321,6 +326,7 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
         OtherInformation(
             viewModel.otherInfoViewModel,
             isAddingUser = false,
+            isUpdatingWMRCUser = user.roleId == UserType.WMRC.id,
             {}
         )
 
@@ -349,7 +355,21 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                viewModel.updateUser(context)
+                val hasDivisionAccessChanged =
+                    (viewModel.otherInfoViewModel.otherInfoState.value.divisionAccess?.selected?.size ?: 0) !=
+                            viewModel.otherInfoViewModel.otherInfo.divisionAccess.size
+
+                val hasGroupChanged =
+                    viewModel.otherInfoViewModel.otherInfo.wmrcGroup?.groupId != viewModel.oldWmrcGroup?.groupId ||
+                    viewModel.otherInfoViewModel.otherInfo.wmrcGroup?.type != viewModel.oldWmrcGroup?.type ||
+                            viewModel.otherInfoViewModel.otherInfo.congregationGroup?.groupId != viewModel.oldCongregation?.groupId
+
+                showDivisionAccessDialogue.value = hasDivisionAccessChanged
+                showCongregationDialog.value = hasGroupChanged
+
+                if (!hasDivisionAccessChanged && !hasGroupChanged) {
+                    viewModel.updateUser(context)
+                }
             }
         }
     }
@@ -448,6 +468,60 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                 showDeleteDialog.value = false
 
                 reason.value = ""
+            })
+    }
+    if (showDivisionAccessDialogue.value) {
+        CustomAlertDialog(
+            title = stringResource(R.string.are_you_sure),
+            message = stringResource(R.string.would_you_like_to_update_wmrc_contacts_of_all_congregation_users),
+            actionTitle = stringResource(R.string.yes_update_it),
+            cancelTitle = stringResource(R.string.no_cancel),
+            actionColor = MaterialTheme.colorScheme.error,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true,
+            onDismissRequest = {
+                showDivisionAccessDialogue.value = false
+            },
+            onAction = {
+                showDivisionAccessDialogue.value = false
+                viewModel.updateWmrcContactsOfAllUsers = true
+                if (!showCongregationDialog.value){
+                    viewModel.updateUser(context)
+                }
+            },
+            onCancel = {
+                showDivisionAccessDialogue.value = false
+                viewModel.updateWmrcContactsOfAllUsers = false
+                if (!showCongregationDialog.value){
+                    viewModel.updateUser(context)
+                }
+            })
+    }
+    if (showCongregationDialog.value) {
+        CustomAlertDialog(
+            title = stringResource(R.string.are_you_sure),
+            message = stringResource(R.string.would_you_like_to_auto_update_wmrc),
+            actionTitle = stringResource(R.string.yes_update_it),
+            cancelTitle = stringResource(R.string.no_cancel),
+            actionColor = MaterialTheme.colorScheme.error,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true,
+            onDismissRequest = {
+                showCongregationDialog.value = false
+            },
+            onAction = {
+                showCongregationDialog.value = false
+                viewModel.autoUpdateWmrcForThisUser = true
+                if (!showDivisionAccessDialogue.value){
+                    viewModel.updateUser(context)
+                }
+            },
+            onCancel = {
+                showCongregationDialog.value = false
+                viewModel.autoUpdateWmrcForThisUser = false
+                if (!showDivisionAccessDialogue.value){
+                    viewModel.updateUser(context)
+                }
             })
     }
 }

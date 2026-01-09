@@ -26,7 +26,13 @@ data class UpdateUserRequest(
     @SerializedName("device_bill_type_tx")
     val deviceBillType: String?,
     @SerializedName("division_access")
-    val divisionAccess: List<Int> = emptyList(),
+    val divisionAccess: List<String> = emptyList(),
+    @SerializedName("backupDivisionAccess")
+    val backupDivisionAccess: List<String> = emptyList(),
+    @SerializedName("update_congregation_users_contacts")
+    val updateCongregationUsersContacts: Boolean? = null,
+    @SerializedName("update_user_contact")
+    val updateUserContact: Boolean? = null,
     @SerializedName("email_tx")
     val email: String,
     @SerializedName("name_tx")

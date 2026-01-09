@@ -61,6 +61,7 @@ fun <T> MultiSelectDropDown(
     selectedOptions: List<T>,
     onOptionSelected: (T) -> Unit,
     onOptionRemoved: (T) -> Unit,
+    isRemovable: ((T) -> Boolean)? = null,
     getLabel: (T) -> String,
     label: String? = null,
     placeholder: String = "",
@@ -153,18 +154,20 @@ fun <T> MultiSelectDropDown(
                                             text = getLabel(item),
                                             style = TextStyle(fontSize = 12.sp)
                                         )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.ic_cross),
-                                            contentDescription = "Remove",
-                                            tint = LocalColors.current.textFieldHint,
-                                            modifier = Modifier
-                                                .size(size)
-                                                .clickable {
-                                                    expanded = false
-                                                    onOptionRemoved(item)
-                                                }
-                                        )
+                                        if (isRemovable?.invoke(item) ?: true) {
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.ic_cross),
+                                                contentDescription = "Remove",
+                                                tint = LocalColors.current.textFieldHint,
+                                                modifier = Modifier
+                                                    .size(size)
+                                                    .clickable {
+                                                        expanded = false
+                                                        onOptionRemoved(item)
+                                                    }
+                                            )
+                                        }
                                     }
                                 }
                             }

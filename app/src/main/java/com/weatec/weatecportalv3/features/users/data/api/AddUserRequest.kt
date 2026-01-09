@@ -25,7 +25,7 @@ data class AddUserRequest(
     @SerializedName("contacts")
     val contacts: List<Contact>,
     @SerializedName("division_access")
-    val divisionAccess: List<Int>,
+    val divisionAccess: List<String>,
     @SerializedName("email_tx")
     val email: String,
     @SerializedName("hash_tx")

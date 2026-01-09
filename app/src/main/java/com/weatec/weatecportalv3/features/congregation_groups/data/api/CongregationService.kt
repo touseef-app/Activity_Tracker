@@ -4,6 +4,7 @@ import com.weatec.weatecportalv3.core.data.api.ApiResponse
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
+import com.weatec.weatecportalv3.features.congregation_groups.data.DivisionAccess
 import com.weatec.weatecportalv3.features.congregation_groups.data.GroupContact
 import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
 import retrofit2.Response
@@ -25,6 +26,12 @@ interface CongregationService {
     suspend fun getGroupsFilter(
         @Body body: GetCongregationGroupsRequest
     ): Response<ApiResponse<List<CongregationGroup>>>
+
+    @GET(EndPoint.GET_DIVISION_ACCESS)
+    suspend fun getDivisionAccess(@Path("user_id") userId: Int): Response<ApiResponse<DivisionAccess>>
+
+    @GET(EndPoint.GET_GROUPS_WMRC)
+    suspend fun getGroupsWmrc(@Path("user_id") userId: Int): Response<ApiResponse<List<CongregationGroup>>>
 
     @GET(EndPoint.WMRC_GROUP)
     suspend fun getWmrcGroup(
@@ -86,6 +93,8 @@ interface CongregationService {
     private object EndPoint {
         const val GET_ALL_GROUPS = "groups?pagination=false&order=asc&sort=name_tx"
         const val GROUPS_FILTER = "groups/filter"
+        const val GET_GROUPS_WMRC = "groups/get_groups_wmrc/{user_id}"
+        const val GET_DIVISION_ACCESS = "groups/get_division_access_for_wmrc/{user_id}"
         const val WMRC_GROUP = "groups/get_congregation_type/{id}"
         const val CREATE_GROUP = "groups"
         const val GET_GROUP_DETAILS = "groups/{group_id}"

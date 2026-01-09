@@ -14,6 +14,8 @@ import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.features.users.domain.use_case.AddUserUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetAllStatesUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetDivisionAccessUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetRolesUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import com.weatec.weatecportalv3.features.users.domain.UserLoginInfo
@@ -37,8 +39,10 @@ class AddUserViewModel @Inject constructor(
     private val getRolesUseCase: GetRolesUseCase,
     private val getCongregationGroupsUseCase: GetCongregationGroupsUseCase,
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
+    private val getGroupsWmrcUseCase: GetGroupsWmrcUseCase,
+    private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
-    private val getUserDetailUseCase: GetUserDetailUseCase,
+//    private val getUserDetailUseCase: GetUserDetailUseCase,
 ) : ViewModel() {
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
@@ -48,7 +52,7 @@ class AddUserViewModel @Inject constructor(
     val personalInfoViewModel = PersonalInformationViewModel(false, getAllStatesUseCase)
     val loginInfoViewModel = LoginInformationViewModel(false, getRolesUseCase)
     val otherInfoViewModel =
-        OtherInformationViewModel(false, getCongregationGroupsUseCase, getWmrcGroupUseCase)
+        OtherInformationViewModel(false, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase)
 
 /*
     private val _primaryContactError = MutableStateFlow(false)
@@ -62,9 +66,9 @@ class AddUserViewModel @Inject constructor(
 
     init {
         // Auto populate Congregation and WMRC Group if user role is "WMRC"
-        if (AppState.currentUser.value?.role == "WMRC") {
-            getUserDetail(AppState.currentUser.value?.userId ?: 0)
-        }
+//        if (AppState.currentUser.value?.role == "WMRC") {
+//            getUserDetail(AppState.currentUser.value?.userId ?: 0)
+//        }
     }
 
     fun setContactForCategory(category: ContactCategory, contact: Contact) {
@@ -117,7 +121,8 @@ class AddUserViewModel @Inject constructor(
 
                     congregation = otherInfoViewModel.otherInfo.congregationGroup?.groupId ?: 0,
                     wmrcGroupType = otherInfoViewModel.otherInfo.wmrcGroup?.type ?: "",
-                    divisionAccess = otherInfoViewModel.otherInfo.temporaryDivisionAccess.mapNotNull { it.groupId },
+//                    divisionAccess = otherInfoViewModel.otherInfo.temporaryDivisionAccess.mapNotNull { it.groupId },
+                    divisionAccess = otherInfoViewModel.otherInfo.divisionAccess.mapNotNull { it.value },
                     manualDeviceCount = try {
                         otherInfoViewModel.otherInfo.billableDevice.toInt()
                     } catch (e: Exception) {
@@ -180,6 +185,7 @@ class AddUserViewModel @Inject constructor(
     }
 
 
+/*
     private fun getUserDetail(userId: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
@@ -204,6 +210,7 @@ class AddUserViewModel @Inject constructor(
                 }
         }
     }
+*/
 
 
 }

@@ -5,6 +5,7 @@ import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
 import com.weatec.weatecportalv3.core.domain.repository.BaseRepository
 import com.weatec.weatecportalv3.features.email_templates.data.api.EmailTemplatesService
+import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailHistoryRequest
 import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailTemplatesRequest
 import com.weatec.weatecportalv3.features.email_templates.domain.repository.EmailTemplatesRepository
 
@@ -14,13 +15,10 @@ class EmailTemplatesRepositoryImpl(
     private val service: EmailTemplatesService
 ) : EmailTemplatesRepository, BaseRepository(context = context) {
 
-    override suspend fun getEmailHistory(request: GetEmailTemplatesRequest): Result<PaginationResponse<List<EmailHistory>>> {
+    override suspend fun getEmailHistory(request: GetEmailHistoryRequest): Result<PaginationResponse<List<EmailHistory>>> {
         return getResult(
             apiCall = {
-                service.getEmailHistory(
-                    perPage = request.perPage,
-                    page = request.currentPage,
-                )
+                service.getEmailHistory(request)
             },
             mapper = { it.data }
         )

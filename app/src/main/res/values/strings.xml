@@ -94,6 +94,7 @@
     <string name="app_data">App Data</string>
     <string name="cat_new_app">Categorize New App</string>
     <string name="email_history">Email History</string>
+    <string name="batch">Batch</string>
     <string name="edit_email_template">Edit Email Template</string>
     <string name="new_email_template">Add New Email Template</string>
     <string name="create_score_adjustment_reason">Create Score Adjustment Reason</string>
@@ -141,7 +142,12 @@
     <string name="user_groups">"User Groups"</string>
     <string name="billable_device">"Billable Devices"</string>
     <string name="no_of_billable_device">"Number of Billable Devices"</string>
-    <string name="temp_division_access">"Temporary Division Access"</string>
+    <string name="division_access">"Division Access"</string>
+    <string name="no_cancel">"No cancel!"</string>
+    <string name="yes_update_it">"Yes, update it"</string>
+    <string name="are_you_sure">"Are you sure?"</string>
+    <string name="would_you_like_to_auto_update_wmrc">"Would you like to Automatically update WMRC for this user?"</string>
+    <string name="would_you_like_to_update_wmrc_contacts_of_all_congregation_users">"Would you like to update WMRC contacts of all congregation users?"</string>
     <string name="note">"Note"</string>
     <string name="insert_random_password">"Insert Random Password"</string>
     <string name="email_new_password">"Email New Password"</string>

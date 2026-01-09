@@ -8,11 +8,13 @@ import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.Cr
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.DeleteGroupUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetAllCongregationGroupsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupContactsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupDetailsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupRulesUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupUsersUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupUsersWithDeviceCountUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetUserGroupsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.UpdateGroupContactsUseCase
@@ -117,5 +119,15 @@ object CongregationModule {
     @Provides
     fun provideGetGroupUsersWithDeviceCountUseCase(repository: CongregationRepository): GetGroupUsersWithDeviceCountUseCase {
         return GetGroupUsersWithDeviceCountUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetDivisionAccessUseCase(repository: CongregationRepository): GetDivisionAccessUseCase {
+        return GetDivisionAccessUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetGroupsWmrcUseCase(repository: CongregationRepository): GetGroupsWmrcUseCase {
+        return GetGroupsWmrcUseCase(repository = repository)
     }
 }

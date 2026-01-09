@@ -11,16 +11,24 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,6 +48,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun EmailHistoryListScreen(
     viewModel: EmailHistoryListViewModel = hiltViewModel(),
+    onFilterClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
 
@@ -89,6 +98,38 @@ fun EmailHistoryListScreen(
             onLeftClick = {
                 onBackClick()
             },
+            rightView = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(40.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    val badge = viewModel.selectedFilters.value?.appliedFiltersCount()
+                    BadgedBox(
+                        badge = {
+                            if (badge != null && badge > 0) {
+                                Badge(
+                                    containerColor = Color.Red, contentColor = Color.White
+                                ) {
+                                    Text("$badge")
+                                }
+                            }
+                        }) {
+                        IconButton(
+                            {
+                                onFilterClick()
+                            }, modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_filter), contentDescription = null
+                            )
+                        }
+                    }
+                }
+            }
         )
 
         Column(

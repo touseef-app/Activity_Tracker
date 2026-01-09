@@ -9,3 +9,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class EditEmailTemplate(val templateJson: String?)
 
 @Serializable object EmailHistoryList
+
+@Serializable object EmailHistoryFilter

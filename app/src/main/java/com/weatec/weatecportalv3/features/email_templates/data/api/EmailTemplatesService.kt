@@ -32,11 +32,9 @@ interface EmailTemplatesService {
     @POST(EndPoint.CREATE_EMAIL_TEMPLATE)
     suspend fun createEmailTemplate(@Body body: EmailTemplate): Response<ApiResponse<NoData>>
 
-    @GET(GET_EMAIL_HISTORY)
+    @POST(GET_EMAIL_HISTORY)
     suspend fun getEmailHistory(
-        @Query("per_page") perPage: Int,
-        @Query("page") page: Int,
-        @Query("order") order: String = "desc",
+        @Body body: GetEmailHistoryRequest,
     ): Response<ApiResponse<PaginationResponse<List<EmailHistory>>>>
 
     companion object EndPoint {
@@ -44,6 +42,6 @@ interface EmailTemplatesService {
         const val DELETE_EMAIL_TEMPLATE = "email_templates/{id}"
         const val UPDATE_EMAIL_TEMPLATE = "email_templates/{id}"
         const val CREATE_EMAIL_TEMPLATE = "email_templates"
-        const val GET_EMAIL_HISTORY = "email_history"
+        const val GET_EMAIL_HISTORY = "email_history/filter"
     }
 }

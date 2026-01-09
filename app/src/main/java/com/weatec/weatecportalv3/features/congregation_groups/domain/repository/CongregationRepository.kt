@@ -3,6 +3,7 @@ package com.weatec.weatecportalv3.features.congregation_groups.domain.repository
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
+import com.weatec.weatecportalv3.features.congregation_groups.data.DivisionAccess
 import com.weatec.weatecportalv3.features.congregation_groups.data.GroupContact
 import com.weatec.weatecportalv3.features.congregation_groups.data.GroupUser
 import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
@@ -30,6 +31,10 @@ interface CongregationRepository {
     suspend fun getAllGroups(): Result<List<CongregationGroup>>
 
     suspend fun getGroupsFilter(body: GetCongregationGroupsRequest): Result<List<CongregationGroup>>
+
+    suspend fun getGroupsWMRC(userId: Int): Result<List<CongregationGroup>>
+
+    suspend fun getDivisionAccess(userInt: Int): Result<DivisionAccess>
 
     suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>>
 

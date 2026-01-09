@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistory
+import com.weatec.weatecportalv3.features.email_templates.data.EmailHistoryFilters
+import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailHistoryRequest
 import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailTemplatesRequest
 import com.weatec.weatecportalv3.features.email_templates.domain.use_case.GetEmailHistoryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +27,8 @@ class EmailHistoryListViewModel @Inject constructor(
     var currentPage: Int = 1
     var totalPages: Int = 1
 
+    private val _selectedFilters = mutableStateOf<EmailHistoryFilters?>(null)
+    val selectedFilters = _selectedFilters
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -38,8 +42,18 @@ class EmailHistoryListViewModel @Inject constructor(
         }
     }
 
+    fun updateFilters(newFilters: EmailHistoryFilters) {
+        _selectedFilters.value = newFilters
+        resetList()
+    }
+
+    fun presetFilters() {
+        val filters = EmailHistoryFilters()
+        updateFilters(filters)
+    }
+
     fun loadNextPage() {
-        if (currentPage < totalPages) {
+        if (currentPage < totalPages && !showLoader.value) {
             getTemplates(page = currentPage + 1)
         }
     }
@@ -55,7 +69,14 @@ class EmailHistoryListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getEmailHistoryUseCase.invoke(
-                GetEmailTemplatesRequest(
+                GetEmailHistoryRequest(
+                    batch = selectedFilters.value?.batch?.toIntOrNull(),
+                    createdAt = if (_selectedFilters.value?.startDate != null) "like:" + _selectedFilters.value?.startDate else null,
+                    order = "desc",
+                    recipient = if (_selectedFilters.value?.recipient != null) "like:"+selectedFilters.value?.recipient else null,
+                    sort = "created_at",
+                    status = if (_selectedFilters.value?.status != null) "like:"+selectedFilters.value?.status else null,
+                    subject = if (_selectedFilters.value?.subject != null) "like:"+selectedFilters.value?.subject else null,
                     currentPage = page,
                 )
             ).onSuccess { result ->

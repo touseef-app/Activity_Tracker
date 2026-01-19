@@ -32,7 +32,7 @@ data class GetEventsRequest(
     @SerializedName("events,event_dt")
     var date: String? = null,
     @SerializedName("per_page")
-    val perPage: Int = AppConstants.PER_PAGE,
+    val perPage: Int? = AppConstants.PER_PAGE,
     @SerializedName("page")
     val currentPage: Int = 1,
     val select: String? = null,

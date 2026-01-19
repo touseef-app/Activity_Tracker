@@ -61,6 +61,7 @@ sealed class Module(val name: String, val capability: String) {
         object GetUnassignedIncidents : Module("incidents", "get_unassigned_incidents")
         object AddComments : Module("incidents", "add_comments")
         object ViewComments : Module("incidents", "view_comments")
+        object ViewLogs : Module("incidents", "view_logs")
     }
 
     object MyIncidents {
@@ -79,6 +80,7 @@ sealed class Module(val name: String, val capability: String) {
         object GetUnassignedIncidents : Module("myincidents", "get_unassigned_incidents")
         object AddComments : Module("myincidents", "add_comments")
         object ViewComments : Module("myincidents", "view_comments")
+        object ViewLogs : Module("myincidents", "view_logs")
     }
 
     object Users {

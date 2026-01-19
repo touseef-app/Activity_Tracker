@@ -20,6 +20,7 @@ import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentApp
+import com.weatec.weatecportalv3.features.incidents.data.IncidentLog
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.incidents.data.api.CombineIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.UpdateIncidentRequest
@@ -27,6 +28,7 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.CombineIncid
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentAppUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentDetailsUseCase
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentLogsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsToCombineUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.UpdateIncidentUseCase
@@ -222,7 +224,7 @@ class IncidentDetailsViewModel @Inject constructor(
             setEventsState(DataState.Loading, emptyList())
             getFilteredEventsUseCase.invoke(
                 GetEventsRequest(
-                    incidentId = id.toString(), pagination = "false"
+                    incidentId = id.toString(), pagination = "false", perPage = null
                 )
             ).onSuccess {
                 setEventsState(DataState.Success, it.data ?: emptyList())

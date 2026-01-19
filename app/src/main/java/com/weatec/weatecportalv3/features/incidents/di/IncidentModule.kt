@@ -15,6 +15,8 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentA
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentDetailsUseCase
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentLogsUseCase
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentLogsWOPaginationUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsToCombineUseCase
@@ -195,6 +197,18 @@ object IncidentModule {
     @Singleton
     fun provideGetIncidentAppUseCase(repository: IncidentRepository): GetIncidentAppUseCase {
         return GetIncidentAppUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetIncidentLogsUseCase(repository: IncidentRepository): GetIncidentLogsUseCase {
+        return GetIncidentLogsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetIncidentLogsWOPaginationUseCase(repository: IncidentRepository): GetIncidentLogsWOPaginationUseCase {
+        return GetIncidentLogsWOPaginationUseCase(repository)
     }
 
 }

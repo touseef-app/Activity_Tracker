@@ -8,10 +8,12 @@ import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.data.GuidelineCategory
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentApp
+import com.weatec.weatecportalv3.features.incidents.data.IncidentLog
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.incidents.data.PresetComment
 import com.weatec.weatecportalv3.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.CombineIncidentsRequest
+import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentLogsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsResponse
 import com.weatec.weatecportalv3.features.incidents.data.api.RuleAndScoreAdjustmentRequest
@@ -29,6 +31,10 @@ interface IncidentRepository {
     suspend fun combineIncident(request: CombineIncidentsRequest):Result<NoData>
 
     suspend fun getIncidentApp(incidentId: Int):Result<IncidentApp?>
+
+    suspend fun getIncidentLogs(request: GetIncidentLogsRequest):Result<PaginationResponse<List<IncidentLog>>>
+
+    suspend fun getIncidentLogsWOPagination(request: GetIncidentLogsRequest):Result<List<IncidentLog>>
 
     suspend fun getIncidentsToCombine(incidentId: Int, userId: Int?, createdDate: String):Result<List<Incident>>
 

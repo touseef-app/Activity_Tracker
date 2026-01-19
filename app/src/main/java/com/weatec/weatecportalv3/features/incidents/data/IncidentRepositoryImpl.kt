@@ -10,6 +10,7 @@ import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.data.api.ClearIncidentRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.CombineIncidentsRequest
+import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentLogsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsResponse
 import com.weatec.weatecportalv3.features.incidents.data.api.IncidentService
@@ -27,6 +28,20 @@ class IncidentRepositoryImpl(
     private val context: Context,
     private val service: IncidentService
 ) : IncidentRepository, BaseRepository(context = context) {
+
+    override suspend fun getIncidentLogsWOPagination(request: GetIncidentLogsRequest):Result<List<IncidentLog>> {
+        return getResult(
+            apiCall = { service.getIncidentLogsWOPagination(request) },
+            mapper = { it.data }
+        )
+    }
+
+    override suspend fun getIncidentLogs(request: GetIncidentLogsRequest):Result<PaginationResponse<List<IncidentLog>>> {
+        return getResult(
+            apiCall = { service.getIncidentLogs(request) },
+            mapper = { it.data }
+        )
+    }
 
     override suspend fun getIncidentApp(incidentId: Int):Result<IncidentApp?> {
         return getResult(

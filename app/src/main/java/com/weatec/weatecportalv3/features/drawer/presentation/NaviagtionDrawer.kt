@@ -600,7 +600,7 @@ fun Drawer(
                                 )
 
                                 Text(
-                                    text = "App Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})${if (BuildConfig.FLAVOR == "staging") " (Staging)" else ""}",
+                                    text = "App Version: ${BuildConfig.VERSION_NAME} ${if (BuildConfig.FLAVOR == "staging") " (Staging)" else ""}",
                                     style = TextStyle(
                                         fontSize = 12.sp,
                                         color = LocalColors.current.textFieldHint

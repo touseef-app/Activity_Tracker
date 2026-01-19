@@ -7,6 +7,7 @@ import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.data.GuidelineCategory
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentApp
+import com.weatec.weatecportalv3.features.incidents.data.IncidentLog
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.incidents.data.PresetComment
 import com.weatec.weatecportalv3.features.users.data.api.UserContactData
@@ -127,6 +128,16 @@ interface IncidentService {
         @Path("incident_id") incidentId: Int,
     ): Response<ApiResponse<List<IncidentApp>>>
 
+    @POST(EndPoint.GET_INCIDENT_LOGS)
+    suspend fun getIncidentLogs(
+        @Body body: GetIncidentLogsRequest
+    ): Response<ApiResponse<PaginationResponse<List<IncidentLog>>>>
+
+    @POST(EndPoint.GET_INCIDENT_LOGS)
+    suspend fun getIncidentLogsWOPagination(
+        @Body body: GetIncidentLogsRequest
+    ): Response<ApiResponse<List<IncidentLog>>>
+
     companion object EndPoint {
         const val GET_USER_CONTACTS = "users/get_user_contacts/{user_id}"
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
@@ -152,5 +163,6 @@ interface IncidentService {
         const val GET_INCIDENTS_TO_COMBINE = "incidents/get_incendents_to_combine/{incident_id}"
         const val COMBINE_INCIDENTS = "incidents/combine_incidents/{incident_id}"
         const val GET_INCIDENT_APP = "incidents/get_incident_app/{incident_id}"
+        const val GET_INCIDENT_LOGS = "log/filter"
     }
 }

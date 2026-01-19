@@ -339,6 +339,7 @@
     <string name="next_incident">"Next Incident"</string>
     <string name="adjust_Score">"Adjust Score"</string>
     <string name="view_comments">"View Comments"</string>
+    <string name="view_logs">"View Logs"</string>
     <string name="unreviewed_flag">Unreviewed Flags</string>
     <string name="send_to_local_wmrc">Send to\nLocal WMRC</string>
     <string name="request_rule_adj">Request\nRule Adj</string>

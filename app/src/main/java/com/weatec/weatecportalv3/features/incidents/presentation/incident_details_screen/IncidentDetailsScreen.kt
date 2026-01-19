@@ -1,8 +1,6 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen
 
-import WebViewScreenshot
 import android.widget.Toast
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,21 +27,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextFieldDefaults.contentPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,7 +65,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
@@ -91,54 +82,51 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.ImageError
 import com.weatec.weatecportalv3.core.presentation.ImageLoading
-import com.weatec.weatecportalv3.core.presentation.ImagePreview
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.LoadingRecordsView
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NextButton
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
-import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.FlagColor
 import com.weatec.weatecportalv3.core.utils.UrlValidator
 import com.weatec.weatecportalv3.core.utils.formatDateString
+import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.CommentCard
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
+import com.weatec.weatecportalv3.features.incidents.presentation.UsageInfoDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
-import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.CommentCard
-import com.weatec.weatecportalv3.features.incidents.presentation.UsageInfoDialog
+import com.weatec.weatecportalv3.features.incidents.presentation.components.EventCard
+import com.weatec.weatecportalv3.features.incidents.presentation.components.IncidentLogCard
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.PresetCommentsViewModel
+import com.weatec.weatecportalv3.features.usage_record.data.Event
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventLogsDialog
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventUsageInfoDialog
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventUsageInfoViewModel
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
-import com.weatec.weatecportalv3.features.incidents.presentation.components.EventCard
-import com.weatec.weatecportalv3.features.incidents.presentation.components.IncidentInfoCard
-import com.weatec.weatecportalv3.features.usage_record.data.Event
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
-import kotlin.collections.forEach
 
 data class OpenedIncidentInfo(
     val incidentId: Int?,
     val commentId: Int?
 )
+
 @Composable
 fun IncidentDetailsScreen(
     viewModel: IncidentDetailsViewModel = hiltViewModel(),
     presetCommentsViewModel: PresetCommentsViewModel = hiltViewModel(),
+    logsViewModel: IncidentLogsViewModel = hiltViewModel(),
     adjustScoreViewModel: AdjustScoreViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onNextIncidentClick: (OpenedIncidentInfo) -> OpenedIncidentInfo? = { null},
+    onNextIncidentClick: (OpenedIncidentInfo) -> OpenedIncidentInfo? = { null },
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
@@ -210,6 +198,13 @@ fun IncidentDetailsScreen(
             Module.LocalIncidents.CombineSystemIncidents
         )
     }
+    val canViewIncidentLogs = if (viewModel.userId != null) {
+        PermissionsManager.canViewModule(Module.MyIncidents.ViewLogs)
+    } else {
+        PermissionsManager.canViewModule(
+            Module.LocalIncidents.ViewLogs
+        )
+    }
 
     val factory = remember {
         EntryPointAccessors.fromApplication(
@@ -235,8 +230,14 @@ fun IncidentDetailsScreen(
                 is DefaultUiEvent.SuccessWithMessage -> {
                     showLoader = false
                     AppToast.makeText(context, event.message, Toast.LENGTH_LONG).show()
-                    val next = onNextIncidentClick(OpenedIncidentInfo(dataState.incident.incidentId, viewModel.fromCommentId))
+                    val next = onNextIncidentClick(
+                        OpenedIncidentInfo(
+                            dataState.incident.incidentId,
+                            viewModel.fromCommentId
+                        )
+                    )
                     if (next != null) {
+                        logsViewModel.resetList()
                         viewModel.loadIncident(next.incidentId ?: 0, next.commentId)
                     }
                 }
@@ -268,8 +269,14 @@ fun IncidentDetailsScreen(
             ) {
                 Spacer(modifier = Modifier.weight(1f))
                 NextButton("Next Incident") {
-                    val next = onNextIncidentClick(OpenedIncidentInfo(dataState.incident.incidentId, viewModel.fromCommentId))
+                    val next = onNextIncidentClick(
+                        OpenedIncidentInfo(
+                            dataState.incident.incidentId,
+                            viewModel.fromCommentId
+                        )
+                    )
                     if (next != null) {
+                        logsViewModel.resetList()
                         viewModel.loadIncident(next.incidentId ?: 0, next.commentId)
                     }
                 }
@@ -335,6 +342,16 @@ fun IncidentDetailsScreen(
                         showEventLogs = true,
                         onEventLogsClick = { showEventLogsDialog.value = it },
                         onEventClick = { showInfoDialog.value = it })
+                }
+
+                if (canViewIncidentLogs) {
+                    item {
+                        LogsView(
+                            viewModel,
+                            logsViewModel,
+                            tintColor = tintColor,
+                        )
+                    }
                 }
 
                 if (canViewComment) {
@@ -427,6 +444,7 @@ fun IncidentDetailsScreen(
             },
             onUpdate = {
                 showAdjustScoreDialog.value = false
+                logsViewModel.resetList()
                 viewModel.loadIncident(dataState.incident.incidentId ?: 0, viewModel.fromCommentId)
             })
     }
@@ -445,7 +463,7 @@ fun IncidentDetailsScreen(
             }
         } else {
             UsageInfoDialog(
-                dialogLabel  = "Usage Info",
+                dialogLabel = "Usage Info",
                 rulesState = DataState.NoDataFound,
                 rulesList = emptyList(),
                 categoryState = DataState.NoDataFound,
@@ -759,53 +777,53 @@ private fun IncidentImage(
             ) {
                 if (score <= 900) {
 //                    if (!name.isEmpty()) {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .aspectRatio(2f), contentAlignment = Alignment.TopEnd
-                        ) {
-                            if (!hideImage.value) {
-                                Box(
-                                    Modifier
-                                        .fillMaxSize()
-                                        .aspectRatio(2f)
-                                ) {
-                                    when (dataState.appImageState) {
-                                        DataState.Success -> {
-                                            if (UrlValidator().validate(dataState.appImageUrl).isValid) {
-                                                SubcomposeAsyncImage(
-                                                    model = dataState.appImageUrl,
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .aspectRatio(2f), contentAlignment = Alignment.TopEnd
+                    ) {
+                        if (!hideImage.value) {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .aspectRatio(2f)
+                            ) {
+                                when (dataState.appImageState) {
+                                    DataState.Success -> {
+                                        if (UrlValidator().validate(dataState.appImageUrl).isValid) {
+                                            SubcomposeAsyncImage(
+                                                model = dataState.appImageUrl,
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Fit,
+                                                modifier = Modifier.fillMaxSize(),
+                                                loading = {
+                                                    ImageLoading()
+                                                },
+                                                error = {
+                                                    ImageError()
+                                                }
+                                            )
+                                        } else if (dataState.appImage != null) {
+                                            dataState.appImage?.asImageBitmap()?.let {
+                                                Image(
+                                                    it,
                                                     contentDescription = null,
                                                     contentScale = ContentScale.Fit,
                                                     modifier = Modifier.fillMaxSize(),
-                                                    loading = {
-                                                        ImageLoading()
-                                                    },
-                                                    error = {
-                                                        ImageError()
-                                                    }
                                                 )
-                                            } else if (dataState.appImage != null) {
-                                                dataState.appImage?.asImageBitmap()?.let {
-                                                    Image(
-                                                        it,
-                                                        contentDescription = null,
-                                                        contentScale = ContentScale.Fit,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                    )
-                                                }
                                             }
                                         }
+                                    }
 
-                                        DataState.Loading -> {
-                                            ImageLoading()
-                                        }
+                                    DataState.Loading -> {
+                                        ImageLoading()
+                                    }
 
-                                        else -> {
-                                            ImageError()
-                                        }
+                                    else -> {
+                                        ImageError()
                                     }
                                 }
+                            }
 //                            val bitmap = viewModel.bitmap.value
 //                            if (bitmap != null) {
 //                                Image(
@@ -827,29 +845,29 @@ private fun IncidentImage(
 //                                    viewModel.bitmapDescription.value = description
 //                                }
 //                            }
-                            } else {
-                                NoContentView(
-                                    "image hidden",
-                                    painterResource(R.drawable.ic_no_image),
-                                    textStyle = TextStyle(
-                                        fontSize = 14.sp
-                                    )
+                        } else {
+                            NoContentView(
+                                "image hidden",
+                                painterResource(R.drawable.ic_no_image),
+                                textStyle = TextStyle(
+                                    fontSize = 14.sp
                                 )
-                            }
-                            Box(
-                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content))
+                            )
+                        }
+                        Box(
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content))
+                        ) {
+                            AppFilledButton(
+                                text = if (hideImage.value) "show" else "hide",
+                                contentPadding = PaddingValues(0.dp),
+                                modifier = Modifier
+                                    .height(30.dp)
+                                    .alpha(0.9f),
                             ) {
-                                AppFilledButton(
-                                    text = if (hideImage.value) "show" else "hide",
-                                    contentPadding = PaddingValues(0.dp),
-                                    modifier = Modifier
-                                        .height(30.dp)
-                                        .alpha(0.9f),
-                                ) {
-                                    hideImage.value = !hideImage.value
-                                }
+                                hideImage.value = !hideImage.value
                             }
                         }
+                    }
 //                    } else if (name.isEmpty()) {
 //                        NoContentView(
 //                            "no image available",
@@ -1064,6 +1082,82 @@ private fun IncidentDescription(incident: Incident, tintColor: Color) {
 //                )
 //            )
 
+        }
+    }
+}
+
+@Composable
+private fun LogsView(
+    viewModel: IncidentDetailsViewModel,
+    logsViewModel: IncidentLogsViewModel,
+    tintColor: Color
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
+    val dataState by logsViewModel.dataState.collectAsState()
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+    ) {
+        Box(
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            AppOutlinedFilledButton(
+                text = stringResource(R.string.view_logs),
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.headlineLarge.merge(
+                    color = tintColor
+                ),
+                border = BorderStroke(
+                    width = 2.dp,
+                    color = tintColor,
+                ),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = tintColor,
+                    containerColor = Color.Transparent,
+                )
+            ) {
+                expanded = !expanded
+                if (expanded) {
+                    if (dataState.logsState == DataState.Idle) {
+                        logsViewModel.resetList(viewModel.dataState.value.incident.incidentId, pagination = false)
+                    }
+                }
+            }
+
+            IconButton(
+                onClick = {
+                    expanded = !expanded
+                }, modifier = Modifier
+                    .padding(end = 8.dp)
+                    .width(30.dp)
+            ) {
+                Icon(
+                    icon, contentDescription = null, tint = tintColor
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                when (dataState.logsState) {
+                    DataState.Loading -> LoadingRecordsView(Modifier.padding(12.dp))
+
+                    DataState.Success -> if (dataState.logs.isEmpty()) {
+                        EmptyRecordsView(Modifier.padding(12.dp))
+                    } else {
+                        dataState.logs.forEachIndexed { index, item ->
+                            IncidentLogCard(item)
+                        }
+                    }
+
+                    else -> {}
+                }
+
+            }
         }
     }
 }

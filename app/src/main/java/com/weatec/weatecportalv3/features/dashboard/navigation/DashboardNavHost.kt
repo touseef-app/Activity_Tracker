@@ -104,11 +104,17 @@ fun NavGraphBuilder.dashboardTabNavGraph(
                                     id = incidentId,
                                     userId = appState.value?.userId,
                                     commentId = commentId,
-                                    fromDashboard = true
+                                    fromDashboardComments = true
                                 )
                             )
                         } else {
-                            rootController.navigate(IncidentDetails(id = incidentId,fromDashboard = true, commentId = commentId))
+                            rootController.navigate(
+                                IncidentDetails(
+                                    id = incidentId,
+                                    fromDashboardComments = true,
+                                    commentId = commentId
+                                )
+                            )
                         }
                     }, onViewMoreIncidentClick = {
                         rootController.navigate(MyIncidentsList(appState.value?.userId)) {
@@ -152,7 +158,7 @@ fun NavGraphBuilder.dashboardNavGraph(
         composable<DashboardComments> { backStackEntry ->
             val appState = AppState.currentUser.collectAsState()
             val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(DashboardComments)
+                navController.getBackStackEntry(TabsNav)
             }
             val commentsViewModel: DashboardCommentsViewModel = hiltViewModel(parentEntry)
             DashboardCommentsScreen(
@@ -161,7 +167,14 @@ fun NavGraphBuilder.dashboardNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 }, onIncidentClick = { incidentId, commentId ->
-                    navController.navigate(IncidentDetails(id = incidentId, fromDashboardComments = true, commentId = commentId))
+                    navController.navigate(
+                        IncidentDetails(
+                            id = incidentId,
+                            userId = if (appState.value?.role == UserType.USER.label) appState.value?.userId else null,
+                            fromDashboardComments = true,
+                            commentId = commentId
+                        )
+                    )
                 })
         }
     }

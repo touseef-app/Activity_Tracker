@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,6 +114,7 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 data class OpenedIncidentInfo(
     val incidentId: Int?,
@@ -126,7 +128,7 @@ fun IncidentDetailsScreen(
     logsViewModel: IncidentLogsViewModel = hiltViewModel(),
     adjustScoreViewModel: AdjustScoreViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
-    onNextIncidentClick: (OpenedIncidentInfo) -> OpenedIncidentInfo? = { null },
+    onNextIncidentClick: suspend (OpenedIncidentInfo) -> OpenedIncidentInfo? = { null },
 ) {
 
     val dataState by viewModel.dataState.collectAsState()
@@ -134,6 +136,7 @@ fun IncidentDetailsScreen(
     var showLoader by remember { mutableStateOf(false) }
     val tintColor = LocalColors.current.textFieldHint
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     val showCombineSystemIncidentsDialog = remember { mutableStateOf(false) }
     val showCombineIncidentsDialog = remember { mutableStateOf(false) }
@@ -269,15 +272,19 @@ fun IncidentDetailsScreen(
             ) {
                 Spacer(modifier = Modifier.weight(1f))
                 NextButton("Next Incident") {
-                    val next = onNextIncidentClick(
-                        OpenedIncidentInfo(
-                            dataState.incident.incidentId,
-                            viewModel.fromCommentId
+                    coroutineScope.launch {
+                        showLoader = true
+                        val next = onNextIncidentClick(
+                            OpenedIncidentInfo(
+                                dataState.incident.incidentId,
+                                viewModel.fromCommentId
+                            )
                         )
-                    )
-                    if (next != null) {
-                        logsViewModel.resetList()
-                        viewModel.loadIncident(next.incidentId ?: 0, next.commentId)
+                        if (next != null) {
+                            logsViewModel.resetList()
+                            viewModel.loadIncident(next.incidentId ?: 0, next.commentId)
+                        }
+                        showLoader = false
                     }
                 }
             }

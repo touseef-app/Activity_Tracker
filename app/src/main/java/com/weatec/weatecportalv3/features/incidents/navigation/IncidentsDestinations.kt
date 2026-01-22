@@ -21,7 +21,6 @@ data class IncidentDetails(
     val id: Int,
     val userId: Int? = null,
     val fromCloseMultiple: Boolean = false,
-    val fromDashboard: Boolean = false,
     val fromDashboardComments: Boolean = false,
     val commentId: Int? = null,
 )

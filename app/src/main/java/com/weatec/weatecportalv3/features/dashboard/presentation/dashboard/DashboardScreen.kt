@@ -126,7 +126,6 @@ fun DashboardScreen(
 
     LaunchedEffect(Unit) {
         if (commentsState.commentsList.isEmpty()) {
-            commentsViewModel.perPage = 10
             commentsViewModel.userId = userId
             commentsViewModel.loadDashboardComments()
         }
@@ -281,7 +280,7 @@ fun DashboardScreen(
                     }
                 }
             } else {
-                items(commentsState.commentsList) { item ->
+                items(commentsState.commentsList.take(10)) { item ->
                     DashboardCommentCard(
                         item,
                         isSelected = (item in commentsViewModel.selectedComments),

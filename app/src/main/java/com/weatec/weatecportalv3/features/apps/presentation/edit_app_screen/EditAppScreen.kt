@@ -193,7 +193,7 @@ fun EditAppScreen(
         NavBar(
             stringResource(
                 id = if (isShowingUserAppList) R.string.edit_app_list_specific_user else {
-                    if (viewModel.isNewApp) R.string.categorize_new_app else R.string.edit_app_list
+                    if (viewModel.isNewApp.value) R.string.categorize_new_app else R.string.edit_app_list
                 }
             ), leftIcon = painterResource(
                 if (fromDrawer) R.drawable.hamburger
@@ -225,7 +225,7 @@ fun EditAppScreen(
                             )
                         }
                     }
-                    if (canDeleteApp && !viewModel.isNewApp) {
+                    if (canDeleteApp && !viewModel.isNewApp.value) {
                         IconButton(
                             onClick = {
                                 showDeleteDialog.value = true
@@ -290,13 +290,13 @@ fun EditAppScreen(
                     }
                 }
             }
-            if ((viewModel.isNewApp && !isShowingUserAppList) || (!isShowingUserAppList && dataState.appInfo.appName?.isNotEmpty() == true)) {
+            if ((viewModel.isNewApp.value && !isShowingUserAppList) || (!isShowingUserAppList && dataState.appInfo.appName?.isNotEmpty() == true)) {
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        if (viewModel.isNewApp && !isFromNewAppSearch) {
+                        if (viewModel.isNewApp.value && !isFromNewAppSearch) {
                             AppOutlinedFilledButton(
                                 text = "Search New Apps",
                                 modifier = Modifier
@@ -390,7 +390,7 @@ fun EditAppScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        if (!viewModel.isNewApp && !isShowingUserAppList) {
+                        if (!viewModel.isNewApp.value && !isShowingUserAppList) {
                             AppOutlinedFilledButton(
                                 text = "Ungroup",
                                 modifier = Modifier
@@ -409,7 +409,7 @@ fun EditAppScreen(
                 }
             }
 
-            if (viewModel.isNewApp && canGoToNextNewApp) {
+            if (viewModel.isNewApp.value && canGoToNextNewApp) {
                 item {
                     NextButton("Next New App") {
                         viewModel.skipNewApp()
@@ -420,7 +420,7 @@ fun EditAppScreen(
                 }
             }
 
-            if (!viewModel.isNewApp && !isShowingUserAppList) {
+            if (!viewModel.isNewApp.value && !isShowingUserAppList) {
                 item {
                     UsageRecords(viewModel)
                 }
@@ -945,7 +945,7 @@ private fun UsageRecords(
                         AppOutlinedFilledButton(
                             text = stringResource(R.string.more_app_usage),
                         ) {
-                            viewModel.getAppEvents(30)
+                            viewModel.getAppEvents(30, appId = dataState.appInfo.appId ?: dataState.appInfo.id)
                         }
                     }
                 }

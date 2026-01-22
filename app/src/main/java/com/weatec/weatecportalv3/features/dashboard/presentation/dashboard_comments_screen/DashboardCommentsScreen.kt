@@ -71,13 +71,20 @@ fun DashboardCommentsScreen(
 
     val state by viewModel.incidentCommentsState.collectAsState()
     val listState = rememberLazyListState()
-    var comment by remember { mutableStateOf("") }
     val showDeleteDialog = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         if (state.commentsList.isEmpty()) {
             viewModel.userId = userId
             viewModel.loadDashboardComments()
+        }
+    }
+
+    val scrollToIndex by viewModel.scrollToIndex.collectAsState()
+    LaunchedEffect(scrollToIndex) {
+        scrollToIndex?.let { index ->
+            listState.animateScrollToItem(index)
+            viewModel.clearScrollRequest()
         }
     }
 

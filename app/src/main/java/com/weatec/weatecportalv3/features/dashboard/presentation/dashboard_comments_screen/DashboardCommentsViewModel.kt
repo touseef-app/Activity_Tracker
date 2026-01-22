@@ -15,6 +15,7 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetUserIncid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,22 +51,22 @@ class DashboardCommentsViewModel @Inject constructor(
         _incidentCommentsState.update { it.copy(commentsState = state) }
     }
 
-    fun loadDashboardComments() {
+    suspend fun loadDashboardComments() {
         currentPage = 1
         selectedComments.clear()
         updateCommentsList(emptyList())
         getIncidentComments(1)
     }
 
-    fun loadNextPage() {
+    suspend fun loadNextPage() {
         if (currentPage + 1 < totalPages && incidentCommentsState.value.commentsState != DataState.Loading) {
             getIncidentComments(page = currentPage + 1)
         }
     }
 
-    private fun getIncidentComments(page: Int) {
+    private suspend fun getIncidentComments(page: Int) {
         updateCommentsState(DataState.Loading)
-        viewModelScope.launch(Dispatchers.IO) {
+//        viewModelScope.launch(Dispatchers.IO) {
             if (userId != null) {
                 getUserIncidentCommentsDashboardUseCase.invoke(
                     page = page, perPage = perPage,
@@ -96,7 +97,7 @@ class DashboardCommentsViewModel @Inject constructor(
                         updateCommentsState(DataState.Error(it.message ?: ""))
                     }
             }
-        }
+//        }
     }
 
     fun dismissComments(commentIds: List<Int>) {
@@ -113,6 +114,18 @@ class DashboardCommentsViewModel @Inject constructor(
                     updateCommentsState(DataState.Error(it.message ?: ""))
                 }
         }
+    }
+
+    // Expose target index (could also be SharedFlow if it's one-time event)
+    private val _scrollToIndex = MutableStateFlow<Int?>(null)
+    val scrollToIndex: StateFlow<Int?> = _scrollToIndex
+
+    fun requestScrollTo(index: Int) {
+        _scrollToIndex.value = index
+    }
+    // optional: clear after consumed if you don’t want repeated scrolls
+    fun clearScrollRequest() {
+        _scrollToIndex.value = null
     }
 
 }

@@ -11,4 +11,7 @@ interface ExternalApiService {
 
     @POST
     suspend fun getScrapeDataForApp(@Url fullUrl: String, @Body body: GetScrapeDataBrowserlessRequest): String
+
+    @POST
+    suspend fun testAPI(@Url fullUrl: String): Response<ApiResponse<NoData>>
 }

@@ -15,6 +15,7 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.UiEvent
 import com.weatec.weatecportalv3.core.data.api.User
+import com.weatec.weatecportalv3.core.domain.repository.NetworkException
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.features.apps.data.App
@@ -91,7 +92,7 @@ class EditAppViewModel @Inject constructor(
     private val _selectedAppGroup = MutableStateFlow<AppGroup?>(null)
     val selectedAppGroup: StateFlow<AppGroup?> = _selectedAppGroup.asStateFlow()
 
-//    var otherDevicesState = mutableStateOf<DeviceState?>(DeviceState())
+    //    var otherDevicesState = mutableStateOf<DeviceState?>(DeviceState())
 //    var otherMDMState = mutableStateOf<DeviceState?>(DeviceState())
 //    var phonesState = mutableStateOf<DeviceState?>(DeviceState())
 //    var phonesMDMState = mutableStateOf<DeviceState?>(DeviceState())
@@ -110,7 +111,8 @@ class EditAppViewModel @Inject constructor(
 
     var selectedSameCategoryApps = mutableStateListOf<App>()
     var newAppsCount = mutableStateOf<Int?>(null)
-    val isNewApp: Boolean
+    private val _isNewApp = MutableStateFlow(false)
+    val isNewApp: StateFlow<Boolean> = _isNewApp.asStateFlow()
 
     private val _isShowingUserAppList = MutableStateFlow(false)
     val isShowingUserAppList: StateFlow<Boolean> = _isShowingUserAppList.asStateFlow()
@@ -146,8 +148,12 @@ class EditAppViewModel @Inject constructor(
             savedStateHandle.toRoute<EditApp>().isUnCategorizedApp
         }
 
-        if (appId != null && isUnCategorizedApp == false) {
-            isNewApp = false
+        prepareDetails(appId,  isUnCategorizedApp ?: false)
+    }
+
+    private fun prepareDetails(appId: Int?, isUnCategorizedApp: Boolean) {
+        if (appId != null && !isUnCategorizedApp) {
+            _isNewApp.value = false
             if (_isShowingUserAppList.value) {
                 getUserAssignedAppDetails(appId)
             } else {
@@ -158,7 +164,7 @@ class EditAppViewModel @Inject constructor(
             }
 //            getSameCategoryApps(appId)
         } else {
-            isNewApp = true
+            _isNewApp.value = true
             getUniqueNewApp(appId ?: 0)
             getNewAppsCount()
         }
@@ -225,8 +231,9 @@ class EditAppViewModel @Inject constructor(
             val phonesMDMState = categorizationInfoCardViewModel.value.phonesMDMState
             val enableOtherMDMTraffic = categorizationInfoCardViewModel.value.enableOtherMDMTraffic
             val enablePhonesTraffic = categorizationInfoCardViewModel.value.enablePhonesTraffic
-            val enablePhonesMDMTraffic = categorizationInfoCardViewModel.value.enablePhonesMDMTraffic
-            if (isNewApp && (otherDevicesState.value?.selectedGuideline?.name == "NewApp" || phonesState.value?.selectedGuideline?.name == "NewApp") || otherMDMState.value?.selectedGuideline?.name == "NewApp" || phonesMDMState.value?.selectedGuideline?.name == "NewApp") {
+            val enablePhonesMDMTraffic =
+                categorizationInfoCardViewModel.value.enablePhonesMDMTraffic
+            if (_isNewApp.value && (otherDevicesState.value?.selectedGuideline?.name == "NewApp" || phonesState.value?.selectedGuideline?.name == "NewApp") || otherMDMState.value?.selectedGuideline?.name == "NewApp" || phonesMDMState.value?.selectedGuideline?.name == "NewApp") {
                 _uiEvent.emit(DefaultUiEvent.Error("Category for Fields cannot be \"NewApp\" Please select a different category"))
                 return@launch
             }
@@ -274,7 +281,7 @@ class EditAppViewModel @Inject constructor(
             )
             if (isShowingUserAppList.value) {
                 assignAppToUser(updatedModel)
-            } else if (isNewApp) {
+            } else if (_isNewApp.value) {
                 categorizeNewApp(updatedModel)
             } else {
                 updateApp(updatedModel)
@@ -334,9 +341,11 @@ class EditAppViewModel @Inject constructor(
             categorization = _dataState.value.appInfo.categorization,
             onChange = { info ->
                 _dataState.update {
-                    it.copy(appInfo = _dataState.value.appInfo.copy(
-                        categorization = info
-                    ))
+                    it.copy(
+                        appInfo = _dataState.value.appInfo.copy(
+                            categorization = info
+                        )
+                    )
                 }
             }
         )
@@ -466,11 +475,14 @@ class EditAppViewModel @Inject constructor(
                 setAppDetailsState(it)
                 checkForImage(it)
                 reviewerNotes.value = it.appDescription ?: ""
-                getEventsCount(1)
-                getEventsCount(2)
+                getEventsCount(1, it.id)
+                getEventsCount(2, it.id)
 //                getSameCategoryApps(it.id ?: 0)
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
+                if ((it as? NetworkException)?.code == 307) {
+                    prepareDetails(appId, false)
+                }
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
@@ -483,10 +495,13 @@ class EditAppViewModel @Inject constructor(
                 setAppDetailsState(it)
                 checkForImage(it)
                 reviewerNotes.value = it.appDescription ?: ""
-                getEventsCount(1)
-                getEventsCount(2)
+                getEventsCount(1, it.appId)
+                getEventsCount(2, it.appId)
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
+                if ((it as? NetworkException)?.code == 307) {
+                    prepareDetails(id, true)
+                }
                 _uiEvent.emit(DefaultUiEvent.Success)
             }
         }
@@ -499,11 +514,14 @@ class EditAppViewModel @Inject constructor(
                 setAppDetailsState(it)
                 checkForImage(it)
                 reviewerNotes.value = it.appDescription ?: ""
-                getEventsCount(1)
-                getEventsCount(2)
-                getAppEvents(5)
+                getEventsCount(1, it.id)
+                getEventsCount(2, it.id)
+                getAppEvents(5, appId = it.id)
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
+                if ((it as? NetworkException)?.code == 307) {
+                    prepareDetails(id, true)
+                }
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }
@@ -547,13 +565,12 @@ class EditAppViewModel @Inject constructor(
         }
     }
 
-    private fun getEventsCount(categoryId: Int) {
+    private fun getEventsCount(categoryId: Int, appId: Int?) {
         viewModelScope.launch {
             getEventsCountUseCase.invoke(
                 GetEventsCountRequest(
                     categoryTypeNr = categoryId,
-                    appPackageName = _dataState.value.appInfo.appPackageName ?: "",
-                    appPlatform = _dataState.value.appInfo.appPlatform ?: "",
+                    appId = appId
                 )
             ).onSuccess { result ->
                 if (categoryId == 2) setPhoneEventsCountState(result) else setOtherDeviceEventsCountState(
@@ -571,14 +588,12 @@ class EditAppViewModel @Inject constructor(
         }
     }
 
-    fun getAppEvents(limit: Int) {
+    fun getAppEvents(limit: Int, appId: Int?) {
         viewModelScope.launch {
             setAppEventsState(DataState.Loading, emptyList())
             getAppEventsUseCase.invoke(
                 GetAppEventsRequest(
-                    appTitle = _dataState.value.appInfo.appTitle ?: "",
-                    appPackageName = _dataState.value.appInfo.appPackageName ?: "",
-                    appPlatform = _dataState.value.appInfo.appPlatform ?: "",
+                    appId = appId ?: 0,
                     limit = limit
                 )
             ).onSuccess { result ->

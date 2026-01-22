@@ -4,9 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class GetEventsCountRequest(
     @SerializedName("category_type_nr")
-    val categoryTypeNr: Int,
-    @SerializedName("app_package_name")
-    val appPackageName: String,
-    @SerializedName("app_platform_tx")
-    val appPlatform: String,
+    val categoryTypeNr: Int?,
+    @SerializedName("app_id")
+    val appId: Int?,
 )

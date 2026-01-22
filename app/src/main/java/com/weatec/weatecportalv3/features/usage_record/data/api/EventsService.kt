@@ -40,15 +40,12 @@ interface EventsService {
     @GET(EndPoint.GET_EVENTS_COUNT)
     suspend fun getEventsCount(
         @Query("category_type_nr") categoryType: Int,
-        @Query("app_package_name") appPackageName: String,
-        @Query("app_platform_tx") appPlatform: String,
+        @Query("app_id") appId: Int,
     ): Response<ApiResponse<GetEventsCountResponse>>
 
     @GET(EndPoint.GET_APP_EVENTS)
     suspend fun getAppEvents(
-        @Query("app_title") appTitle: String,
-        @Query("app_package_name") appPackageName: String,
-        @Query("app_platform_tx") appPlatform: String,
+        @Query("app_id") appId: Int,
         @Query("limit") limit: Int,
     ): Response<ApiResponse<List<Event>>>
 

@@ -63,9 +63,8 @@ class EventsRepositoryImpl(
         return getResult(
             apiCall = {
                 service.getEventsCount(
-                    categoryType = params.categoryTypeNr,
-                    appPackageName = params.appPackageName,
-                    appPlatform = params.appPlatform
+                    categoryType = params.categoryTypeNr ?: 0,
+                    appId = params.appId ?: 0
                 )
             },
             mapper = { it.data.count }
@@ -76,9 +75,7 @@ class EventsRepositoryImpl(
         return getResult(
             apiCall = {
                 service.getAppEvents(
-                    appTitle = params.appTitle,
-                    appPackageName = params.appPackageName,
-                    appPlatform = params.appPlatform,
+                    appId = params.appId,
                     limit = params.limit
                 )
             },

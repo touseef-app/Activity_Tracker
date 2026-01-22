@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.incidents.navigation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -15,6 +17,7 @@ import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.example.weatec.features.incidents.data.UserType
 import com.weatec.weatecportalv3.R
+import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
@@ -35,6 +38,7 @@ import com.weatec.weatecportalv3.features.incidents.presentation.incidents_list.
 import com.weatec.weatecportalv3.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.unreviewed_flags.UnreviewedFlagsScreen
 import com.weatec.weatecportalv3.navigation.TabsNav
+import kotlinx.coroutines.delay
 
 fun NavGraphBuilder.incidentsTabNavGraph(
     rootController: NavHostController, navController: NavHostController
@@ -121,7 +125,7 @@ fun NavGraphBuilder.incidentsNavGraph(
             val args = backStackEntry.toRoute<IncidentDetails>()
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(
-                    if (args.userId != null && !args.fromDashboard) MyIncidentsList(
+                    if (args.userId != null && !args.fromDashboardComments) MyIncidentsList(
                         args.userId
                     ) else TabsNav
                 )
@@ -137,9 +141,15 @@ fun NavGraphBuilder.incidentsNavGraph(
             }
 
             val parentEntry2 = remember(backStackEntry) {
-                navController.getBackStackEntry(if (args.fromDashboardComments) DashboardComments else TabsNav)
+                navController.getBackStackEntry(TabsNav)
             }
             val commentsViewModel: DashboardCommentsViewModel = hiltViewModel(parentEntry2)
+            val commentsState by commentsViewModel.incidentCommentsState.collectAsState()
+            LaunchedEffect(commentsState.commentsState) {
+                if (commentsState.commentsState == DataState.Success) {
+
+                }
+            }
 
             val parentEntry3 = remember(backStackEntry) {
                 navController.getBackStackEntry(TabsNav)
@@ -150,12 +160,17 @@ fun NavGraphBuilder.incidentsNavGraph(
                 navController.popBackStack()
             }, onNextIncidentClick = { obj ->
                 // check if details were opened from dashboard or Dashboard comments screen
-                if (args.fromDashboard || args.fromDashboardComments) {
+                if (args.fromDashboardComments) {
                     // checks if incident was opened from a commens so we load incident from next comment
                     if (obj.commentId != null) {
-                        val list = commentsViewModel.incidentCommentsState.value.commentsList
+                        var list = commentsViewModel.incidentCommentsState.value.commentsList
                         val nextIndex = list.indexOfFirst { it.commentId == obj.commentId } + 1
+                        if (nextIndex == list.size) {
+                            commentsViewModel.loadNextPage()
+                            list = commentsViewModel.incidentCommentsState.value.commentsList
+                        }
                         if (nextIndex < list.size) {
+                            commentsViewModel.requestScrollTo(nextIndex)
                             return@IncidentDetailsScreen OpenedIncidentInfo(
                                 list[nextIndex].linkedIncidentId,
                                 list[nextIndex].commentId

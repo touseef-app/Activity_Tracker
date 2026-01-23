@@ -115,6 +115,11 @@ interface UsersService {
         @Path("user_id") userId: Int,
         @Body body: EmailNewPasswordRequest): Response<ApiResponse<NoData>>
 
+    @GET(EndPoint.CHECK_USERNAME_AVAILABILITY)
+    suspend fun checkUsernameAvailability(
+        @Query("username_tx") userName: String,
+        @Query("User_id") userId: Int?): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val USERS_FILTER = "users/filter"
         const val ROLES = "roles"
@@ -134,5 +139,6 @@ interface UsersService {
         const val DELETE_USER = "users/delete/{user_id}"
         const val RELOCATE_USER = "users/relocate_user/{user_id}"
         const val EMAIL_NEW_PASSWORD = "users/email_new_password/{user_id}"
+        const val CHECK_USERNAME_AVAILABILITY = "users/check_username_availability"
     }
 }

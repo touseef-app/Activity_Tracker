@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -84,10 +85,22 @@ fun AppTextField(
     errorMessage: String? = null,
     focusKey: String? = null,
     focusField: Flow<String>? = null,
+    onFocusLost: (() -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     val focusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    var wasFocused by remember { mutableStateOf(false) }
+    val focusLostModifier = if (onFocusLost != null) {
+        Modifier.onFocusChanged { focusState ->
+            if (wasFocused && !focusState.isFocused) {
+                onFocusLost()
+            }
+            wasFocused = focusState.isFocused
+        }
+    } else {
+        Modifier
+    }
 
     LaunchedEffect(errorMessage) {
         focusField?.collectLatest { key ->
@@ -146,6 +159,7 @@ fun AppTextField(
             }
             BasicTextField(
                 modifier = Modifier
+                .then(focusLostModifier)
                 .weight(1f)
                 .then(
                     if (!multiLine) Modifier.padding(horizontal = 6.dp)

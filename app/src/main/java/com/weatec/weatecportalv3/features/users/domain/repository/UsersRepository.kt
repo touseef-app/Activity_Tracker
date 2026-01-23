@@ -58,4 +58,6 @@ interface UsersRepository {
 
     suspend fun emailNewPassword(request: EmailNewPasswordRequest): Result<String>
 
+    suspend fun checkUsernameAvailability(username: String, userId: Int?): Result<String>
+
 }

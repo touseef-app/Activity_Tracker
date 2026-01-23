@@ -32,6 +32,8 @@ fun FormTextField(
     height: Dp = 40.dp,
     isEnabled: (Boolean) = true,
     isPassword: Boolean = false,
+    errorMsg: String? = null,
+    onFocusLost: (() -> Unit)? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     label: String? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
@@ -52,6 +54,9 @@ fun FormTextField(
             val result = validator?.validate(value)
             errorMessage = result?.errorMessage
         }
+    }
+    LaunchedEffect(errorMsg) {
+            errorMessage = errorMsg
     }
 
     AppTextField(
@@ -83,6 +88,7 @@ fun FormTextField(
         modifier = modifier,
         focusField = focusField,
         focusKey = focusKey,
+        onFocusLost = onFocusLost,
         isEnabled = isEnabled,
         isPassword = isPassword,
         trailingIcon = trailingIcon,

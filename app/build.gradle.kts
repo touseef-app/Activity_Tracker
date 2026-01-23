@@ -45,7 +45,7 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".staging"
             resValue(type ="string", "app_name", "Weatec Staging")
-            buildConfigField(type = "String", name = "BASE_URL", value = "\"http://54.196.254.126/api/v1/\"" )
+            buildConfigField(type = "String", name = "BASE_URL", value = "\"https://stagingv3.weatec.com/api/v1/\"" )
         }
         create("production") {
             dimension = "environment"

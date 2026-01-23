@@ -5,6 +5,7 @@ import com.weatec.weatecportalv3.features.users.data.UsersRepositoryImpl
 import com.weatec.weatecportalv3.features.users.data.api.UsersService
 import com.weatec.weatecportalv3.features.users.domain.repository.UsersRepository
 import com.weatec.weatecportalv3.features.users.domain.use_case.AddUserUseCase
+import com.weatec.weatecportalv3.features.users.domain.use_case.CheckUsernameAvailabilityUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.DeleteChurchDirectoryLoginUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.DeleteUserUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.EmailNewPasswordUseCase
@@ -146,6 +147,11 @@ object UsersModule {
     @Provides
     fun provideEmailNewPasswordUseCase(usersRepository: UsersRepository): EmailNewPasswordUseCase {
         return EmailNewPasswordUseCase(usersRepository = usersRepository)
+    }
+
+    @Provides
+    fun provideCheckUsernameAvailabilityUseCase(usersRepository: UsersRepository): CheckUsernameAvailabilityUseCase {
+        return CheckUsernameAvailabilityUseCase(usersRepository = usersRepository)
     }
 
 }

@@ -10,7 +10,6 @@ import com.weatec.weatecportalv3.core.utils.formatPhoneNumber
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.users.data.api.AddUserRequest
 import com.weatec.weatecportalv3.core.domain.ContactCategory
-import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.features.users.domain.use_case.AddUserUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetAllStatesUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
@@ -21,7 +20,7 @@ import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.Ge
 import com.weatec.weatecportalv3.features.users.domain.UserLoginInfo
 import com.weatec.weatecportalv3.features.users.domain.UserPersonalInfo
 import com.weatec.weatecportalv3.features.users.domain.ValidationResult
-import com.weatec.weatecportalv3.features.users.domain.use_case.GetUserDetailUseCase
+import com.weatec.weatecportalv3.features.users.domain.use_case.CheckUsernameAvailabilityUseCase
 import com.weatec.weatecportalv3.features.users.presentation.component.LoginInformationViewModel
 import com.weatec.weatecportalv3.features.users.presentation.component.OtherInformationViewModel
 import com.weatec.weatecportalv3.features.users.presentation.component.PersonalInformationViewModel
@@ -42,6 +41,7 @@ class AddUserViewModel @Inject constructor(
     private val getGroupsWmrcUseCase: GetGroupsWmrcUseCase,
     private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
+    private val checkUsernameAvailabilityUseCase: CheckUsernameAvailabilityUseCase,
 //    private val getUserDetailUseCase: GetUserDetailUseCase,
 ) : ViewModel() {
 
@@ -50,7 +50,7 @@ class AddUserViewModel @Inject constructor(
     val showLoader = mutableStateOf(false)
 
     val personalInfoViewModel = PersonalInformationViewModel(false, getAllStatesUseCase)
-    val loginInfoViewModel = LoginInformationViewModel(false, getRolesUseCase)
+    val loginInfoViewModel = LoginInformationViewModel(false, getRolesUseCase, checkUsernameAvailabilityUseCase)
     val otherInfoViewModel =
         OtherInformationViewModel(false, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase)
 
@@ -168,6 +168,10 @@ class AddUserViewModel @Inject constructor(
         val loginInfoValidation : ValidationResult<UserLoginInfo> = loginInfoViewModel.loginInfo.validateMe(context)
         loginInfoValidation.focusFieldKey?.let {
             loginInfoViewModel.requestFocus(it)
+            return false
+        }
+        loginInfoViewModel.usernameError.value?.let {
+            loginInfoViewModel.requestFocus("userName")
             return false
         }
 

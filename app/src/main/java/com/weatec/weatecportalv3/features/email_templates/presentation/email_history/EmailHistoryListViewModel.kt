@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistory
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistoryFilters
+import com.weatec.weatecportalv3.features.email_templates.data.EmailTemplate
 import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailHistoryRequest
 import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailTemplatesRequest
 import com.weatec.weatecportalv3.features.email_templates.domain.use_case.GetEmailHistoryUseCase
@@ -22,6 +23,7 @@ class EmailHistoryListViewModel @Inject constructor(
     private val getEmailHistoryUseCase: GetEmailHistoryUseCase,
 ) : ViewModel() {
 
+    val selectedTemplate = mutableStateOf<EmailHistory?>(null)
     val showLoader = mutableStateOf(true)
 
     var currentPage: Int = 1

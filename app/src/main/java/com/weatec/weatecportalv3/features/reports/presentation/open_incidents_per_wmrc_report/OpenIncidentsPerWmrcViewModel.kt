@@ -10,12 +10,15 @@ import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.core.utils.exportPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.OpenIncidentsWmrctData
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetOpenIncidentsPerWmrcUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.OpenIncPerWmrcReport
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,15 +36,21 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getOpenIncidentsPerWmrcUseCase: GetOpenIncidentsPerWmrcUseCase,
     private val exportCsvUseCase: ExportCsvUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val wmrcResponseTime: OpenIncPerWmrcReport = savedStateHandle.toRoute<OpenIncPerWmrcReport>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), wmrcResponseTime.requestData)
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
 
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var cachedCsvFile: File? = null
     private val csvMutex = Mutex()
@@ -109,6 +118,55 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _openIncidentsState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf != null){
+            showEmailDialog.value = true
+        } else{
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    val cachedCsv = getCsvTempFile(context)
+
+
+                    if (cachedPdf == null){
+
+                        cachedPdf = createPdfFromCsvStream(
+                            context,
+                            cachedCsv.inputStream(),
+                            title = "Open incidents Per WMRC Report",
+                            dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            tableHeaders = listOf(
+                                "WMRC User Id",
+                                "WMRC User Name",
+                                "Open Incidents",
+                            ),
+                            fileName = "open_incidents_per_wmrc_report"
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        }
+    }
+
+
     fun saveExportedCsv(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showExcelLoader.value = true
@@ -134,7 +192,7 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
 
             try {
                 val tempFile = getCsvTempFile(context)
-                createPdfFromCsvStream(
+                exportPdfFromCsvStream(
                     context,
                     tempFile.inputStream(),
                     uri,
@@ -157,76 +215,11 @@ class OpenIncidentsPerWmrcViewModel @Inject constructor(
         }
     }
 
-    /*
-    fun exportPdf(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
-
-            try {
-                exportPdfFileToUri(
-                    context,
-                    uri = uri,
-                    _openIncidentsState.value.openIncidentsData,
-                    title = "Open incidents Per WMRC Report",
-                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                    headers = listOf(
-                        "WMRC User Id",
-                        "WMRC User Name",
-                        "Open Incidents",
-                    ),
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "WMRC User Id" to item.wmrcUserId,
-                        "WMRC User Name" to item.wmrcUserName,
-                        "Open Incidents" to item.openIncidents,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showPdfLoader.value = false
-            }
-        }
-    }
-
-    fun exportExcel(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showExcelLoader.value = true
-            try {
-                exportExcelFileToUri(
-                    context = context,
-                    uri = uri,
-                    data = _openIncidentsState.value.openIncidentsData,
-                    headers = listOf(
-                        "WMRC User Id",
-                        "WMRC User Name",
-                        "Open Incidents",
-                    ),
-                    sheetName = "Open incidents Per WMRC Report",
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "WMRC User Id" to item.wmrcUserId,
-                        "WMRC User Name" to item.wmrcUserName,
-                        "Open Incidents" to item.openIncidents,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showExcelLoader.value = false
-            }
-        }
-    }
-    */
-
 }
 
 data class OpenIncidentsReportState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val openIncidentsData: List<OpenIncidentsWmrctData> = emptyList(),

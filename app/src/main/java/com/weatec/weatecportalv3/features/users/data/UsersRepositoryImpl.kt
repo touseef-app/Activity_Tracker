@@ -232,6 +232,16 @@ class UsersRepositoryImpl(
         )
     }
 
+    override suspend fun checkUsernameAvailability(
+        username: String,
+        userId: Int?
+    ): Result<String> {
+        return getResult(
+            apiCall = { usersService.checkUsernameAvailability(username, userId) },
+            mapper = { it.message }
+        )
+    }
+
     private fun mapUserContactDataToCategoryContactMap(
         userContacts: List<UserContactData>
     ): Map<ContactCategory, Contact> {

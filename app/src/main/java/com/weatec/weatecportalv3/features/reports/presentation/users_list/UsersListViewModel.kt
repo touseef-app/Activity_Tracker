@@ -14,10 +14,14 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.core.utils.exportUsersWithDevicesExcelToUri
 import com.weatec.weatecportalv3.core.utils.exportUsersWithDevicesPdfToUri
+import com.weatec.weatecportalv3.core.utils.generatePdfFile
+import com.weatec.weatecportalv3.core.utils.generatePdfForUsersWithDevices
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetUsersWithDevicesUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.UserListReport
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,19 +31,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class UsersListViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val getUsersWithDevicesUseCase: GetUsersWithDevicesUseCase
+    private val getUsersWithDevicesUseCase: GetUsersWithDevicesUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val userListReport: UserListReport = savedStateHandle.toRoute<UserListReport>()
     val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), userListReport.requestData)
 
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var _usersState = MutableStateFlow(UsersState())
     val usersState = _usersState.asStateFlow()
@@ -81,6 +92,49 @@ class UsersListViewModel @Inject constructor(
             _usersState.update {
                 it.copy(totalDevicesCount = totalDeviceCount, averageDevicesPerUser = averageDevicesPerUser)
             }
+        }
+    }
+
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _usersState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf == null){
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    cachedPdf = generatePdfForUsersWithDevices(
+                        context,
+                        data = _usersState.value.usersData,
+                        title = "Incident Analysis Report",
+                        dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        deviceHeaders = listOf("Device Name", "Platform", "Type", "Notes"),
+                    ) { device ->
+                        mapOf(
+                            "Device Name" to device.deviceName,
+                            "Platform" to device.platform,
+                            "Type" to device.source,
+                            "Notes" to device.notes,
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        } else{
+            showEmailDialog.value = true
         }
     }
 
@@ -135,6 +189,7 @@ class UsersListViewModel @Inject constructor(
 
 data class UsersState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val usersData: List<UserWithDevices> = emptyList(),
     val totalDevicesCount: Int? = null,

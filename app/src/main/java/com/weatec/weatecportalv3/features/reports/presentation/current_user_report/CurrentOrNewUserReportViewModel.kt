@@ -14,7 +14,10 @@ import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCurrentUserR
 import com.weatec.weatecportalv3.features.reports.navigation.CurrentOrNewUserReport
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.core.utils.exportPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +35,9 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCurrentUserReportUseCase: GetCurrentUserReportUseCase,
     private val exportCsvUseCase: ExportCsvUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
     private val currentUserReport: CurrentOrNewUserReport = savedStateHandle.toRoute<CurrentOrNewUserReport>()
     val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), currentUserReport.requestData)
 
@@ -42,6 +47,10 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
     val isNewUserReport = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var cachedCsvFile: File? = null
     private val csvMutex = Mutex()
@@ -112,6 +121,57 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _currentUserReportState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf != null){
+            showEmailDialog.value = true
+        } else{
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    val cachedCsv = getCsvTempFile(context)
+
+
+                    if (cachedPdf == null){
+
+                        cachedPdf = createPdfFromCsvStream(
+                            context,
+                            cachedCsv.inputStream(),
+                            title = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
+                            dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            tableHeaders = listOf(
+                                "Full Name",
+                                "Company",
+                                "Address",
+                                "Congregation",
+                                "Device Count",
+                            ),
+                            fileName = if (getReportRequest.code == "districtGroupUserReport") "current_user_report" else "new_user_report",
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        }
+    }
+
+
     fun saveExportedCsv(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showExcelLoader.value = true
@@ -137,7 +197,7 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
 
             try {
                 val tempFile = getCsvTempFile(context)
-                createPdfFromCsvStream(
+                exportPdfFromCsvStream(
                     context,
                     tempFile.inputStream(),
                     uri,
@@ -161,88 +221,13 @@ class CurrentOrNewUserReportViewModel @Inject constructor(
             }
         }
     }
-    /*
-    fun exportPdf(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
-            try {
-                exportPdfFileToUri(
-                    context,
-                    uri = uri,
-                    _currentUserReportState.value.currentOrNewUserReportData,
-                    title = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
-                    dateRange = "",
-                    headers = listOf(
-                        "Full Name",
-                        "Company",
-                        "Email",
-                        "Phone",
-                        "Congregation",
-                        "Device Count",
-                    ),
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "Full Name" to item.name,
-                        "Company" to item.companyName,
-                        "Email" to item.email,
-                        "Phone" to item.phone,
-                        "Congregation" to item.userCongregation,
-                        "Device Count" to item.deviceCount,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showPdfLoader.value = false
-            }
-        }
-    }
 
-    fun exportExcel(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showExcelLoader.value = true
-            try {
-                exportExcelFileToUri(
-                    context = context,
-                    uri = uri,
-                    data = _currentUserReportState.value.currentOrNewUserReportData,
-                    headers = listOf(
-                        "Full Name",
-                        "Company",
-                        "Email",
-                        "Phone",
-                        "Congregation",
-                        "Device Count",
-                    ),
-                    sheetName = if (getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "Full Name" to item.name,
-                        "Company" to item.companyName,
-                        "Email" to item.email,
-                        "Phone" to item.phone,
-                        "Congregation" to item.userCongregation,
-                        "Device Count" to item.deviceCount,
-                    )
-                }
-
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showExcelLoader.value = false
-            }
-        }
-    }
-    */
 
 }
 
 data class CurrentOrNewUserReportState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val currentOrNewUserReportData: List<CurrentUserReportData> = emptyList(),

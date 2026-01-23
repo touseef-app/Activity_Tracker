@@ -14,7 +14,10 @@ import com.weatec.weatecportalv3.features.reports.domain.usecase.GetScoreAdjRepo
 import com.weatec.weatecportalv3.features.reports.navigation.ScoreAdjustmentAnalysis
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.core.utils.exportPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,17 +35,23 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getScoreAdjReportUseCase: GetScoreAdjReportUseCase,
     private val exportCsvUseCase: ExportCsvUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val scoreAdjAnalysisRoute: ScoreAdjustmentAnalysis =
         savedStateHandle.toRoute<ScoreAdjustmentAnalysis>()
     val getReportRequest =
         Json.decodeFromString(DetailedReportRequest.serializer(), scoreAdjAnalysisRoute.requestData)
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
 
     val showLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var cachedCsvFile: File? = null
     private val csvMutex = Mutex()
@@ -110,6 +119,58 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _scoreAjdReportState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf != null){
+            showEmailDialog.value = true
+        } else{
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    val cachedCsv = getCsvTempFile(context)
+
+
+                    if (cachedPdf == null){
+
+                        cachedPdf = createPdfFromCsvStream(
+                            context,
+                            cachedCsv.inputStream(),
+                            title = "Score Adjustment Analysis Report",
+                            dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            tableHeaders = listOf(
+                                "Date",
+                                "User Name",
+                                "Incident Name",
+                                "Description",
+                                "Score Change",
+                                "Current Score",
+                                "Current Status"
+                            ),
+                            fileName = "score_adjustment_analysis_report"
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        }
+    }
+
     fun saveExportedCsv(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showExcelLoader.value = true
@@ -135,7 +196,7 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
 
             try {
                 val tempFile = getCsvTempFile(context)
-                createPdfFromCsvStream(
+                exportPdfFromCsvStream(
                     context,
                     tempFile.inputStream(),
                     uri,
@@ -161,86 +222,6 @@ class ScoreAdjAnalysisViewModel @Inject constructor(
             }
         }
     }
-/*
-    fun exportPdf(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
-            try {
-                exportPdfFileToUri(
-                    context,
-                    uri = uri,
-                    _scoreAjdReportState.value.scoreAdjReportData,
-                    title = "Score Adjustment Analysis Report",
-                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                    headers = listOf(
-                        "Date",
-                        "User Name",
-                        "Incident Name",
-                        "Description",
-                        "Score Change",
-                        "Current Score",
-                        "Current Status"
-                    ),
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "Date" to item.createdAt,
-                        "User Name" to item.userName,
-                        "Incident Name" to item.name,
-                        "Description" to item.description,
-                        "Score Change" to item.scoreChangeTotal,
-                        "Current Score" to item.score,
-                        "Current Status" to item.status,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showPdfLoader.value = false
-            }
-        }
-    }
-
-    fun exportExcel(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showExcelLoader.value = true
-            try {
-                exportExcelFileToUri(
-                    context = context,
-                    uri = uri,
-                    data = _scoreAjdReportState.value.scoreAdjReportData,
-                    headers = listOf(
-                        "Date",
-                        "User Name",
-                        "Incident Name",
-                        "Description",
-                        "Score Change",
-                        "Current Score",
-                        "Current Status"
-                    ),
-                    sheetName = "Score Adjustment",
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "Date" to item.createdAt,
-                        "User Name" to item.userName,
-                        "Incident Name" to item.name,
-                        "Description" to item.description,
-                        "Score Change" to item.scoreChangeTotal,
-                        "Current Score" to item.score,
-                        "Current Status" to item.status,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            }finally {
-                showExcelLoader.value = false
-            }
-        }
-    }
-    */
 
 }
 
@@ -248,6 +229,7 @@ data class ScoreAjdReportState(
 
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
+    val sendEmailState: DataState = DataState.Idle,
     val scoreAdjReportData: List<Incident> = emptyList(),
 
     )

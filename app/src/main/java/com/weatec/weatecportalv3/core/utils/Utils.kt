@@ -43,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.text.DateFormatSymbols
@@ -241,7 +242,7 @@ fun openExcel(uri: Uri, context: Context){
     }
 }
 
-suspend fun createPdfFromCsvStream(
+suspend fun exportPdfFromCsvStream(
     context: Context,
     csvInputStream: InputStream,
     outputUri: Uri,
@@ -311,6 +312,96 @@ suspend fun createPdfFromCsvStream(
         document.close()
     }
 }
+
+suspend fun createPdfFromCsvStream(
+    context: Context,
+    csvInputStream: InputStream,
+    title: String = "Exported Data",
+    dateRange: String,
+    tableHeaders: List<String>,
+    fileName: String = "exported_data.pdf"
+): File? {
+
+    return withContext(Dispatchers.IO) {
+        try {
+            val pdfFile = File(context.cacheDir, fileName)
+            val document = Document()
+
+            pdfFile.outputStream().use { os ->
+                PdfWriter.getInstance(document, os)
+                document.open()
+
+                val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+
+                // Title
+                document.add(
+                    Paragraph(title, titleFont).apply {
+                        alignment = Element.ALIGN_CENTER
+                    }
+                )
+
+                document.add(Paragraph(dateRange))
+                document.add(Paragraph("\n"))
+
+                // Table with fixed column count
+                val table = PdfPTable(tableHeaders.size).apply {
+                    widthPercentage = 100f
+                    headerRows = 1
+                }
+
+                val headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f)
+                val rowFont = FontFactory.getFont(FontFactory.HELVETICA, 10f)
+
+                // Headers (added once, repeated automatically)
+                tableHeaders.forEach { header ->
+                    PdfPCell(Paragraph(header, headerFont)).apply {
+                        horizontalAlignment = Element.ALIGN_CENTER
+                        table.addCell(this)
+                    }
+                }
+
+                // Stream CSV (no memory growth)
+                BufferedReader(InputStreamReader(csvInputStream)).use { reader ->
+                    reader.readLine() // skip CSV header row
+
+                    var line: String?
+                    while (reader.readLine().also { line = it } != null) {
+                        val row = parseCsvRow(line!!)
+
+                        for (i in tableHeaders.indices) {
+                            val value = row.getOrNull(i).orEmpty()
+                            table.addCell(PdfPCell(Paragraph(value, rowFont)))
+                        }
+
+                        // Flush in batches
+                        if (table.rows.size > 200) {
+                            document.add(table)
+                            table.deleteBodyRows()
+                        }
+                    }
+                }
+
+                // Add remaining rows
+                if (table.rows.isNotEmpty()) {
+                    document.add(table)
+                }
+
+                document.close()
+            }
+
+            pdfFile
+
+        } catch (e: Exception) {
+            AppToast.makeText(
+                context,
+                "Failed to generate PDF: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+            null
+        }
+    }
+}
+
 
 private fun parseCsvRow(line: String): List<String> {
     val result = mutableListOf<String>()
@@ -693,6 +784,199 @@ suspend fun <T> exportPdfFileToUri(
         }
     }
 }
+
+suspend fun <T> generatePdfFile(
+    context: Context,
+    data: List<T>,
+    title: String,
+    dateRange: String,
+    headers: List<String>? = null,
+    includeHeaders: Boolean = true,
+    fileName: String = "report.pdf",
+    rowMapper: (T) -> Map<String, Any?>
+): File? {
+
+    if (data.isEmpty()) {
+        withContext(Dispatchers.Main) {
+            AppToast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        }
+        return null
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            val pdfFile = File(context.cacheDir, fileName)
+
+            val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+            val outputStream = pdfFile.outputStream()
+
+            PdfWriter.getInstance(document, outputStream)
+            document.open()
+
+            val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+            val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+            val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+            document.add(
+                Paragraph(title, titleFont).apply {
+                    alignment = Element.ALIGN_CENTER
+                }
+            )
+
+            document.add(Paragraph(dateRange))
+            document.add(Paragraph(" "))
+
+            val firstRow = rowMapper(data.first())
+            val keys = headers ?: firstRow.keys.toList()
+
+            val table = PdfPTable(keys.size).apply {
+                widthPercentage = 100f
+                headerRows = 1
+            }
+
+            if (includeHeaders) {
+                keys.forEach { key ->
+                    PdfPCell(Phrase(key, headerFont)).apply {
+                        backgroundColor = BaseColor.GRAY
+                        horizontalAlignment = Element.ALIGN_CENTER
+                        table.addCell(this)
+                    }
+                }
+            }
+
+            data.forEach { item ->
+                val rowMap = rowMapper(item)
+                keys.forEach { key ->
+                    table.addCell(
+                        PdfPCell(
+                            Phrase(rowMap[key]?.toString().orEmpty(), cellFont)
+                        )
+                    )
+                }
+            }
+
+            document.add(table)
+            document.close()
+            outputStream.close()
+
+            pdfFile
+
+        } catch (e: Exception) {
+            withContext(Dispatchers.Main) {
+                AppToast.makeText(
+                    context,
+                    "Failed to generate PDF: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            null
+        }
+    }
+}
+
+// generatePdfForUsersWithDevices
+suspend fun generatePdfForUsersWithDevices(
+    context: Context,
+    data: List<UserWithDevices>,
+    title: String = "Exported Data",
+    dateRange: String,
+    deviceHeaders: List<String>,
+    fileName: String = "users_with_devices.pdf",
+    deviceRowMapper: (Device) -> Map<String, Any?>
+): File? {
+
+    if (data.isEmpty()) {
+        withContext(Dispatchers.Main) {
+            AppToast.makeText(context, "No data to export", Toast.LENGTH_SHORT).show()
+        }
+        return null
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            val pdfFile = File(context.cacheDir, fileName)
+            val outputStream = pdfFile.outputStream()
+
+            val document = Document(PageSize.A4.rotate(), 16f, 16f, 16f, 16f)
+            PdfWriter.getInstance(document, outputStream)
+
+            document.open()
+
+            val titleFont = Font(Font.FontFamily.HELVETICA, 18f, Font.BOLD)
+            val headerFont = Font(Font.FontFamily.HELVETICA, 12f, Font.BOLD, BaseColor.WHITE)
+            val cellFont = Font(Font.FontFamily.HELVETICA, 11f)
+
+            // Title
+            document.add(
+                Paragraph(title, titleFont).apply {
+                    alignment = Element.ALIGN_CENTER
+                }
+            )
+            document.add(Paragraph(dateRange))
+            document.add(Paragraph(" "))
+
+            data.forEach { user ->
+                // User info
+                val userInfo = "Name: ${user.userName} | Email: ${user.email}"
+                document.add(Paragraph(userInfo, cellFont))
+                document.add(Paragraph(" "))
+
+                val devices = user.devices
+                if (!devices.isNullOrEmpty()) {
+
+                    val table = PdfPTable(deviceHeaders.size).apply {
+                        widthPercentage = 100f
+                        headerRows = 1
+                    }
+
+                    // Headers
+                    deviceHeaders.forEach { header ->
+                        table.addCell(
+                            PdfPCell(Phrase(header, headerFont)).apply {
+                                backgroundColor = BaseColor.GRAY
+                                horizontalAlignment = Element.ALIGN_CENTER
+                                verticalAlignment = Element.ALIGN_MIDDLE
+                            }
+                        )
+                    }
+
+                    // Rows
+                    devices.forEach { device ->
+                        val rowMap = deviceRowMapper(device)
+                        deviceHeaders.forEach { key ->
+                            table.addCell(
+                                PdfPCell(
+                                    Phrase(rowMap[key]?.toString().orEmpty(), cellFont)
+                                ).apply {
+                                    verticalAlignment = Element.ALIGN_MIDDLE
+                                }
+                            )
+                        }
+                    }
+
+                    document.add(table)
+                    document.add(Paragraph(" "))
+                }
+            }
+
+            document.close()
+            outputStream.close()
+
+            pdfFile
+
+        } catch (e: Exception) {
+            withContext(Dispatchers.Main) {
+                AppToast.makeText(
+                    context,
+                    "Failed to generate PDF: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            null
+        }
+    }
+}
+
 
 suspend fun exportUsersWithDevicesPdfToUri(
     context: Context,

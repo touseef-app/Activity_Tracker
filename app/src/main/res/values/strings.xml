@@ -156,6 +156,7 @@
     <string name="sender_name">"Sender Name"</string>
     <string name="subject">"Subject"</string>
     <string name="emails_sent">"Emails Sent"</string>
+    <string name="type_in_the_email_address_es">"Type in the email address(es) to which you want to send the report. Separate them with a semicolon."</string>
     <string name="template_description">"Template Description"</string>
     <string name="template_name">"Template Name"</string>
     <string name="system_uptime">System Uptime</string>

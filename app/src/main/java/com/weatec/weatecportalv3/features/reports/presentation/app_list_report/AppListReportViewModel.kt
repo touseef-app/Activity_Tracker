@@ -14,7 +14,10 @@ import com.weatec.weatecportalv3.features.reports.domain.usecase.GetAppListRepor
 import com.weatec.weatecportalv3.features.reports.navigation.AppListReport
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.core.utils.exportPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,10 +35,12 @@ class AppListReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getAppListReportUseCase: GetAppListReportUseCase,
     private val exportCsvUseCase: ExportCsvUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val appListReportRoute: AppListReport = savedStateHandle.toRoute<AppListReport>()
     val getReportRequest =
         Json.decodeFromString(DetailedReportRequest.serializer(), appListReportRoute.requestData)
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
 
     val showLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
@@ -44,6 +49,10 @@ class AppListReportViewModel @Inject constructor(
     var totalPages: Int = 1
     private var cachedCsvFile: File? = null
     private val csvMutex = Mutex()
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var _appListReportState = MutableStateFlow(AppListReportState())
     val appListReportState = _appListReportState.asStateFlow()
@@ -108,6 +117,64 @@ class AppListReportViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _appListReportState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf != null){
+            showEmailDialog.value = true
+        } else{
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    val cachedCsv = getCsvTempFile(context)
+
+
+                    if (cachedPdf == null){
+
+                        cachedPdf = createPdfFromCsvStream(
+                            context,
+                            cachedCsv.inputStream(),
+                            title = "App List Report",
+                            dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            tableHeaders = listOf(
+                                "Id",
+                                "App Name",
+                                "Platform",
+                                "Package",
+                                "First seen on",
+                                "Group name",
+                                "Reviewer notes",
+                                "Date Modified",
+                                "Device Type",
+                                "Device Category",
+                                "Device score level",
+                                "Phone type",
+                                "Phone score level",
+                            ),
+                            fileName = "app_list_report"
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        }
+    }
+
     fun saveExportedCsv(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showExcelLoader.value = true
@@ -133,7 +200,7 @@ class AppListReportViewModel @Inject constructor(
 
             try {
                 val tempFile = getCsvTempFile(context)
-                createPdfFromCsvStream(
+                exportPdfFromCsvStream(
                     context,
                     tempFile.inputStream(),
                     uri,
@@ -171,6 +238,7 @@ class AppListReportViewModel @Inject constructor(
 
 data class AppListReportState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val apps: List<App> = emptyList(),

@@ -22,6 +22,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +44,7 @@ import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistory
+import com.weatec.weatecportalv3.features.email_templates.presentation.PreviewEmailTemplateDialog
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -52,6 +55,7 @@ fun EmailHistoryListScreen(
     onBackClick: () -> Unit
 ) {
 
+    val showPreviewDialog = remember { mutableStateOf(false) }
     val context = LocalContext.current
     val listState = rememberLazyListState()
 
@@ -150,6 +154,10 @@ fun EmailHistoryListScreen(
                 items(emailTemplatesList) { item ->
                     EmailTemplateCard(
                         item,
+                        onClick = {
+                            viewModel.selectedTemplate.value = item
+                            showPreviewDialog.value = true
+                        }
                     )
                 }
 
@@ -175,14 +183,24 @@ fun EmailHistoryListScreen(
     if (viewModel.showLoader.value && viewModel.emailList.value.isEmpty()) {
         ProgressDialog()
     }
+    if (showPreviewDialog.value) {
+        PreviewEmailTemplateDialog(
+            html = viewModel.selectedTemplate.value?.body ?: "",
+            onBackClick = {
+                viewModel.selectedTemplate.value = null
+                showPreviewDialog.value = false
+            }
+        )
+    }
 
 }
 
 @Composable
 private fun EmailTemplateCard(
     data: EmailHistory,
+    onClick: () -> Unit,
 ) {
-    CustomElevatedCard {
+    CustomElevatedCard(onClick = onClick) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

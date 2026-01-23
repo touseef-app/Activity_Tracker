@@ -22,6 +22,7 @@ import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcAvgResponseTimeData
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
 import okhttp3.ResponseBody
+import java.io.File
 
 interface ReportsRepository {
 
@@ -68,5 +69,7 @@ interface ReportsRepository {
     suspend fun getOpenIncidentsPerWmrcReport(request: BasicReportRequest): Result<PaginationResponse<List<OpenIncidentsWmrctData>>>
 
     suspend fun getIncidentCountWmrcGroupReport(request: BasicReportRequest): Result<PaginationResponse<List<IncidentCountWmrcGroupData>>>
+
+    suspend fun sendEmail(file: File, email: String, reportTitle: String): Result<String>
 
 }

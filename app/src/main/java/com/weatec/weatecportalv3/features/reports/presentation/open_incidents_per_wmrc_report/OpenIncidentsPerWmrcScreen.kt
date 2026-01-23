@@ -51,6 +51,7 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.api.OpenIncidentsWmrctData
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 
 @Composable
 fun OpenIncidentsPerWmrcScreen(
@@ -106,6 +107,25 @@ fun OpenIncidentsPerWmrcScreen(
                     is DataState.Success -> { viewModel.showLoader.value = false }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+        snapshotFlow { viewState.sendEmailState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showEmailLoader.value = true
+                    }
+                    is DataState.Success -> {
+                        viewModel.showEmailLoader.value = false
+                    }
+                    is DataState.Error -> {
+                        viewModel.showEmailLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
                     else -> {}
@@ -169,10 +189,11 @@ fun OpenIncidentsPerWmrcScreen(
                     }
                 }
 
-                Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                FlowRow(
+                    maxItemsInEachRow = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-
                     TonalButton(
                         modifier = Modifier.weight(1f)
                             .height(dimensionResource(id = R.dimen.button_large_height)),
@@ -237,12 +258,46 @@ fun OpenIncidentsPerWmrcScreen(
                         }
                     }
 
+                    TonalButton(
+                        modifier = Modifier.weight(1f)
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Email", icon = {
+                            if (viewModel.showEmailLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showEmailLoader.value
+                    ) {
+                        if (viewState.openIncidentsData.isNotEmpty()){
+                            viewModel.generatePdf(context)
+                        }
+                    }
                 }
             }
 
-            if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+            if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value || viewModel.showEmailLoader.value) {
                 ProgressDialog()
             }
+            SendEmailDialog(
+                viewModel = viewModel.sendEmailDialogViewModel,
+                showDialog = viewModel.showEmailDialog.value,
+                file = viewModel.cachedPdf,
+                reportTitle = "Open Incident Per WMRC Report",
+                onDismiss = {
+                    viewModel.showEmailDialog.value = false
+                },
+            )
 
         }
     )

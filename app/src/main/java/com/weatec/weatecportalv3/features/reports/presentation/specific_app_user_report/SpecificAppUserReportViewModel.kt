@@ -13,10 +13,13 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.generatePdfFile
 import com.weatec.weatecportalv3.features.reports.data.SpecificAppUserReportData
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetSpecificAppUserReportUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.SpecificAppUserReport
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,19 +29,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class SpecificAppUserReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getSpecificAppUserReportUseCase: GetSpecificAppUserReportUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val specificAppUserReport: SpecificAppUserReport = savedStateHandle.toRoute<SpecificAppUserReport>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), specificAppUserReport.requestData)
 
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var _specificAppUserReportState = MutableStateFlow(SpecificAppUserState())
     val specificAppUserReportState = _specificAppUserReportState.asStateFlow()
@@ -66,6 +76,55 @@ class SpecificAppUserReportViewModel @Inject constructor(
             _specificAppUserReportState.update {
                 it.copy( dataState = state, data = data )
             }
+        }
+    }
+
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _specificAppUserReportState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf == null){
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    cachedPdf = generatePdfFile(
+                        context,
+                        _specificAppUserReportState.value.data?.users ?: emptyList(),
+                        title = "Specific App User Report",
+                        dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf(
+                            "User Name",
+                            "Email",
+                            "Devices",
+                        ),
+                        includeHeaders = true,
+                        fileName = "specific_app_user_report"
+                    ) { item ->
+                        mapOf(
+                            "User Name" to item.name,
+                            "Email" to item.email,
+                            "Devices" to item.devices,
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        } else{
+            showEmailDialog.value = true
         }
     }
 
@@ -135,6 +194,7 @@ class SpecificAppUserReportViewModel @Inject constructor(
 
 data class SpecificAppUserState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val data: SpecificAppUserReportData? = null,

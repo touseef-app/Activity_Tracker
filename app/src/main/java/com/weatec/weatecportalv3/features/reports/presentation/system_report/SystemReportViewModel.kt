@@ -13,10 +13,13 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.generatePdfFile
 import com.weatec.weatecportalv3.features.reports.data.SystemReportData
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetSystemReportUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.SystemReport
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,19 +29,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class SystemReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getSystemReportUseCase: GetSystemReportUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
     private val systemReport: SystemReport = savedStateHandle.toRoute<SystemReport>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), systemReport.requestData)
 
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var _systemReportState = MutableStateFlow(SystemReportState())
     val systemReportState = _systemReportState.asStateFlow()
@@ -70,6 +80,65 @@ class SystemReportViewModel @Inject constructor(
             }
         }
     }
+
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _systemReportState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf == null){
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    cachedPdf = generatePdfFile(
+                        context,
+                        _systemReportState.value.systemReportData,
+                        title = "System Report",
+                        dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                        headers = listOf(
+                            "Month",
+                            "Users",
+                            "Devices",
+                            "URL/Month",
+                            "URL/Day",
+                            "Incdt/Month",
+                            "Percent",
+                            "Sent To Local",
+                        ),
+                        includeHeaders = true,
+                        fileName = "system_report"
+                    ) { item ->
+                        mapOf(
+                            "Month" to item.month,
+                            "Users" to item.users,
+                            "Devices" to item.devices,
+                            "URL/Month" to item.urls,
+                            "URL/Day" to item.urlsDay,
+                            "Incdt/Month" to item.incidents,
+                            "Percent" to item.percent,
+                            "Sent To Local" to item.sentToLocal,
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        } else{
+            showEmailDialog.value = true
+        }
+    }
+
 
     fun exportPdf(context: Context,uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -159,6 +228,7 @@ class SystemReportViewModel @Inject constructor(
 
 data class SystemReportState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val systemReportData: List<SystemReportData> = emptyList(),
 

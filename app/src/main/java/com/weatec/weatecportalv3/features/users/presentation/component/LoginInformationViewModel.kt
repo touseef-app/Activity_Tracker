@@ -6,9 +6,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.features.roles.data.Role
 import com.weatec.weatecportalv3.features.users.domain.UserLoginInfo
+import com.weatec.weatecportalv3.features.users.domain.use_case.CheckUsernameAvailabilityUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetRolesUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -23,6 +25,7 @@ import kotlin.collections.find
 class LoginInformationViewModel @Inject constructor(
     private val isUpdatingUser: Boolean = false,
     private val getRolesUseCase: GetRolesUseCase,
+    private val checkUsernameAvailabilityUseCase: CheckUsernameAvailabilityUseCase,
 ) : ViewModel() {
 
     init {
@@ -33,6 +36,8 @@ class LoginInformationViewModel @Inject constructor(
             }
         }
     }
+    val usernameError = mutableStateOf<String?>(null)
+    val lastUsernameChecked = mutableStateOf<String?>(null)
     val validateForm = mutableStateOf(false)
     private val _focusField = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val focusField: SharedFlow<String> = _focusField
@@ -65,6 +70,23 @@ class LoginInformationViewModel @Inject constructor(
     fun setRolesState(state: DataState, data: List<Role>) {
         _userTypesListState.update {
             it.copy(dataState = state, userTypesList = data)
+        }
+    }
+
+    fun checkUsernameAvailability(username: String, userId: Int?) {
+        if (lastUsernameChecked.value != username){
+            lastUsernameChecked.value = username
+            viewModelScope.launch {
+                checkUsernameAvailabilityUseCase.invoke(
+                    username, userId
+                ).onSuccess {
+                    usernameError.value = null
+                }.onFailure {
+                    if(it.message?.contains("Username is taken.") == true){
+                        usernameError.value = it.message ?: ""
+                    }
+                }
+            }
         }
     }
 

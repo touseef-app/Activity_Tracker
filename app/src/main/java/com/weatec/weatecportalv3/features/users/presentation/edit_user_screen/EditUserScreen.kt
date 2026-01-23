@@ -315,6 +315,8 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
         LoginInformation(
             viewModel.loginInfoViewModel,
             false,
+            userId = viewModel.userId,
+            userName = viewModel.oldUsername.value,
             onEmailNewPasswordClick = {
                 if (viewModel.isNewPasswordValid()) {
                     viewModel.emailNewPassword()

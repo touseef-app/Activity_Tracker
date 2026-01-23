@@ -11,11 +11,15 @@ import com.weatec.weatecportalv3.features.reports.data.ReportData
 import com.weatec.weatecportalv3.features.reports.data.ReviewedIncident
 import com.weatec.weatecportalv3.features.reports.data.SpecificAppUserReportData
 import com.weatec.weatecportalv3.features.reports.data.SystemReportData
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Query
 
 interface ReportsService {
@@ -101,8 +105,16 @@ interface ReportsService {
     @POST(EndPoint.REPORT_DATA)
     suspend fun getIncidentCountWmrcGroupReport(@Body body: BasicReportRequest): Response<ApiResponse<PaginationResponse<List<IncidentCountWmrcGroupData>>>>
 
+    @Multipart
+    @POST(EndPoint.EMAIL_REPORT)
+    suspend fun sendEmail(
+        @Part file: MultipartBody.Part,
+        @Part("email") email: RequestBody,
+        @Part("report_title") reportTitle: RequestBody): Response<ApiResponse<NoData>>
+
     private object EndPoint {
         const val REPORTS = "reports"
+        const val EMAIL_REPORT = "reports/email_report"
         const val REPORT_DATA = "reports/report_data"
         const val CONTACTS = "contacts"
         const val UPDATE_CONTACT_ALTERNATE_NOTIFICATION = "contacts/update_contact_alternate_notification"

@@ -41,6 +41,8 @@ import com.weatec.weatecportalv3.ui.theme.LocalColors
 fun LoginInformation(
     viewModel: LoginInformationViewModel,
     isAddingUser: Boolean,
+    userId: Int? = null,
+    userName: String? = null,
     onEmailNewPasswordClick: () -> Unit,
     onSubmit: () -> Unit
 ) {
@@ -98,6 +100,12 @@ fun LoginInformation(
                 },
                 label = stringResource(R.string.user_name) + " *",
                 validator = NotEmptyValidator(stringResource(R.string.user_name)),
+                errorMsg = viewModel.usernameError.value,
+                onFocusLost = {
+                    if (viewModel.loginInfo.userName != "" && viewModel.loginInfo.userName != userName){
+                        viewModel.checkUsernameAvailability(viewModel.loginInfo.userName, userId)
+                    }
+                },
                 isFormSubmit = viewModel.validateForm.value,
                 focusKey = stringResource(R.string.user_name),
                 focusField = viewModel.focusField,

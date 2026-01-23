@@ -21,7 +21,12 @@ import com.weatec.weatecportalv3.features.reports.data.api.UserWithDevices
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcAvgResponseTimeData
 import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
 import com.weatec.weatecportalv3.features.reports.domain.repository.ReportsRepository
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody
+import java.io.File
 
 
 class ReportsRepositoryImpl(
@@ -227,6 +232,31 @@ class ReportsRepositoryImpl(
         return getResult(
             apiCall = { service.getIncidentCountWmrcGroupReport(request) },
             mapper = { it.data }
+        )
+    }
+
+    override suspend fun sendEmail(
+        file: File,
+        email: String,
+        reportTitle: String
+    ): Result<String> {
+        // File as binary
+        val requestBody = file.asRequestBody("application/pdf".toMediaType())
+
+        val filePart = MultipartBody.Part.createFormData(
+            "file",
+            file.name,
+            requestBody
+        )
+
+        val emailBody = email.trim()
+            .toRequestBody("text/plain".toMediaType())
+
+        val reportTitleBody = reportTitle
+            .toRequestBody("text/plain".toMediaType())
+        return getResult(
+            apiCall = { service.sendEmail(filePart, emailBody, reportTitleBody) },
+            mapper = { it.message }
         )
     }
 

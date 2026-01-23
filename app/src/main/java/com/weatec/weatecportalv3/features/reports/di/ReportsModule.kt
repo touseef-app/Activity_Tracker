@@ -25,6 +25,7 @@ import com.weatec.weatecportalv3.features.reports.domain.usecase.GetUrlsVsIncide
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetUsersWithDevicesUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetWmrcAvgResponseTimeUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetWmrcResponseTimeUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.UpdateContactNotificationUseCase
 import dagger.Module
 import dagger.Provides
@@ -165,6 +166,11 @@ object ReportsModule {
     @Provides
     fun provideGetIncidentCountWmrcGroupUseCase(repository: ReportsRepository): GetIncidentCountWmrcGroupUseCase {
         return GetIncidentCountWmrcGroupUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideSendEmailUseCase(repository: ReportsRepository): SendEmailUseCase {
+        return SendEmailUseCase(repository = repository)
     }
 
 }

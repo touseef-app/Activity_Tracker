@@ -39,6 +39,7 @@ import com.weatec.weatecportalv3.features.users.data.api.EmailNewPasswordRequest
 import com.weatec.weatecportalv3.features.users.domain.UserLoginInfo
 import com.weatec.weatecportalv3.features.users.domain.UserPersonalInfo
 import com.weatec.weatecportalv3.features.users.domain.ValidationResult
+import com.weatec.weatecportalv3.features.users.domain.use_case.CheckUsernameAvailabilityUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.EmailNewPasswordUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.RelocateUserUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.RemoveUserContactUseCase
@@ -84,9 +85,11 @@ class EditUserViewModel @Inject constructor(
     private val deleteUserUseCase: DeleteUserUseCase,
     private val relocateUserUseCase: RelocateUserUseCase,
     private val emailNewPasswordUseCase: EmailNewPasswordUseCase,
+    private val checkUsernameAvailabilityUseCase: CheckUsernameAvailabilityUseCase,
 ) : ViewModel() {
 
     val userId: Int = checkNotNull(savedStateHandle.toRoute<EditUser>().userId)
+    val oldUsername = mutableStateOf<String?>(null)
     val showLoader = mutableStateOf(true)
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
@@ -117,7 +120,7 @@ class EditUserViewModel @Inject constructor(
     }
 
     val personalInfoViewModel = PersonalInformationViewModel(true, getAllStatesUseCase)
-    val loginInfoViewModel = LoginInformationViewModel(true, getRolesUseCase)
+    val loginInfoViewModel = LoginInformationViewModel(true, getRolesUseCase, checkUsernameAvailabilityUseCase)
     val otherInfoViewModel =
         OtherInformationViewModel(true, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase)
     val churchDirectoryLoginsViewModel = ChurchDirectoryLoginsViewModel(
@@ -200,8 +203,7 @@ class EditUserViewModel @Inject constructor(
                             getUserWmrcCongregationGroupsList(it)
                         }
                         data.first().user?.let { user ->
-                            Log.d("MainClass", "onFailure user = $user")
-
+                            oldUsername.value = user.userName
                             if(
                                 (AppState.currentUser.value?.role == UserType.ADMIN.label || AppState.currentUser.value?.role == UserType.WMRC.label)
                                 && user.roleId == UserType.WMRC.id
@@ -466,6 +468,11 @@ class EditUserViewModel @Inject constructor(
         val loginInfoValidation : ValidationResult<UserLoginInfo> = loginInfoViewModel.loginInfo.validateMeWithoutPassword(context)
         loginInfoValidation.focusFieldKey?.let {
             loginInfoViewModel.requestFocus(it)
+            return false
+        }
+
+        loginInfoViewModel.usernameError.value?.let {
+            loginInfoViewModel.requestFocus("userName")
             return false
         }
 

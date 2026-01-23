@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.reports.presentation.current_user_rep
 
 import android.app.Activity
 import android.widget.Toast
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +52,7 @@ import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.CurrentUserReportData
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 
 @Composable
 fun CurrentOrNewUserReportScreen(
@@ -117,6 +118,26 @@ fun CurrentOrNewUserReportScreen(
             }
     }
 
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.sendEmailState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showEmailLoader.value = true
+                    }
+                    is DataState.Success -> {
+                        viewModel.showEmailLoader.value = false
+                    }
+                    is DataState.Error -> {
+                        viewModel.showEmailLoader.value = false
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -170,8 +191,10 @@ fun CurrentOrNewUserReportScreen(
 
                 }
 
-                Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                FlowRow(
+                    maxItemsInEachRow = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TonalButton(
                         modifier = Modifier
@@ -238,6 +261,31 @@ fun CurrentOrNewUserReportScreen(
                         }
                     }
 
+                    TonalButton(
+                        modifier = Modifier.weight(1f)
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Email", icon = {
+                            if (viewModel.showEmailLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showEmailLoader.value
+                    ) {
+                        if (viewState.currentOrNewUserReportData.isNotEmpty()){
+                            viewModel.generatePdf(context)
+                        }
+                    }
                 }
             }
         },
@@ -262,9 +310,19 @@ fun CurrentOrNewUserReportScreen(
         }
     }
 
-    if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+    if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value || viewModel.showEmailLoader.value) {
         ProgressDialog()
     }
+
+    SendEmailDialog(
+        viewModel = viewModel.sendEmailDialogViewModel,
+        showDialog = viewModel.showEmailDialog.value,
+        file = viewModel.cachedPdf,
+        reportTitle = if (viewModel.getReportRequest.code == "districtGroupUserReport") "Current User Report" else "New User Report",
+        onDismiss = {
+            viewModel.showEmailDialog.value = false
+        },
+    )
 
 }
 

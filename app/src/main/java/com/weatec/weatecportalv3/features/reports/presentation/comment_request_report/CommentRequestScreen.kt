@@ -50,6 +50,7 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.api.CommentRequestData
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 
 @Composable
 fun CommentRequestScreen(
@@ -166,10 +167,11 @@ fun CommentRequestScreen(
                     }
                 }
 
-                Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+                FlowRow(
+                    maxItemsInEachRow = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-
                     TonalButton(
                         modifier = Modifier.weight(1f)
                             .height(dimensionResource(id = R.dimen.button_large_height)),
@@ -201,7 +203,6 @@ fun CommentRequestScreen(
                             }
                         }
                     }
-
 
                     TonalButton(
                         modifier = Modifier.weight(1f)
@@ -235,12 +236,47 @@ fun CommentRequestScreen(
                         }
                     }
 
+                    TonalButton(
+                        modifier = Modifier.weight(1f)
+                            .height(dimensionResource(id = R.dimen.button_large_height)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = Color.Transparent,
+                        ),
+                        border = BorderStroke(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        ),
+                        text = "Email", icon = {
+                            if (viewModel.showEmailLoader.value) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }, iconAlignment = Alignment.CenterEnd,
+                        isEnabled = !viewModel.showEmailLoader.value
+                    ) {
+                        if (viewState.commentRequestReportData.isNotEmpty()){
+                            viewModel.generatePdf(context)
+                        }
+                    }
                 }
             }
 
-            if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value) {
+            if (viewModel.showPdfLoader.value || viewModel.showExcelLoader.value || viewModel.showEmailLoader.value) {
                 ProgressDialog()
             }
+
+            SendEmailDialog(
+                viewModel = viewModel.sendEmailDialogViewModel,
+                showDialog = viewModel.showEmailDialog.value,
+                file = viewModel.cachedPdf,
+                reportTitle = "Score Adjustment Analysis Report",
+                onDismiss = {
+                    viewModel.showEmailDialog.value = false
+                },
+            )
 
         }
     )

@@ -15,7 +15,10 @@ import com.weatec.weatecportalv3.features.reports.domain.usecase.GetReviewsByCon
 import com.weatec.weatecportalv3.features.reports.navigation.ReviewsByCongregation
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.core.utils.exportPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,15 +37,22 @@ class ReviewsByCongregationViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getReviewsByCongregationUseCase: GetReviewsByCongregationUseCase,
     private val exportCsvUseCase: ExportCsvUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val reviewsByCongregation: ReviewsByCongregation = savedStateHandle.toRoute<ReviewsByCongregation>()
     val getReportRequest = Json.decodeFromString(DetailedReportRequest.serializer(), reviewsByCongregation.requestData)
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
 
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
+
 
     private var cachedCsvFile: File? = null
     private val csvMutex = Mutex()
@@ -110,6 +120,61 @@ class ReviewsByCongregationViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _reviewsByCongregationState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf != null){
+            showEmailDialog.value = true
+        } else{
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    val cachedCsv = getCsvTempFile(context)
+
+
+                    if (cachedPdf == null){
+
+                        cachedPdf = createPdfFromCsvStream(
+                            context,
+                            cachedCsv.inputStream(),
+                            title = context.getString(
+                                if (getReportRequest.code == "localReviewsByCongregation")
+                                    R.string.local_review_by_congregation
+                                else R.string.initial_review_by_congregation
+                            ),
+                            dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            tableHeaders = listOf(
+                                "Date",
+                                "User Name",
+                                "Incident Name",
+                                "Description",
+                                "Score Change",
+                                "Current Score",
+                                "Current Status"
+                            ),
+                            fileName = if (getReportRequest.code == "localReviewsByCongregation") "local_reviews_by_congregation_report" else "initial_reviews_by_congregation_report"
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        }
+    }
+
     fun saveExportedCsv(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showExcelLoader.value = true
@@ -135,7 +200,7 @@ class ReviewsByCongregationViewModel @Inject constructor(
 
             try {
                 val tempFile = getCsvTempFile(context)
-                createPdfFromCsvStream(
+                exportPdfFromCsvStream(
                     context,
                     tempFile.inputStream(),
                     uri,
@@ -236,6 +301,7 @@ data class ReviewsByCongregationState(
 
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
+    val sendEmailState: DataState = DataState.Idle,
     val reviewsByCongregationData: List<ReviewedIncident> = emptyList(),
 
     )

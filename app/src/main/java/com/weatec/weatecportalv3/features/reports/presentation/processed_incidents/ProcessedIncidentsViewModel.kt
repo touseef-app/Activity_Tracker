@@ -13,13 +13,16 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
 import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.generatePdfFile
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedIncidentReport
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentItem
 import com.weatec.weatecportalv3.features.reports.data.api.ProcessedLocalIncidentReport
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetProcessedIncidentsReportUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetProcessedLocalIncidentsReportUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.ProcessedIncidents
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,13 +40,19 @@ class ProcessedIncidentsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getProcessedIncidentsReportUseCase: GetProcessedIncidentsReportUseCase,
     private val getProcessedLocalIncidentsReportUseCase: GetProcessedLocalIncidentsReportUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
     private val processedIncidents: ProcessedIncidents = savedStateHandle.toRoute<ProcessedIncidents>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), processedIncidents.requestData)
 
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
     val showLoader = mutableStateOf(false)
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var _processedIncidentsState = MutableStateFlow(ProcessedIncidentsState())
     val processedIncidentsState = _processedIncidentsState.asStateFlow()
@@ -114,6 +124,83 @@ class ProcessedIncidentsViewModel @Inject constructor(
             _processedIncidentsState.update {
                 it.copy(processedLocalIncidentsState = state, processedLocalIncidentsData = data, totalProcessedLocalIncident = summaryReport)
             }
+        }
+    }
+
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _processedIncidentsState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf == null){
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    cachedPdf =
+                        if(getReportRequest.code == "localIncidentsProcessedByWmrc"){
+                            generatePdfFile(
+                                context,
+                                _processedIncidentsState.value.processedLocalIncidentsData?.items ?: emptyList(),
+                                title = "Processed Incident Report",
+                                dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                                headers = listOf(
+                                    "Congregations",
+                                    "Total Incidents",
+                                    "Incident Closed",
+                                    "Open Incident"
+                                ),
+                                includeHeaders = true,
+                                fileName = "processed_incident_report"
+                            ) { item ->
+                                mapOf(
+                                    "Congregations" to item.name,
+                                    "Total Incidents" to item.totalIncidents,
+                                    "Incident Closed" to item.incidentClosed,
+                                    "Open Incident" to item.newIncidents,
+                                )
+                            }
+                        } else{
+                            generatePdfFile(
+                                context,
+                                _processedIncidentsState.value.processedIncidentsData,
+                                title = "Processed Incident Report",
+                                dateRange = "Report Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                                headers = listOf(
+                                    "Full Name",
+                                    "Sent To Local",
+                                    "Adjusted Score",
+                                    "Total"
+                                ),
+                                includeHeaders = true,
+                                fileName = "processed_incident_report"
+                            ) { item ->
+                                mapOf(
+                                    "Full Name" to item.name,
+                                    "Sent To Local" to item.sendToLocal,
+                                    "Adjusted Score" to item.scoreAdjusted,
+                                    "Total" to item.total
+                                )
+                            }
+                        }
+
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        } else{
+            showEmailDialog.value = true
         }
     }
 
@@ -241,6 +328,7 @@ class ProcessedIncidentsViewModel @Inject constructor(
 
 data class ProcessedIncidentsState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val processedIncidentsData: List<ProcessedIncidentReport> = emptyList(),
 

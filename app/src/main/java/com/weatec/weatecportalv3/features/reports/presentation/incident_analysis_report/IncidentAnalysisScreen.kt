@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.reports.presentation.incident_analysi
 
 import android.app.Activity
 import android.widget.Toast
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,6 +61,7 @@ import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.reports.data.IncidentCountReportItem
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 import kotlin.math.atan2
 
@@ -90,6 +90,26 @@ fun IncidentAnalysisScreen(
                         viewModel.showLoader.value = true
                     }
                     is DataState.Success -> { viewModel.showLoader.value = false }
+                    is DataState.Error -> {
+                        viewModel.showLoader.value = false
+                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> {}
+                }
+            }
+    }
+
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { viewState.sendEmailState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        viewModel.showLoader.value = true
+                    }
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
@@ -144,71 +164,106 @@ fun IncidentAnalysisScreen(
 
                 item{
 
-                    TonalButton(
-                        modifier = Modifier.fillMaxWidth()
-                            .height(dimensionResource(id = R.dimen.button_large_height)),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            containerColor = Color.Transparent,
-                        ),
-                        border = BorderStroke(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                        ),
-                        text = "Pdf", icon = {
-                            if (viewModel.showPdfLoader.value) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }, iconAlignment = Alignment.CenterEnd,
-                        isEnabled = !viewModel.showPdfLoader.value
-                    ) {
-                        activity?.let {
-                            if (checkAndRequestStoragePermission(activity)) {
-                                if (viewState.incidentAnalysisData.isNotEmpty()){
-                                    exportLaunchers.pdfLauncher("incident_analysis_report.pdf")
-                                }else{
-                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                    FlowRow(
+                        maxItemsInEachRow = 3,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                        TonalButton(
+                            modifier = Modifier.weight(1f)
+                                .height(dimensionResource(id = R.dimen.button_large_height)),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                containerColor = Color.Transparent,
+                            ),
+                            border = BorderStroke(
+                                width = 2.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                            ),
+                            text = "Pdf", icon = {
+                                if (viewModel.showPdfLoader.value) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }, iconAlignment = Alignment.CenterEnd,
+                            isEnabled = !viewModel.showPdfLoader.value
+                        ) {
+                            activity?.let {
+                                if (checkAndRequestStoragePermission(activity)) {
+                                    if (viewState.incidentAnalysisData.isNotEmpty()){
+                                        exportLaunchers.pdfLauncher("incident_analysis_report.pdf")
+                                    }else{
+                                        AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    }
                                 }
                             }
                         }
-                    }
 
-                }
-
-                item{
-                    TonalButton(
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            containerColor = Color.Transparent,
-                        ),
-                        border = BorderStroke(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                        ),
-                        text = "Excel", icon = {
-                            if (viewModel.showExcelLoader.value) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }, iconAlignment = Alignment.CenterEnd,
-                        isEnabled = !viewModel.showExcelLoader.value
-                    ) {
-                        activity?.let {
-                            if (checkAndRequestStoragePermission(activity)) {
-                                if (viewState.incidentAnalysisData.isNotEmpty()){
-                                    exportLaunchers.excelLauncher("incident_analysis_report.xls")
-                                }else{
-                                    AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                        TonalButton(
+                            modifier = Modifier.weight(1f)
+                                .height(dimensionResource(id = R.dimen.button_large_height)),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                containerColor = Color.Transparent,
+                            ),
+                            border = BorderStroke(
+                                width = 2.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                            ),
+                            text = "Excel", icon = {
+                                if (viewModel.showExcelLoader.value) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }, iconAlignment = Alignment.CenterEnd,
+                            isEnabled = !viewModel.showExcelLoader.value
+                        ) {
+                            activity?.let {
+                                if (checkAndRequestStoragePermission(activity)) {
+                                    if (viewState.incidentAnalysisData.isNotEmpty()){
+                                        exportLaunchers.excelLauncher("incident_analysis_report.xls")
+                                    }else{
+                                        AppToast.makeText(context, "No data to export", Toast.LENGTH_LONG).show()
+                                    }
                                 }
                             }
                         }
+
+                        TonalButton(
+                            modifier = Modifier.weight(1f)
+                                .height(dimensionResource(id = R.dimen.button_large_height)),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                containerColor = Color.Transparent,
+                            ),
+                            border = BorderStroke(
+                                width = 2.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                            ),
+                            text = "Email", icon = {
+                                if (viewModel.showEmailLoader.value) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }, iconAlignment = Alignment.CenterEnd,
+                            isEnabled = !viewModel.showEmailLoader.value
+                        ) {
+                            if (viewState.incidentAnalysisData.isNotEmpty()){
+                                viewModel.generatePdf(context)
+                            }
+                        }
+
                     }
+
+
                 }
+
 
             }
             if (viewModel.showLoader.value) {
@@ -222,6 +277,16 @@ fun IncidentAnalysisScreen(
                     Loader()
                 }
             }
+
+            SendEmailDialog(
+                viewModel = viewModel.sendEmailDialogViewModel,
+                showDialog = viewModel.showEmailDialog.value,
+                file = viewModel.cachedPdf,
+                reportTitle = "Incident Analysis Report",
+                onDismiss = {
+                    viewModel.showEmailDialog.value = false
+                },
+            )
         }
     )
 

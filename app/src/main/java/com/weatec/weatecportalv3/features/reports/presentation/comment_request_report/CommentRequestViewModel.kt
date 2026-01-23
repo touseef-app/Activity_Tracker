@@ -9,12 +9,15 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
+import com.weatec.weatecportalv3.core.utils.exportPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.CommentRequestData
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetCommentRequestUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.CommentRequestReport
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,15 +35,21 @@ class CommentRequestViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCommentRequestUseCase: GetCommentRequestUseCase,
     private val exportCsvUseCase: ExportCsvUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val wmrcResponseTime: CommentRequestReport = savedStateHandle.toRoute<CommentRequestReport>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), wmrcResponseTime.requestData)
 
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
     val showExcelLoader = mutableStateOf(false)
     var currentPage: Int = 1
     var totalPages: Int = 1
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     private var cachedCsvFile: File? = null
     private val csvMutex = Mutex()
@@ -108,6 +117,54 @@ class CommentRequestViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _commentRequestState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf != null){
+            showEmailDialog.value = true
+        } else{
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    val cachedCsv = getCsvTempFile(context)
+
+
+                    if (cachedPdf == null){
+
+                        cachedPdf = createPdfFromCsvStream(
+                            context,
+                            cachedCsv.inputStream(),
+                            title = "Comment Request Report",
+                            dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            tableHeaders = listOf(
+                                "User Id",
+                                "WMRC Name",
+                                "Comment Request Count",
+                            ),
+                            fileName = "comment_request_report"
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        }
+    }
+
     fun saveExportedCsv(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showExcelLoader.value = true
@@ -133,7 +190,7 @@ class CommentRequestViewModel @Inject constructor(
 
             try {
                 val tempFile = getCsvTempFile(context)
-                createPdfFromCsvStream(
+                exportPdfFromCsvStream(
                     context,
                     tempFile.inputStream(),
                     uri,
@@ -156,76 +213,12 @@ class CommentRequestViewModel @Inject constructor(
         }
     }
 
-    /*
-    fun exportPdf(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
-
-            try {
-                exportPdfFileToUri(
-                    context,
-                    uri = uri,
-                    _commentRequestState.value.commentRequestReportData,
-                    title = "Comment Request Report",
-                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                    headers = listOf(
-                        "User Id",
-                        "WMRC Name",
-                        "Comment Request Count",
-                    ),
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "User Id" to item.userId,
-                        "WMRC Name" to item.wmrcName,
-                        "Comment Request Count" to item.commentRequestCount,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showPdfLoader.value = false
-            }
-        }
-    }
-
-    fun exportExcel(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showExcelLoader.value = true
-            try {
-                exportExcelFileToUri(
-                    context = context,
-                    uri = uri,
-                    data = _commentRequestState.value.commentRequestReportData,
-                    headers = listOf(
-                        "User Id",
-                        "WMRC Name",
-                        "Comment Request Count",
-                    ),
-                    sheetName = "Comment Request Report",
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "User Id" to item.userId,
-                        "WMRC Name" to item.wmrcName,
-                        "Comment Request Count" to item.commentRequestCount,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showExcelLoader.value = false
-            }
-        }
-    }
-    */
 
 }
 
 data class CommentRequestState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val commentRequestReportData: List<CommentRequestData> = emptyList(),

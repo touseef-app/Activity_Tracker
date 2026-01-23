@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.reports.presentation.incident_count_w
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -11,16 +10,16 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.AppConstants
-import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.createPdfFromCsvStream
-import com.weatec.weatecportalv3.core.utils.exportExcelFileToUri
-import com.weatec.weatecportalv3.core.utils.exportPdfFileToUri
+import com.weatec.weatecportalv3.core.utils.exportPdfFromCsvStream
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.IncidentCountWmrcGroupData
 import com.weatec.weatecportalv3.features.reports.domain.usecase.ExportCsvUseCase
 import com.weatec.weatecportalv3.features.reports.domain.usecase.GetIncidentCountWmrcGroupUseCase
+import com.weatec.weatecportalv3.features.reports.domain.usecase.SendEmailUseCase
 import com.weatec.weatecportalv3.features.reports.navigation.IncidentCountWmrcGroupReport
+import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialogViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,9 +37,15 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getIncidentCountWmrcGroupUseCase: GetIncidentCountWmrcGroupUseCase,
     private val exportCsvUseCase: ExportCsvUseCase,
+    private val sendEmailUseCase: SendEmailUseCase,
 ) : ViewModel() {
     private val wmrcResponseTime: IncidentCountWmrcGroupReport = savedStateHandle.toRoute<IncidentCountWmrcGroupReport>()
     val getReportRequest = Json.decodeFromString(BasicReportRequest.serializer(), wmrcResponseTime.requestData)
+    val sendEmailDialogViewModel = SendEmailDialogViewModel(sendEmailUseCase)
+
+    var cachedPdf : File? = null
+    val showEmailDialog = mutableStateOf(false)
+    val showEmailLoader = mutableStateOf(false)
 
     val showLoader = mutableStateOf(false)
     val showPdfLoader = mutableStateOf(false)
@@ -114,6 +119,57 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setSendEmailState(state: DataState) {
+        dataStateMutex.withLock {
+            _incidentCountWmrcGroupState.update {
+                it.copy(sendEmailState = state)
+            }
+        }
+    }
+
+
+    fun generatePdf(context: Context) {
+        if (cachedPdf != null){
+            showEmailDialog.value = true
+        } else{
+            viewModelScope.launch(Dispatchers.IO) {
+                setSendEmailState(DataState.Loading)
+                try {
+                    val cachedCsv = getCsvTempFile(context)
+
+
+                    if (cachedPdf == null){
+
+                        cachedPdf = createPdfFromCsvStream(
+                            context,
+                            cachedCsv.inputStream(),
+                            title = "Incident Count WMRC Group Report",
+                            dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
+                            tableHeaders = listOf(
+                                "Group Name",
+                                "WMRC Group",
+                                "Contact Name",
+                                "Year-Month",
+                                "Incident Count",
+                                "Status",
+                            ),
+                            fileName = "incident_count_wmrc_group_report"
+                        )
+                    }
+                    if (cachedPdf != null){
+                        setSendEmailState(DataState.Success)
+                        showEmailDialog.value = true
+                    }else{
+                        setSendEmailState(DataState.Error("Failed to generate pdf"))
+                    }
+                } catch (e:Exception){
+                    setSendEmailState(DataState.Error(e.message.toString()))
+                    println(e.message)
+                }
+            }
+        }
+    }
+
     fun saveExportedCsv(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             showExcelLoader.value = true
@@ -139,7 +195,7 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
 
             try {
                 val tempFile = getCsvTempFile(context)
-                createPdfFromCsvStream(
+                exportPdfFromCsvStream(
                     context,
                     tempFile.inputStream(),
                     uri,
@@ -165,92 +221,12 @@ class IncidentCountWmrcGroupViewModel @Inject constructor(
         }
     }
 
-    /*
-    fun exportPdf(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showPdfLoader.value = true
-
-            try {
-                exportPdfFileToUri(
-                    context,
-                    uri = uri,
-                    _incidentCountWmrcGroupState.value.incidentCountWmrcGroupData,
-                    title = "Incident Count WMRC Group Report",
-                    dateRange = "Date Range: ${getReportRequest.startDate} - ${getReportRequest.startDate}",
-                    headers = listOf(
-                        "Group Id",
-                        "Group Name",
-                        "WMRC Group",
-                        "WMRC Group Name",
-                        "Status",
-                        "Date",
-                        "Incident Count",
-                    ),
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "Group Id" to item.groupId,
-                        "Group Name" to item.groupName,
-                        "WMRC Group" to item.wmrcGroup,
-                        "WMRC Group Name" to item.wmrcGroupContactName,
-                        "Status" to item.refStatusCd,
-                        "Date" to item.yearMonth,
-                        "Incident Count" to item.incidentCount,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showPdfLoader.value = false
-            }
-        }
-    }
-
-    fun exportExcel(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            showExcelLoader.value = true
-            try {
-                exportExcelFileToUri(
-                    context = context,
-                    uri = uri,
-                    data = _incidentCountWmrcGroupState.value.incidentCountWmrcGroupData,
-                    headers = listOf(
-                        "Group Id",
-                        "Group Name",
-                        "WMRC Group",
-                        "WMRC Group Name",
-                        "Status",
-                        "Date",
-                        "Incident Count",
-                    ),
-                    sheetName = "Open incidents Per WMRC Report",
-                    includeHeaders = true
-                ) { item ->
-                    mapOf(
-                        "Group Id" to item.groupId,
-                        "Group Name" to item.groupName,
-                        "WMRC Group" to item.wmrcGroup,
-                        "WMRC Group Name" to item.wmrcGroupContactName,
-                        "Status" to item.refStatusCd,
-                        "Date" to item.yearMonth,
-                        "Incident Count" to item.incidentCount,
-                    )
-                }
-            } catch (e:Exception){
-                AppToast.makeText(context, "Failed to export", Toast.LENGTH_LONG).show()
-                println(e.message)
-            } finally {
-                showExcelLoader.value = false
-            }
-        }
-    }
-    */
 
 }
 
 data class IncidentCountWmrcGroupState(
 
+    val sendEmailState: DataState = DataState.Idle,
     val exportState: DataState = DataState.Idle,
     val dataState: DataState = DataState.Idle,
     val incidentCountWmrcGroupData: List<IncidentCountWmrcGroupData> = emptyList(),

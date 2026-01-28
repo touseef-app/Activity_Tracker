@@ -944,6 +944,7 @@ private fun UsageRecords(
                     if (dataState.appEventsList.size == 5) {
                         AppOutlinedFilledButton(
                             text = stringResource(R.string.more_app_usage),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             viewModel.getAppEvents(30, appId = dataState.appInfo.appId ?: dataState.appInfo.id)
                         }

@@ -61,6 +61,10 @@ class UsageRecordListViewModel @Inject constructor(
     fun getRecords(page: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
+            var score = if(_selectedFilters.value?.scoreFrom != null) ">=::${_selectedFilters.value?.scoreFrom}" else null
+            if (_selectedFilters.value?.scoreTo != null) {
+                score = "<=::${_selectedFilters.value?.scoreTo}||" + score
+            }
             getFilteredEventsUseCase.invoke(
                 GetEventsRequest(
                     rules = "<>::0||<>::3",
@@ -72,6 +76,8 @@ class UsageRecordListViewModel @Inject constructor(
                     deviceId = _selectedFilters.value?.device?.deviceId.toString(),
                     appName = if (_selectedFilters.value?.appName != null) "like:" + _selectedFilters.value?.appName else null,
                     date = "<=::${_selectedFilters.value?.endDate}||>=::${_selectedFilters.value?.startDate}",
+                    score = score,
+                    responseType = "datacount",
                     select = "device_internal_id,event_id,url_tx,title_tx,app_title_tx,extra,type_cd,score_nr,users.name_tx as user_name_tx,events.creat_dt",
                     currentPage = page
                 )

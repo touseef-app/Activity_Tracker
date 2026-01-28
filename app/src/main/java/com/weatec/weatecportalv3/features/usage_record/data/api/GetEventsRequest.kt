@@ -31,6 +31,10 @@ data class GetEventsRequest(
     var type: String? = null,
     @SerializedName("events,event_dt")
     var date: String? = null,
+    @SerializedName("events,score_nr")
+    var score: String? = null,
+    @SerializedName("response_type")
+    var responseType: String? = null,
     @SerializedName("per_page")
     val perPage: Int? = AppConstants.PER_PAGE,
     @SerializedName("page")

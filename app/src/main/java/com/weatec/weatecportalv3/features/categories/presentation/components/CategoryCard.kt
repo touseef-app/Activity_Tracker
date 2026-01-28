@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,7 @@ import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.features.categories.data.Category
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
  fun CategoryCard(category: Category, onClick: () -> Unit, onDeleteClick: () -> Unit) {
     CustomElevatedCard(

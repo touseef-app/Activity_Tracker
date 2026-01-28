@@ -5,7 +5,7 @@ import com.weatec.weatecportalv3.features.usage_record.domain.repository.EventsR
 
 
 class GetFilterUsersUseCase(private val repository: EventsRepository) {
-    suspend operator fun invoke(): Result<List<User>> {
-        return repository.getFilterUsers()
+    suspend operator fun invoke(selectFields: String? = null): Result<List<User>> {
+        return repository.getFilterUsers(selectFields)
     }
 }

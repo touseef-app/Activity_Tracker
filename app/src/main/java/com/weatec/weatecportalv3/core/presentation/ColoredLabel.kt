@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.weatec.weatecportalv3.ui.theme.DeepAquaBg
@@ -28,6 +29,8 @@ import com.weatec.weatecportalv3.ui.theme.OrangeBg
 import com.weatec.weatecportalv3.ui.theme.OrangeText
 import com.weatec.weatecportalv3.ui.theme.PurpleBg
 import com.weatec.weatecportalv3.ui.theme.PurpleText
+import com.weatec.weatecportalv3.ui.theme.RedBg
+import com.weatec.weatecportalv3.ui.theme.RedText
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
@@ -38,13 +41,14 @@ enum class ColorType(val text: Color, val fill: Color) {
     Gray(GreyText, GreyBg),
     Aqua(DeepAquaText, DeepAquaBg),
     Orange(OrangeText, OrangeBg),
+    Red(RedText, RedBg),
     UnknownColor(Neutral0, Neutral100)
 }
 
 @Composable
-fun ColoredLabel(text: String, type: ColorType) {
+fun ColoredLabel(text: String, type: ColorType, fontSize: TextUnit = 10.sp, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
 //            .width(75.dp)
             .height(25.dp)
             .background(
@@ -60,7 +64,7 @@ fun ColoredLabel(text: String, type: ColorType) {
             style = TextStyle(
                 fontFamily = primaryFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 10.sp,
+                fontSize = fontSize,
                 textAlign = TextAlign.Center,
                 color = type.text
             )

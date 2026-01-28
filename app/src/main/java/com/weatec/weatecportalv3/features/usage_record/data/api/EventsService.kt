@@ -23,7 +23,7 @@ interface EventsService {
     ): Response<ApiResponse<PaginationResponse<List<Event>>>>
 
     @GET(EndPoint.GET_FILTER_USERS)
-    suspend fun getFilterUsers(): Response<ApiResponse<List<User>>>
+    suspend fun getFilterUsers(@Query("select") selectFields: String?): Response<ApiResponse<List<User>>>
 
     @GET(EndPoint.GET_EVENT)
     suspend fun getEventDetails(@Path("event_id") eventId: Int): Response<ApiResponse<List<Event>>>

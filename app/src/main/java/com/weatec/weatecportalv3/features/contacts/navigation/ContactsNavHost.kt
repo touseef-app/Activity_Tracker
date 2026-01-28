@@ -42,7 +42,7 @@ fun NavGraphBuilder.contactsNavGraph(
             ContactsListScreen(viewModel = viewModel, onFilterClick = {
                 navController.navigate(ContactsFilter)
             }, onAddClick = {
-                navController.navigate(NewContact)
+                navController.navigate(NewContact())
             }, onContactClick = {
                 if (PermissionsManager.canViewModule(Module.Contacts.View)) {
                     navController.navigate(ContactDetails(it.contactId))

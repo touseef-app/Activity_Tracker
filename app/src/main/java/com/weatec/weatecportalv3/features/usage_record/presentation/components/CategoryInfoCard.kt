@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.usage_record.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CategoryInfoCard(
     modifier: Modifier = Modifier,

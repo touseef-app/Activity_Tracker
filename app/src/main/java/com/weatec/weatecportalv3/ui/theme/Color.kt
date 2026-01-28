@@ -39,6 +39,8 @@ val PurpleText = Color(0xFF7367F0)
 val PurpleBg = Color(0x337367F0)
 val GreyText = Color(0xFFa8aaae)
 val GreyBg = Color(0x61CCCCCC)
+val RedText = Color.Red
+val RedBg = Color.Red.copy(alpha = 0.2f)
 
 //
 val DarkModeSecondaryContainer = Color(0xFF2B2930)

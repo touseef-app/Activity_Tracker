@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +58,7 @@ import com.weatec.weatecportalv3.features.reports.presentation.components.rememb
 import com.weatec.weatecportalv3.features.reports.presentation.open_incidents_per_wmrc_report.OpenIncidentsPerWmrcViewModel
 import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IncidentCountWmrcGroupScreen(
     viewModel: IncidentCountWmrcGroupViewModel = hiltViewModel(),
@@ -304,6 +306,7 @@ fun IncidentCountWmrcGroupScreen(
 }
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OpenIncidentsReportCard(data: IncidentCountWmrcGroupData){
 

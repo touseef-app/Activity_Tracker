@@ -43,7 +43,7 @@ class UsageRecordFilterViewModel @Inject constructor(
     fun getUsersForFilters() {
         viewModelScope.launch(Dispatchers.IO) {
             setFilterUsersState(DataState.Loading, emptyList())
-            getUsersForFilterUseCase.invoke().onSuccess { result ->
+            getUsersForFilterUseCase.invoke(selectFields = "users.user_id,users.name_tx").onSuccess { result ->
                 var arr = listOf(User(name = "<No User Name>", userId = -1)) + result
                 setFilterUsersState(DataState.Success, arr)
             }.onFailure {

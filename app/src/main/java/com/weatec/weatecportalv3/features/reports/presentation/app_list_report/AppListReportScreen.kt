@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +55,7 @@ import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.Comm
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppListReportScreen(
     viewModel: AppListReportViewModel = hiltViewModel(),

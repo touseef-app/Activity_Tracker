@@ -155,7 +155,7 @@ class CommonDataViewModel @Inject constructor(
         if (_dataState.value.usersListState == DataState.Idle) {
             viewModelScope.launch(Dispatchers.IO) {
                 setFilterUsersState(DataState.Loading, emptyList())
-                getUsersForFilterUseCase.invoke().onSuccess { result ->
+                getUsersForFilterUseCase.invoke(selectFields = "users.user_id,users.name_tx").onSuccess { result ->
                     setFilterUsersState(DataState.Success, result)
                 }.onFailure {
                     setFilterUsersState(DataState.Error(it.message ?: ""), emptyList())

@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +51,7 @@ import com.weatec.weatecportalv3.features.reports.data.api.WmrcTimeData
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WmrcResponseTimeScreen(
     viewModel: WmrcResponseTimeViewModel = hiltViewModel(),

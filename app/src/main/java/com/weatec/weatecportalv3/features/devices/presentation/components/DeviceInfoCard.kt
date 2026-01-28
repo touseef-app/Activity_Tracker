@@ -3,6 +3,7 @@ package com.weatec.weatecportalv3.features.devices.presentation.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DeviceInfoCard(
     modifier: Modifier = Modifier,

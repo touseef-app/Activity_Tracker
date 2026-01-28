@@ -548,7 +548,7 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
     }
 }
 
-sealed class TabInfo(val name: String, @DrawableRes val icon: Int) {
+sealed class TabInfo(val name: String, @param:DrawableRes val icon: Int) {
     data object AccountInfo : TabInfo(
         name = "Account Info",
         icon = R.drawable.ic_name

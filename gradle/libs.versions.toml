@@ -1,22 +1,17 @@
 [versions]
-accompanistReorderable = "<latest_version>"
-activationVersion = "1.1.1"
-agp = "8.13.2"
+agp = "9.0.0"
 coilCompose = "2.4.0"
-composequill = "1.0.4"
 converterScalars = "3.0.0"
 coreSplashscreen = "1.0.1"
-hiltAndroid = "2.56.1"
+foundationLayout = "1.10.1"
+hiltAndroid = "2.59"
 hiltNavigationCompose = "1.2.0"
-imageviewer = "1.0.3"
-kotlin = "2.1.20"
-coreKtx = "1.10.1"
+kotlin = "2.2.21"
+coreKtx = "1.17.0"
 junit = "4.13.2"
 junitVersion = "1.1.5"
 espressoCore = "3.5.1"
 kotlinxCoroutinesCore = "1.7.3"
-kotlinxSerializationJson = "1.6.3"
-kotlinxSerializationJsonVersion = "1.7.3"
 lifecycleRuntimeKtx = "2.6.1"
 activityCompose = "1.8.0"
 composeBom = "2024.09.00"
@@ -36,18 +31,16 @@ poi = "3.17"
 app-update = "2.1.0"
 
 [libraries]
+androidx-compose-foundation-layout = { module = "androidx.compose.foundation:foundation-layout", version.ref = "foundationLayout" }
 app-update = { module = "com.google.android.play:app-update", version.ref = "app-update" }
 app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "app-update" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
-composequill = { module = "io.github.the-best-is-best:composequill", version.ref = "composequill" }
 converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "converterScalars" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 itextg = { group = "com.itextpdf", name = "itextg", version = "5.5.10" }
 poi = { module = "org.apache.poi:poi", version.ref = "poi" }
-accompanist-reorderable = { module = "com.google.accompanist:accompanist-reorderable", version.ref = "accompanistReorderable" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 image-viewer = { module = "com.jvziyaoyao.scale:image-viewer", version.ref = "version" }
-imageviewer = { module = "com.github.0xZhangKe:ImageViewer", version.ref = "imageviewer" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization"}
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen"}
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -70,7 +63,6 @@ androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-man
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesCore" }
-kotlinx-serialization-json-v173 = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJsonVersion" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
@@ -85,5 +77,3 @@ sampling-decoder = { module = "com.jvziyaoyao.scale:sampling-decoder", version.r
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-

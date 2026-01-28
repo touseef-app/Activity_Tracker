@@ -116,7 +116,7 @@ import androidx.core.net.toUri
 //    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
 //}
 
-sealed class DrawerItem(val title: Int, @DrawableRes val icon: Int, val route: String) {
+sealed class DrawerItem(val title: Int, @param:DrawableRes val icon: Int, val route: String) {
     object Dashboard : DrawerItem(
         R.string.home, R.drawable.drawer_dshboard,
 //        TabsNav.toString().parseNavDestination()

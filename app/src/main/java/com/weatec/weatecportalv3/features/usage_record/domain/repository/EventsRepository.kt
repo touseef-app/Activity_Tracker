@@ -15,7 +15,7 @@ interface EventsRepository {
 
     suspend fun getFilteredEvents(params: GetEventsRequest): Result<PaginationResponse<List<Event>>>
 
-    suspend fun getFilterUsers(): Result<List<User>>
+    suspend fun getFilterUsers(selectFields: String?): Result<List<User>>
 
     suspend fun getEventDetails(eventId: Int): Result<Event>
 

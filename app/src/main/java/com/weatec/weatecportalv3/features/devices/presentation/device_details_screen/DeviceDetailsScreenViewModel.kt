@@ -10,7 +10,6 @@ import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.UiEvent
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.devices.data.DeviceType
-import com.weatec.weatecportalv3.features.devices.data.toUpdateRequest
 import com.weatec.weatecportalv3.features.devices.domain.use_case.DeleteDeviceUseCase
 import com.weatec.weatecportalv3.features.devices.domain.use_case.GetDeviceDetailsUseCase
 import com.weatec.weatecportalv3.features.devices.domain.use_case.GetDeviceTypesUseCase
@@ -103,11 +102,11 @@ class DeviceDetailsScreenViewModel @Inject constructor(
 
     fun updateDevice() {
         viewModelScope.launch {
-            val updatedModel = device.value.toUpdateRequest().copy(
+            val updatedModel = device.value/*.toUpdateRequest()*/.copy(
                 categoryType = _deviceType.value?.typeId,
                 mdmDeviceId = _mdmDeviceId.value,
                 alarmThreshold = _alarmThreshould.value ?: "0",
-                _ignoreNotes = if (_ignoreNotes.value) "Y" else "N",
+                _ignoreNotes = if (!_ignoreNotes.value) "Y" else "N",
                 notes = _notes.value,
                 prevAlarmThreshold = _prevAlarmThreshould.value?.toIntOrNull() ?: 0,
                 _subscriptionReminder = if (_subscriptionReminder.value) 1 else 0

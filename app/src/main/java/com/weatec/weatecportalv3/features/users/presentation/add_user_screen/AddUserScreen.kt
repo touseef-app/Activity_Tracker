@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.users.presentation.add_user_screen
 
 
 import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,7 @@ import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppToast
 
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AddUserScreen(
     navController: NavHostController,
@@ -187,6 +189,7 @@ fun AddUserScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ContactsList(bringIntoViewRequester: BringIntoViewRequester, primaryContactError: Boolean, onAssignContactClick: (ContactCategory) -> Unit, contacts: Map<ContactCategory, Contact>) {
     Column(

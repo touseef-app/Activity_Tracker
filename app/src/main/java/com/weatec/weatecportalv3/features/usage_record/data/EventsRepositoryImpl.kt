@@ -24,9 +24,9 @@ class EventsRepositoryImpl(
         )
     }
 
-    override suspend fun getFilterUsers(): Result<List<User>> {
+    override suspend fun getFilterUsers(selectFields: String?): Result<List<User>> {
         return getResult(
-            apiCall = { service.getFilterUsers() },
+            apiCall = { service.getFilterUsers(selectFields) },
             mapper = { it.data }
         )
     }

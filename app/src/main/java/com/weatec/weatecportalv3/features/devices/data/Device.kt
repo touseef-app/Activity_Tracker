@@ -107,7 +107,7 @@ data class Device(
         get() = _subscriptionReminder == 1
 
     val ignoreNotes: Boolean
-        get() = _ignoreNotes == "Y"
+        get() = _ignoreNotes == "N"
 
     companion object {
         fun dummy(): Device {
@@ -126,22 +126,22 @@ data class Device(
     }
 }
 
-fun Device.toUpdateRequest(): Device {
-    return Device(
-        deviceId = deviceId,
-        deviceTx = deviceTx,
-        _activeState = _activeState,
-        alarmThreshold = alarmThreshold,
-        _ignoreNotes = _ignoreNotes,
-        totalEventsDelete = totalEventsDelete,
-        totalIncidentsDelete = totalIncidentsDelete,
-        _subscriptionReminder = _subscriptionReminder,
-        copyPlatform = copyPlatform,
-        categoryType = categoryType,
-        inactiveByEaNr = inactiveByEaNr,
-        isLastOfflineUsageDateUpdated = isLastOfflineUsageDateUpdated,
-        prevAlarmThreshold = prevAlarmThreshold,
-        mdmDeviceId = mdmDeviceId,
-        notes = notes
-    )
-}
+//fun Device.toUpdateRequest(): Device {
+//    return Device(
+//        deviceId = deviceId,
+//        deviceTx = deviceTx,
+//        _activeState = _activeState,
+//        alarmThreshold = alarmThreshold,
+//        _ignoreNotes = _ignoreNotes,
+//        totalEventsDelete = totalEventsDelete,
+//        totalIncidentsDelete = totalIncidentsDelete,
+//        _subscriptionReminder = _subscriptionReminder,
+//        copyPlatform = copyPlatform,
+//        categoryType = categoryType,
+//        inactiveByEaNr = inactiveByEaNr,
+//        isLastOfflineUsageDateUpdated = isLastOfflineUsageDateUpdated,
+//        prevAlarmThreshold = prevAlarmThreshold,
+//        mdmDeviceId = mdmDeviceId,
+//        notes = notes
+//    )
+//}

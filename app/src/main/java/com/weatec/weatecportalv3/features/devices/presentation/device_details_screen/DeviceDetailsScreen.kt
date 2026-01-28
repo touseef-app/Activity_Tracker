@@ -5,6 +5,7 @@ package com.weatec.weatecportalv3.features.devices.presentation.device_details_s
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,7 +39,9 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +56,7 @@ import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.AppSwitch
 import com.weatec.weatecportalv3.core.presentation.AppTextField
 import com.weatec.weatecportalv3.core.presentation.ColorType
+import com.weatec.weatecportalv3.core.presentation.ColoredLabel
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.DatePickerTextField
@@ -67,6 +71,7 @@ import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.devices.data.DeviceType
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
+import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -220,6 +225,17 @@ fun DeviceDetailsScreen(
                                 )
                             }
                         }
+                    }
+                }
+
+                if (viewModel.device.value.inactiveByEaNr == 3) {
+                    item {
+                        ColoredLabel(
+                            "InActive by EA",
+                            ColorType.Red,
+                            fontSize = 13.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
 

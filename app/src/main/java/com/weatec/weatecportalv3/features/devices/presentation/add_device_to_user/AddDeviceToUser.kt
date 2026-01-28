@@ -78,7 +78,6 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterState
 import com.weatec.weatecportalv3.features.devices.presentation.devices_filter_screen.DevicesFilterViewModel
-import okio.`-DeprecatedOkio`.source
 
 @Composable
 fun AddDeviceToUserScreen(

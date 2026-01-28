@@ -3,5 +3,6 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">54.196.254.126</domain>
         <domain includeSubdomains="true">3.90.80.157</domain>
+        <domain includeSubdomains="true">weatec.com</domain>
     </domain-config>
 </network-security-config>

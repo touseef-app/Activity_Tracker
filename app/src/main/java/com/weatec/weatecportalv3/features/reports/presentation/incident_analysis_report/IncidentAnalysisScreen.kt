@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,6 +66,7 @@ import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 import kotlin.math.atan2
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IncidentAnalysisScreen(
     viewModel: IncidentAnalysisViewModel = hiltViewModel(),
@@ -312,6 +314,7 @@ fun ReportCard(data: IncidentCountReportItem){
 
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatsPieChartScreen(statsList: List<IncidentCountReportItem>, onToggleItem: (String) -> Unit) {
 
@@ -364,7 +367,7 @@ fun StatsPieChartScreen(statsList: List<IncidentCountReportItem>, onToggleItem: 
         FlowRow(
             maxItemsInEachRow = 2,
             modifier = Modifier.fillMaxWidth(),
-            itemVerticalAlignment = Alignment.CenterVertically
+//            itemVerticalAlignment = Alignment.CenterVertically
         ) {
             statsList.forEach { item ->
                 Row(

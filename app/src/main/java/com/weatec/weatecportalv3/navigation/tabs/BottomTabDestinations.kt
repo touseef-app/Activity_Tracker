@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed class BottomScreens<T>(
     val name: String,
-    @DrawableRes val icon: Int,
+    @param:DrawableRes val icon: Int,
     val route: T
 
 ) {

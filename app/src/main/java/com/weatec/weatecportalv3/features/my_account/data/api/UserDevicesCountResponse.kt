@@ -4,4 +4,5 @@ import com.google.gson.annotations.SerializedName
 
 data class UserDevicesCountResponse(
     @SerializedName("count") val count: Int? = null,
+    @SerializedName("billable_devices_count") val billableDevicesCount: Int? = null,
 )

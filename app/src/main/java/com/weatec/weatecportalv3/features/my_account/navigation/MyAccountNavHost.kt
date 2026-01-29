@@ -43,7 +43,7 @@ fun NavGraphBuilder.myAccountNavGraph(
                     NavBar(
                         title = stringResource(R.string.dashboard),
                         leftIcon = painterResource(R.drawable.hamburger),
-                        onLeftClick = { drawerController.open() })
+                        onLeftClick = drawerController::open)
                     NoAccessView()
                 }
             } else {

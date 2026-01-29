@@ -14,6 +14,7 @@ import com.weatec.weatecportalv3.features.apps.data.api.CreateAppCategoryRequest
 import com.weatec.weatecportalv3.features.apps.data.api.CreateAppGroupRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppGroupsRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppGuidelineCategoriesRequest
+import com.weatec.weatecportalv3.features.apps.data.api.GetAppTrackViewUrlRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppUsageLengthRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetInstallerSourcesRequest
@@ -22,6 +23,8 @@ import com.weatec.weatecportalv3.features.apps.data.api.UpdateAppGroupRequest
 interface AppsRepository {
 
     suspend fun getNewAppsCount(): Result<Int>
+
+    suspend fun getAppTrackViewUrl(appId: Int, params: GetAppTrackViewUrlRequest): Result<String?>
 
     suspend fun getUserAssignedAppDetails(appId: Int): Result<App>
 

@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DropdownItem
 import com.weatec.weatecportalv3.features.apps.data.App
+import com.weatec.weatecportalv3.features.apps.data.api.GetAppTrackViewUrlRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppTrackViewUrlUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsUseCase
 import com.weatec.weatecportalv3.features.devices.domain.use_case.GetDevicePlatformsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,12 +19,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
-import kotlin.collections.plus
 
 @HiltViewModel
 class CheckAppsViewModel @Inject constructor(
     private val getDevicePlatformsUseCase: GetDevicePlatformsUseCase,
     private val getAppsUseCase: GetAppsUseCase,
+    private val getAppTrackViewUrlUseCase: GetAppTrackViewUrlUseCase,
 ) : ViewModel() {
 
     val validateForm = mutableStateOf(false)
@@ -70,14 +72,21 @@ class CheckAppsViewModel @Inject constructor(
         }
     }
 
-    fun validateForm(){
+    fun validateForm() {
         validateForm.value = true
-        if (platform.value != null && keyWord.value.isNotEmpty()){
+        if (platform.value != null && keyWord.value.isNotEmpty()) {
             _checkAppsState.update {
                 it.copy(appsList = emptyList())
             }
             getAppsList(1)
         }
+    }
+
+    suspend fun getTrackViewUrl(appId: Int, packageName: String, platform: String): String? {
+        return getAppTrackViewUrlUseCase.invoke(
+            appId,
+            GetAppTrackViewUrlRequest(appPackageName = packageName, platform)
+        ).getOrNull()
     }
 
     private fun getAppsList(page: Int) {

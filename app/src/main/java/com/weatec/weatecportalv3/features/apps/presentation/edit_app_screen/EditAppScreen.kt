@@ -1,12 +1,8 @@
 package com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen
 
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
-import android.util.Base64
 import android.widget.Toast
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,7 +11,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,15 +24,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Badge
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -57,12 +53,9 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
@@ -87,18 +80,13 @@ import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.AppToast
-
 import com.weatec.weatecportalv3.core.utils.UrlValidator
 import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.features.apps.data.App
-import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
 import com.weatec.weatecportalv3.features.apps.data.AppGroup
-import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
-import com.weatec.weatecportalv3.features.apps.data.AppType
 import com.weatec.weatecportalv3.features.apps.data.InstallerSource
 import com.weatec.weatecportalv3.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
 import com.weatec.weatecportalv3.features.apps.presentation.components.CategorizationInfoCard
-import com.weatec.weatecportalv3.features.apps.presentation.components.DeviceCategorizationInfo
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.UsageRecordCard
 import com.weatec.weatecportalv3.ui.theme.LocalColors
@@ -107,7 +95,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import kotlin.collections.forEach
 
 @Composable
 fun EditAppScreen(
@@ -125,8 +112,9 @@ fun EditAppScreen(
     val commonDataState by commonDataViewModel.dataState.collectAsState()
     val isShowingUserAppList by viewModel.isShowingUserAppList.collectAsState()
     val isFromNewAppSearch by viewModel.isFromNewAppSearch.collectAsState()
+    val isNewApp by viewModel.isNewApp.collectAsState()
     val context = LocalContext.current
-    var showLoader by remember { mutableStateOf(true) }
+    var showLoader by remember { mutableStateOf(false) }
     val showAddDialog = remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
     val showUngroupDialog = remember { mutableStateOf(false) }
@@ -193,7 +181,7 @@ fun EditAppScreen(
         NavBar(
             stringResource(
                 id = if (isShowingUserAppList) R.string.edit_app_list_specific_user else {
-                    if (viewModel.isNewApp.value) R.string.categorize_new_app else R.string.edit_app_list
+                    if (isNewApp) R.string.categorize_new_app else R.string.edit_app_list
                 }
             ), leftIcon = painterResource(
                 if (fromDrawer) R.drawable.hamburger
@@ -225,7 +213,7 @@ fun EditAppScreen(
                             )
                         }
                     }
-                    if (canDeleteApp && !viewModel.isNewApp.value) {
+                    if (canDeleteApp && !isNewApp) {
                         IconButton(
                             onClick = {
                                 showDeleteDialog.value = true
@@ -290,13 +278,13 @@ fun EditAppScreen(
                     }
                 }
             }
-            if ((viewModel.isNewApp.value && !isShowingUserAppList) || (!isShowingUserAppList && dataState.appInfo.appName?.isNotEmpty() == true)) {
+            if ((isNewApp && !isShowingUserAppList) || (!isShowingUserAppList && dataState.appInfo.appName?.isNotEmpty() == true)) {
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        if (viewModel.isNewApp.value && !isFromNewAppSearch) {
+                        if (isNewApp && !isFromNewAppSearch) {
                             AppOutlinedFilledButton(
                                 text = "Search New Apps",
                                 modifier = Modifier
@@ -390,7 +378,7 @@ fun EditAppScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        if (!viewModel.isNewApp.value && !isShowingUserAppList) {
+                        if (!isNewApp && !isShowingUserAppList) {
                             AppOutlinedFilledButton(
                                 text = "Ungroup",
                                 modifier = Modifier
@@ -897,64 +885,103 @@ private fun SameCategoryAppInfo(app: App, checked: Boolean, onCheckedChange: ((B
 private fun UsageRecords(
     viewModel: EditAppViewModel
 ) {
+    var expanded by remember { mutableStateOf(false) }
+    val icon = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown
     val dataState by viewModel.dataState.collectAsState()
-    CustomElevatedCard(
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        )
+    val tintColor = LocalColors.current.textFieldHint
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_cards_content)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        Box(
+            contentAlignment = Alignment.CenterEnd
         ) {
-            Row(
+            AppOutlinedFilledButton(
+                text = stringResource(if (expanded) R.string.hide_app_usage else R.string.view_app_usage),
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "${if (dataState.appEventsList.isEmpty()) 5 else dataState.appEventsList.size} Usage Of App(s) ${dataState.appInfo.appName} Control within 30 days",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = primaryFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        color = LocalColors.current.dialogColor
-                    )
+                textStyle = MaterialTheme.typography.headlineLarge.merge(
+                    color = tintColor
+                ),
+                border = BorderStroke(
+                    width = 2.dp,
+                    color = tintColor,
+                ),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = tintColor,
+                    containerColor = Color.Transparent,
                 )
-            }
-            when (dataState.appEventsState) {
-
-                DataState.Loading ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Loader()
-                    }
-
-                DataState.NoDataFound ->
-                    NoContentView("No Usage Found", null)
-
-                DataState.Success -> {
-                    dataState.appEventsList.forEach { event ->
-                        UsageRecordCard(event, {})
-                    }
-                    if (dataState.appEventsList.size == 5) {
-                        AppOutlinedFilledButton(
-                            text = stringResource(R.string.more_app_usage),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            viewModel.getAppEvents(30, appId = dataState.appInfo.appId ?: dataState.appInfo.id)
-                        }
+            ) {
+                expanded = !expanded
+                if (expanded) {
+                    if (dataState.appEventsState == DataState.Idle) {
+                        viewModel.getAppEvents(
+                            30,
+                            appId = dataState.appInfo.appId ?: dataState.appInfo.id
+                        )
                     }
                 }
+            }
 
-                else -> {}
+            IconButton(
+                onClick = {
+                    expanded = !expanded
+                }, modifier = Modifier
+                    .padding(end = 8.dp)
+                    .width(30.dp)
+            ) {
+                Icon(
+                    icon, contentDescription = null, tint = tintColor
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Recent 30 Usage Of App ${dataState.appInfo.appName}",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontFamily = primaryFontFamily,
+                            fontWeight = FontWeight.Medium,
+                            color = LocalColors.current.dialogColor
+                        )
+                    )
+                }
+                when (dataState.appEventsState) {
+
+                    DataState.Loading ->
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Loader()
+                        }
+
+                    DataState.NoDataFound ->
+                        NoContentView("No Usage Found", null)
+
+                    DataState.Success -> {
+                        dataState.appEventsList.forEach { event ->
+                            UsageRecordCard(event, {})
+                        }
+                    }
+
+                    else -> {}
+                }
+
             }
         }
     }
+
 }
 
 //@Preview(showBackground = true)

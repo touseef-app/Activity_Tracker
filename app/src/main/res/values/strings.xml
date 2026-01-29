@@ -75,7 +75,8 @@
     <string name="edit_app_group">"Edit App Group"</string>
     <string name="all_available_apps">All Available Apps</string>
     <string name="search_app_name">Search App Name</string>
-    <string name="more_app_usage">More App Usage</string>
+    <string name="view_app_usage">View App Usage</string>
+    <string name="hide_app_usage">Hide App Usage</string>
 
     <string name="settings">Settings</string>
     <string name="system_settings">System Settings</string>

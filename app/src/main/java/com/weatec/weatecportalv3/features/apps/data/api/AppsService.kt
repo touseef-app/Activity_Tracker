@@ -132,6 +132,9 @@ interface AppsService {
     @POST(EndPoint.UPLOAD_APP_IMAGE)
     suspend fun uploadAppImage(@Path("app_id") appId: Int, @Part image: MultipartBody.Part,): Response<ApiResponse<NoData>>
 
+    @POST(EndPoint.GET_TRACK_VIEW_URL)
+    suspend fun getAppTrackViewUrl(@Path("app_id") appId: Int, @Body body: GetAppTrackViewUrlRequest): Response<ApiResponse<GetAppTrackViewUrlResponse>>
+
     private object EndPoint {
         const val ASSIGN_APP_TO_USER = "app_list_user"
         const val GET_USER_ASSIGNED_APP_DETAILS = "app_list_user/{app_id}"
@@ -162,5 +165,6 @@ interface AppsService {
         const val APP_USAGE_LENGTH = "app_usage_length/filter"
         const val GET_NEW_APPS_COUNT = "app_list/get_new_app_count"
         const val UPLOAD_APP_IMAGE = "app_list/upload_app_image/{app_id}"
+        const val GET_TRACK_VIEW_URL = "app_list/get_trackview_url/{app_id}"
     }
 }

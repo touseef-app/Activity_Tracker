@@ -512,6 +512,8 @@ fun IncidentDetailsScreen(
                 viewModel.combineSelectedIncidents(it) {
                     showCombineIncidentsDialog.value = false
                     viewModel.loadIncidentsToCombine()
+                    viewModel.reloadComments()
+                    logsViewModel.resetList()
                     AppToast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG)
                         .show()
                 }
@@ -534,11 +536,14 @@ fun IncidentDetailsScreen(
                 showCombineSystemIncidentsDialog.value = false
             },
             onSaveClick = {
-//            viewModel.combineSelectedIncidents(it) {
-//                showCombineSystemIncidentsDialog.value = false
-//                viewModel.loadIncidentsToCombine()
-//                AppToast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG).show()
-//            }
+                viewModel.combineSelectedIncidents(it) {
+                    showCombineSystemIncidentsDialog.value = false
+                    viewModel.loadSystemIncidentsToCombine()
+                    viewModel.reloadComments()
+                    logsViewModel.resetList()
+                    AppToast.makeText(context, "Incidents Combined Successfully", Toast.LENGTH_LONG)
+                        .show()
+                }
             })
     }
 
@@ -1130,7 +1135,10 @@ private fun LogsView(
                 expanded = !expanded
                 if (expanded) {
                     if (dataState.logsState == DataState.Idle) {
-                        logsViewModel.resetList(viewModel.dataState.value.incident.incidentId, pagination = false)
+                        logsViewModel.resetList(
+                            viewModel.dataState.value.incident.incidentId,
+                            pagination = false
+                        )
                     }
                 }
             }

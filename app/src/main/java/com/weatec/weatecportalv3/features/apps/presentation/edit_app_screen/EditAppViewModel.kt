@@ -361,102 +361,6 @@ class EditAppViewModel @Inject constructor(
         })
     }
 
-//    fun updateOtherDeviceState(deviceState: DeviceState?) {
-//        otherDevicesState.value = deviceState
-//        if (!enableOtherMDMTraffic.value) {
-//            otherMDMState.value = deviceState
-//        }
-//        if (!enablePhonesTraffic.value) {
-//            updatePhoneState(deviceState)
-//        }
-//    }
-//
-//    fun updatePhoneState(deviceState: DeviceState?) {
-//        phonesState.value = deviceState
-//        if (!enablePhonesMDMTraffic.value) {
-//            updatePhonesMDMState(deviceState)
-//        }
-//    }
-//
-//    fun updateOtherMDMState(deviceState: DeviceState?) {
-//        otherMDMState.value = deviceState
-//    }
-//
-//    fun updatePhonesMDMState(deviceState: DeviceState?) {
-//        phonesMDMState.value = deviceState
-//    }
-//
-//    fun enableDisablePhonesTraffic(enable: Boolean) {
-//        enablePhonesTraffic.value = enable
-//        if (!enable) {
-//            updatePhoneState(otherDevicesState.value)
-//        }
-//    }
-//
-//    fun enableDisablePhonesMDMTraffic(enable: Boolean) {
-//        enablePhonesMDMTraffic.value = enable
-//        if (!enable) {
-//            updatePhonesMDMState(phonesState.value)
-//        }
-//    }
-//
-//    fun enableDisableOtherMDMTraffic(enable: Boolean) {
-//        enableOtherMDMTraffic.value = enable
-//        if (!enable) {
-//            updateOtherMDMState(otherDevicesState.value)
-//        }
-//    }
-//
-//    private fun populateCategoriesData(
-//        appTypes: List<AppType>, appGuidelineCategories: List<AppGuidelineCategory>
-//    ) {
-//        val appInfo = _dataState.value.appInfo
-//        appInfo.categorization?.let {
-//
-//            enableOtherMDMTraffic.value = it.sameScoringOtherMDM == false
-//            enablePhonesTraffic.value = it.sameScoring == false
-//            enablePhonesMDMTraffic.value = it.sameScoringMDM == false
-//
-//            it.otherPhoneMdmDevice?.let {
-//                phonesMDMState.value = DeviceState(
-//                    selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
-//                    selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-//                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
-//                    manualScore = it.manualScoreNr
-//                )
-//            }
-//
-//            it.otherMdmDevice?.let {
-//                val state = DeviceState(
-//                    selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
-//                    selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-//                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
-//                    manualScore = it.manualScoreNr
-//                )
-//                updateOtherMDMState(state)
-//            }
-//
-//            it.phone?.let {
-//                phonesState.value = DeviceState(
-//                    selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
-//                    selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-//                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
-//                    manualScore = it.manualScoreNr
-//                )
-//            }
-//
-//            it.otherDevice?.let {
-//                val state = DeviceState(
-//                    selectedGuideline = appGuidelineCategories.firstOrNull { cat -> cat.id == it.categoryId },
-//                    selectedAppType = appTypes.firstOrNull { type -> type.appTypeId == it.appTypeNr },
-//                    selectedCategoryLevel = RefCategoryLevel(categoryLevelCD = it.categoryLevel),
-//                    manualScore = it.manualScoreNr
-//                )
-//                updateOtherDeviceState(state)
-//            }
-//        }
-//    }
-
     fun skipNewApp() {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
@@ -516,7 +420,6 @@ class EditAppViewModel @Inject constructor(
                 reviewerNotes.value = it.appDescription ?: ""
                 getEventsCount(1, it.id)
                 getEventsCount(2, it.id)
-                getAppEvents(5, appId = it.id)
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
                 if ((it as? NetworkException)?.code == 307) {

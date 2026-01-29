@@ -20,6 +20,7 @@ import com.weatec.weatecportalv3.features.apps.data.api.GetAppGuidelineCategorie
 import com.weatec.weatecportalv3.core.data.api.GetImageBrowserlessRequest
 import com.weatec.weatecportalv3.core.data.api.GetScrapeDataBrowserlessRequest
 import com.weatec.weatecportalv3.core.data.api.ScrapeResponse
+import com.weatec.weatecportalv3.features.apps.data.api.GetAppTrackViewUrlRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppUsageLengthRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsInGroupRequest
 import com.weatec.weatecportalv3.features.apps.data.api.GetAppsRequest
@@ -44,6 +45,14 @@ class AppsRepositoryImpl(
             apiCall = { service.getNewAppsCount() },
             mapper = {
                 it.data.count
+            })
+    }
+
+    override suspend fun getAppTrackViewUrl(appId: Int, params: GetAppTrackViewUrlRequest): Result<String?> {
+        return getResult(
+            apiCall = { service.getAppTrackViewUrl(appId,params) },
+            mapper = {
+                it.data.url
             })
     }
 

@@ -127,11 +127,17 @@ class IncidentDetailsViewModel @Inject constructor(
                 )
             ).onSuccess {
                 _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Comment added successfully"))
-                setCommentsState(DataState.Idle, _dataState.value.comments)
-                getComments()
+                reloadComments()
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
+        }
+    }
+
+    fun reloadComments() {
+        viewModelScope.launch {
+            setCommentsState(DataState.Idle, emptyList())
+            getComments()
         }
     }
 

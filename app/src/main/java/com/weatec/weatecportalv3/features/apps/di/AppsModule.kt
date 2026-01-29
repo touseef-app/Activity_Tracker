@@ -23,6 +23,7 @@ import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUs
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAllAppGuidelineCategoriesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppGroupDetailUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppScrapeDataUseCase
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppTrackViewUrlUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppTypesUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppUsageLengthUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppsInGroupUseCase
@@ -235,6 +236,11 @@ object AppsModule {
     @Provides
     fun provideUploadAppImageUseCase(repository: AppsRepository): UploadAppImageUseCase {
         return UploadAppImageUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetAppTrackViewUrlUseCase(repository: AppsRepository): GetAppTrackViewUrlUseCase {
+        return GetAppTrackViewUrlUseCase(repository = repository)
     }
 
 }

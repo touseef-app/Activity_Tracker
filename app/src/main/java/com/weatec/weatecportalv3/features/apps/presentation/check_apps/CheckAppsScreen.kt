@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,15 +41,15 @@ import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.HeadingWithText
-import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.Loader
+import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.utils.AppToast
-
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
+import kotlinx.coroutines.launch
 
 @Composable
 fun CheckAppsScreen(
@@ -80,11 +81,16 @@ fun CheckAppsScreen(
                     is DataState.Loading -> {
                         viewModel.showLoader.value = true
                     }
-                    is DataState.Success -> { viewModel.showLoader.value = false }
+
+                    is DataState.Success -> {
+                        viewModel.showLoader.value = false
+                    }
+
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                     }
+
                     else -> {}
                 }
             }
@@ -103,10 +109,12 @@ fun CheckAppsScreen(
         },
         content = { paddingValues ->
 
-            Column(Modifier
-                .padding(paddingValues)
-                .padding(dimensionResource(R.dimen.padding_screens)),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))) {
+            Column(
+                Modifier
+                    .padding(paddingValues)
+                    .padding(dimensionResource(R.dimen.padding_screens)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
+            ) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth(),
@@ -145,7 +153,7 @@ fun CheckAppsScreen(
 
                     }
 
-                    item{
+                    item {
                         AppFilledButton(
                             text = stringResource(R.string.search),
                             modifier = Modifier
@@ -168,7 +176,7 @@ fun CheckAppsScreen(
                     }
 
                     items(viewState.appsList) { item ->
-                        AppCard(item)
+                        AppCard(item, viewModel)
                     }
 
                     if (viewModel.showLoader.value && viewState.appsList.isNotEmpty()) {
@@ -204,22 +212,47 @@ fun CheckAppsScreen(
 }
 
 @Composable
-fun AppCard(app: App){
+fun AppCard(app: App, viewModel: CheckAppsViewModel) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     CustomElevatedCard(
-       onClick = {
-           if (app.appPackageName != null) {
-               if (app.trackViewUrl != null) {
-//                   generateAppImage(app.trackViewUrl)
-               } else {
-                   val intent = Intent(
-                       Intent.ACTION_VIEW,
-                       "https://play.google.com/store/apps/details?id=${app.appPackageName}".toUri()
-                   )
-                   context.startActivity(intent)
-               }
-           }
-       }
+        onClick = {
+            scope.launch {
+                if (app.appPackageName != null && ((app.appPlatform?.contains("google", true) == true) || (app.appPlatform?.contains(
+                        "iOS", true
+                    ) == true))
+                ) {
+                    val urlToOpen = if (app.appPlatform.contains("google")) {
+                        "https://play.google.com/store/apps/details?id=${app.appPackageName}"
+                    } else {
+                        viewModel.getTrackViewUrl(
+                            app.id ?: 0,
+                            app.appPackageName,
+                            app.appPlatform
+                        )
+                    }
+                    if (urlToOpen != null && urlToOpen.isNotEmpty()) {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            urlToOpen.toUri()
+                        )
+                        context.startActivity(intent)
+                    } else {
+                        AppToast.makeText(
+                            context,
+                            "Sorry, no App Store information available.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } else {
+                    AppToast.makeText(
+                        context,
+                        "Sorry, no App Store information available.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
     ) {
         Column(
             modifier = Modifier

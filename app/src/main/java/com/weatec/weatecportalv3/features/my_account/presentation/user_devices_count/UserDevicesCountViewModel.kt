@@ -35,21 +35,27 @@ class UserDevicesCountViewModel @Inject constructor(
 
     private fun getUserDevicesCount(userId: Int) {
         viewModelScope.launch {
-            setDevicesCountState(DataState.Loading, null)
+            setDevicesCountState(DataState.Loading, null,null)
             getUserDevicesCountUseCase.invoke(
                 userId
             ).onSuccess {
-                setDevicesCountState(DataState.Success, it)
-                countValue.value = it.toString()
+                setDevicesCountState(DataState.Success, it.count, it.billableDevicesCount, )
+                countValue.value = it.billableDevicesCount.toString()
             }.onFailure { error ->
-                setDevicesCountState(DataState.Error(error.message.toString()), null)
+                setDevicesCountState(DataState.Error(error.message.toString()), null, null)
             }
         }
     }
 
-    private fun setDevicesCountState(state: DataState, data: Int?) {
-        _userDevicesCountState.update {
-            it.copy(getState = state, count = data)
+    private fun setDevicesCountState(state: DataState, data: Int?, billableDevicesCount: Int?) {
+        if (billableDevicesCount == null){
+            _userDevicesCountState.update {
+                it.copy(getState = state, count = data)
+            }
+        } else {
+            _userDevicesCountState.update {
+                it.copy(getState = state, count = data, billableDevicesCount = billableDevicesCount)
+            }
         }
     }
 
@@ -69,7 +75,7 @@ class UserDevicesCountViewModel @Inject constructor(
                 userId = userId,
                 count = count
             ).onSuccess {
-                setDevicesCountState(DataState.Success, count)
+                setDevicesCountState(DataState.Success, count, null)
                 setUpdateDevicesCountState(DataState.SuccessWithMessage(it))
             }.onFailure { error ->
                 setUpdateDevicesCountState(DataState.Error(error.message.toString()))
@@ -90,6 +96,7 @@ data class UserDevicesCountState(
 
     val getState: DataState = DataState.Loading,
     val count: Int? = null,
+    val billableDevicesCount: Int? = null,
 
     val updateState: DataState = DataState.Loading,
 

@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.apps.presentation.check_apps
 
 
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
@@ -203,7 +205,22 @@ fun CheckAppsScreen(
 
 @Composable
 fun AppCard(app: App){
-    CustomElevatedCard {
+    val context = LocalContext.current
+    CustomElevatedCard(
+       onClick = {
+           if (app.appPackageName != null) {
+               if (app.trackViewUrl != null) {
+//                   generateAppImage(app.trackViewUrl)
+               } else {
+                   val intent = Intent(
+                       Intent.ACTION_VIEW,
+                       "https://play.google.com/store/apps/details?id=${app.appPackageName}".toUri()
+                   )
+                   context.startActivity(intent)
+               }
+           }
+       }
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

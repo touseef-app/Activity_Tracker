@@ -9,6 +9,7 @@ import com.weatec.weatecportalv3.core.data.DropdownItem
 import com.weatec.weatecportalv3.features.my_account.data.api.MyAccountService
 import com.weatec.weatecportalv3.features.my_account.data.api.UpdateMyDetailsRequest
 import com.weatec.weatecportalv3.features.my_account.data.api.UpdateUserDevicesCountRequest
+import com.weatec.weatecportalv3.features.my_account.data.api.UserDevicesCountResponse
 import com.weatec.weatecportalv3.features.my_account.domain.repository.MyAccountRepository
 import kotlin.collections.first
 
@@ -50,10 +51,10 @@ class MyAccountRepositoryImpl(
             })
     }
 
-    override suspend fun getUserDevicesCount(userId: Int): Result<Int> {
+    override suspend fun getUserDevicesCount(userId: Int): Result<UserDevicesCountResponse> {
         return getResult(
             apiCall = { service.getUserDevicesCount(userId) },
-            mapper = { it.data.count ?: -1 }
+            mapper = { it.data }
         )
     }
 

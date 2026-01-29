@@ -5,6 +5,7 @@ import com.weatec.weatecportalv3.core.data.api.User
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.core.data.DropdownItem
 import com.weatec.weatecportalv3.features.my_account.data.api.UpdateMyDetailsRequest
+import com.weatec.weatecportalv3.features.my_account.data.api.UserDevicesCountResponse
 
 interface MyAccountRepository {
 
@@ -16,7 +17,7 @@ interface MyAccountRepository {
 
     suspend fun getMyContacts(userId: Int): Result<List<Contact>>
 
-    suspend fun getUserDevicesCount(userId: Int): Result<Int>
+    suspend fun getUserDevicesCount(userId: Int): Result<UserDevicesCountResponse>
 
     suspend fun updateUserDevicesCount(userId: Int, count: Int): Result<String>
 

@@ -114,7 +114,8 @@ fun UserDevicesCountScreen(
                 Text(
                     stringResource(
                         id = R.string.device_count_message,
-                        viewState.count ?: -1
+                        viewState.count ?: -1,
+                        viewState.billableDevicesCount ?: -1
                     ),
                     style = TextStyle(
                         fontSize = 12.sp,

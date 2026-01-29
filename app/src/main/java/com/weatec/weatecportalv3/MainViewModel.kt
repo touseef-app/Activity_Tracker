@@ -161,11 +161,11 @@ class MainViewModel @Inject constructor(
             _drawerItems.value = drawerItemsList
 
 
-            val adminPanelList = listOfNotNull(
+            val adminPanelList = /*listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.DevicesHighScoring.List)) DrawerItem.DevicesHighScoring else null
-            ) /*+ listOfNotNull(
+            ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.CongregationDefaults.List)) DrawerItem.CongregationDefaults else null
-            ) */+ listOfNotNull(
+            ) +*/ listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.InstallerSource.List)) DrawerItem.InstallerSource else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.EmailTemplates.List)) DrawerItem.EmailTemplates else null

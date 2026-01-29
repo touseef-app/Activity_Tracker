@@ -276,11 +276,11 @@ sealed class DrawerItem(val title: Int, @param:DrawableRes val icon: Int, val ro
         "QuickScoreAdjustmentFlagsList"
     )
 
-    object DevicesHighScoring : DrawerItem(
-        R.string.devices_high_scoring, R.drawable.ic_user_devices,
-//        com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring.toString().parseNavDestination(),
-        "DevicesHighScoring"
-    )
+//    object DevicesHighScoring : DrawerItem(
+//        R.string.devices_high_scoring, R.drawable.ic_user_devices,
+////        com.example.weatec.features.device_high_scoring.navigation.DevicesHighScoring.toString().parseNavDestination(),
+//        "DevicesHighScoring"
+//    )
 
     object ScoringDashboard : DrawerItem(
         R.string.scoring_dashboard, R.drawable.ic_scoring_dash,
@@ -893,15 +893,15 @@ fun onDrawerItemSelection(
         }
 
 
-        DrawerItem.DevicesHighScoring -> {
-            navController.navigate(DevicesHighScoring) {
-                popUpTo(navController.graph.startDestinationId) {
-                    saveState = true
-                }
-                launchSingleTop = true
-                restoreState = true
-            }
-        }
+//        DrawerItem.DevicesHighScoring -> {
+//            navController.navigate(DevicesHighScoring) {
+//                popUpTo(navController.graph.startDestinationId) {
+//                    saveState = true
+//                }
+//                launchSingleTop = true
+//                restoreState = true
+//            }
+//        }
 
         DrawerItem.EmailTemplates -> {
             navController.navigate(EmailTemplates) {

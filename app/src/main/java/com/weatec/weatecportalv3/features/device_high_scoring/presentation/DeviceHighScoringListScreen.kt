@@ -148,23 +148,23 @@ fun DeviceHighScoringListScreen(
             modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens)),
 //            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
-            DatePickerTextField(
-                value = viewModel.selectedDate.value,
-                onValueChange = {
-                    if (PermissionsManager.canViewModule(Module.DevicesHighScoring.View)) {
-                        viewModel.selectedDate.value = it
-                        viewModel.resetList()
-                    } else {
-                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                },
-                label = stringResource(R.string.select_month),
-                placeholder = "dd/mm/yyyy",
-                inputFormat = UsageRecordListFilters.Companion.DATE_FORMAT,
-                displayFormat = "dd/MM/yyyy",
-                timeZone = TimeZone.getTimeZone("UTC")
-            )
+//            DatePickerTextField(
+//                value = viewModel.selectedDate.value,
+//                onValueChange = {
+//                    if (PermissionsManager.canViewModule(Module.DevicesHighScoring.View)) {
+//                        viewModel.selectedDate.value = it
+//                        viewModel.resetList()
+//                    } else {
+//                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+//                            .show()
+//                    }
+//                },
+//                label = stringResource(R.string.select_month),
+//                placeholder = "dd/mm/yyyy",
+//                inputFormat = UsageRecordListFilters.Companion.DATE_FORMAT,
+//                displayFormat = "dd/MM/yyyy",
+//                timeZone = TimeZone.getTimeZone("UTC")
+//            )
 
             LazyColumn(
                 state = listState,

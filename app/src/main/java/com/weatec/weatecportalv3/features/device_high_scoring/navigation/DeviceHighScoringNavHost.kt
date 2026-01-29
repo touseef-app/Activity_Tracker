@@ -9,7 +9,7 @@ import com.weatec.weatecportalv3.features.device_high_scoring.presentation.Devic
 fun NavGraphBuilder.deviceHighScoringNavGraph(
     navController: NavHostController
 ) {
-    navigation<DevicesHighScoringGraph>(startDestination = DevicesHighScoring) {
+    navigation<DevicesHighScoringGraph>(startDestination = DevicesHighScoring("")) {
         composable<DevicesHighScoring> { backStackEntry ->
             DeviceHighScoringListScreen()
         }

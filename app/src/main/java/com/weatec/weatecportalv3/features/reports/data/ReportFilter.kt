@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.reports.data
 
 sealed class ReportFilter {
     data object DateRange : ReportFilter()
+    data object StartDateOnly : ReportFilter()
     data object DateRangeWithWmrcCongregation : ReportFilter()
     data object DateRangeWithWmrc : ReportFilter()
     data object UserTypeWithInactiveDevicesCheckbox : ReportFilter()

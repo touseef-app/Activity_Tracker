@@ -82,6 +82,7 @@ fun ReportsListScreen(
     viewCommentRequestReport: (BasicReportRequest) -> Unit,
     viewOpenIncPerWmrcReport: (BasicReportRequest) -> Unit,
     viewIncidentCountReport: (BasicReportRequest) -> Unit,
+    viewDevicesHighScoringReport: (String) -> Unit,
 ) {
 
     val context = LocalContext.current
@@ -420,6 +421,10 @@ fun ReportsListScreen(
                                 )
                             }
                         },
+                        viewDevicesHighScoringReport = {
+                            viewModel.isFormSubmitted.value = true
+                            viewDevicesHighScoringReport(viewModel.startDate.value)
+                        },
 
                     )
                 }
@@ -527,6 +532,7 @@ fun ReportFiltersView(
     viewCommentRequestReport: () -> Unit,
     viewOpenIncPerWmrcReport: () -> Unit,
     viewIncidentCountReport: () -> Unit,
+    viewDevicesHighScoringReport: () -> Unit,
 
     ) {
 
@@ -554,6 +560,16 @@ fun ReportFiltersView(
                 onEndDateChange = { onEndDateChange(it) }
             )
 
+        }
+        if (filter == ReportFilter.StartDateOnly){
+            DatePickerTextField(
+                value = startDate,
+                onValueChange = { onStartDateChange(it) },
+                label = stringResource(R.string.start_date) + ":",
+                inputFormat = UsageRecordListFilters.Companion.DATE_FORMAT,
+                displayFormat = "yyyy-MM-dd",
+                timeZone = TimeZone.getTimeZone("UTC")
+            )
         }
 
         if(filter == ReportFilter.DateRangeWithWmrcCongregation || filter == ReportFilter.DateRangeWithWmrc){
@@ -826,6 +842,7 @@ fun ReportFiltersView(
 
         if (
             filter == ReportFilter.DateRange ||
+            filter == ReportFilter.StartDateOnly ||
             filter == ReportFilter.DateRangeWithWmrc ||
             filter == ReportFilter.UserTypeWithInactiveDevicesCheckbox ||
             filter == ReportFilter.DateRangeWithWmrcCongregation ||
@@ -836,6 +853,7 @@ fun ReportFiltersView(
             ) {
                 when (selectedReportType?.code) {
                     "incidentAnalysis" -> getIncidentAnalysisReport()
+                    "devicesHighScoring" -> viewDevicesHighScoringReport()
                     "urlsVsIncidents" -> viewUrlsVsIncidentsReport()
                     "scoreChangeAnalysis" -> viewScoreAdjReport()
                     "wmrcResponseTimes" -> viewWmrcResponseTimeReport()

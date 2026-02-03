@@ -66,6 +66,7 @@ fun AddUserScreen(
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val primaryContactError = remember { mutableStateOf(false) }
 
+    val loginInfo by viewModel.loginInfoViewModel::loginInfo
     val selectedContacts by viewModel.selectedContacts.collectAsState()
 //    val primaryContactError by viewModel.primaryContactError.collectAsState()
 
@@ -150,6 +151,7 @@ fun AddUserScreen(
             OtherInformation(
                 viewModel.otherInfoViewModel,
                 isAddingUser = true,
+                selectedUserType = loginInfo.userType?.name,
                 onSubmit = {},
             )
 

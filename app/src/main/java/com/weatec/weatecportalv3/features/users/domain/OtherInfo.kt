@@ -9,6 +9,7 @@ import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
 data class OtherInfo(
     val congregationGroup: CongregationGroup? = null,
     val divisionAccess: List<Division> = emptyList(),
+    val tempDivisionAccess: List<Division> = emptyList(),
     val wmrcGroup: WmrcGroupData? = null,
     val billableDevice: String = "",
     val autoDeviceBilling: Boolean = false,

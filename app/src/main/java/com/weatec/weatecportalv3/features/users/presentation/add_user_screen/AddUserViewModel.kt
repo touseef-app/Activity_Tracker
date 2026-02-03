@@ -15,6 +15,7 @@ import com.weatec.weatecportalv3.features.users.domain.use_case.GetAllStatesUseC
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetTempDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetRolesUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import com.weatec.weatecportalv3.features.users.domain.UserLoginInfo
@@ -40,6 +41,7 @@ class AddUserViewModel @Inject constructor(
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
     private val getGroupsWmrcUseCase: GetGroupsWmrcUseCase,
     private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
+    private val getTempDivisionAccessUseCase: GetTempDivisionAccessUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
     private val checkUsernameAvailabilityUseCase: CheckUsernameAvailabilityUseCase,
 //    private val getUserDetailUseCase: GetUserDetailUseCase,
@@ -52,7 +54,7 @@ class AddUserViewModel @Inject constructor(
     val personalInfoViewModel = PersonalInformationViewModel(false, getAllStatesUseCase)
     val loginInfoViewModel = LoginInformationViewModel(false, getRolesUseCase, checkUsernameAvailabilityUseCase)
     val otherInfoViewModel =
-        OtherInformationViewModel(false, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase)
+        OtherInformationViewModel(false, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase, getTempDivisionAccessUseCase)
 
 /*
     private val _primaryContactError = MutableStateFlow(false)

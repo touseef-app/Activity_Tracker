@@ -36,6 +36,8 @@ interface CongregationRepository {
 
     suspend fun getDivisionAccess(userInt: Int): Result<DivisionAccess>
 
+    suspend fun getTempDivisionAccess(userInt: Int): Result<DivisionAccess>
+
     suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>>
 
     suspend fun createGroup(body: CreateGroupRequest): Result<NoData>

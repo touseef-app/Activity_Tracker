@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.api.User
+import com.weatec.weatecportalv3.core.domain.state.Module
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.utils.formatDate
 import com.weatec.weatecportalv3.core.utils.getCurrentDate
 import com.weatec.weatecportalv3.core.utils.getCurrentYear
@@ -117,7 +119,17 @@ class ReportsListViewModel @Inject constructor(
         viewModelScope.launch {
             setReportTypesState(DataState.Loading, emptyList())
             getReportTypesUseCase.invoke().onSuccess { reportTypes ->
-                setReportTypesState(DataState.Success, reportTypes)
+                if (PermissionsManager.canViewModule(Module.DevicesHighScoring.List)){
+                    val deviceHighScoringReport = ReportType(
+                        "Devices High Scoring",
+                        "devicesHighScoring",
+                        "This report lists the high scoring devices"
+                    )
+                    val updatedList = reportTypes + listOf(deviceHighScoringReport)
+                    setReportTypesState(DataState.Success, updatedList)
+                } else{
+                    setReportTypesState(DataState.Success, reportTypes)
+                }
             }.onFailure {
                 setReportTypesState(DataState.Error(it.message?: "Error Occurred"), emptyList())
             }
@@ -347,6 +359,7 @@ class ReportsListViewModel @Inject constructor(
             "urlsVsIncidents", "systemReport", "wmrcAvgResponseTime",
             "commentRequest", "openIncidentsWMRC" -> ReportFilter.DateRange
 
+            "devicesHighScoring" -> ReportFilter.StartDateOnly
             "initialReviewsByCongregation", "localReviewsByCongregation" -> ReportFilter.DateRangeWithWmrcCongregation
 
             "wmrcResponseTimes" -> ReportFilter.DateRangeWithWmrc

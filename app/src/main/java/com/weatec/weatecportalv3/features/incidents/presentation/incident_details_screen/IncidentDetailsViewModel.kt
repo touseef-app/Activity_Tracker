@@ -1,6 +1,5 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen
 
-import android.R.attr.bitmap
 import android.graphics.Bitmap
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -8,19 +7,19 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.example.weatec.features.incidents.data.UserType
 import kotlinx.coroutines.CancellationException
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.ContactCategory
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.utils.UrlValidator
-import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppScrapeDataUseCase
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentApp
-import com.weatec.weatecportalv3.features.incidents.data.IncidentLog
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.incidents.data.api.CombineIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.UpdateIncidentRequest
@@ -28,7 +27,6 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.CombineIncid
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentAppUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentCommentsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentDetailsUseCase
-import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentLogsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsToCombineUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.UpdateIncidentUseCase
@@ -47,7 +45,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
-
 
 @HiltViewModel
 class IncidentDetailsViewModel @Inject constructor(
@@ -96,6 +93,9 @@ class IncidentDetailsViewModel @Inject constructor(
             getEvents(details.id)
             getIncidentApp(details.id)
         }
+        if (AppState.currentUser.value?.role == UserType.USER.label){
+            addOpenedComment(details.id)
+        }
     }
 
     fun saveIncident(status: IncidentStatus) {
@@ -128,6 +128,24 @@ class IncidentDetailsViewModel @Inject constructor(
             ).onSuccess {
                 _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Comment added successfully"))
                 reloadComments()
+            }.onFailure {
+                _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
+    }
+    fun addOpenedComment(incidentId: Int) {
+        viewModelScope.launch {
+//            _uiEvent.emit(DefaultUiEvent.Loading)
+            updateIncidentUseCase.invoke(
+                UpdateIncidentRequest(
+                    id = incidentId,
+                    comment = "Incident opened by user - status automatically changed to Awaiting WMRC",
+                    refStatusCd = "WaitingForWMRC",
+                )
+            ).onSuccess {
+//                _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("Comment added successfully"))
+//                setCommentsState(DataState.Idle, _dataState.value.comments)
+//                getComments()
             }.onFailure {
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }

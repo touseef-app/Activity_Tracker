@@ -19,6 +19,7 @@ import com.weatec.weatecportalv3.features.users.domain.OtherInfo
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetTempDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -35,6 +36,7 @@ class OtherInformationViewModel @Inject constructor(
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
     private val getGroupsWmrcUseCase: GetGroupsWmrcUseCase,
     private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
+    private val getTempDivisionAccessUseCase: GetTempDivisionAccessUseCase,
 ) : ViewModel() {
 
     init {
@@ -52,6 +54,7 @@ class OtherInformationViewModel @Inject constructor(
                 }
                 if(AppState.currentUser.value?.role == UserType.ADMIN.label){
                     getDivisionAccess(AppState.currentUser.value?.userId ?: -1)
+                    getTempDivisionAccess(AppState.currentUser.value?.userId ?: -1)
                 }
             }
         }
@@ -72,24 +75,35 @@ class OtherInformationViewModel @Inject constructor(
     private var _otherInfoState = MutableStateFlow(OtherInfoState())
     val otherInfoState = _otherInfoState.asStateFlow()
 
-    val tempDivisionList: SnapshotStateList<Division> = mutableStateListOf()
+    val divisionAccessList: SnapshotStateList<Division> = mutableStateListOf()
+    val tempDivisionAccessList: SnapshotStateList<Division> = mutableStateListOf()
 
-    fun updateTempDivisionList() {
+    fun updateDivisionList() {
         // Keep only options not already selected, comparing by 'value' since objects may differ due to different cancelable flag
         val selectedValues = otherInfo.divisionAccess.mapNotNull { it.value }.toSet()
 
-        tempDivisionList.clear()
-        tempDivisionList.addAll(
+        divisionAccessList.clear()
+        divisionAccessList.addAll(
             (otherInfoState.value.divisionAccess?.allGroups ?: emptyList())
                 .filter { it.value !in selectedValues }
         )
-//        tempDivisionList.clear()
-//        tempDivisionList.addAll((otherInfoState.value.divisionAccess?.allGroups ?: emptyList() ).filterNot { otherInfo.divisionAccess.contains(it) })
+    }
+
+    fun updateTempDivisionList() {
+        // Keep only options not already selected, comparing by 'value' since objects may differ due to different cancelable flag
+        val selectedValues = otherInfo.tempDivisionAccess.mapNotNull { it.value }.toSet()
+
+        tempDivisionAccessList.clear()
+        tempDivisionAccessList.addAll(
+            (otherInfoState.value.tempDivisionAccess?.allGroups ?: emptyList())
+                .filter { it.value !in selectedValues }
+        )
     }
 
 
     private fun getCongregationGroupsList() {
         setCongregationGroupsState(DataState.Loading, emptyList())
+        setCongregationGroupsStateForDialog(DataState.Loading, emptyList())
         viewModelScope.launch {
             getCongregationGroupsUseCase.invoke(
                 GetCongregationGroupsRequest(
@@ -102,14 +116,39 @@ class OtherInformationViewModel @Inject constructor(
             ).onSuccess {
 //                tempDivisionList.addAll(it)
                 setCongregationGroupsState(DataState.Success, it)
+                setCongregationGroupsStateForDialog(DataState.Success, it)
             }.onFailure {
                 setCongregationGroupsState(DataState.Error(it.message ?: ""), emptyList())
+                setCongregationGroupsStateForDialog(DataState.Error(it.message ?: ""), emptyList())
             }
         }
     }
     fun setCongregationGroupsState(state: DataState, data: List<CongregationGroup>) {
         _otherInfoState.update {
             it.copy(congregationGroupsState = state, congregationGroupsList = data)
+        }
+    }
+    fun getCongregationGroupsListForDialog() {
+        setCongregationGroupsStateForDialog(DataState.Loading, emptyList())
+        viewModelScope.launch {
+            getCongregationGroupsUseCase.invoke(
+                GetCongregationGroupsRequest(
+                    activeYN = "Y",
+                    "false",
+                    "CONGREGATION",
+                    sort = "name_tx",
+                    order = "asc"
+                )
+            ).onSuccess {
+                setCongregationGroupsStateForDialog(DataState.Success, it)
+            }.onFailure {
+                setCongregationGroupsStateForDialog(DataState.Error(it.message ?: ""), emptyList())
+            }
+        }
+    }
+    fun setCongregationGroupsStateForDialog(state: DataState, data: List<CongregationGroup>) {
+        _otherInfoState.update {
+            it.copy(dialogCongregationGroupsState =  state, dialogCongregationGroupsList = data)
         }
     }
 
@@ -134,18 +173,8 @@ class OtherInformationViewModel @Inject constructor(
         setDivisionAccessState(DataState.Loading, null)
         viewModelScope.launch {
             getDivisionAccessUseCase.invoke(userId).onSuccess { result ->
-                if (result.selected.isNotEmpty()) {
-                    otherInfo = otherInfo.copy(divisionAccess = result.selected)
-                    // Filter out already selected divisions based on 'value'
-                    val selectedValues = result.selected.mapNotNull { division -> division.value }.toSet()
-                    tempDivisionList.addAll(
-                        result.allGroups.filter { group -> group.value !in selectedValues }
-                    )
-                } else {
-                    // No selections yet, add all groups
-                    tempDivisionList.addAll(result.allGroups)
-                }
                 setDivisionAccessState(DataState.Success, result)
+                populateDivisionAccess()
             }.onFailure {
                 setDivisionAccessState(DataState.Error(it.message ?: ""), null)
             }
@@ -154,6 +183,58 @@ class OtherInformationViewModel @Inject constructor(
     fun setDivisionAccessState(state: DataState, data: DivisionAccess?) {
         _otherInfoState.update {
             it.copy(divisionAccessState = state, divisionAccess = data)
+        }
+    }
+
+    fun populateDivisionAccess(){
+        val result = _otherInfoState.value.divisionAccess
+        result?.let {
+            if (result.selected.isNotEmpty()) {
+                otherInfo = otherInfo.copy(divisionAccess = result.selected)
+                // Filter out already selected divisions based on 'value'
+                val selectedValues = result.selected.mapNotNull { division -> division.value }.toSet()
+                divisionAccessList.addAll(
+                    result.allGroups.filter { group -> group.value !in selectedValues }
+                )
+            } else{
+                otherInfo = otherInfo.copy(divisionAccess = emptyList())
+                // No selections yet, add all groups
+                divisionAccessList.addAll(result.allGroups)
+            }
+        }
+    }
+
+    private fun getTempDivisionAccess(userId: Int) {
+        setTempDivisionAccessState(DataState.Loading, null)
+        viewModelScope.launch {
+            getTempDivisionAccessUseCase.invoke(userId).onSuccess { result ->
+                setTempDivisionAccessState(DataState.Success, result)
+                populateTempDivisionAccess()
+            }.onFailure {
+                setTempDivisionAccessState(DataState.Error(it.message ?: ""), null)
+            }
+        }
+    }
+    fun populateTempDivisionAccess(){
+        val result = _otherInfoState.value.tempDivisionAccess
+        result?.let {
+            if (result.selected.isNotEmpty()) {
+                otherInfo = otherInfo.copy(tempDivisionAccess = result.selected)
+                // Filter out already selected divisions based on 'value'
+                val selectedValues = result.selected.mapNotNull { division -> division.value }.toSet()
+                tempDivisionAccessList.addAll(
+                    result.allGroups.filter { group -> group.value !in selectedValues }
+                )
+            } else {
+                otherInfo = otherInfo.copy(tempDivisionAccess = emptyList())
+                // No selections yet, add all groups
+                tempDivisionAccessList.addAll(result.allGroups)
+            }
+        }
+    }
+    fun setTempDivisionAccessState(state: DataState, data: DivisionAccess?) {
+        _otherInfoState.update {
+            it.copy(tempDivisionAccessState = state, tempDivisionAccess = data)
         }
     }
 
@@ -195,9 +276,15 @@ data class OtherInfoState(
     val divisionAccessState: DataState = DataState.Loading,
     val divisionAccess: DivisionAccess? = null,
 
+    val tempDivisionAccessState: DataState = DataState.Loading,
+    val tempDivisionAccess: DivisionAccess? = null,
+
     val wmrcGroupState: DataState = DataState.Loading,
     val wmrcGroupsList: List<WmrcGroupData> = emptyList(),
 
     val dialogWmrcGroupState: DataState = DataState.Loading,
     val dialogWmrcGroupsList: List<WmrcGroupData> = emptyList(),
+
+    val dialogCongregationGroupsState: DataState = DataState.Idle,
+    val dialogCongregationGroupsList: List<CongregationGroup> = emptyList(),
 )

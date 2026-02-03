@@ -41,15 +41,21 @@ import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 fun OtherInformation(
     viewModel: OtherInformationViewModel,
     isAddingUser: Boolean,
-    isUpdatingWMRCUser: Boolean = false,
+    isUpdatingLoggedInUser: Boolean = false,
+    selectedUserType: String? = null,
     onSubmit: () -> Unit
 ) {
     val currentUser by AppState.currentUser.collectAsState()
     val showCongregationGroupsLoading = remember { mutableStateOf(false) }
     val showDivisionAccessLoading = remember { mutableStateOf(false) }
+    val showTempDivisionAccessLoading = remember { mutableStateOf(false) }
     val showWmrcListLoading = remember { mutableStateOf(false) }
     val userOtherInfoState by viewModel.otherInfoState.collectAsState()
 
+    LaunchedEffect(selectedUserType) {
+        viewModel.populateDivisionAccess()
+        viewModel.populateTempDivisionAccess()
+    }
     LaunchedEffect(Unit) {
 
         snapshotFlow { userOtherInfoState.congregationGroupsState }
@@ -81,6 +87,24 @@ fun OtherInformation(
                     }
                     is DataState.Error -> {
                         showDivisionAccessLoading.value = false
+                    }
+                    else -> {}
+                }
+            }
+    }
+    LaunchedEffect(Unit) {
+
+        snapshotFlow { userOtherInfoState.tempDivisionAccessState }
+            .collect { dataState ->
+                when (dataState) {
+                    is DataState.Loading -> {
+                        showTempDivisionAccessLoading.value = true
+                    }
+                    is DataState.Success -> {
+                        showTempDivisionAccessLoading.value = false
+                    }
+                    is DataState.Error -> {
+                        showTempDivisionAccessLoading.value = false
                     }
                     else -> {}
                 }
@@ -149,7 +173,10 @@ fun OtherInformation(
                     focusKey = stringResource(R.string.congregation),
                     focusField = viewModel.focusField,
                     isFormSubmit = viewModel.validateForm.value,
-                    isEnabled = PermissionsManager.canViewModule(Module.Users.AssignCongregation)
+                    isEnabled = (
+                            PermissionsManager.canViewModule(Module.Users.AssignCongregation) &&
+                                    (!isUpdatingLoggedInUser || currentUser?.role == UserType.ADMIN.label)
+                            )
                 )
                 FormDropdown(
                     userOtherInfoState.wmrcGroupsList,
@@ -164,7 +191,11 @@ fun OtherInformation(
                     validator = DropDownValidator(stringResource(R.string.wmrc_group)),
                     focusKey = stringResource(R.string.wmrc_group),
                     focusField = viewModel.focusField,
-                    isFormSubmit = viewModel.validateForm.value
+                    isFormSubmit = viewModel.validateForm.value,
+                    isEnabled = (
+                            PermissionsManager.canViewModule(Module.Users.AssignCongregation) &&
+                                    (!isUpdatingLoggedInUser || currentUser?.role == UserType.ADMIN.label)
+                            )
                 )
             }
 
@@ -196,31 +227,57 @@ fun OtherInformation(
 
 */
             if(
+//                (selectedUserType == UserType.WMRC.label) ||
                 (isAddingUser && currentUser?.role == UserType.ADMIN.label) ||
-                (isUpdatingWMRCUser && (currentUser?.role == UserType.ADMIN.label || currentUser?.role == UserType.WMRC.label))
+                (/*isUpdatingWMRCUser*/selectedUserType == UserType.WMRC.label && (currentUser?.role == UserType.ADMIN.label || currentUser?.role == UserType.WMRC.label))
                 ){
                 MultiSelectDropDown(
                     minHeight = 40.dp,
-                    options = viewModel.tempDivisionList,
+                    options = viewModel.divisionAccessList,
                     selectedOptions = viewModel.otherInfo.divisionAccess,
                     onOptionSelected = { selectedItem ->
                         val newItem = selectedItem.copy(cancelable = true)
                         viewModel.otherInfo =
                             viewModel.otherInfo.copy(divisionAccess = viewModel.otherInfo.divisionAccess + newItem)
 
-                        viewModel.updateTempDivisionList()
+                        viewModel.updateDivisionList()
                     },
                     isRemovable = { it.cancelable },
                     onOptionRemoved = { removedItem ->
                         viewModel.otherInfo =
                             viewModel.otherInfo.copy(divisionAccess = viewModel.otherInfo.divisionAccess - removedItem)
-                        viewModel.updateTempDivisionList()
+                        viewModel.updateDivisionList()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     getLabel = { it.label ?: "" },
                     label = stringResource(R.string.division_access),
                     placeholder = "Select multi division...",
                     isLoading = showDivisionAccessLoading.value,
+                    isEnabled = currentUser?.role == UserType.ADMIN.label,
+                    validator = null,
+                )
+                MultiSelectDropDown(
+                    minHeight = 40.dp,
+                    options = viewModel.tempDivisionAccessList,
+                    selectedOptions = viewModel.otherInfo.tempDivisionAccess,
+                    onOptionSelected = { selectedItem ->
+                        val newItem = selectedItem.copy(cancelable = true)
+                        viewModel.otherInfo =
+                            viewModel.otherInfo.copy(tempDivisionAccess = viewModel.otherInfo.tempDivisionAccess + newItem)
+
+                        viewModel.updateTempDivisionList()
+                    },
+                    isRemovable = { it.cancelable },
+                    onOptionRemoved = { removedItem ->
+                        viewModel.otherInfo =
+                            viewModel.otherInfo.copy(tempDivisionAccess = viewModel.otherInfo.tempDivisionAccess - removedItem)
+                        viewModel.updateTempDivisionList()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    getLabel = { it.label ?: "" },
+                    label = stringResource(R.string.temporary_division_access),
+                    placeholder = "Select temporary division...",
+                    isLoading = showTempDivisionAccessLoading.value,
                     isEnabled = currentUser?.role == UserType.ADMIN.label,
                     validator = null,
                 )

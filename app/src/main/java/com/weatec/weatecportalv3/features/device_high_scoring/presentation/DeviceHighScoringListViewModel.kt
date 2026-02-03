@@ -2,12 +2,15 @@ package com.weatec.weatecportalv3.features.device_high_scoring.presentation
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.features.device_high_scoring.data.DeviceHighScoring
 import com.weatec.weatecportalv3.features.device_high_scoring.data.api.GetDevicesHighScoringRequest
 import com.weatec.weatecportalv3.features.device_high_scoring.domain.use_case.GetDevicesHighScoringUseCase
+import com.weatec.weatecportalv3.features.device_high_scoring.navigation.DevicesHighScoring
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -17,12 +20,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DeviceHighScoringListViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val getDevicesHighScoringUseCase: GetDevicesHighScoringUseCase,
 //    private val updateInstallerSourceUseCase: UpdateInstallerSourceUseCase,
 ) : ViewModel() {
+    private val devicesHighScoringReport: DevicesHighScoring = savedStateHandle.toRoute<DevicesHighScoring>()
 
-    val showLoader = mutableStateOf(false)
-    val selectedDate = mutableStateOf("")
+    val showLoader = mutableStateOf(true)
+//    val selectedDate = mutableStateOf("")
 
     var currentPage: Int = 1
     var totalPages: Int = 1
@@ -34,6 +39,9 @@ class DeviceHighScoringListViewModel @Inject constructor(
     private var _devicesHighScoringList = mutableStateOf<List<DeviceHighScoring>>(emptyList())
     val devicesHighScoringList: State<List<DeviceHighScoring>> = _devicesHighScoringList
 
+    init {
+        getDevices(currentPage)
+    }
 
     fun loadNextPage() {
         if (currentPage < totalPages && !showLoader.value) {
@@ -54,7 +62,7 @@ class DeviceHighScoringListViewModel @Inject constructor(
             getDevicesHighScoringUseCase.invoke(
                 GetDevicesHighScoringRequest(
                     currentPage = page,
-                    startDate = selectedDate.value
+                    startDate = devicesHighScoringReport.startDate
                 )
             ).onSuccess { result ->
                 currentPage = result.currentPage?.toIntOrNull() ?: 1

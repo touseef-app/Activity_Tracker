@@ -15,6 +15,7 @@ import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.apps.navigation.EditApp
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.device_high_scoring.navigation.DevicesHighScoring
 import com.weatec.weatecportalv3.features.reports.data.api.BasicReportRequest
 import com.weatec.weatecportalv3.features.reports.data.api.DetailedReportRequest
 import com.weatec.weatecportalv3.features.reports.presentation.alternate_incident_notification.AlternateIncidentScreen
@@ -206,6 +207,11 @@ fun NavGraphBuilder.reportsNavGraph(
                                 request
                             )
                         )
+                    )
+                },
+                viewDevicesHighScoringReport = { request ->
+                    navController.navigate(
+                        DevicesHighScoring(request)
                     )
                 },
             )

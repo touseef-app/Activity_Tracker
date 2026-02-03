@@ -4,4 +4,4 @@ import kotlinx.serialization.Serializable
 
 @Serializable object DevicesHighScoringGraph
 
-@Serializable object DevicesHighScoring
+@Serializable data class DevicesHighScoring(val startDate: String)

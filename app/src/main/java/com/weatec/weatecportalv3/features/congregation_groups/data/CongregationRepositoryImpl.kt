@@ -89,6 +89,13 @@ class CongregationRepositoryImpl(
         )
     }
 
+    override suspend fun getTempDivisionAccess(userInt: Int): Result<DivisionAccess> {
+        return getResult(
+            apiCall = { service.getTempDivisionAccess(userInt) },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun getWmrcGroup(id: Int): Result<List<WmrcGroupData>> {
         return getResult(
             apiCall = { service.getWmrcGroup(id) },

@@ -68,6 +68,7 @@ import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.domain.ContactCategory
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
@@ -272,6 +273,7 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
     val showDivisionAccessDialogue = remember { mutableStateOf(false) }
     val showCongregationDialog = remember { mutableStateOf(false) }
 
+    val loginInfo by viewModel.loginInfoViewModel::loginInfo
     val user by viewModel.userToEdit.collectAsState()
     val userOtherInfoState by viewModel.otherInfoViewModel.otherInfoState.collectAsState()
     val showWmrcListLoading = remember { mutableStateOf(false) }
@@ -334,8 +336,9 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
         OtherInformation(
             viewModel.otherInfoViewModel,
             isAddingUser = false,
-            isUpdatingWMRCUser = user.roleId == UserType.WMRC.id,
-            {}
+            isUpdatingLoggedInUser = user.userId == (AppState.currentUser.value?.userId ?: -1),
+            selectedUserType = loginInfo.userType?.name,
+            onSubmit = {}
         )
 
         Row(
@@ -346,6 +349,9 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                     text = "Relocate",
 //                    modifier = Modifier.weight(1f)
                 ) {
+                    if(userOtherInfoState.dialogCongregationGroupsList.isEmpty()){
+                        viewModel.otherInfoViewModel.getCongregationGroupsListForDialog()
+                    }
                     showRelocateDialog.value = true
                 }
             }
@@ -387,7 +393,7 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
             LazyColumn {
                 item {
                     FormDropdown(
-                        userOtherInfoState.congregationGroupsList,
+                        userOtherInfoState.dialogCongregationGroupsList,
                         selectedOption = viewModel.otherInfoViewModel.selectedCongregation,
                         onOptionSelected =
                             {
@@ -397,7 +403,7 @@ private fun UserProfile(viewModel: EditUserViewModel, onGoToIncident: (Int, Stri
                             },
                         getLabel = { it.name ?: "" },
                         label = stringResource(R.string.congregation),
-                        isLoading = userOtherInfoState.congregationGroupsList.isEmpty(),
+                        isLoading = userOtherInfoState.dialogCongregationGroupsState == DataState.Loading,
                         showClearButton = true,
                         onClearDropDown =
                             {

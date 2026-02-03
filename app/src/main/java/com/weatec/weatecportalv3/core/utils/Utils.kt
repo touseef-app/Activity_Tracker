@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.core.utils
 
 import android.Manifest
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -10,8 +11,8 @@ import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.widget.Toast
-
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
@@ -39,7 +40,10 @@ import com.itextpdf.text.Phrase
 import com.itextpdf.text.pdf.PdfPCell
 import com.itextpdf.text.pdf.PdfPTable
 import com.itextpdf.text.pdf.PdfWriter
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import java.io.BufferedReader
@@ -59,6 +63,7 @@ import kotlin.collections.isNotEmpty
 import kotlin.collections.orEmpty
 import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.memberProperties
+import androidx.core.net.toUri
 
 @Composable
 fun getStatusBarHeight(): Dp {
@@ -423,6 +428,70 @@ private fun parseCsvRow(line: String): List<String> {
     return result.map { it.trim().trim('"') }
 }
 
+fun downloadFile(
+    context: Context,
+    fileUrl: String,
+    fileName: String
+): Long {
+    val request = DownloadManager.Request(Uri.parse(fileUrl))
+        .setTitle(fileName)
+        .setDescription("Downloading file…")
+        .setNotificationVisibility(
+            DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+        )
+        .setAllowedOverMetered(true)
+        .setAllowedOverRoaming(true)
+        .setDestinationInExternalPublicDir(
+            Environment.DIRECTORY_DOWNLOADS,
+            fileName
+        )
+
+    val downloadManager =
+        context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+
+    return downloadManager.enqueue(request)
+}
+
+fun observeDownload(
+    context: Context,
+    downloadId: Long,
+    onCompleted: (Uri) -> Unit,
+    onFailed: () -> Unit,
+) {
+    val downloadManager =
+        context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    CoroutineScope(Dispatchers.IO).launch {
+        var downloading = true
+
+        while (downloading) {
+            val query = DownloadManager.Query().setFilterById(downloadId)
+            val cursor = downloadManager.query(query)
+
+            if (cursor.moveToFirst()) {
+                when (
+                    cursor.getInt(
+                        cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)
+                    )
+                ) {
+                    DownloadManager.STATUS_SUCCESSFUL -> {
+                        downloading = false
+
+                        val fileUri = downloadManager.getUriForDownloadedFile(downloadId)
+                        withContext(Dispatchers.Main) { onCompleted(fileUri) }
+                    }
+
+                    DownloadManager.STATUS_FAILED -> {
+                        downloading = false
+                        withContext(Dispatchers.Main) { onFailed() }
+                    }
+                }
+            }
+
+            cursor.close()
+            delay(500) // polling interval
+        }
+    }
+}
 
 suspend fun <T> exportExcelFileToUri(
     context: Context,

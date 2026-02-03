@@ -1,13 +1,17 @@
 package com.weatec.weatecportalv3.features.email_templates.presentation.email_history
 
 
+import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,15 +23,19 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -42,7 +50,10 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.core.utils.downloadFile
 import com.weatec.weatecportalv3.core.utils.formatDateString
+import com.weatec.weatecportalv3.core.utils.observeDownload
+import com.weatec.weatecportalv3.core.utils.openPdf
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistory
 import com.weatec.weatecportalv3.features.email_templates.presentation.PreviewEmailTemplateDialog
 import kotlinx.coroutines.flow.collectLatest
@@ -153,6 +164,7 @@ fun EmailHistoryListScreen(
                 val emailTemplatesList = viewModel.emailList.value
                 items(emailTemplatesList) { item ->
                     EmailTemplateCard(
+                        context,
                         item,
                         onClick = {
                             viewModel.selectedTemplate.value = item
@@ -197,9 +209,12 @@ fun EmailHistoryListScreen(
 
 @Composable
 private fun EmailTemplateCard(
+    context: Context,
     data: EmailHistory,
     onClick: () -> Unit,
 ) {
+    var isDownloading by remember { mutableStateOf(false) }
+
     CustomElevatedCard(onClick = onClick) {
         Column(
             modifier = Modifier
@@ -216,6 +231,41 @@ private fun EmailTemplateCard(
                     headingText = stringResource(R.string.recipient),
                     text = data.recipient ?: "N/A",
                 )
+                if (data.attachmentPath != null){
+                    if (isDownloading){
+                        Box(
+                            modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center
+                        ) {
+                            Loader()
+                        }
+                    } else{
+                        Image(
+                            painterResource(R.drawable.ic_download),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clickable(onClick = {
+                                    isDownloading = true
+                                    val downloadId = downloadFile(
+                                        context = context,
+                                        fileUrl = data.attachmentPath,
+                                        fileName = data.recipient ?: "email_history"
+                                    )
+
+                                    observeDownload(
+                                        context = context,
+                                        downloadId = downloadId,
+                                        onCompleted = { uri ->
+                                            isDownloading = false
+                                            openPdf(uri, context)
+                                                      },
+                                        onFailed = { isDownloading = false },
+                                    )
+                                }),
+                        )
+                    }
+                }
             }
 
             Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))

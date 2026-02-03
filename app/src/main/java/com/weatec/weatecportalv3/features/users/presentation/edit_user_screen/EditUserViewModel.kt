@@ -27,6 +27,7 @@ import com.weatec.weatecportalv3.features.users.domain.use_case.GetChurchDirecto
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetCongregationGroupsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetTempDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetLoginHistoryUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetRolesUseCase
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetTempDivisionUseCase
@@ -69,6 +70,7 @@ class EditUserViewModel @Inject constructor(
     private val getWmrcGroupUseCase: GetWmrcGroupUseCase,
     private val getGroupsWmrcUseCase: GetGroupsWmrcUseCase,
     private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
+    private val getTempDivisionAccessUseCase: GetTempDivisionAccessUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
     private val getChurchDirectoryLoginsUseCase: GetChurchDirectoryLoginsUseCase,
     private val deleteChurchDirectoryLoginUseCase: DeleteChurchDirectoryLoginUseCase,
@@ -122,7 +124,7 @@ class EditUserViewModel @Inject constructor(
     val personalInfoViewModel = PersonalInformationViewModel(true, getAllStatesUseCase)
     val loginInfoViewModel = LoginInformationViewModel(true, getRolesUseCase, checkUsernameAvailabilityUseCase)
     val otherInfoViewModel =
-        OtherInformationViewModel(true, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase)
+        OtherInformationViewModel(true, getCongregationGroupsUseCase, getWmrcGroupUseCase, getGroupsWmrcUseCase, getDivisionAccessUseCase, getTempDivisionAccessUseCase)
     val churchDirectoryLoginsViewModel = ChurchDirectoryLoginsViewModel(
         getChurchDirectoryLoginsUseCase,
         deleteChurchDirectoryLoginUseCase,
@@ -204,11 +206,17 @@ class EditUserViewModel @Inject constructor(
                         }
                         data.first().user?.let { user ->
                             oldUsername.value = user.userName
-                            if(
-                                (AppState.currentUser.value?.role == UserType.ADMIN.label || AppState.currentUser.value?.role == UserType.WMRC.label)
-                                && user.roleId == UserType.WMRC.id
+//                            if(
+//                                (AppState.currentUser.value?.role == UserType.ADMIN.label || AppState.currentUser.value?.role == UserType.WMRC.label)
+//                                && user.roleId == UserType.WMRC.id
+//                                ){
+//                                getDivisionAccess(userId)
+//                            }
+                            if( AppState.currentUser.value?.role == UserType.ADMIN.label ||
+                                (AppState.currentUser.value?.role == UserType.WMRC.label && user.roleId == UserType.WMRC.id)
                                 ){
                                 getDivisionAccess(userId)
+                                getTempDivisionAccess(userId)
                             }
                             updateUserToEdit(user)
                             otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(
@@ -337,16 +345,38 @@ class EditUserViewModel @Inject constructor(
                     otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(divisionAccess = result.selected)
                     // Filter out already selected divisions based on 'value'
                     val selectedValues = result.selected.mapNotNull { division -> division.value }.toSet()
-                    otherInfoViewModel.tempDivisionList.addAll(
+                    otherInfoViewModel.divisionAccessList.addAll(
                         result.allGroups.filter { group -> group.value !in selectedValues }
                     )
                 } else {
                     // No selections yet, add all groups
-                    otherInfoViewModel.tempDivisionList.addAll(result.allGroups)
+                    otherInfoViewModel.divisionAccessList.addAll(result.allGroups)
                 }
                 otherInfoViewModel.setDivisionAccessState(DataState.Success, result)
             }.onFailure {
                 otherInfoViewModel.setDivisionAccessState(DataState.Error(it.message ?: ""), null)
+            }
+        }
+    }
+
+    private fun getTempDivisionAccess(userId: Int) {
+        otherInfoViewModel.setTempDivisionAccessState(DataState.Loading, null)
+        viewModelScope.launch {
+            getTempDivisionAccessUseCase.invoke(userId).onSuccess { result ->
+                if (result.selected.isNotEmpty()) {
+                    otherInfoViewModel.otherInfo = otherInfoViewModel.otherInfo.copy(tempDivisionAccess = result.selected)
+                    // Filter out already selected divisions based on 'value'
+                    val selectedValues = result.selected.mapNotNull { division -> division.value }.toSet()
+                    otherInfoViewModel.tempDivisionAccessList.addAll(
+                        result.allGroups.filter { group -> group.value !in selectedValues }
+                    )
+                } else {
+                    // No selections yet, add all groups
+                    otherInfoViewModel.tempDivisionAccessList.addAll(result.allGroups)
+                }
+                otherInfoViewModel.setTempDivisionAccessState(DataState.Success, result)
+            }.onFailure {
+                otherInfoViewModel.setTempDivisionAccessState(DataState.Error(it.message ?: ""), null)
             }
         }
     }

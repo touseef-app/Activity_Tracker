@@ -30,6 +30,9 @@ interface CongregationService {
     @GET(EndPoint.GET_DIVISION_ACCESS)
     suspend fun getDivisionAccess(@Path("user_id") userId: Int): Response<ApiResponse<DivisionAccess>>
 
+    @GET(EndPoint.GET_TEMP_DIVISION_ACCESS)
+    suspend fun getTempDivisionAccess(@Path("user_id") userId: Int): Response<ApiResponse<DivisionAccess>>
+
     @GET(EndPoint.GET_GROUPS_WMRC)
     suspend fun getGroupsWmrc(@Path("user_id") userId: Int): Response<ApiResponse<List<CongregationGroup>>>
 
@@ -95,6 +98,7 @@ interface CongregationService {
         const val GROUPS_FILTER = "groups/filter"
         const val GET_GROUPS_WMRC = "groups/get_groups_wmrc/{user_id}"
         const val GET_DIVISION_ACCESS = "groups/get_division_access_for_wmrc/{user_id}"
+        const val GET_TEMP_DIVISION_ACCESS = "groups/get_temporary_division_access/{user_id}"
         const val WMRC_GROUP = "groups/get_congregation_type/{id}"
         const val CREATE_GROUP = "groups"
         const val GET_GROUP_DETAILS = "groups/{group_id}"

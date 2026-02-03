@@ -15,6 +15,7 @@ import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.Ge
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupUsersUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupUsersWithDeviceCountUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetGroupsWmrcUseCase
+import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetTempDivisionAccessUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetUserGroupsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.GetWmrcGroupUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.domain.use_case.UpdateGroupContactsUseCase
@@ -124,6 +125,11 @@ object CongregationModule {
     @Provides
     fun provideGetDivisionAccessUseCase(repository: CongregationRepository): GetDivisionAccessUseCase {
         return GetDivisionAccessUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetTempDivisionAccessUseCase(repository: CongregationRepository): GetTempDivisionAccessUseCase {
+        return GetTempDivisionAccessUseCase(repository = repository)
     }
 
     @Provides

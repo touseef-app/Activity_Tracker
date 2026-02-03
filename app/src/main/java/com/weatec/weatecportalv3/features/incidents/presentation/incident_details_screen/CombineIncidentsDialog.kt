@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen
 
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.presentation.AppCheckbox
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
@@ -47,6 +50,7 @@ import com.weatec.weatecportalv3.core.presentation.EmptyRecordsView
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.features.incidents.data.Incident
+import com.weatec.weatecportalv3.features.incidents.presentation.CommonDataViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.components.IncidentInfoCard
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
@@ -54,7 +58,8 @@ import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 fun CombineIncidentsDialog(
     dialogTitle: String,
     isLoading: Boolean,
-    incidents: List<Incident>, onBackClick: () -> Unit, onSaveClick: (List<Incident>) -> Unit
+    incidents: List<Incident>, onBackClick: () -> Unit, onSaveClick: (List<Incident>) -> Unit,
+    commonDataViewModel: CommonDataViewModel,
 ) {
 
 
@@ -155,7 +160,8 @@ fun CombineIncidentsDialog(
                                     IncidentInfoCard(
                                         item,
                                         hideCongregation = true,
-                                        cardColors = cardColors
+                                        cardColors = cardColors,
+                                        commonDataViewModel = commonDataViewModel
                                     ) {
                                         if (item in selectedIncidents) {
                                             selectedIncidents.remove(item)

@@ -41,7 +41,8 @@ fun FormTextField(
     validator: Validator<String>? = null,
     isFormSubmit: Boolean = false,
     keyboardAction: ImeAction = ImeAction.Done,
-    textColor: Color? = null
+    textColor: Color? = null,
+    staticErrorMessage : String? = null
 ) {
 
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -93,7 +94,7 @@ fun FormTextField(
         isPassword = isPassword,
         trailingIcon = trailingIcon,
         keyboardType = keyboardType,
-        errorMessage = errorMessage,
+        errorMessage = staticErrorMessage ?: errorMessage,
         visualTransformation = visualTransformation,
         keyboardAction = keyboardAction
     )

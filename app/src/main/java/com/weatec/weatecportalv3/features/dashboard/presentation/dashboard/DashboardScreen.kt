@@ -1,6 +1,10 @@
 package com.weatec.weatecportalv3.features.dashboard.presentation.dashboard
 
 
+import android.R.attr.navigationBarColor
+import android.R.attr.statusBarColor
+import android.app.Activity
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -83,6 +87,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rotate
 import androidx.compose.ui.platform.LocalDensity
+import androidx.core.view.WindowCompat
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
@@ -98,6 +103,48 @@ import com.weatec.weatecportalv3.ui.theme.DeepAquaText
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import kotlinx.coroutines.launch
 import kotlin.collections.listOf
+
+//@Composable
+//fun SystemBarsPerScreen(
+//    statusBarColor: Color,
+//    navigationBarColor: Color,
+//    lightStatusBarIcons: Boolean,    // true = dark icons, false = white icons
+//    lightNavigationBarIcons: Boolean,
+//    resetOnDispose: Boolean = true,  // reset to default when leaving
+//    defaultStatusBarColor: Color = Color.White,
+//    defaultNavigationBarColor: Color = Color.White,
+//    defaultLightStatusBarIcons: Boolean = true,
+//    defaultLightNavigationBarIcons: Boolean = true
+//) {
+//    val activity = LocalContext.current as Activity
+//    val window = activity.window
+//
+//    DisposableEffect(statusBarColor, navigationBarColor, lightStatusBarIcons, lightNavigationBarIcons) {
+//        val controller = WindowCompat.getInsetsController(window, window.decorView)
+//
+//        // Apply current screen colors/icons
+//        controller.isAppearanceLightStatusBars = lightStatusBarIcons
+//        controller.isAppearanceLightNavigationBars = lightNavigationBarIcons
+//
+//        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+//            window.statusBarColor = statusBarColor.toArgb()
+//            window.navigationBarColor = navigationBarColor.toArgb()
+//        }
+//
+//        onDispose {
+//            if (resetOnDispose) {
+//                // Reset to default when leaving screen
+//                controller.isAppearanceLightStatusBars = defaultLightStatusBarIcons
+//                controller.isAppearanceLightNavigationBars = defaultLightNavigationBarIcons
+//
+//                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+//                    window.statusBarColor = defaultStatusBarColor.toArgb()
+//                    window.navigationBarColor = defaultNavigationBarColor.toArgb()
+//                }
+//            }
+//        }
+//    }
+//}
 
 @Composable
 fun DashboardScreen(
@@ -131,6 +178,17 @@ fun DashboardScreen(
         }
     }
 
+//    SystemBarsPerScreen(
+//        statusBarColor = Color.Black,
+//        navigationBarColor = if (isDarkTheme) Color.Black else Color.White,
+//        lightStatusBarIcons = false,  // false = white icons
+//        lightNavigationBarIcons = !isDarkTheme,
+//        resetOnDispose = true,        // revert when leaving
+//        defaultStatusBarColor = Color.Black,
+//        defaultNavigationBarColor = Color.Black,
+//        defaultLightStatusBarIcons = !isDarkTheme,
+//        defaultLightNavigationBarIcons = !isDarkTheme
+//    )
     DisposableEffect(Unit) {
         context.enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

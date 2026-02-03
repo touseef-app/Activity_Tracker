@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen
 
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -67,6 +68,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
@@ -99,11 +101,13 @@ import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comme
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
 import com.weatec.weatecportalv3.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
+import com.weatec.weatecportalv3.features.incidents.presentation.CommonDataViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.UsageInfoDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.components.EventCard
 import com.weatec.weatecportalv3.features.incidents.presentation.components.IncidentLogCard
+import com.weatec.weatecportalv3.features.incidents.presentation.components.getDeviceIcon
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.MyPresetCommentsDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.preset_comments.PresetCommentsViewModel
 import com.weatec.weatecportalv3.features.usage_record.data.Event
@@ -128,6 +132,7 @@ fun IncidentDetailsScreen(
     presetCommentsViewModel: PresetCommentsViewModel = hiltViewModel(),
     logsViewModel: IncidentLogsViewModel = hiltViewModel(),
     adjustScoreViewModel: AdjustScoreViewModel = hiltViewModel(),
+    commonDataViewModel: CommonDataViewModel = hiltViewModel(LocalContext.current as ComponentActivity),
     onBackClick: () -> Unit = {},
     onNextIncidentClick: suspend (OpenedIncidentInfo) -> OpenedIncidentInfo? = { null },
 ) {
@@ -325,7 +330,7 @@ fun IncidentDetailsScreen(
                 }
 
                 item {
-                    IncidentInfoCard(dataState.incident, tintColor)
+                    IncidentInfoCard(dataState.incident, tintColor, commonDataViewModel)
                 }
 
                 item {
@@ -508,6 +513,7 @@ fun IncidentDetailsScreen(
             {
                 showCombineIncidentsDialog.value = false
             },
+            commonDataViewModel = commonDataViewModel,
             onSaveClick = {
                 viewModel.combineSelectedIncidents(it) {
                     showCombineIncidentsDialog.value = false
@@ -535,6 +541,7 @@ fun IncidentDetailsScreen(
             {
                 showCombineSystemIncidentsDialog.value = false
             },
+            commonDataViewModel = commonDataViewModel,
             onSaveClick = {
                 viewModel.combineSelectedIncidents(it) {
                     showCombineSystemIncidentsDialog.value = false
@@ -963,7 +970,11 @@ private fun IncidentImage(
 }
 
 @Composable
-private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
+private fun IncidentInfoCard(
+    incident: Incident,
+    tintColor: Color,
+    commonDataViewModel: CommonDataViewModel
+) {
     CustomElevatedCard(
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer
@@ -1003,7 +1014,8 @@ private fun IncidentInfoCard(incident: Incident, tintColor: Color) {
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
                     text = incident.deviceName ?: "",
-                    icon = painterResource(R.drawable.tab_devices),
+//                    icon = painterResource(R.drawable.tab_devices),
+                    painterResource(getDeviceIcon(incident, commonDataViewModel.devicesList.value))
                 )
             }
 

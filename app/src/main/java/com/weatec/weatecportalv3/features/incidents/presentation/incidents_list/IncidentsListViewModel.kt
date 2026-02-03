@@ -31,7 +31,7 @@ import javax.inject.Inject
 class IncidentsListViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getFilteredIncidentsUseCase: GetFilteredIncidentsUseCase,
-    private val getDeviceTypesUSeCase: GetDeviceTypesUseCase,
+//    private val getDeviceTypesUSeCase: GetDeviceTypesUseCase,
 ) : ViewModel() {
 
     var showLoader = mutableStateOf(true)
@@ -47,8 +47,8 @@ class IncidentsListViewModel @Inject constructor(
     private var _incidents = mutableStateOf<List<Incident>>(emptyList())
     val incidents: MutableState<List<Incident>> = _incidents
 
-    private var _devicesList = mutableStateOf<List<DeviceType>>(emptyList())
-    val devicesList: MutableState<List<DeviceType>> = _devicesList
+//    private var _devicesList = mutableStateOf<List<DeviceType>>(emptyList())
+//    val devicesList: MutableState<List<DeviceType>> = _devicesList
 
     var offset: Int = 0
     var total: Int = 1
@@ -61,7 +61,7 @@ class IncidentsListViewModel @Inject constructor(
     init {
         val details = savedStateHandle.toRoute<MyIncidentsList>()
         _userId = details.userId
-        getDeviceTypes()
+//        getDeviceTypes()
     }
 
     fun updateFilters(newFilters: IncidentListFilters) {
@@ -117,13 +117,13 @@ class IncidentsListViewModel @Inject constructor(
         }
     }
 
-    private fun getDeviceTypes() {
-        viewModelScope.launch {
-            getDeviceTypesUSeCase.invoke().onSuccess {
-                _devicesList.value = it
-            }.onFailure { }
-        }
-    }
+//    private fun getDeviceTypes() {
+//        viewModelScope.launch {
+//            getDeviceTypesUSeCase.invoke().onSuccess {
+//                _devicesList.value = it
+//            }.onFailure { }
+//        }
+//    }
 
     // Expose target index (could also be SharedFlow if it's one-time event)
     private val _scrollToIndex = MutableStateFlow<Int?>(null)

@@ -66,6 +66,7 @@ import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.devices.data.DeviceType
@@ -533,7 +534,10 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
                 modifier = Modifier.weight(1f),
                 options = viewModel.deviceTypes.value,
                 selectedOption = viewModel.deviceType.value,
-                onOptionSelected = { viewModel.deviceType.value = it },
+                onOptionSelected = {
+                    viewModel.deviceType.value = it
+                    viewModel.mdmDeviceIdError.value = null
+                },
                 getLabel = { it.name ?: "" },
                 label = stringResource(R.string.device_type) + ":",
                 placeholder = if (viewModel.deviceType.value == null) "Select..." else "",
@@ -545,8 +549,12 @@ private fun DetailsForm(viewModel: DeviceDetailsScreenViewModel) {
             FormTextField(
                 modifier = Modifier.weight(1f),
                 value = viewModel.mdmDeviceId.value ?: "",
-                onValueChange = { viewModel.mdmDeviceId.value = it },
+                onValueChange = {
+                    viewModel.mdmDeviceId.value = it
+                    viewModel.mdmDeviceIdError.value = null
+                },
                 label = stringResource(R.string.mdm_device_id) + ":",
+                staticErrorMessage = viewModel.mdmDeviceIdError.value
             )
         }
 

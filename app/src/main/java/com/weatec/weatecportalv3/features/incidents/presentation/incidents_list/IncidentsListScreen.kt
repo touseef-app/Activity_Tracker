@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.incidents.presentation.incidents_list
 
 
 import android.widget.Toast
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,8 +48,10 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
+import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.drawer.presentation.DrawerController
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.incidents.data.Incident
@@ -58,9 +59,6 @@ import com.weatec.weatecportalv3.features.incidents.presentation.components.Inci
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_filters.IncidentListFilterViewModel
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
-import com.weatec.weatecportalv3.core.presentation.Loader
-import com.weatec.weatecportalv3.core.utils.AppToast
-import com.weatec.weatecportalv3.features.devices.data.DeviceType
 
 @Composable
 fun IncidentsListScreen(
@@ -95,7 +93,11 @@ fun IncidentsListScreen(
 
     LaunchedEffect(Unit) {
         if (userId != null && filtersState.statusesList.isNotEmpty()) {
-            viewModel.presetFilters(filtersState.statusesList, userId = userId, name = name) // set userId & name when viewing incident from users tab
+            viewModel.presetFilters(
+                filtersState.statusesList,
+                userId = userId,
+                name = name
+            ) // set userId & name when viewing incident from users tab
         }
     }
 
@@ -217,14 +219,18 @@ fun IncidentsListScreen(
 
             val list = viewModel.incidents.value
             items(list) { item ->
-                IncidentInfoCard(item, getDeviceIcon(item, viewModel.devicesList.value)) {
+                IncidentInfoCard(item) {
                     if ((viewModel.userId != null && PermissionsManager.canViewModule(Module.MyIncidents.View)) || PermissionsManager.canViewModule(
                             Module.LocalIncidents.View
                         )
                     ) {
                         onIncidentClick(item)
                     } else {
-                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                        AppToast.makeText(
+                            context,
+                            R.string.access_denied_message,
+                            Toast.LENGTH_SHORT
+                        )
                             .show()
                     }
                 }
@@ -247,16 +253,6 @@ fun IncidentsListScreen(
                 }
             }
         }
-    }
-}
-
-@DrawableRes
-private fun getDeviceIcon(incident: Incident, deviceTypes: List<DeviceType>): Int {
-    val type = deviceTypes.firstOrNull { it.typeId == incident.deviceCategoryTypeNr }
-    return if (type?.name?.contains("Phone") == true) {
-        R.drawable.ic_mobile
-    } else {
-        R.drawable.tab_devices
     }
 }
 

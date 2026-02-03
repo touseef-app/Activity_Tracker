@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.UiEvent
@@ -60,6 +61,8 @@ class DeviceDetailsScreenViewModel @Inject constructor(
     private var _notes = mutableStateOf("")
     val notes = _notes
 
+    val mdmDeviceIdError = mutableStateOf<String?>(null)
+
     init {
         val details: DeviceDetails = savedStateHandle.toRoute<DeviceDetails>()
         getDeviceTypes(details.id)
@@ -101,6 +104,12 @@ class DeviceDetailsScreenViewModel @Inject constructor(
     }
 
     fun updateDevice() {
+        if (deviceType.value?.name?.contains("mdm", true) == true && mdmDeviceId.value?.isEmpty() == true) {
+            mdmDeviceIdError.value = "MDM Device Id is required"
+            return
+        } else {
+            mdmDeviceIdError.value = null
+        }
         viewModelScope.launch {
             val updatedModel = device.value/*.toUpdateRequest()*/.copy(
                 categoryType = _deviceType.value?.typeId,

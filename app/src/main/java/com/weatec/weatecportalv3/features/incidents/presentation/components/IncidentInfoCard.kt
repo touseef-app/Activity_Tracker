@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.features.incidents.presentation.components
 
+import androidx.activity.ComponentActivity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
@@ -39,7 +42,9 @@ import com.weatec.weatecportalv3.core.utils.FlagColor
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.core.utils.drawBorder
 import com.weatec.weatecportalv3.core.utils.formatDateString
+import com.weatec.weatecportalv3.features.devices.data.DeviceType
 import com.weatec.weatecportalv3.features.incidents.data.Incident
+import com.weatec.weatecportalv3.features.incidents.presentation.CommonDataViewModel
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
@@ -50,6 +55,7 @@ fun IncidentInfoCard(
     @DrawableRes deviceIcon: Int = R.drawable.tab_devices,
     hideCongregation: Boolean = false,
     cardColors: CardColors = CardDefaults.elevatedCardColors(),
+    commonDataViewModel: CommonDataViewModel = hiltViewModel(LocalContext.current as ComponentActivity),
     onClick: ((Int) -> Unit)? = null
 ) {
     CustomElevatedCard(
@@ -156,7 +162,7 @@ fun IncidentInfoCard(
                     IconAndTextRow(
                         modifier = Modifier,//.weight(1f),
                         incident.deviceName ?: "",
-                        painterResource(deviceIcon),
+                        painterResource(getDeviceIcon(incident, commonDataViewModel.devicesList.value)),
                     )
                 }
                 if (!hideCongregation) {
@@ -215,13 +221,25 @@ fun IncidentInfoCard(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun GreetingPreview() {
-    WeatecTheme {
-        Column {
-            IncidentInfoCard(Incident(), onClick = {})
-            IncidentInfoCard(Incident(), hideCongregation = true, onClick = {})
-        }
+@DrawableRes
+fun getDeviceIcon(incident: Incident, deviceTypes: List<DeviceType>): Int {
+    val type = deviceTypes.firstOrNull { it.typeId == incident.deviceCategoryTypeNr }
+    return if (type?.name?.contains("Phone", true) == true) {
+        R.drawable.ic_mobile
+    } else if (type?.name?.contains("Unknown", true) == true) {
+        R.drawable.ic_question
+    } else {
+        R.drawable.tab_devices
     }
 }
+
+//@Preview(showBackground = true)
+//@Composable
+//private fun GreetingPreview() {
+//    WeatecTheme {
+//        Column {
+//            IncidentInfoCard(Incident(), onClick = {})
+//            IncidentInfoCard(Incident(), hideCongregation = true, onClick = {})
+//        }
+//    }
+//}

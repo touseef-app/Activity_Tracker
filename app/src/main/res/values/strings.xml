@@ -210,7 +210,7 @@
     <string name="forgot_your_password">Forgot your password?</string>
     <string name="enter_the_registered_email_to_receive">Enter the registered email to receive help to reset your password.</string>
     <string name="verify_otp">Verify OTP</string>
-    <string name="the_verification_code_has_been_sent">The verification code has been sent. Check the code on your email sent to claudiaalves@mail.com</string>
+    <string name="the_verification_code_has_been_sent">The verification code has been sent</string>
     <string name="verification">Verification</string>
     <string name="combine_incidents">Combine Incidents</string>
     <string name="combine_system_incidents">Combine System Incidents</string>

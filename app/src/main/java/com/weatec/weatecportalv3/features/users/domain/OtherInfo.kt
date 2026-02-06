@@ -12,7 +12,7 @@ data class OtherInfo(
     val tempDivisionAccess: List<Division> = emptyList(),
     val wmrcGroup: WmrcGroupData? = null,
     val billableDevice: String = "",
-    val autoDeviceBilling: Boolean = false,
+    val autoDeviceBilling: Boolean = true,
     val note: String = "",
 ){
     /*fun validateMe(): OtherInfo?{

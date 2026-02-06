@@ -55,7 +55,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -689,6 +691,7 @@ private fun FlowRowScope.SaveButton(
 ) {
     val dataState by viewModel.dataState.collectAsState()
     val options = dataState.statusesList
+    val screenWidthDp = LocalWindowInfo.current.containerDpSize.width
 
     options.forEach { option ->
         AppOutlinedFilledButton(
@@ -698,6 +701,9 @@ private fun FlowRowScope.SaveButton(
                 horizontal = 2.dp,
                 vertical = ButtonDefaults.ContentPadding.calculateTopPadding()
             ),
+            textStyle = if (screenWidthDp <= 360.dp) {  TextStyle(
+                fontSize = 14.sp
+            ) } else null
         )
         {
             onOptionSelection(option)

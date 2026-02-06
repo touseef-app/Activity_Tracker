@@ -75,7 +75,7 @@ class ForgotPasswordViewModel @Inject constructor(
         }
     }
 
-    private fun updateSendOtpState(state: DataState) {
+    fun updateSendOtpState(state: DataState) {
         _forgotPassState.update { it.copy(sendOtpDataState = state) }
     }
 

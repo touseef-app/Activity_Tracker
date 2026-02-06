@@ -47,9 +47,11 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.FormTextField
+import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.core.utils.FlagColor
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.core.utils.ScoreValidator
 import com.weatec.weatecportalv3.core.utils.formatDateString
@@ -231,16 +233,27 @@ fun AdjustScoreDialog(
                     Column(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(
-                            "Current Score: ${incident.score}",
-                            modifier = Modifier,
-                            style = TextStyle(
-                                fontFamily = primaryFontFamily,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 16.sp,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "Current Score: ",
+                                modifier = Modifier,
+                                style = TextStyle(
+                                    fontFamily = primaryFontFamily,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 16.sp,
                                 color = MaterialTheme.colorScheme.onSurface
+                                )
                             )
-                        )
+                            IconAndTextRow(
+                                modifier = Modifier.weight(1f),
+                                text = incident.score!!,
+                                icon = painterResource(id = R.drawable.ic_flag),
+                                tint = FlagColor.Companion.fromString(incident.refLevelDisplayCd)?.color
+                                    ?: Color.Red,
+                            )
+                        }
                         if (!adjustingRuleForUnreviewedFlag) {
                             TextWithLabel(
                                 modifier = Modifier,

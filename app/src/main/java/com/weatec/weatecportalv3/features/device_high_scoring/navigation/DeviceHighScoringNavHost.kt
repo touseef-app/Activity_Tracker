@@ -11,7 +11,11 @@ fun NavGraphBuilder.deviceHighScoringNavGraph(
 ) {
     navigation<DevicesHighScoringGraph>(startDestination = DevicesHighScoring("")) {
         composable<DevicesHighScoring> { backStackEntry ->
-            DeviceHighScoringListScreen()
+            DeviceHighScoringListScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 

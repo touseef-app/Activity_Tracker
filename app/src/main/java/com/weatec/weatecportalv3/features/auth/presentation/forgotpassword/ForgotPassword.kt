@@ -62,10 +62,12 @@ fun ForgotPassword(
                         viewModel.showLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
                         navigateToOtpScreen(viewModel.forgotPasswordInfo)
+                        viewModel.updateSendOtpState(DataState.Idle)
                     }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        viewModel.updateSendOtpState(DataState.Idle)
                     }
                     else -> {}
                 }

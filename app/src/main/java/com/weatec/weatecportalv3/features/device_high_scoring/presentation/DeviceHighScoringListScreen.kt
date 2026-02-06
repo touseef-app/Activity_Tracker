@@ -35,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.state.Module
@@ -55,9 +56,9 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun DeviceHighScoringListScreen(
     viewModel: DeviceHighScoringListViewModel = hiltViewModel(),
+    onBackClick: () -> Unit
 ) {
 
-    val drawerController = LocalDrawerController.current
     val context = LocalContext.current
     val listState = rememberLazyListState()
 
@@ -110,8 +111,8 @@ fun DeviceHighScoringListScreen(
         NavBar(
             stringResource(
                 id = R.string.devices_high_scoring
-            ), leftIcon = painterResource(R.drawable.hamburger), onLeftClick = {
-                drawerController.open()
+            ), onLeftClick = {
+                onBackClick()
             }, rightView = {
                 Row(
                     modifier = Modifier

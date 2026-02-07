@@ -43,8 +43,7 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 fun OtpScreen(
     viewModel: VerifyOtpViewModel = hiltViewModel(),
     sendOtpRequest: ForgotPasswordInfo,
-//    navigateToPasswordResetScreen: (String) -> Unit,
-    navigateToLoginScreen: () -> Unit,
+    navigateToResetPasswordScreen: (String) -> Unit,
     onBackPress: () -> Unit
 ) {
 
@@ -53,24 +52,6 @@ fun OtpScreen(
 
     LaunchedEffect(Unit) {
         viewModel.forgotPasswordInfo = sendOtpRequest
-    }
-    LaunchedEffect(Unit) {
-
-        snapshotFlow { verifyOtpState.reSendOtpDataState }
-            .collect { dataState ->
-                when (dataState) {
-                    is DataState.Loading -> {
-                        viewModel.showLoader.value = true
-                    }
-                    is DataState.Success -> {
-                        viewModel.showLoader.value = false
-                    }
-                    is DataState.Error -> {
-                        viewModel.showLoader.value = false
-                    }
-                    else -> {}
-                }
-            }
     }
 
     LaunchedEffect(Unit) {
@@ -83,13 +64,14 @@ fun OtpScreen(
                     }
                     is DataState.SuccessWithMessage -> {
                         viewModel.showLoader.value = false
-//                        navigateToPasswordResetScreen("") / for now user will reset password via link shared on his email address
-                        navigateToLoginScreen()
-                        AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        AppToast.makeText(context, "OTP Verified", Toast.LENGTH_SHORT).show()
+                        navigateToResetPasswordScreen(dataState.message)
+                        viewModel.updateOtpState(DataState.Idle)
                     }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        viewModel.updateOtpState(DataState.Idle)
                     }
                     else -> {}
                 }
@@ -107,10 +89,12 @@ fun OtpScreen(
                     is DataState.SuccessWithMessage -> {
                         viewModel.showLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        viewModel.updateReSendOtpState(DataState.Idle)
                     }
                     is DataState.Error -> {
                         viewModel.showLoader.value = false
                         AppToast.makeText(context, dataState.message, Toast.LENGTH_SHORT).show()
+                        viewModel.updateReSendOtpState(DataState.Idle)
                     }
                     else -> {}
                 }
@@ -218,6 +202,6 @@ fun OtpScreen(
 @Composable
 private fun OtpScreenPreview() {
     WeatecTheme {
-        OtpScreen(viewModel = hiltViewModel(), ForgotPasswordInfo(), {}, {})
+        OtpScreen(viewModel = hiltViewModel(), ForgotPasswordInfo(), {},{})
     }
 }

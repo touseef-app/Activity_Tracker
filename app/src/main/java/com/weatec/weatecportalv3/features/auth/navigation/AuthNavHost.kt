@@ -41,15 +41,15 @@ fun NavGraphBuilder.authNavGraph(
             val requestData = Json.decodeFromString(ForgotPasswordInfo.serializer(), params.requestJson)
             OtpScreen(
                 sendOtpRequest = requestData,
-//                navigateToPasswordResetScreen = { token -> navController.navigate(ResetPassword(token)) },
-                navigateToLoginScreen = {
-                    navController.navigate(LoginScreen) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            inclusive = true
-                        }
-                        launchSingleTop = true
-                    }
-                },
+                navigateToResetPasswordScreen = { token -> navController.navigate(ResetPassword(token)) },
+//                navigateToLoginScreen = {
+//                    navController.navigate(LoginScreen) {
+//                        popUpTo(navController.graph.startDestinationId) {
+//                            inclusive = true
+//                        }
+//                        launchSingleTop = true
+//                    }
+//                },
                 onBackPress = { navController.popBackStack() }
             )
         }
@@ -58,6 +58,14 @@ fun NavGraphBuilder.authNavGraph(
 
             ResetPassword(
                 token = params.token,
+                navigateToLoginScreen = {
+                    navController.navigate(LoginScreen) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                },
                 onBackPress = { navController.popBackStack() }
             )
         }

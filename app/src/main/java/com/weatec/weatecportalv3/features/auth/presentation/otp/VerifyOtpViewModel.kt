@@ -69,7 +69,7 @@ class VerifyOtpViewModel @Inject constructor(
         }
     }
 
-    private fun updateOtpState(state: DataState) {
+    fun updateOtpState(state: DataState) {
         _verifyOtpState.update { it.copy( dataState = state) }
     }
 
@@ -92,7 +92,7 @@ class VerifyOtpViewModel @Inject constructor(
         }
     }
 
-    private fun updateReSendOtpState(state: DataState) {
+    fun updateReSendOtpState(state: DataState) {
         _verifyOtpState.update { it.copy(reSendOtpDataState = state) }
     }
 

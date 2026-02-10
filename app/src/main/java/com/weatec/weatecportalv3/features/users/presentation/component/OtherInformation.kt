@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.weatec.features.incidents.data.UserType
+import com.weatec.weatecportalv3.features.users.data.UserType
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.domain.state.AppState

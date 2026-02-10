@@ -23,3 +23,40 @@
 # Keep Gson annotations
 -keepattributes *Annotation*
 -keep class com.google.gson.annotations.SerializedName
+-dontwarn javax.xml.bind.DatatypeConverter
+############################################
+# Kotlinx Serialization
+############################################
+
+# Keep generated serializers
+-keepclassmembers class **$$serializer { *; }
+-keepclassmembers class * {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Keep @Serializable classes
+-keep @kotlinx.serialization.Serializable class * { *; }
+
+# Keep companion objects (VERY IMPORTANT)
+-keepclassmembers class * {
+    public static ** Companion;
+}
+
+# Keep polymorphic serialization
+-keep class kotlinx.serialization.** { *; }
+
+# Prevent metadata removal
+-keepattributes *Annotation*
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
+
+############################################
+# Retrofit
+############################################
+-keep class retrofit2.** { *; }
+-keep interface retrofit2.** { *; }
+
+# Keep API interfaces
+-keep interface * {
+    @retrofit2.http.* <methods>;
+}

@@ -35,15 +35,6 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
 
-enum class ColorType(val text: Color, val fill: Color) {
-    Green(GreenText, GreenBg),
-    Purple(PurpleText, PurpleBg),
-    Gray(GreyText, GreyBg),
-    Aqua(DeepAquaText, DeepAquaBg),
-    Orange(OrangeText, OrangeBg),
-    Red(RedText, RedBg),
-    UnknownColor(Neutral0, Neutral100)
-}
 
 @Composable
 fun ColoredLabel(text: String, type: ColorType, fontSize: TextUnit = 10.sp, modifier: Modifier = Modifier) {

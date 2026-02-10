@@ -2,12 +2,10 @@ package com.weatec.weatecportalv3.features.devices.navigation
 
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -21,7 +19,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
-import com.example.weatec.features.incidents.data.UserType
+import com.weatec.weatecportalv3.features.users.data.UserType
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module

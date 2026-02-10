@@ -57,7 +57,7 @@ import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerControl
 import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.utils.SideBorder
-import com.example.weatec.features.incidents.data.UserType
+import com.weatec.weatecportalv3.features.users.data.UserType
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.flow.collectLatest
 import com.weatec.weatecportalv3.core.presentation.Loader

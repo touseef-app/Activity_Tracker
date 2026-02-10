@@ -39,7 +39,7 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.weatec.features.incidents.data.UserType
+import com.weatec.weatecportalv3.features.users.data.UserType
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module

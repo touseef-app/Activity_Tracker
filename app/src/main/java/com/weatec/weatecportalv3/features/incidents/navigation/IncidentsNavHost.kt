@@ -15,7 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
-import com.example.weatec.features.incidents.data.UserType
+import com.weatec.weatecportalv3.features.users.data.UserType
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.domain.state.AppState
@@ -23,7 +23,6 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
-import com.weatec.weatecportalv3.features.dashboard.navigation.DashboardComments
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard.DashboardViewModel
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsViewModel
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
@@ -38,7 +37,6 @@ import com.weatec.weatecportalv3.features.incidents.presentation.incidents_list.
 import com.weatec.weatecportalv3.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.unreviewed_flags.UnreviewedFlagsScreen
 import com.weatec.weatecportalv3.navigation.TabsNav
-import kotlinx.coroutines.delay
 
 fun NavGraphBuilder.incidentsTabNavGraph(
     rootController: NavHostController, navController: NavHostController

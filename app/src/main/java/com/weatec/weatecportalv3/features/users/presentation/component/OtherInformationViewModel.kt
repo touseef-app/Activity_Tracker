@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.weatec.features.incidents.data.UserType
+import com.weatec.weatecportalv3.features.users.data.UserType
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup

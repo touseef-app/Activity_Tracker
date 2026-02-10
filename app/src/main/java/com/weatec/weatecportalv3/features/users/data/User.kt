@@ -1,8 +1,9 @@
-package com.example.weatec.features.incidents.data
+package com.weatec.weatecportalv3.features.users.data
 
 import com.weatec.weatecportalv3.core.presentation.ColorType
+import kotlinx.serialization.Serializable
 
-
+@Serializable
 enum class UserType(val id: Int, val label: String, val colors: ColorType) {
 //    ADMIN, USER, WMRC, APP_REVIEW, INITIAL_REVIEW;
 
@@ -25,6 +26,6 @@ enum class UserType(val id: Int, val label: String, val colors: ColorType) {
     WMRC_W_APP_REVIEW(8, "WMRC", colors = ColorType.Orange),
     UNKNOWN(-1, "UNKNOWN", colors = ColorType.UnknownColor);
     companion object {
-        operator fun invoke(id: Int) = UserType.entries.find { it.id == id } ?: UNKNOWN
+        operator fun invoke(id: Int) = entries.find { it.id == id } ?: UNKNOWN
     }
 }

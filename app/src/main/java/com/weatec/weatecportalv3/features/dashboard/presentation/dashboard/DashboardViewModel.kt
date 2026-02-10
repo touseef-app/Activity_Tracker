@@ -1,25 +1,21 @@
 package com.weatec.weatecportalv3.features.dashboard.presentation.dashboard
 
 import android.util.Log
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.weatec.features.incidents.data.UserType
+import com.weatec.weatecportalv3.features.users.data.UserType
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.api.User
 import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
-import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.dashboard.data.api.StatusWiseIncident
 import com.weatec.weatecportalv3.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.weatec.weatecportalv3.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.weatec.weatecportalv3.features.dashboard.domain.use_case.GetUnreviewedIncidentsReportUseCase
-import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentCommentsDashboardUseCase
 import com.weatec.weatecportalv3.features.users.data.api.GetUsersRequest
 import com.weatec.weatecportalv3.features.users.domain.use_case.GetUsersListUseCase
-import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetFilteredIncidentsUseCase

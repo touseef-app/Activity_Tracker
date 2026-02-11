@@ -2,8 +2,9 @@ package com.weatec.weatecportalv3.features.devices.data.api
 
 import com.google.gson.annotations.SerializedName
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import kotlinx.serialization.Serializable
 
-
+@Serializable
 data class GetDevicesRequest(
     @SerializedName("devices,activ_yn")
     val status: String? = null,

@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.system_rules.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class RuleUpdateRequest(
     @SerializedName("pointsrule_id") val pointsRuleId: Int? = null,
 

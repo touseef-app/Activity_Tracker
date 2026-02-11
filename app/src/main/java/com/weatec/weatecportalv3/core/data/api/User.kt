@@ -2,10 +2,12 @@ package com.weatec.weatecportalv3.core.data.api
 
 import com.weatec.weatecportalv3.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 07/05/2025
  */
+@Serializable
 data class User(
     @SerializedName("user_id")
     val userId: Int? = null,
@@ -82,6 +84,7 @@ data class User(
 
     )
 
+@Serializable
 data class Pivot(
     @SerializedName("ref_contact_type_cd")
     val refContactTypeCd: String? = null,

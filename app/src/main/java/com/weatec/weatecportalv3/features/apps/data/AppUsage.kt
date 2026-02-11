@@ -2,7 +2,9 @@ package com.weatec.weatecportalv3.features.apps.data
 
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class AppUsage(
     @SerializedName("id")
     val id: Int? = null,

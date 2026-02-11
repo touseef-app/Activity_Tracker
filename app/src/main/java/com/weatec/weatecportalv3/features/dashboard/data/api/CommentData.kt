@@ -1,10 +1,12 @@
 package com.weatec.weatecportalv3.features.dashboard.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 15/05/2025
  */
+@Serializable
 data class CommentData(
     @SerializedName("comment_id")
     val commentId: Int? = null,

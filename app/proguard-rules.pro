@@ -60,3 +60,9 @@
 -keep interface * {
     @retrofit2.http.* <methods>;
 }
+# DataStore (Protobuf)
+-keepclassmembers class androidx.datastore.preferences.protobuf.* { *; }
+-dontwarn androidx.datastore.preferences.protobuf.**
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+}

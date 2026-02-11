@@ -4,7 +4,9 @@ import com.weatec.weatecportalv3.features.devices.data.DeviceType
 import com.weatec.weatecportalv3.features.devices.data.Subscription
 import com.weatec.weatecportalv3.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class GroupUser(
     @SerializedName("user_id")
     val userId: Int? = null,
@@ -31,6 +33,7 @@ data class GroupUser(
     val devices: List<DevicesInfo>? = null,
 )
 
+@Serializable
 data class DevicesInfo(
     @SerializedName("user_id")
     val userId: Int? = null,

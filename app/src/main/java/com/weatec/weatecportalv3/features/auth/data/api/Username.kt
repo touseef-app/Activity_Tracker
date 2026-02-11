@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 /**
  * Created by Touseef Zia on 30/05/2025
  */
+@Serializable
 data class Username(
     @SerializedName("username_tx")
     val userName: String? = null,

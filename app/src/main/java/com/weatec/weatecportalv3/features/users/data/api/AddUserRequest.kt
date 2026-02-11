@@ -3,10 +3,13 @@ package com.weatec.weatecportalv3.features.users.data.api
 import com.weatec.weatecportalv3.features.roles.data.Role
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 28/05/2025
  */
+@Serializable
 data class AddUserRequest(
     @SerializedName("activ_yn")
     val activeYN: String = "Y",
@@ -33,6 +36,7 @@ data class AddUserRequest(
     @SerializedName("retypePassword")
     val confirmPassword: String,
     @SerializedName("manual_device_count")
+    @Contextual
     val manualDeviceCount: Any? = null,
     @SerializedName("name_tx")
     val name: String,

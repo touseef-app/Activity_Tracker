@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.contacts.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class ContactLinkUser(
     @SerializedName("user_name_tx")
     val name: String? = null,

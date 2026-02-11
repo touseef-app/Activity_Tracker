@@ -2,8 +2,10 @@ package com.weatec.weatecportalv3.features.usage_record.data
 
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 import kotlin.math.ceil
 
+@Serializable
 data class Event(
     @SerializedName("event_id")
     val eventId: Int? = null,

@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.usage_record.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class EventCategory(
     @SerializedName("event_id")
     val eventId: Int? = null,

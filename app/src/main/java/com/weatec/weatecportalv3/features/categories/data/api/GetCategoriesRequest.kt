@@ -2,7 +2,9 @@ package com.weatec.weatecportalv3.features.categories.data.api
 
 import com.google.gson.annotations.SerializedName
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class GetCategoriesRequest(
     @SerializedName("per_page")
     val perPage: Int? = AppConstants.PER_PAGE,

@@ -3,6 +3,7 @@ package com.weatec.weatecportalv3.features.incidents.data
 import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Serializable
 
+@Serializable
 data class IncidentStatus(
 
     @SerializedName("status_id")

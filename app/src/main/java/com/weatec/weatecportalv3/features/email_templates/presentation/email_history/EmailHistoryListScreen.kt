@@ -45,6 +45,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
+import com.weatec.weatecportalv3.core.presentation.EmptyRecordsView
 import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
@@ -162,15 +163,21 @@ fun EmailHistoryListScreen(
                     Spacer(modifier = Modifier.padding(0.dp))
                 }
                 val emailTemplatesList = viewModel.emailList.value
-                items(emailTemplatesList) { item ->
-                    EmailTemplateCard(
-                        context,
-                        item,
-                        onClick = {
-                            viewModel.selectedTemplate.value = item
-                            showPreviewDialog.value = true
-                        }
-                    )
+                if (emailTemplatesList.isNotEmpty()) {
+                    items(emailTemplatesList) { item ->
+                        EmailTemplateCard(
+                            context,
+                            item,
+                            onClick = {
+                                viewModel.selectedTemplate.value = item
+                                showPreviewDialog.value = true
+                            }
+                        )
+                    }
+                } else if (!viewModel.showLoader.value && emailTemplatesList.isEmpty()) {
+                    item {
+                        EmptyRecordsView()
+                    }
                 }
 
                 item {

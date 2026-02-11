@@ -2,7 +2,9 @@ package com.weatec.weatecportalv3.features.reports.data
 
 import androidx.compose.ui.graphics.Color
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class ReportData(
     @SerializedName("name")
     val name: String? = null,

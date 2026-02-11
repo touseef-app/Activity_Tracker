@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.devices.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Subscription(
     @SerializedName("subscription_tx")
     val subscriptionTx: String? = null,

@@ -3,7 +3,9 @@ package com.weatec.weatecportalv3.core.data.api
 import com.google.gson.annotations.SerializedName
 import com.weatec.weatecportalv3.core.data.api.GetImageBrowserlessRequest.GotoOptions
 import com.weatec.weatecportalv3.core.data.api.GetImageBrowserlessRequest.Options
+import kotlinx.serialization.Serializable
 
+@Serializable
 class GetImageBrowserlessRequest private constructor(
     @SerializedName("url")
     val url: String,
@@ -22,19 +24,20 @@ class GetImageBrowserlessRequest private constructor(
             )
         }
     }
-
+    @Serializable
     private data class Options(
         val type: String = "jpeg",
         val quality: Int = 50,
         val encoding: String = "base64"
     )
-
+    @Serializable
     private data class GotoOptions(
         val timeout: Long = 60_000L,
         val waitUntil: String = "networkidle2"
     )
 }
 
+@Serializable
 class GetScrapeDataBrowserlessRequest private constructor (
     @SerializedName("url")
     val url: String,
@@ -53,23 +56,23 @@ class GetScrapeDataBrowserlessRequest private constructor (
             )
         }
     }
-
+    @Serializable
     data class ScrapeElement(
         val selector: String,
         val properties: List<String>? = null
     )
 }
-
+@Serializable
 data class ScrapeResponse(
     val data: List<ScrapedData>,
     val debug: Debug
 )
-
+@Serializable
 data class ScrapedData(
     val selector: String,
     val results: List<ScrapeResult>
 )
-
+@Serializable
 data class ScrapeResult(
     val html: String?,
     val text: String?,
@@ -79,12 +82,12 @@ data class ScrapeResult(
     val left: Int,
     val attributes: List<Attribute>
 )
-
+@Serializable
 data class Attribute(
     val name: String,
     val value: String
 )
-
+@Serializable
 data class Debug(
     val html: String?,
     val screenshot: String?,
@@ -92,8 +95,8 @@ data class Debug(
     val console: List<String>,
     val network: Network
 )
-
+@Serializable
 data class Network(
-    val outbound: List<Any>,
-    val inbound: List<Any>
+    val outbound: List<String>,
+    val inbound: List<String>
 )

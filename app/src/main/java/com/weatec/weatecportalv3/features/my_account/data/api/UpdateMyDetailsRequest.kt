@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.my_account.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class UpdateMyDetailsRequest(
     @SerializedName("user_id") val userId: Int?,
     @SerializedName("name_tx") val name: String? = null,

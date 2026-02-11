@@ -1,6 +1,9 @@
 package com.weatec.weatecportalv3.features.reports.data
 
+import kotlinx.serialization.Serializable
 
+
+@Serializable
 data class CurrentUserReportData(
     val userId: Int? = null,
     val name: String? = null,

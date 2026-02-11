@@ -2,10 +2,12 @@ package com.weatec.weatecportalv3.features.users.data.api
 
 import com.weatec.weatecportalv3.features.roles.data.Role
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 13/06/2025
  */
+@Serializable
 data class UpdateUserRequest(
     @SerializedName("activ_yn")
     val activeYn: String?,

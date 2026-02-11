@@ -2,8 +2,9 @@ package com.weatec.weatecportalv3.features.usage_record.data.api
 
 import com.google.gson.annotations.SerializedName
 import com.weatec.weatecportalv3.core.utils.AppConstants
+import kotlinx.serialization.Serializable
 
-
+@Serializable
 data class GetEventsRequest(
     @SerializedName("events,incident_id")
     val incidentId: String? = null,

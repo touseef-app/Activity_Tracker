@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.reports.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SystemReportData(
     @SerializedName("users")
     val users: String? = null,

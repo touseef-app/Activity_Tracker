@@ -1,8 +1,9 @@
 package com.weatec.weatecportalv3.features.incidents.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
-
+@Serializable
 data class UpdateIncidentRequest(
     @SerializedName("incident_id") val id: Int,
     @SerializedName("contacts") val contacts: List<Int?>? = null,

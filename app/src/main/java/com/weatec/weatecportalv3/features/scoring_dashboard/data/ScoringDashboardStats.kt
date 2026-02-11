@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.scoring_dashboard.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class ScoringDashboardStats(
     @SerializedName("behind")
     val behind: String? = null,
@@ -16,6 +18,7 @@ data class ScoringDashboardStats(
     val stats: Stats? = null
 )
 
+@Serializable
 data class Stats(
     @SerializedName("last_1_hour")
     val last1Hour: TimeStats? = null,
@@ -33,6 +36,7 @@ data class Stats(
     val yesterday: TimeStats? = null
 )
 
+@Serializable
 data class TimeStats(
     @SerializedName("total_events_fetched")
     val totalEventsFetched: Int? = null,

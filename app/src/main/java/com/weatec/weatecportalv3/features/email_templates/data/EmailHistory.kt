@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.email_templates.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class EmailHistory(
     @SerializedName("id") val id: Int? = null,
     @SerializedName("recipient") val recipient: String? = null,

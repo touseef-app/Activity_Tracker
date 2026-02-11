@@ -1,10 +1,12 @@
 package com.weatec.weatecportalv3.features.dashboard.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 16/06/2025
  */
+@Serializable
 data class UnreviewedIncidentsReportResponse(
     @SerializedName("chartData")
     val chartData: ChartData? = null,
@@ -13,7 +15,7 @@ data class UnreviewedIncidentsReportResponse(
 )
 
 
-
+@Serializable
 data class ChartData(
     @SerializedName("daySeries")
     val daySeries: List<DaySeries>? = null,
@@ -21,7 +23,7 @@ data class ChartData(
     val monthSeries: List<DaySeries>? = null,
 )
 
-
+@Serializable
 data class DaySeries(
     @SerializedName("create_date")
     val createDate: String? = null,
@@ -31,7 +33,7 @@ data class DaySeries(
     val processedAverage: Int? = null,
 )
 
-
+@Serializable
 data class IncidentCount(
     @SerializedName("todayIncidents")
     val todayIncidents: Int? = null,

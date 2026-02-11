@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.users.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class EmailNewPasswordRequest(
     @SerializedName("user_id")
     val userId: Int,

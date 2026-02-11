@@ -1,8 +1,9 @@
 package com.weatec.weatecportalv3.features.incidents.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
-
+@Serializable
 data class CombineIncidentsRequest(
     @SerializedName("incident_id")
     val incidentId: Int,

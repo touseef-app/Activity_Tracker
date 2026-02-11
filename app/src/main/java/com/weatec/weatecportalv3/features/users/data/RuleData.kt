@@ -1,10 +1,12 @@
 package com.weatec.weatecportalv3.features.users.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 02/06/2025
  */
+@Serializable
 data class RuleData(
     @SerializedName("pointsrule_id")
     val id: Int? = null,

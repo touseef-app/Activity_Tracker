@@ -1,10 +1,12 @@
 package com.weatec.weatecportalv3.features.congregation_groups.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /**
  * Created by Touseef Zia on 21/05/2025
  */
+@Serializable
 data class CongregationGroup(
     @SerializedName("group_id")
     val groupId: Int? = null,

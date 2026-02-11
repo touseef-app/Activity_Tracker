@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.apps.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class App(
     @SerializedName("id")
     val id: Int? = null,
@@ -71,6 +73,7 @@ data class App(
     private val _method: String? = "PUT",
 )
 
+@Serializable
 data class ModifiedSummary(
     @SerializedName("device_internal_id")
     val deviceInternalId: Int? = null,

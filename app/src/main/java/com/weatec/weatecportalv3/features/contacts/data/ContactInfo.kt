@@ -2,7 +2,9 @@ package com.weatec.weatecportalv3.features.contacts.data
 
 import com.weatec.weatecportalv3.core.data.StateData
 import com.weatec.weatecportalv3.core.utils.formatPhoneNumber
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class ContactInfo(
     val contactId: Int = 0,
     val fullName: String = "",

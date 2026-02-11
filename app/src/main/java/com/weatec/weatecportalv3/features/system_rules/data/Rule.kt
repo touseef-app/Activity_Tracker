@@ -2,7 +2,10 @@ package com.weatec.weatecportalv3.features.system_rules.data
 
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Rule(
     @SerializedName("pointsrule_id") val pointsRuleId: Int? = null,
 
@@ -90,7 +93,7 @@ data class Rule(
 
     @SerializedName("user") val user: RuleUser? = null,
 
-    @SerializedName("category") val category: Any? = null,
+    @SerializedName("category") val category:  @Contextual Any? = null,
 
     @SerializedName("groups") val groups: List<CongregationGroup>? = null,
 
@@ -102,6 +105,7 @@ data class Rule(
 
     )
 
+@Serializable
 data class RuleUser(
     @SerializedName("user_id")
     val userId: Int? = null,
@@ -109,6 +113,7 @@ data class RuleUser(
     val name: String? = null
 )
 
+@Serializable
 data class RuleDevice(
     @SerializedName("device_id")
     val deviceId: Int? = null,

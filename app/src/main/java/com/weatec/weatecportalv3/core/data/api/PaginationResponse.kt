@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.core.data.api
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class PaginationResponse<T>(
     @SerializedName("current_page")
     val currentPage: Int = 1,

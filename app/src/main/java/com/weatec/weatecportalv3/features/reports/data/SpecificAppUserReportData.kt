@@ -1,16 +1,21 @@
 package com.weatec.weatecportalv3.features.reports.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SpecificAppUserReportData(
     @SerializedName("count")
     val count: SpecificAppUserCount = SpecificAppUserCount(),
     @SerializedName("users")
     val users: List<SpecificAppUser> = emptyList(),
-    @SerializedName("unassigned-devices")
-    val unassignedDevices: List<Any> = emptyList(),
+//    @SerializedName("unassigned-devices")
+//    @Contextual
+//    val unassignedDevices: List<Any> = emptyList(),
 )
 
+@Serializable
 data class SpecificAppUserCount(
     @SerializedName("records")
     val records: Int = 0,
@@ -21,6 +26,8 @@ data class SpecificAppUserCount(
     @SerializedName("users")
     val users: Int = 0,
 )
+
+@Serializable
 data class SpecificAppUser(
     @SerializedName("user_id")
     val userId: Int? = null,

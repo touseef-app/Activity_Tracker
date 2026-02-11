@@ -1,7 +1,9 @@
 package com.weatec.weatecportalv3.features.device_high_scoring.data
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class DeviceHighScoring(
     @SerializedName("devices_high_scoring_id") val devicesHighScoringId: Int?,
     @SerializedName("name_tx") val nameTx: String?,

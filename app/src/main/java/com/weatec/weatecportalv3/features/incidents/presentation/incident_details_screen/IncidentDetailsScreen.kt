@@ -399,6 +399,16 @@ fun IncidentDetailsScreen(
 
                 item {}
             }
+        } else if (!showLoader && viewModel.incidentNotFound.value) {
+            Text(
+                "Incident not found", style = TextStyle(
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.error
+                ),
+                modifier = Modifier.padding(dimensionResource(R.dimen.padding_screens))
+            )
         }
 
     }

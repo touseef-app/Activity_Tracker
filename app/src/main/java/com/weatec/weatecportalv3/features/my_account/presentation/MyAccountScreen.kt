@@ -212,11 +212,7 @@ fun MyAccountScreen(
                             )
                         }
 
-                    TabInfo.MyDevices -> UserDevicesList(
-                        userId = AppState.currentUser.value?.userId ?: -1,
-                        onAddClick = null,
-                        onEditDeviceClick = null,
-                    )
+                    TabInfo.MyDevices -> MyDevicesList()
 
                     TabInfo.DirectoryLogins -> if (viewModel.churchDirectoryLoginsViewModel != null) ChurchDirectoryLogins(
                         viewModel.churchDirectoryLoginsViewModel!!,

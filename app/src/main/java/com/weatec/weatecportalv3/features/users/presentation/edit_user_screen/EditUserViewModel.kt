@@ -202,7 +202,7 @@ class EditUserViewModel @Inject constructor(
                         _uiEvent.emit(DefaultUiEvent.SuccessWithMessage("User details are empty!"))
                     }else{
                         data.first().groupId?.let {
-                            getUserWmrcCongregationGroupsList(it)
+                            getUserWmrcCongregationGroupsList(it, data.first().groupContactWmrc?.type)
                         }
                         data.first().user?.let { user ->
                             oldUsername.value = user.userName
@@ -260,14 +260,17 @@ class EditUserViewModel @Inject constructor(
         }
     }
 
-    private fun getUserWmrcCongregationGroupsList(groupId: Int) {
+    private fun getUserWmrcCongregationGroupsList(groupId: Int, fallbackWMRCType: String?) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getWmrcCongregationsUseCase.invoke(groupId = groupId, userId = userId)
                 .onSuccess { wmrcGroupsList ->
-                    val selectedGroup =
+                    var selectedGroup =
                         wmrcGroupsList.find { it.type == it.groupLinking?.groupContactWmrc?.type }
 
+                    if (selectedGroup == null && fallbackWMRCType != null) {
+                        selectedGroup = WmrcGroupData(fallbackWMRCType)
+                    }
                     oldWmrcGroup = selectedGroup
                     Log.d("MainClass", "onFailure WmrcGroup = $selectedGroup")
                     otherInfoViewModel.otherInfo =

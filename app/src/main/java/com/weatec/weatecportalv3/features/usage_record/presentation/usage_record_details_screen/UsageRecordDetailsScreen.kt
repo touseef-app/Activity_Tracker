@@ -53,6 +53,8 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.data.api.User
+import com.weatec.weatecportalv3.core.domain.state.Module
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.EmptyRecordsView
@@ -80,6 +82,7 @@ fun UsageRecordDetailsScreen(
     onBackClick: () -> Unit = {},
     onGoToDeviceClick: (Int) -> Unit = {},
     onGoToUserClick: (User) -> Unit = {},
+    onGoToIncidentClick: (Int) -> Unit = {},
 ) {
 
     var showLoader by remember { mutableStateOf(false) }
@@ -91,6 +94,9 @@ fun UsageRecordDetailsScreen(
 
     val outerScrollState = rememberScrollState()
     val innerScrollState = rememberLazyListState()
+
+    val canViewDevice = PermissionsManager.canViewModule(Module.Devices.View)
+    val canViewUser = PermissionsManager.canViewModule(Module.Users.View)
 
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
@@ -213,20 +219,40 @@ fun UsageRecordDetailsScreen(
 
                 InfoCard(dataState.record)
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
-                ) {
-                    AppOutlinedFilledButton(
-                        modifier = Modifier.weight(1f), text = stringResource(R.string.go_to_device)
+                if (canViewDevice || canViewUser) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        onGoToDeviceClick(dataState.record.deviceIdInternal ?: 0)
+                        if (canViewDevice) {
+                            AppOutlinedFilledButton(
+                                modifier = Modifier.weight(1f),
+                                text = stringResource(R.string.go_to_device)
+                            ) {
+                                onGoToDeviceClick(dataState.record.deviceIdInternal ?: 0)
+                            }
+                        }
+                        if (canViewUser) {
+                            AppOutlinedFilledButton(
+                                modifier = Modifier.weight(1f),
+                                text = stringResource(R.string.go_to_user),
+                            ) {
+                                onGoToUserClick(User(userId = dataState.record.userId))
+                            }
+                        }
                     }
-                    AppOutlinedFilledButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.go_to_user),
+                }
+                if (PermissionsManager.canViewModule(Module.MyIncidents.View)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))
                     ) {
-                        onGoToUserClick(User(userId = dataState.record.userId))
+                        AppOutlinedFilledButton(
+                            modifier = Modifier.weight(1f),
+                            text = stringResource(R.string.go_to_incident),
+                        ) {
+                            onGoToIncidentClick(dataState.record.incidentId ?: -1)
+                        }
                     }
                 }
 

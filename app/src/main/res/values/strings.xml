@@ -266,6 +266,7 @@
     <string name="app_group">App Group</string>
     <string name="go_to_device">Go to Device</string>
     <string name="go_to_user">Go to User</string>
+    <string name="go_to_incident">Go to Incident</string>
     <string name="url">Url</string>
     <string name="user_name_field_title">User Name</string>
     <string name="source">Source</string>

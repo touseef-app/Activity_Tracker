@@ -40,7 +40,7 @@ class UserDevicesCountViewModel @Inject constructor(
                 userId
             ).onSuccess {
                 setDevicesCountState(DataState.Success, it.count, it.billableDevicesCount, )
-                countValue.value = it.billableDevicesCount.toString()
+                countValue.value = it.billableDevicesCount?.toString() ?: ""
             }.onFailure { error ->
                 setDevicesCountState(DataState.Error(error.message.toString()), null, null)
             }

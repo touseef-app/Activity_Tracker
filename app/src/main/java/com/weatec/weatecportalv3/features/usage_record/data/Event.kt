@@ -35,6 +35,8 @@ data class Event(
     val appTitle: String? = null,
     @SerializedName("device_internal_id")
     val deviceIdInternal: Int? = null,
+    @SerializedName("incident_id")
+    val incidentId: Int? = null,
     @SerializedName("source_cd")
     val source: String? = null,
     @SerializedName("extra")

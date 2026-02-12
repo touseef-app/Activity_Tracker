@@ -17,6 +17,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.R
+import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
@@ -26,6 +27,7 @@ import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.users.navigation.EditUser
 import com.weatec.weatecportalv3.features.devices.navigation.DeviceDetails
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
+import com.weatec.weatecportalv3.features.incidents.navigation.IncidentDetails
 import com.weatec.weatecportalv3.features.usage_record.data.UsageRecordListFilters
 import com.weatec.weatecportalv3.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterScreen
 import com.weatec.weatecportalv3.features.usage_record.presentation.usage_record_filter_screen.UsageRecordFilterViewModel
@@ -135,6 +137,14 @@ fun NavGraphBuilder.usageRecordNavGraph(
                 navController.navigate(DeviceDetails(id = it))
             }, onGoToUserClick = {
                 navController.navigate(EditUser(it.userId ?: 0))
+            }, onGoToIncidentClick = {
+                navController.navigate(
+                    IncidentDetails(
+                        id = it,
+                        userId = AppState.currentUser.value?.userId,
+                        fromDashboardComments = true
+                    )
+                )
             })
         }
     }

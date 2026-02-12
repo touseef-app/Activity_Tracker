@@ -67,7 +67,7 @@ class IncidentDetailsViewModel @Inject constructor(
     private var _dataState = MutableStateFlow(IncidentDetailsState())
     val dataState = _dataState.asStateFlow()
     private val dataStateMutex = Mutex()
-
+    var incidentNotFound = mutableStateOf(false)
 
     //    var bitmap = mutableStateOf<Bitmap?>(null)
     var bitmapTitle = mutableStateOf<String?>(null)
@@ -182,6 +182,7 @@ class IncidentDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getIncidentDetailsUseCase.invoke(id).onSuccess {
+                incidentNotFound.value = false
                 setDetailsState(it)
                 if (it.userId != null) {
                     getUserContacts()
@@ -189,6 +190,7 @@ class IncidentDetailsViewModel @Inject constructor(
                 loadIncidentsToCombine()
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure {
+                incidentNotFound.value = true
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
             }
         }

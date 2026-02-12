@@ -3,6 +3,7 @@ package com.weatec.weatecportalv3.features.users.data.api
 import com.weatec.weatecportalv3.core.data.api.User
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
 import com.google.gson.annotations.SerializedName
+import com.weatec.weatecportalv3.features.congregation_groups.data.LinkDetail
 import kotlinx.serialization.Serializable
 
 /**
@@ -26,4 +27,6 @@ data class UserDetails(
     val group: CongregationGroup?,
     @SerializedName("user")
     val user: User?,
+    @SerializedName("group_contact_w_m_r_c")
+    val groupContactWmrc: LinkDetail? = null,
 )

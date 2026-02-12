@@ -4,23 +4,36 @@ import android.content.Context
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
+import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
+import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 
 /**
  * Created by Touseef Zia on 22/12/2025
@@ -45,7 +58,7 @@ fun BrowserScreen(url: String, modifier: Modifier = Modifier) {
                     }
                 }
 
-                loadUrl(url.replace("http://","https://"))
+                loadUrl(url.replace("http://", "https://"))
             }
         }
     )
@@ -53,23 +66,69 @@ fun BrowserScreen(url: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun BlockedPageScreen(url: String) {
+    val isDarkTheme = isSystemInDarkTheme()
+    val activity = LocalContext.current as ComponentActivity
     Box(
         modifier = Modifier
-         .fillMaxSize()
-         .padding(horizontal = dimensionResource(R.dimen.padding_screens))
-         .background(MaterialTheme.colorScheme.background),
+            .fillMaxSize()
+            .padding(horizontal = dimensionResource(R.dimen.padding_screens))
+            .padding(vertical = 60.dp)
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "This site is blocked",
-                style = MaterialTheme.typography.titleLarge
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = url,
-                style = MaterialTheme.typography.bodyMedium
-            )
+        Column(
+//            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(40.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(40.dp)
+            ) {
+                Image(
+                    painterResource(if (isDarkTheme) R.drawable.logo_drawer_dark else R.drawable.logo_drawer),
+                    contentDescription = "",
+                    modifier = Modifier
+                        .padding(40.dp)
+                        .fillMaxWidth(),
+                    contentScale = ContentScale.Fit
+                )
+                Text(
+                    text = "This link can’t be viewed in the app.",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        textAlign = TextAlign.Center
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = "Domain:",
+                    text = url.toUri().host ?: "",
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 13.sp
+                    ),
+                    textStyle = TextStyle(
+                        fontSize = 15.sp
+                    )
+                )
+                HeadingWithText(
+                    modifier = Modifier,
+                    headingText = "Link:",
+                    text = url,
+                    headingTextStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 13.sp
+                    ),
+                    textStyle = TextStyle(
+                        fontSize = 15.sp
+                    )
+                )
+            }
+
+            AppFilledButton(text = stringResource(R.string.close), modifier = Modifier.fillMaxWidth()) {
+                activity.onBackPressedDispatcher.onBackPressed()
+            }
         }
     }
 }

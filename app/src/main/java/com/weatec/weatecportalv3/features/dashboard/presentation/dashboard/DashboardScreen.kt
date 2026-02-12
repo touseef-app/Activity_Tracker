@@ -783,13 +783,15 @@ private fun IncidentOptions(state: DashboardState, onOpenIncidents: (String) -> 
                         onOpenIncidents("AwaitingUserComment")
                     }
                 }
-                SelectableButton(
-                    modifier = unReviewedFlagsModifier,//.weight(1f),
-                    text = stringResource(id = R.string.unreviewed_flags),
-                    icon = R.drawable.dash_flags,
-                    badge = state.statusWiseIncidents?.openCount ?: 0
-                ) {
-                    onOpenIncidents("OPEN")
+                if (PermissionsManager.canViewModule(Module.UnreviewedFlags.List)) {
+                    SelectableButton(
+                        modifier = unReviewedFlagsModifier,//.weight(1f),
+                        text = stringResource(id = R.string.unreviewed_flags),
+                        icon = R.drawable.dash_flags,
+                        badge = state.statusWiseIncidents?.openCount ?: 0
+                    ) {
+                        onOpenIncidents("OPEN")
+                    }
                 }
             }
         }

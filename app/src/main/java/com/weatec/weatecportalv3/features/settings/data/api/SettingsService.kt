@@ -117,7 +117,7 @@ interface SettingsService {
         @Body body: ContactType
     ): Response<ApiResponse<NoData>>
 
-    @GET(EndPoint.GET_HEADER_LINKS)
+    @POST(EndPoint.GET_HEADER_LINKS)
     suspend fun getHeaderLinks(): Response<ApiResponse<List<HeaderLink>>>
 
     @GET(EndPoint.GET_HEADER_LINK)
@@ -164,7 +164,7 @@ interface SettingsService {
         const val GET_CONTACT_TYPES = "contact_types?pagination=false"
         const val GET_CONTACT_TYPE = "contact_types/{type}"
         const val UPDATE_CONTACT_TYPE = "contact_types/{type}"
-        const val GET_HEADER_LINKS = "header_quick_links?order=desc&pagination=false"
+        const val GET_HEADER_LINKS = "header_quick_links/filter?order=desc&pagination=false"
         const val GET_HEADER_LINK = "header_quick_links/{id}"
         const val UPDATE_HEADER_LINK = "header_quick_links/{id}"
         const val DELETE_HEADER_LINK = "header_quick_links/{id}"

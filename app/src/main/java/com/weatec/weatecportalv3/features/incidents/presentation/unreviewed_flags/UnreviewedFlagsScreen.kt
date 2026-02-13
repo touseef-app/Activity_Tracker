@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.incidents.presentation.unreviewed_fla
 
 
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -81,6 +82,7 @@ import com.weatec.weatecportalv3.features.drawer.presentation.DrawerController
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.di.IncidentUsageInfoViewModelFactoryEntryPoint
+import com.weatec.weatecportalv3.features.incidents.presentation.CommonDataViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreDialog
 import com.weatec.weatecportalv3.features.incidents.presentation.adjust_score_dialog.AdjustScoreViewModel
 import com.weatec.weatecportalv3.features.usage_record.presentation.components.EventUsageInfoDialog
@@ -89,12 +91,14 @@ import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import com.weatec.weatecportalv3.features.incidents.presentation.components.EventCard
+import com.weatec.weatecportalv3.features.incidents.presentation.components.getDeviceIcon
 import dagger.hilt.android.EntryPointAccessors
 
 @Composable
 fun UnreviewedFlagsScreen(
     viewModel: UnreviewedFlagsViewModel = hiltViewModel(),
     adjustScoreViewModel: AdjustScoreViewModel = hiltViewModel(),
+    commonDataViewModel: CommonDataViewModel = hiltViewModel(LocalContext.current as ComponentActivity),
 ) {
 
     val drawerController = LocalDrawerController.current
@@ -281,7 +285,8 @@ fun UnreviewedFlagsScreen(
 
                 }
                 if (viewState.unreviewedIncident != null) {
-                    val viewModelMap = remember { mutableStateMapOf<String, EventUsageInfoViewModel>() }
+                    val viewModelMap =
+                        remember { mutableStateMapOf<String, EventUsageInfoViewModel>() }
                     LazyColumn(
                         state = listState,
                         modifier = Modifier
@@ -293,7 +298,10 @@ fun UnreviewedFlagsScreen(
                         item {}
 
                         item {
-                            IncidentInfoCard(incident = viewState.unreviewedIncident, onClick = {})
+                            IncidentInfoCard(
+                                incident = viewState.unreviewedIncident,
+                                commonDataViewModel,
+                                onClick = {})
                         }
 
                         item {
@@ -429,11 +437,12 @@ fun UnreviewedFlagsScreen(
                         items(viewState.usageOnIncidentList) { item ->
                             val vm = viewModelMap.getOrPut(item.eventId.toString()) {
                                 val store = ViewModelStore()
-                                val provider = ViewModelProvider(store, object : ViewModelProvider.Factory {
-                                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                        @Suppress("UNCHECKED_CAST") return factory.create(item) as T
-                                    }
-                                })
+                                val provider =
+                                    ViewModelProvider(store, object : ViewModelProvider.Factory {
+                                        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                                            @Suppress("UNCHECKED_CAST") return factory.create(item) as T
+                                        }
+                                    })
                                 provider[EventUsageInfoViewModel::class.java]
                             }
 
@@ -639,7 +648,11 @@ fun IconTonalButton(
 }
 
 @Composable
-private fun IncidentInfoCard(incident: Incident? = null, onClick: () -> Unit) {
+private fun IncidentInfoCard(
+    incident: Incident? = null,
+    commonDataViewModel: CommonDataViewModel,
+    onClick: () -> Unit
+) {
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -699,7 +712,7 @@ private fun IncidentInfoCard(incident: Incident? = null, onClick: () -> Unit) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .drawBorder(SideBorder.TOP,LocalColors.current.horizontalDivider),
+                    .drawBorder(SideBorder.TOP, LocalColors.current.horizontalDivider),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconAndTextRow(
@@ -709,8 +722,9 @@ private fun IncidentInfoCard(incident: Incident? = null, onClick: () -> Unit) {
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    incident?.deviceName ?: "",
-                    painterResource(R.drawable.tab_devices),
+                    commonDataViewModel.devicesList.value.first { it.typeId == incident?.deviceCategoryTypeNr }.name
+                        ?: "",
+                    painterResource(R.drawable.ic_device_type),
                 )
             }
         }

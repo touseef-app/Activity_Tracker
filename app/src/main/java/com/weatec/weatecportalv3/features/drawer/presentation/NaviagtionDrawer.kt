@@ -111,6 +111,7 @@ import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 
 //fun String.parseNavDestination(): String {
 //    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
@@ -328,6 +329,7 @@ fun Drawer(
     val context = LocalContext.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val showLogoutDialog = remember { mutableStateOf(false) }
 
     val drawerController = remember(drawerState, scope) {
         DrawerController(drawerState, scope)
@@ -347,6 +349,28 @@ fun Drawer(
 //            it.route.substringAfterLast('$').substringBefore('@')
 //        )
 //    }
+
+    if (showLogoutDialog.value) {
+        CustomAlertDialog(
+            title = "Are you sure?",
+            message = "Do you want to logout?",
+            actionTitle = "Logout",
+            cancelTitle = "Cancel",
+            onAction = {
+                showLogoutDialog.value = false
+                onDrawerItemSelection(
+                    DrawerItem.Logout,
+                    navController,
+                    mainViewModel,
+                    drawerState,
+                    scope
+                )
+            },
+            onCancel = {
+                showLogoutDialog.value = false
+            }
+        )
+    }
 
     CompositionLocalProvider(LocalDrawerController provides drawerController) {
         ModalNavigationDrawer(
@@ -589,13 +613,7 @@ fun Drawer(
                                         unselectedTextColor = LocalColors.current.textFieldHint
                                     ),
                                     onClick = {
-                                        onDrawerItemSelection(
-                                            DrawerItem.Logout,
-                                            navController,
-                                            mainViewModel,
-                                            drawerState,
-                                            scope
-                                        )
+                                        showLogoutDialog.value = true
                                     },
                                 )
 

@@ -241,8 +241,7 @@ fun UsageRecordDetailsScreen(
                             }
                         }
                     }
-                }
-                if (PermissionsManager.canViewModule(Module.MyIncidents.View)) {
+                } else if (PermissionsManager.canViewModule(Module.MyIncidents.View) && dataState.record.incidentId != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons))

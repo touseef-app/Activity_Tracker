@@ -166,28 +166,32 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
-                }
-
-                // Flexible update progress bottom sheet
-                if (showUpdateBottomSheet) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        shape = MaterialTheme.shapes.medium,
-                        tonalElevation = 8.dp,
-                        shadowElevation = 8.dp
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "Downloading Update...",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            LinearProgressIndicator(progress = { downloadProgress })
+                    // Flexible update progress bottom sheet
+                    if (showUpdateBottomSheet) {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 36.dp, start = 16.dp, end = 16.dp),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            tonalElevation = 8.dp,
+                            shadowElevation = 8.dp
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "Downloading Update...",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                LinearProgressIndicator(
+                                    progress = { downloadProgress },
+                                    trackColor = MaterialTheme.colorScheme.surface
+                                )
+                            }
                         }
                     }
                 }
+
 
             }
         }

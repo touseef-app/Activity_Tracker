@@ -128,7 +128,7 @@ fun UserDevicesCountScreen(
                 FormTextField(
                     value = viewModel.countValue.value,
                     onValueChange = {
-                        viewModel.countValue.value = it.filter { it.isDigit() }
+                        viewModel.countValue.value = it.filter { ch -> ch.isDigit() }.take(9) // max safe Int digits
                     },
                     label = null,
                     keyboardType = KeyboardType.Number,

@@ -722,7 +722,7 @@ private fun IncidentInfoCard(
                 )
                 IconAndTextRow(
                     modifier = Modifier.weight(1f),
-                    commonDataViewModel.devicesList.value.first { it.typeId == incident?.deviceCategoryTypeNr }.name
+                    commonDataViewModel.devicesList.value.firstOrNull { it.typeId == incident?.deviceCategoryTypeNr }?.name
                         ?: "",
                     painterResource(R.drawable.ic_device_type),
                 )

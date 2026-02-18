@@ -60,12 +60,16 @@ class UserDevicesCountViewModel @Inject constructor(
     }
 
     fun validateAndUpdate() {
-        if (countValue.value != ""){
-            updateUserDevicesCount(
-                userId = AppState.currentUser.value?.userId ?: -1,
-                count = countValue.value.toInt()
-            )
+        val count = countValue.value.toIntOrNull()
+
+        if (count == null) {
+            validateForm.value = true
+            return
         }
+        updateUserDevicesCount(
+            userId = AppState.currentUser.value?.userId ?: -1,
+            count = count
+        )
     }
 
     private fun updateUserDevicesCount(userId: Int, count: Int) {

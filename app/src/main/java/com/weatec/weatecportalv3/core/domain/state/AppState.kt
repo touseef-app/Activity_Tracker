@@ -12,6 +12,7 @@ object AppState {
     var userToken: String = ""
     private val _currentUser = MutableStateFlow<CurrentUser?>(null)
     val currentUser: StateFlow<CurrentUser?> = _currentUser
+    var incomingUrl: String? = null
 
     fun setCurrentUser(currentUser: CurrentUser) {
         _currentUser.value = currentUser

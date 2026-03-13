@@ -1,9 +1,11 @@
 package com.weatec.weatecportalv3
 
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -56,6 +58,12 @@ import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.InstallStatus
 import androidx.core.net.toUri
+import androidx.navigation.NavHostController
+import com.weatec.weatecportalv3.core.domain.state.AppState
+import com.weatec.weatecportalv3.core.domain.state.Module
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.features.incidents.navigation.DeepLinkIncidentDetails
 
 
 @AndroidEntryPoint
@@ -69,7 +77,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen().setKeepOnScreenCondition { mainViewModel.mainViewState.value == MainViewState.Default }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val incomingUrl = intent?.dataString
+        AppState.incomingUrl = intent?.dataString
 
         defaultBrowserLauncher = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
@@ -118,12 +126,14 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.consumeWindowInsets(insets),
                                 contentWindowInsets = WindowInsets.systemBars
                             ) { p ->
-                                if (!incomingUrl.isNullOrEmpty()) {
+
+                                val isDeepLink = mainViewModel.isDeepLink(AppState.incomingUrl ?: "")
+                                if (!AppState.incomingUrl.isNullOrEmpty() && !isDeepLink) {
                                     // If app launched via a URL
-                                    if (isUrlAllowed(context = context, incomingUrl)) {
-                                        BrowserScreen(incomingUrl, modifier = Modifier.padding(p))
+                                    if (isUrlAllowed(context = context, AppState.incomingUrl ?: "")) {
+                                        BrowserScreen(AppState.incomingUrl ?: "", modifier = Modifier.padding(p))
                                     } else {
-                                        BlockedPageScreen(incomingUrl)
+                                        BlockedPageScreen(AppState.incomingUrl ?: "")
                                     }
                                 } else {
                                     when (viewState) {
@@ -138,6 +148,9 @@ class MainActivity : ComponentActivity() {
                                                     startDestination = TabsNav,
                                                     modifier = Modifier.background(MaterialTheme.colorScheme.background)
                                                 )
+                                            }
+                                            LaunchedEffect(isDeepLink) {
+                                                handleDeepLink(context = context, navController,AppState.incomingUrl ?: "")
                                             }
                                         }
 
@@ -194,6 +207,66 @@ class MainActivity : ComponentActivity() {
 
 
             }
+        }
+    }
+
+    private fun handleDeepLink(context: Context, navController: NavHostController, url: String) {
+        val uri = url.toUri()
+        val pathSegments = uri.pathSegments
+
+        when {
+            pathSegments.size >= 2 && pathSegments[0] == "incidents" && pathSegments[1].startsWith("editincident") -> {
+                val incidentId = uri.lastPathSegment?.toIntOrNull() ?: return
+                if(PermissionsManager.canViewModule(Module.LocalIncidents.View)){
+                    navigateToIncident(context = context, navController, incidentId)
+                } else{
+                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_LONG)
+                        .show()
+                }
+            }
+
+            pathSegments.size >= 2 && pathSegments[0] == "myincidents" && pathSegments[1].startsWith("editmyincident") -> {
+                val incidentId = uri.lastPathSegment?.toIntOrNull() ?: return
+                if(PermissionsManager.canViewModule(Module.MyIncidents.View)){
+                    navigateToMyIncident(context = context, navController, incidentId)
+                } else{
+                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_LONG)
+                        .show()
+                }
+            }
+        }
+        AppState.incomingUrl = null
+    }
+
+    private fun navigateToMyIncident(
+        context: Context,
+        rootNavController: NavHostController,
+        incidentId: Int
+    ) {
+        val userId = AppState.currentUser.value?.userId
+        runCatching {
+            rootNavController.navigate(
+                DeepLinkIncidentDetails(
+                    idFromDeepLink = incidentId,
+                    userIdFromState = userId
+                )
+            )
+        }.onFailure {
+            AppToast.makeText(context, R.string.failed_to_open_page_message, Toast.LENGTH_LONG)
+                .show()
+        }
+    }
+
+    private fun navigateToIncident(
+        context: Context,
+        rootNavController: NavHostController,
+        incidentId: Int
+    ) {
+        runCatching {
+            rootNavController.navigate(DeepLinkIncidentDetails(idFromDeepLink = incidentId))
+        }.onFailure {
+            AppToast.makeText(context, R.string.failed_to_open_page_message, Toast.LENGTH_LONG)
+            .show()
         }
     }
     /**

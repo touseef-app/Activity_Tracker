@@ -216,23 +216,18 @@ fun AppInfoDialog(
 @Composable
 private fun CategoryInfo(category: AppDeviceCategory?, title: String) {
 
-//    val dataState by commonDataViewModel.dataState.collectAsState()
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.SemiBold
-            )
-        )
-    }
-
     Column(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components)),
     ) {
+        Text(
+            title,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.SemiBold,
+            )
+        )
+
         FormTextField(
             value = category?.categoryName ?: "",
             onValueChange = {},

@@ -1603,7 +1603,7 @@ private fun EventCard(
             Column(
                 modifier = Modifier,
             ) {
-                TabRow(
+                SecondaryTabRow(
                     selectedTabIndex = tabIndex,
                     containerColor = Color.Transparent,
                     contentColor = tintColor

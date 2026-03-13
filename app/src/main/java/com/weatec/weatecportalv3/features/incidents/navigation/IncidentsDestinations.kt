@@ -26,6 +26,12 @@ data class IncidentDetails(
 )
 
 @Serializable
+data class DeepLinkIncidentDetails(
+    val idFromDeepLink: Int,
+    val userIdFromState: Int? = null
+)
+
+@Serializable
 data class MyIncidentsList(val userId: Int? = null)
 
 @Serializable

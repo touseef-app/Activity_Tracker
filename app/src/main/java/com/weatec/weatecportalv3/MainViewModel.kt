@@ -1,6 +1,7 @@
 package com.weatec.weatecportalv3
 
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.domain.PreferencesRepository
@@ -117,6 +118,30 @@ class MainViewModel @Inject constructor(
                 updateMainViewState(viewState)
             }
             .launchIn(_scope)*/
+    }
+
+    fun isDeepLink(url: String): Boolean {
+        return try {
+            val baseUri = BuildConfig.BASE_URL.toUri()
+            val incomingUri = url.toUri()
+
+            val allowedHost = baseUri.host
+            val incomingHost = incomingUri.host
+
+            if (allowedHost != incomingHost) return false
+
+            val pathSegments = incomingUri.pathSegments
+
+            if (pathSegments.size < 2) return false
+
+            val first = pathSegments[0]
+            val second = pathSegments[1]
+
+            (first == "incidents" && second.startsWith("editincident")) ||
+                    (first == "myincidents" && second.startsWith("editmyincident"))
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun getRefLevels() {

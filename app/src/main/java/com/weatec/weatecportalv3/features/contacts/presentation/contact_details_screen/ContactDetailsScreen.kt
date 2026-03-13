@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -178,7 +179,7 @@ fun ContactDetailsScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
 
-            TabRow(
+            SecondaryTabRow(
                 selectedTabIndex = tabIndex,
                 containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.surfaceVariant

@@ -232,6 +232,15 @@ fun NavGraphBuilder.incidentsNavGraph(
             })
         }
 
+        composable<DeepLinkIncidentDetails> { backStackEntry ->
+            IncidentDetailsScreen(onBackClick = {
+                navController.popBackStack()
+            }, onNextIncidentClick = { _ ->
+                navController.popBackStack()
+                return@IncidentDetailsScreen null
+            })
+        }
+
         composable<MyIncidentsList> { backStackEntry ->
             val args = backStackEntry.toRoute<MyIncidentsList>()
             val parentEntry = remember(backStackEntry) {

@@ -30,6 +30,7 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentD
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsToCombineUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.UpdateIncidentUseCase
+import com.weatec.weatecportalv3.features.incidents.navigation.DeepLinkIncidentDetails
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentDetails
 import com.weatec.weatecportalv3.features.usage_record.data.Event
 import com.weatec.weatecportalv3.features.usage_record.data.api.GetEventsRequest
@@ -85,16 +86,30 @@ class IncidentDetailsViewModel @Inject constructor(
         get() = _fromCommentId
 
     init {
-        val details = savedStateHandle.toRoute<IncidentDetails>()
-        _userId = details.userId
-        _fromCommentId = details.commentId
+        var id: Int
+        val incidentDetails = runCatching { savedStateHandle.toRoute<IncidentDetails>() }.getOrNull()
+        if (incidentDetails != null) {
+            _userId = incidentDetails.userId
+            _fromCommentId = incidentDetails.commentId
+            id = incidentDetails.id
+        } else {
+            // Fallback to deep link route
+            val deepLinkDetails = runCatching { savedStateHandle.toRoute<DeepLinkIncidentDetails>() }.getOrNull()
+            if (deepLinkDetails != null) {
+                _userId = deepLinkDetails.userIdFromState
+                id = deepLinkDetails.idFromDeepLink
+            } else{
+                id = -1
+            }
+        }
+
         viewModelScope.launch {
-            getDetails(details.id)
-            getEvents(details.id)
-            getIncidentApp(details.id)
+            getDetails(id)
+            getEvents(id)
+            getIncidentApp(id)
         }
         if (AppState.currentUser.value?.role == UserType.USER.label){
-            addOpenedComment(details.id)
+            addOpenedComment(id)
         }
     }
 

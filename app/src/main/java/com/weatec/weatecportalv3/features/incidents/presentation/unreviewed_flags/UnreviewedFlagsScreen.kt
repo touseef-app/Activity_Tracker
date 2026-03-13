@@ -894,7 +894,7 @@ private fun IncidentInfoCard(
 //                    thickness = 1.0.dp
 //                )
 //
-//                TabRow(
+//                SecondaryTabRow(
 //                    selectedTabIndex = tabIndex.intValue,
 //                    containerColor = Color.Transparent,
 //                    contentColor = MaterialTheme.colorScheme.surfaceVariant
@@ -1119,7 +1119,7 @@ private fun IncidentInfoCard(
 //                        thickness = 1.0.dp
 //                    )
 //
-//                    TabRow(
+//                    SecondaryTabRow(
 //                        selectedTabIndex = tabIndex.intValue,
 //                        containerColor = Color.Transparent,
 //                        contentColor = MaterialTheme.colorScheme.surfaceVariant
@@ -1195,7 +1195,7 @@ private fun IncidentInfoCard(
 ////                    thickness = 1.0.dp
 ////                )
 ////
-////                TabRow(
+////                SecondaryTabRow(
 ////                    selectedTabIndex = tabIndex.intValue,
 ////                    containerColor = Color.Transparent,
 ////                    contentColor = MaterialTheme.colorScheme.surfaceVariant

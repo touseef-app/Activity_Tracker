@@ -11,6 +11,8 @@ data class PaginationResponse<T>(
     val totalPages: Int = 1,
     @SerializedName("total")
     val totalRecords: Int? = null,
+    @SerializedName("next_page_url")
+    val nextPageUrl: String? = null,
     @SerializedName("data")
     val data: T? = null,
 )

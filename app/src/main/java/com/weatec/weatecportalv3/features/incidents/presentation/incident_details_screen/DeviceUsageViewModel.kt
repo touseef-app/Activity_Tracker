@@ -30,7 +30,8 @@ class DeviceUsageViewModel @Inject constructor(
     val uiEvent = _uiEvent.asSharedFlow()
 
     var currentPage: Int = 1
-    var totalPages: Int = 1
+//    var totalPages: Int = 1
+    var hasNext = false
 
     private var _events = mutableStateOf<List<Event>>(emptyList())
     val events: State<List<Event>> = _events
@@ -39,7 +40,7 @@ class DeviceUsageViewModel @Inject constructor(
     var eventDate: String? = null
 
     fun loadNextPage() {
-        if (currentPage < totalPages) {
+        if (/*currentPage < totalPages*/ hasNext && !showLoader.value) {
             getEventsList(currentPage + 1)
         }
     }
@@ -47,7 +48,8 @@ class DeviceUsageViewModel @Inject constructor(
     fun resetList() {
         _events.value = emptyList()
         currentPage = 1
-        totalPages = 1
+//        totalPages = 1
+        hasNext = false
         getEventsList(currentPage)
     }
 
@@ -98,7 +100,8 @@ class DeviceUsageViewModel @Inject constructor(
             ).onSuccess { result ->
                 _events.value = _events.value + (result.data ?: emptyList())
                 currentPage = result.currentPage
-                totalPages = result.totalPages
+//                totalPages = result.totalPages
+                hasNext = result.nextPageUrl != null
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure { error ->
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))

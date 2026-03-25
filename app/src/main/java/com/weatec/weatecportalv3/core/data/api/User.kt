@@ -26,7 +26,7 @@ data class User(
     @SerializedName("phone_tx")
     val phone: String? = null,
     @SerializedName("role")
-    val role: Role = Role(),
+    val role: Role? = null,
     @SerializedName("pivot")
     val pivot: Pivot = Pivot(),
 

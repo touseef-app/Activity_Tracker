@@ -248,7 +248,7 @@ fun AdjustScoreDialog(
                             )
                             IconAndTextRow(
                                 modifier = Modifier.weight(1f),
-                                text = incident.score!!,
+                                text = incident.score ?: "NA",
                                 icon = painterResource(id = R.drawable.ic_flag),
                                 tint = FlagColor.Companion.fromString(incident.refLevelDisplayCd)?.color
                                     ?: Color.Red,

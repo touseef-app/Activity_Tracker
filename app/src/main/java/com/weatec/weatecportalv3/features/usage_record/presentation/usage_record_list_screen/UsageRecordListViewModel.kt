@@ -40,10 +40,11 @@ class UsageRecordListViewModel @Inject constructor(
     val records: MutableState<List<Event>> = _records
 
     var currentPage: Int = 1
-    var totalPages: Int = 1
+//    var totalPages: Int = 1
+    var hasNext: Boolean = false
 
     fun loadNextPage() {
-        if (currentPage < totalPages && !showLoader.value) {
+        if (hasNext/*currentPage < totalPages*/ && !showLoader.value) {
             getRecords(currentPage + 1)
         }
     }
@@ -54,7 +55,8 @@ class UsageRecordListViewModel @Inject constructor(
 
     private fun resetList() {
         currentPage = 1
-        totalPages = 1
+//        totalPages = 1
+        hasNext = false
         getRecords(currentPage)
     }
 
@@ -84,7 +86,8 @@ class UsageRecordListViewModel @Inject constructor(
             ).onSuccess { result ->
                 _records.value = _records.value + (result.data ?: emptyList())
                 currentPage = result.currentPage
-                totalPages = result.totalPages
+//                totalPages = result.totalPages
+                hasNext = result.nextPageUrl != null
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure { error ->
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))

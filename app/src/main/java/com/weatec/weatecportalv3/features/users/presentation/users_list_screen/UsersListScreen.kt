@@ -233,7 +233,7 @@ fun UsersListScreen(
 
 @Composable
 fun UserInfoCard(user: User, onClick: () -> Unit) {
-    val userType = UserType(user.role.id ?: -1)
+    val userType = UserType(user.role?.id ?: -1)
     CustomElevatedCard(
         onClick = onClick
     ) {
@@ -248,7 +248,7 @@ fun UserInfoCard(user: User, onClick: () -> Unit) {
             IconAndTextRow(
                 text = user.name ?: "",
                 icon = painterResource(R.drawable.ic_name),
-                rightView = { ColoredLabel(user.role.name ?: "", userType.colors) },
+                rightView = { ColoredLabel(user.role?.name ?: "", userType.colors) },
                 border = SideBorder.BOTTOM
             )
 

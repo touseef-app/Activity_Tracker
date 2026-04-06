@@ -13,6 +13,8 @@ import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.ContactCategory
 import com.weatec.weatecportalv3.core.domain.state.AppState
+import com.weatec.weatecportalv3.core.domain.state.Module
+import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.utils.UrlValidator
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppScrapeDataUseCase
@@ -105,8 +107,8 @@ class IncidentDetailsViewModel @Inject constructor(
 
         viewModelScope.launch {
             getDetails(id)
-            getEvents(id)
-            getIncidentApp(id)
+//            getEvents(id)
+//            getIncidentApp(id)
         }
         if (AppState.currentUser.value?.role == UserType.USER.label){
             addOpenedComment(id)
@@ -199,6 +201,30 @@ class IncidentDetailsViewModel @Inject constructor(
             getIncidentDetailsUseCase.invoke(id).onSuccess {
                 incidentNotFound.value = false
                 setDetailsState(it)
+                val isOwnIncident = it.userId == AppState.currentUser.value?.userId
+
+                if (isOwnIncident) {
+                    if (!PermissionsManager.canViewModule(Module.MyIncidents.View)) {
+                        setHasAccessErrorState("The page you're trying to access has restricted access.")
+                        return@launch
+                    }
+                    _userId = it.userId
+                } else {
+                    if (!PermissionsManager.canViewModule(Module.LocalIncidents.View)) {
+                        val message = if (_userId != null) {
+                            "You can only view your own incidents. This incident belongs to another user."
+                        } else {
+                            "The page you're trying to access has restricted access."
+                        }
+                        setHasAccessErrorState(message)
+                        return@launch
+                    }
+                    _userId = null
+                }
+
+
+                getEvents(id)
+                getIncidentApp(id)
                 if (it.userId != null) {
                     getUserContacts()
                 }
@@ -207,6 +233,14 @@ class IncidentDetailsViewModel @Inject constructor(
             }.onFailure {
                 incidentNotFound.value = true
                 _uiEvent.emit(DefaultUiEvent.Error(it.message.toString()))
+            }
+        }
+    }
+
+    private suspend fun setHasAccessErrorState(data: String?) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(hasAccessError = data)
             }
         }
     }
@@ -469,6 +503,7 @@ class IncidentDetailsViewModel @Inject constructor(
 
 data class IncidentDetailsState(
 
+    val hasAccessError: String? = null,
     val incident: Incident = Incident(),
 
     val incidentAppState: DataState = DataState.Idle,

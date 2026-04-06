@@ -28,4 +28,8 @@ data class GetAppsRequest(
     val appGroupId: Int? = null,
     @SerializedName("name_tx")
     val userName: String? = null,
+    @SerializedName("app_list_specific_users")
+    val appListSpecificUsers: Boolean? = null,
+    @SerializedName("user_id")
+    val userId: String? = null,
 )

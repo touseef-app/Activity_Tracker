@@ -51,6 +51,7 @@ import com.weatec.weatecportalv3.core.presentation.IconAndTextRow
 import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppConstants
 import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.FlagColor
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.core.utils.ScoreValidator
@@ -285,9 +286,11 @@ fun AdjustScoreDialog(
                                     viewModel.newScore.value = ""
                                 },
                                 placeholder = "Select...",
-                                validator = null,
+                                validator = DropDownValidator(stringResource(R.string.quick_score_adjustment)),
+                                isFormSubmit = viewModel.validateForm.value,
                                 selectedOptionColor = MaterialTheme.colorScheme.onSurface,
                             )
+                            // add missing validation while adjusting rules for unreviewed flags
                         } else {
                             Row(
                                 modifier = Modifier,
@@ -398,7 +401,7 @@ fun AdjustScoreDialog(
                             onValueChange = { viewModel.explanationText.value = it },
                             label = stringResource(R.string.score_adjustment_explanation),
                             multiLine = true,
-                            validator = NotEmptyValidator("Comment"),
+                            validator = NotEmptyValidator("Comment").takeIf { !adjustingRuleForUnreviewedFlag },
                             isFormSubmit = viewModel.validateForm.value,
                             textColor = MaterialTheme.colorScheme.onSurface,
                         )
@@ -419,7 +422,7 @@ fun AdjustScoreDialog(
                 ) {
                     if (!viewModel.showLoader.value) {
                         when {
-                            adjustingRuleForUnreviewedFlag -> {
+                            viewModel.validateRuleAdjRequest() && adjustingRuleForUnreviewedFlag -> {
                                 viewModel.adjustUnreviewedRuleAndScore(
                                     incident.incidentId ?: -1,
                                     true
@@ -433,7 +436,7 @@ fun AdjustScoreDialog(
                                 )
                             }
 
-                            viewModel.validateForm() -> {
+                            viewModel.validateForm() && !adjustingRuleForUnreviewedFlag && !adjustingRuleAndScoreForUnreviewedFlag -> {
                                 viewModel.updateScore(incident.incidentId ?: 0)
                             }
                         }

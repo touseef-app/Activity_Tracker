@@ -1,6 +1,5 @@
 package com.weatec.weatecportalv3.features.users.presentation.edit_user_screen
 
-
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
@@ -20,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -83,6 +84,7 @@ import com.weatec.weatecportalv3.features.users.presentation.component.LoginInfo
 import com.weatec.weatecportalv3.features.users.presentation.component.OtherInformation
 import com.weatec.weatecportalv3.features.users.presentation.component.PersonalInformation
 import com.weatec.weatecportalv3.features.users.presentation.component.RulesSpecificToUser
+import com.weatec.weatecportalv3.features.users.presentation.component.UserAssignedApps
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import kotlinx.coroutines.delay
@@ -212,7 +214,8 @@ fun EditUserScreen(
                         TabInfo.UserProfile,
                         TabInfo.Devices,
                         TabInfo.Contacts
-                    ) + listOfNotNull(if (PermissionsManager.canViewModule(Module.Users.ViewCdl)) TabInfo.DirectoryLogins else null) + listOf(
+                    ) + listOfNotNull(if (PermissionsManager.canViewModule(Module.UsersAssignedAppList.List)) TabInfo.UserSpecificApp else null)
+                            + listOfNotNull(if (PermissionsManager.canViewModule(Module.Users.ViewCdl)) TabInfo.DirectoryLogins else null) + listOf(
                         TabInfo.RulesForUser
                     ),
                     selectedIndex = selectedTab,
@@ -227,6 +230,10 @@ fun EditUserScreen(
                             onAssignContactClick = onAssignContactClick,
                             onEditContactClick = onEditContactClick,
                             viewModel = viewModel.userContactsViewModel
+                        )
+
+                        TabInfo.UserSpecificApp -> UserAssignedApps(
+                            viewModel.userAssignedAppsViewModel
                         )
 
                         TabInfo.Devices -> UserDevicesList(
@@ -587,6 +594,10 @@ sealed class TabInfo(val name: String, @param:DrawableRes val icon: Int) {
         name = "Rules specific\nto user",
         icon = R.drawable.ic_rules_user
     )
+    data object UserSpecificApp : TabInfo(
+        name = "User Specific\nApps",
+        icon = R.drawable.drawer_apps
+    )
 
     data object DirectoryLogins : TabInfo(
         name = "Church Directory\nLogins",
@@ -601,11 +612,24 @@ fun TabView(
     onTabSelected: (TabInfo) -> Unit
 ) {
     CustomElevatedCard {
-        Row(
+        LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(dimensionResource(R.dimen.padding_cards_content)),
         ) {
+            items(tabs){
+                    info ->
+                val isSelected = info.name == selectedIndex.name
+
+                SelectableButton(
+                    text = info.name,
+                    icon = info.icon,
+                    selected = isSelected
+                ) {
+                    onTabSelected(info)
+                }
+            }
+            /*
             tabs.forEachIndexed { index, info ->
                 val isSelected = info.name == selectedIndex.name
                 SelectableButton(
@@ -617,6 +641,7 @@ fun TabView(
                     onTabSelected(info)
                 }
             }
+            */
         }
     }
 }

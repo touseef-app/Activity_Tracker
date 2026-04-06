@@ -378,7 +378,7 @@ fun AddDeviceToUserScreen(
             viewModel.addDeviceToUser(
                 userId = userId ?: 0,
                 deviceId = selectedDevice.value?.deviceId ?: 0,
-                categoryNumber = "2"
+                categoryNumber = selectedDeviceType.value?.apiData ?: "0"
             )
         }
     )

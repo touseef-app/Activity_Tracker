@@ -92,6 +92,7 @@ import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.LoadingRecordsView
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NextButton
+import com.weatec.weatecportalv3.core.presentation.NoAccessView
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppConstants
@@ -305,7 +306,10 @@ fun IncidentDetailsScreen(
                 Loader()
             }
         }
-        if (dataState.incident.incidentId != null) {
+        if( dataState.hasAccessError != null){
+            NoAccessView(message = "${dataState.hasAccessError}")
+        }
+        else if (dataState.incident.incidentId != null) {
 
             val viewModelMap = remember { mutableStateMapOf<String, EventUsageInfoViewModel>() }
 

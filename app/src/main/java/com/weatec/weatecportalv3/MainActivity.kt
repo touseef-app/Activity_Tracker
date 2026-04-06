@@ -217,22 +217,28 @@ class MainActivity : ComponentActivity() {
         when {
             pathSegments.size >= 2 && pathSegments[0] == "incidents" && pathSegments[1].startsWith("editincident") -> {
                 val incidentId = uri.lastPathSegment?.toIntOrNull() ?: return
+                navigateToIncident(context = context, navController, incidentId)
+                /*
                 if(PermissionsManager.canViewModule(Module.LocalIncidents.View)){
                     navigateToIncident(context = context, navController, incidentId)
                 } else{
                     AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_LONG)
                         .show()
                 }
+                */
             }
 
             pathSegments.size >= 2 && pathSegments[0] == "myincidents" && pathSegments[1].startsWith("editmyincident") -> {
                 val incidentId = uri.lastPathSegment?.toIntOrNull() ?: return
+                navigateToMyIncident(context = context, navController, incidentId)
+                /*
                 if(PermissionsManager.canViewModule(Module.MyIncidents.View)){
                     navigateToMyIncident(context = context, navController, incidentId)
                 } else{
                     AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_LONG)
                         .show()
                 }
+                */
             }
         }
         AppState.incomingUrl = null

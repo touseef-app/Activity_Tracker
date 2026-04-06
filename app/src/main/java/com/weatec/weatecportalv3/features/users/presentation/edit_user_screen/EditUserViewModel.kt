@@ -15,6 +15,7 @@ import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.utils.EmailValidator
 import com.weatec.weatecportalv3.core.utils.formatPhoneNumber
 import com.weatec.weatecportalv3.core.utils.unformatPhoneNumber
+import com.weatec.weatecportalv3.features.apps.domain.usecase.GetUserAssignedAppsUseCase
 import com.weatec.weatecportalv3.features.congregation_groups.data.CongregationGroup
 import com.weatec.weatecportalv3.features.congregation_groups.data.WmrcGroupData
 import com.weatec.weatecportalv3.features.contacts.domain.usecase.UpdateContactDetailsUseCase
@@ -52,6 +53,7 @@ import com.weatec.weatecportalv3.features.users.presentation.component.LoginInfo
 import com.weatec.weatecportalv3.features.users.presentation.component.OtherInformationViewModel
 import com.weatec.weatecportalv3.features.users.presentation.component.PersonalInformationViewModel
 import com.weatec.weatecportalv3.features.users.presentation.component.RulesSpecificToUserViewModel
+import com.weatec.weatecportalv3.features.users.presentation.component.UserAssignedAppsViewModel
 import com.weatec.weatecportalv3.features.users.presentation.user_contacts_screen.UserContactsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -72,6 +74,7 @@ class EditUserViewModel @Inject constructor(
     private val getDivisionAccessUseCase: GetDivisionAccessUseCase,
     private val getTempDivisionAccessUseCase: GetTempDivisionAccessUseCase,
     private val getAllStatesUseCase: GetAllStatesUseCase,
+    private val getUserAssignedAppsUseCase: GetUserAssignedAppsUseCase,
     private val getChurchDirectoryLoginsUseCase: GetChurchDirectoryLoginsUseCase,
     private val deleteChurchDirectoryLoginUseCase: DeleteChurchDirectoryLoginUseCase,
     private val getUserRulesUseCase: GetUserRulesUseCase,
@@ -128,6 +131,10 @@ class EditUserViewModel @Inject constructor(
     val churchDirectoryLoginsViewModel = ChurchDirectoryLoginsViewModel(
         getChurchDirectoryLoginsUseCase,
         deleteChurchDirectoryLoginUseCase,
+        userId = userId
+    )
+    val userAssignedAppsViewModel = UserAssignedAppsViewModel(
+        getUserAssignedAppsUseCase,
         userId = userId
     )
     val rulesSpecificToUserViewModel =

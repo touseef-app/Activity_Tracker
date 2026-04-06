@@ -23,7 +23,7 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 
 @Composable
-fun NoAccessView(onBack: (() -> Unit)? = null) {
+fun NoAccessView(message: String = "The page you're trying to view has restricted access", onBack: (() -> Unit)? = null) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -52,7 +52,7 @@ fun NoAccessView(onBack: (() -> Unit)? = null) {
                 )
             )
             Text(
-                "The page you're trying to view has restricted access",
+                message,
                 style = TextStyle(
                     fontFamily = primaryFontFamily,
                     fontSize = 12.sp,

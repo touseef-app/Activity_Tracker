@@ -150,6 +150,15 @@ class AdjustScoreViewModel @Inject constructor(
         return true
     }
 
+    fun validateRuleAdjRequest(): Boolean {
+        validateForm.value = true
+        if (selectedScoreAdjustmentFlag.value == null) {
+            return false
+        }
+        validateForm.value = false
+        return true
+    }
+
     fun updateScore(incidentId: Int) {
         viewModelScope.launch {
             setUpdateScoreState(DataState.Loading)

@@ -1,10 +1,5 @@
 package com.weatec.weatecportalv3.features.dashboard.presentation.dashboard
 
-
-import android.R.attr.navigationBarColor
-import android.R.attr.statusBarColor
-import android.app.Activity
-import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -78,6 +73,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -87,13 +83,11 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rotate
 import androidx.compose.ui.platform.LocalDensity
-import androidx.core.view.WindowCompat
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.NoContentView
-
 import com.weatec.weatecportalv3.features.dashboard.data.api.DaySeries
 import com.weatec.weatecportalv3.features.dashboard.data.api.UnreviewedIncidentsReportResponse
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentCard

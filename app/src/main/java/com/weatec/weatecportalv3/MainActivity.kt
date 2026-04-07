@@ -60,11 +60,9 @@ import com.google.android.play.core.install.model.InstallStatus
 import androidx.core.net.toUri
 import androidx.navigation.NavHostController
 import com.weatec.weatecportalv3.core.domain.state.AppState
-import com.weatec.weatecportalv3.core.domain.state.Module
-import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.incidents.navigation.DeepLinkIncidentDetails
-
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -101,6 +99,17 @@ class MainActivity : ComponentActivity() {
             val context = LocalContext.current
             var showUpdateBottomSheet by remember { mutableStateOf(false) }
             var downloadProgress by remember { mutableFloatStateOf(0f) }
+
+            // Sync User ID with Crashlytics
+            val currentUser by AppState.currentUser.collectAsState()
+            LaunchedEffect(currentUser) {
+                currentUser?.userId?.let { id ->
+                    val crashlytics = FirebaseCrashlytics.getInstance()
+                    crashlytics.setUserId(id.toString())
+                    crashlytics.setCustomKey("build_type", BuildConfig.BUILD_TYPE)
+                    crashlytics.setCustomKey("environment", BuildConfig.FLAVOR)
+                }
+            }
 
             // Check for updates
             LaunchedEffect(Unit) {

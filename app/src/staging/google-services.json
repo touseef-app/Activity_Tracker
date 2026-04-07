@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "170450660545",
+    "project_id": "weatec-portal-v3",
+    "storage_bucket": "weatec-portal-v3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:170450660545:android:db5dced149e9fcebc57840",
+        "android_client_info": {
+          "package_name": "com.weatec.weatecportalv3"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEelm5KTW1s5WMBZGQtrSCCwnEe9JP4NA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:170450660545:android:a0c971653a9f1727c57840",
+        "android_client_info": {
+          "package_name": "com.weatec.weatecportalv3.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEelm5KTW1s5WMBZGQtrSCCwnEe9JP4NA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

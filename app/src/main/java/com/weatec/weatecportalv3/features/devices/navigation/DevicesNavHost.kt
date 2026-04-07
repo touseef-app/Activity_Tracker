@@ -37,6 +37,7 @@ import com.weatec.weatecportalv3.features.devices.presentation.user_devices.User
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.usage_record.navigation.UsageRecordList
 import com.weatec.weatecportalv3.navigation.TabsNav
+import androidx.compose.runtime.collectAsState
 
 fun NavGraphBuilder.devicesTabNavGraph(
     rootController: NavHostController,
@@ -48,7 +49,7 @@ fun NavGraphBuilder.devicesTabNavGraph(
             val context = LocalContext.current
             if (!PermissionsManager.canViewModule(Module.Devices.List)) {
                 val drawerController = LocalDrawerController.current
-                if (AppState.currentUser.value?.role == UserType.USER.label) {
+                if (AppState.currentUser.collectAsState().value?.role == UserType.USER.label) {
                     Column {
                         NavBar(
                             title = stringResource(R.string.my_devices),
@@ -156,7 +157,6 @@ fun NavGraphBuilder.devicesNavGraph(
                     viewModel.deviceDeleted(device.deviceId ?: -1)
                 },
                 onGoToUsageClick = { device ->
-                    navController.popBackStack()
                     tabsNavController.navigate(
                         UsageRecordList(
                             filterDeviceName = device.name,
@@ -167,6 +167,7 @@ fun NavGraphBuilder.devicesNavGraph(
                             inclusive = false
                         }
                     }
+                    navController.popBackStack()
                 },
                 onDeviceUpdate = {
                     viewModel.presetFilters(

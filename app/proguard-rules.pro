@@ -66,3 +66,5 @@
 -keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
     <fields>;
 }
+# Firebase (safe)
+-keep class com.google.firebase.** { *; }

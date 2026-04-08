@@ -104,10 +104,16 @@ class MainActivity : ComponentActivity() {
             val currentUser by AppState.currentUser.collectAsState()
             LaunchedEffect(currentUser) {
                 currentUser?.userId?.let { id ->
-                    val crashlytics = FirebaseCrashlytics.getInstance()
-                    crashlytics.setUserId(id.toString())
-                    crashlytics.setCustomKey("build_type", BuildConfig.BUILD_TYPE)
-                    crashlytics.setCustomKey("environment", BuildConfig.FLAVOR)
+                    runCatching {
+                        FirebaseCrashlytics.getInstance().apply {
+                            setUserId(id.toString())
+                            setCustomKey("build_type", BuildConfig.BUILD_TYPE)
+                            setCustomKey("environment", BuildConfig.FLAVOR)
+                        }
+                    }.onFailure { e ->
+                        // Component not present, possibly due to missing google-services.json configuration
+                        e.printStackTrace()
+                    }
                 }
             }
 

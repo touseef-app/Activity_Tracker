@@ -124,9 +124,11 @@ private fun Navigation(rootController: NavHostController, navController: NavHost
 private fun BottomNavigationBar(navController: NavController) {
     val appState = AppState.currentUser.collectAsState()
     val items = if (appState.value?.role == UserType.USER.label) {
-        listOf(
+        listOfNotNull(
             BottomScreens.Usage,
-            BottomScreens.Dashboard,
+            if (PermissionsManager.canViewModule(Module.Dashboard.List)) BottomScreens.Dashboard
+            else if (PermissionsManager.canViewModule(Module.MyAccount.List)) BottomScreens.MyAccount
+            else null,
             BottomScreens.Devices
         )
     } else listOf(

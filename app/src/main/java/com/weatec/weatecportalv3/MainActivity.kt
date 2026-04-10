@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var defaultBrowserLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        savedInstanceState?.clear()
         installSplashScreen().setKeepOnScreenCondition { mainViewModel.mainViewState.value == MainViewState.Default }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

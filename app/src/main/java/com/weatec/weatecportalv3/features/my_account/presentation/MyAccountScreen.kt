@@ -53,9 +53,9 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.ConfirmPasswordValidator
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
+import com.weatec.weatecportalv3.core.utils.PasswordValidator
 import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.features.contacts.data.Contact
-import com.weatec.weatecportalv3.features.devices.presentation.user_devices.UserDevicesList
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.users.presentation.component.ChurchDirectoryLogins
 import com.weatec.weatecportalv3.features.users.presentation.component.PersonalInformation
@@ -316,7 +316,7 @@ private fun LoginInfoView(viewModel: MyAccountViewModel) {
                     viewModel.loginInfo = viewModel.loginInfo.copy(password = it)
                 },
                 label = stringResource(R.string.change_password) + "*",
-                validator = null,
+                validator = PasswordValidator(true, stringResource(R.string.change_password)),
                 isFormSubmit = viewModel.validateForm.value,
                 isPassword = true,
                 focusKey = stringResource(R.string.change_password),
@@ -330,7 +330,7 @@ private fun LoginInfoView(viewModel: MyAccountViewModel) {
                 },
                 label = stringResource(R.string.verify_password) + "*",
                 validator = ConfirmPasswordValidator(
-                    viewModel.loginInfo.password.isEmpty(),
+//                    viewModel.loginInfo.password.isEmpty(),
                     viewModel.loginInfo.password
                 ),
                 isFormSubmit = viewModel.validateForm.value,

@@ -368,7 +368,7 @@ class ReportsListViewModel @Inject constructor(
 
             "alternateIncidentNotification" -> ReportFilter.ContactsWithAlternateEmailRadio
 
-            "districtGroupUserReport" -> ReportFilter.CurrentUser
+            "currentUserReport" -> ReportFilter.CurrentUser
 
             "appListReport" -> ReportFilter.AppList
 

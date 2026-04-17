@@ -191,7 +191,7 @@ class AdjustScoreViewModel @Inject constructor(
         }
     }
 
-    fun adjustUnreviewedRuleAndScore(incidentId: Int, adjustOnlyRule: Boolean) {
+    fun adjustUnreviewedRuleAndScore(incidentId: Int, adjustOnlyRule: Boolean, deviceId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             setUnreviewedRuleAndScoreAdjState(DataState.Loading)
             requestRuleAndScoreAdjustmentUseCase.invoke(
@@ -202,7 +202,8 @@ class AdjustScoreViewModel @Inject constructor(
                     reason = if (adjustOnlyRule) "NeedsRuleAdjustment" else selectedScoreAdjustmentReason.value?.reasonName,
                     status = if (adjustOnlyRule) null else "OPEN",
                     guidelinesCategory = if (adjustOnlyRule) null else "${selectedGuideLineCategory.value?.name}:${selectedGuideLineCategory.value?.categoryId}",
-                    flag = if (adjustOnlyRule) null else selectedScoreAdjustmentFlag.value?.flagScoreNr
+                    flag = if (adjustOnlyRule) null else selectedScoreAdjustmentFlag.value?.flagScoreNr,
+                    deviceId = deviceId
                 )
             ).onSuccess {
                 newScore.value = ""

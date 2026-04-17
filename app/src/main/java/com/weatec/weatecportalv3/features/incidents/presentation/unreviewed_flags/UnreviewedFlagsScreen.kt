@@ -392,7 +392,8 @@ fun UnreviewedFlagsScreen(
                                             },
                                             onClick = {
                                                 viewModel.clearIncident(
-                                                    viewState.unreviewedIncident?.incidentId ?: -1
+                                                    viewState.unreviewedIncident?.incidentId ?: -1,
+                                                    deviceId = viewState.unreviewedIncident?.deviceCD ?: ""
                                                 )
                                             }
                                         )
@@ -572,8 +573,7 @@ fun UnreviewedFlagsScreen(
             },
             onUpdate = {
                 showAdjustRuleDialog.value = false
-//                viewModel.getUnreviewedIncidents()
-                viewModel.getIncidentStatusWise()
+                viewModel.refreshAll()
             })
     }
 
@@ -590,8 +590,7 @@ fun UnreviewedFlagsScreen(
             },
             onUpdate = {
                 showAdjustScoreDialog.value = false
-//                viewModel.getUnreviewedIncidents()
-                viewModel.getIncidentStatusWise()
+                viewModel.refreshAll()
             })
     }
 

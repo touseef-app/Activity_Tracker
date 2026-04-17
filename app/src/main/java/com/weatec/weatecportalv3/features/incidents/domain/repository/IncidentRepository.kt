@@ -72,7 +72,7 @@ interface IncidentRepository {
 
     suspend fun getGuidelineCategories(): Result<List<GuidelineCategory>>
 
-    suspend fun clearIncident(incidentId: Int, comment:String): Result<String>
+    suspend fun clearIncident(incidentId: Int, comment:String, deviceId: String): Result<String>
 
     suspend fun closeMultipleIncidents(body: CloseMultipleIncidentsRequest): Result<String>
 

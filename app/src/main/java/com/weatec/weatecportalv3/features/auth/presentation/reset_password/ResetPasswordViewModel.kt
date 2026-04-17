@@ -8,6 +8,7 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.utils.ConfirmPasswordValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
+import com.weatec.weatecportalv3.core.utils.PasswordValidator
 import com.weatec.weatecportalv3.features.auth.domain.use_case.ResetPasswordUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -46,7 +47,12 @@ class ResetPasswordViewModel @Inject constructor(
                 requestFocus(context.getString(R.string.password))
                 return
             }
-            !ConfirmPasswordValidator(false, password.value).validate(confirmPassword.value).isValid -> {
+            !PasswordValidator(false, context.getString(R.string.password)).validate(password.value).isValid -> {
+                requestFocus(context.getString(R.string.password))
+                return
+            }
+
+            !ConfirmPasswordValidator(/*false, */password.value).validate(confirmPassword.value).isValid -> {
                 requestFocus(context.getString(R.string.reenter_password))
                 return
             }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.features.roles.data.Role
 import com.weatec.weatecportalv3.core.utils.ConfirmPasswordValidator
+import com.weatec.weatecportalv3.core.utils.PasswordValidator
 
 data class UserLoginInfo(
     val userName: String = "",
@@ -33,8 +34,9 @@ data class UserLoginInfo(
 
         return when {
             userName.isEmpty() -> ValidationResult(null,context.getString(R.string.user_name))
-            password.isEmpty() -> ValidationResult(null,context.getString(R.string.password))
-            !ConfirmPasswordValidator(false, password).validate(confirmPassword).isValid -> ValidationResult(null,context.getString(R.string.confirm_password))
+//            password.isEmpty() -> ValidationResult(null,context.getString(R.string.password))
+            !PasswordValidator(false).validate(password).isValid -> ValidationResult(null,context.getString(R.string.password))
+            !ConfirmPasswordValidator(/*false,*/ password).validate(confirmPassword).isValid -> ValidationResult(null,context.getString(R.string.confirm_password))
             userType == null -> ValidationResult(null, context.getString(R.string.user_type))
             else -> ValidationResult(this, null)
         }
@@ -45,7 +47,12 @@ data class UserLoginInfo(
         return when {
             userName.isEmpty() -> ValidationResult(null,context.getString(R.string.user_name))
             userType == null -> ValidationResult(null, context.getString(R.string.user_type))
-            password != confirmPassword -> ValidationResult(null,context.getString(R.string.confirm_password))
+            !PasswordValidator(true).validate(password).isValid -> {
+                ValidationResult(null, context.getString(R.string.password))
+            }
+            password != confirmPassword -> {
+                ValidationResult(null, context.getString(R.string.confirm_password))
+            }
             else -> ValidationResult(this, null)
         }
     }

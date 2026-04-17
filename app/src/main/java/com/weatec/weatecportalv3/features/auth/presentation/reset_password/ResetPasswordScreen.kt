@@ -30,11 +30,11 @@ import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.ConfirmPasswordValidator
-import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
+import com.weatec.weatecportalv3.core.utils.PasswordValidator
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 
 @Composable
-fun ResetPassword(
+fun ResetPasswordScreen(
     viewModel: ResetPasswordViewModel = hiltViewModel(),
     token: String,
     navigateToLoginScreen: () -> Unit,
@@ -97,7 +97,7 @@ fun ResetPassword(
                         viewModel.password.value = it
                     },
                     placeholder = stringResource(R.string.password) + " *",
-                    validator = NotEmptyValidator(stringResource(R.string.password)),
+                    validator = PasswordValidator(false,stringResource(R.string.password)),
                     isFormSubmit = viewModel.validateForm.value,
                     keyboardAction = ImeAction.Next,
                     focusKey = stringResource(R.string.password),
@@ -112,7 +112,7 @@ fun ResetPassword(
                         viewModel.confirmPassword.value = it
                     },
                     placeholder = stringResource(R.string.reenter_password) + " *",
-                    validator = ConfirmPasswordValidator(false, viewModel.password.value),
+                    validator = ConfirmPasswordValidator(/*false, */viewModel.password.value),
                     isFormSubmit = viewModel.validateForm.value,
                     focusKey = stringResource(R.string.reenter_password),
                     focusField = viewModel.focusField,
@@ -137,8 +137,8 @@ fun ResetPassword(
 
 @Preview(showBackground = true)
 @Composable
-private fun ResetPasswordPreview() {
+private fun ResetPasswordScreenPreview() {
     WeatecTheme {
-        ResetPassword(hiltViewModel(), "", {},{})
+        ResetPasswordScreen(hiltViewModel(), "", {},{})
     }
 }

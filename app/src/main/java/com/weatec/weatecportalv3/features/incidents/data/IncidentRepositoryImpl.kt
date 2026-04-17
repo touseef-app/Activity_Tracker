@@ -211,9 +211,9 @@ class IncidentRepositoryImpl(
         )
     }
 
-    override suspend fun clearIncident(incidentId: Int, comment: String): Result<String> {
+    override suspend fun clearIncident(incidentId: Int, comment: String, deviceId: String): Result<String> {
         return getResult(
-            apiCall = { service.clearIncident(incidentId, body = ClearIncidentRequest(comment = comment)) },
+            apiCall = { service.clearIncident(incidentId, body = ClearIncidentRequest(comment = comment, deviceId = deviceId)) },
             mapper = { it.message }
         )
     }

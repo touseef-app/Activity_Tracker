@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RuleAndScoreAdjustmentRequest(
     @SerializedName("incident_id") val incidentId: Int,
-    @SerializedName("device_id") val deviceId: Int? = null,
+    @SerializedName("device_id") val deviceId: String? = null,
     @SerializedName("adjust_score_nr") val adjustScoreNr: String? = null,
     @SerializedName("comment_tx") val comment: String? = null,
     @SerializedName("reason_tx") val reason: String? = null,

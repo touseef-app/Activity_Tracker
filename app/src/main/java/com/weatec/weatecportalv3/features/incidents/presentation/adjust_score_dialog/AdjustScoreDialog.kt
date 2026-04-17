@@ -185,7 +185,11 @@ fun AdjustScoreDialog(
                     )
 
                     IconButton(
-                        onBackClick,
+                        onClick = {
+                            if (!viewModel.showLoader.value){
+                                onBackClick()
+                            }
+                        }
                     ) {
                         Icon(
                             painterResource(R.drawable.ic_cross),
@@ -425,14 +429,16 @@ fun AdjustScoreDialog(
                             viewModel.validateRuleAdjRequest() && adjustingRuleForUnreviewedFlag -> {
                                 viewModel.adjustUnreviewedRuleAndScore(
                                     incident.incidentId ?: -1,
-                                    true
+                                    true,
+                                    deviceId = incident.deviceCD ?: ""
                                 )
                             }
 
                             viewModel.validateForm() && adjustingRuleAndScoreForUnreviewedFlag -> {
                                 viewModel.adjustUnreviewedRuleAndScore(
                                     incident.incidentId ?: -1,
-                                    false
+                                    false,
+                                    deviceId = incident.deviceCD ?: ""
                                 )
                             }
 

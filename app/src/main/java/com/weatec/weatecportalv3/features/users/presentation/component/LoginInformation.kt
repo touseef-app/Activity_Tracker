@@ -34,6 +34,7 @@ import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.utils.ConfirmPasswordValidator
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
+import com.weatec.weatecportalv3.core.utils.PasswordValidator
 import com.weatec.weatecportalv3.core.utils.generateRandomPassword
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 
@@ -49,12 +50,9 @@ fun LoginInformation(
     val showUserTypesListLoading = remember { mutableStateOf(false) }
     val userTypesListState by viewModel.userTypesListState.collectAsState()
 
-    val passwordValidator = if(isAddingUser) NotEmptyValidator(stringResource(R.string.password)) else null
+    val passwordValidator = PasswordValidator(!isAddingUser, stringResource(R.string.password))
     val passwordLabel = if(isAddingUser) stringResource(R.string.password) + " *" else stringResource(R.string.password)
-    val confirmPasswordValidator = if(isAddingUser) ConfirmPasswordValidator(
-        false,
-        viewModel.loginInfo.password
-    ) else ConfirmPasswordValidator(true, viewModel.loginInfo.password)
+    val confirmPasswordValidator = ConfirmPasswordValidator( viewModel.loginInfo.password )
     val confirmPasswordLabel = if(isAddingUser) stringResource(R.string.confirm_password) + " *" else stringResource(R.string.confirm_password)
 
     LaunchedEffect(Unit) {

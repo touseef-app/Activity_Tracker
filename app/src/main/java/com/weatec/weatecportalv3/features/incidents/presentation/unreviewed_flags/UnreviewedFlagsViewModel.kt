@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DataState
+import com.weatec.weatecportalv3.core.utils.getEventDateRange
 import com.weatec.weatecportalv3.features.dashboard.data.api.StatusWiseIncident
 import com.weatec.weatecportalv3.features.dashboard.domain.use_case.GetIncidentStatusWiseUseCase
 import com.weatec.weatecportalv3.features.incidents.data.Incident
@@ -13,10 +14,12 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetUnreviewe
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.SkipIncidentUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.UpdateIncidentUseCase
 import com.weatec.weatecportalv3.features.usage_record.data.Event
+import com.weatec.weatecportalv3.features.usage_record.data.UsageRecordListFilters.Companion.DATE_FORMAT
 import com.weatec.weatecportalv3.features.usage_record.data.api.GetEventsRequest
 import com.weatec.weatecportalv3.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -24,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class UnreviewedFlagsViewModel @Inject constructor(
@@ -40,6 +44,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
     private var _unreviewedIncidentStateState = MutableStateFlow(UnreviewedIncidentState())
     val unreviewedIncidentState = _unreviewedIncidentStateState.asStateFlow()
     private val dataStateMutex = Mutex()
+    private var currentJob: Job? = null
 
     val showLoader = mutableStateOf(false)
     val comment = mutableStateOf("")
@@ -47,8 +52,19 @@ class UnreviewedFlagsViewModel @Inject constructor(
     val selectedEventIdToExpandCard = mutableStateOf<Int?>(null)
 
     init {
-        getIncidentStatusWise()
-//        getUnreviewedIncidents()
+        refreshAll()
+    }
+
+    fun refreshAll() {
+        currentJob?.cancel()
+
+        currentJob = viewModelScope.launch(Dispatchers.IO) {
+            try {
+                getIncidentStatusWise()
+            } catch (_: CancellationException) {
+                // Expected when cancelling
+            }
+        }
     }
 
     private suspend fun setStatusWiseIncidentState(state: DataState, data: StatusWiseIncident?) {
@@ -62,8 +78,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
         }
     }
 
-    fun getIncidentStatusWise() {
-        viewModelScope.launch(Dispatchers.IO) {
+    private suspend fun getIncidentStatusWise() {
             setStatusWiseIncidentState(DataState.Loading, null)
             getIncidentStatusWiseUseCase.invoke()
                 .onSuccess {
@@ -77,7 +92,6 @@ class UnreviewedFlagsViewModel @Inject constructor(
                 .onFailure {
                     setStatusWiseIncidentState(DataState.Error(it.message ?: ""), null)
                 }
-        }
     }
 
     private suspend fun setUnreviewedFlagsState(state: DataState, data: Incident?) {
@@ -88,19 +102,23 @@ class UnreviewedFlagsViewModel @Inject constructor(
         }
     }
 
-    private fun getUnreviewedIncidents() {
-        viewModelScope.launch(Dispatchers.IO) {
+    private suspend fun getUnreviewedIncidents() {
             setUnreviewedFlagsState(DataState.Loading, null)
             getUnreviewedFlagsUseCase.invoke().onSuccess {
                 setUnreviewedFlagsState(DataState.Success, it.incidents.firstOrNull())
 
-                it.incidents.firstOrNull()?.incidentId?.let {
-                    getUsageOnIncident(it)
+//                it.incidents.firstOrNull()?.incidentId?.let {
+//                    getUsageOnIncident(it)
+//                }
+                it.incidents.firstOrNull()?.let { incident ->
+                    val id = incident.incidentId ?: return@let
+                    val eventDate = incident.eventDate
+
+                    getUsageOnIncident(id, eventDate)
                 }
             }.onFailure {
                 setUnreviewedFlagsState(DataState.Error(it.message ?: ""), null)
             }
-        }
     }
 
     private suspend fun setSkipIncidentState(state: DataState) {
@@ -116,8 +134,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
             setSkipIncidentState(DataState.Loading)
             skipIncidentUseCase.invoke(incidentId).onSuccess {
                 setSkipIncidentState(DataState.SuccessWithMessage(it))
-//                getUnreviewedIncidents()
-                getIncidentStatusWise()
+                refreshAll()
             }.onFailure {
                 setSkipIncidentState(DataState.Error(it.message ?: ""))
             }
@@ -145,8 +162,7 @@ class UnreviewedFlagsViewModel @Inject constructor(
             ).onSuccess {
                 comment.value = ""
                 setUpdateIncidentState(DataState.Success)
-//                getUnreviewedIncidents()
-                getIncidentStatusWise()
+                refreshAll()
             }.onFailure {
                 setUpdateIncidentState(DataState.Error(it.message ?: ""))
             }
@@ -161,20 +177,24 @@ class UnreviewedFlagsViewModel @Inject constructor(
         }
     }
 
-    private fun getUsageOnIncident(incidentId: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+    private suspend fun getUsageOnIncident(incidentId: Int, eventDate: String?) {
             setUsageState(DataState.Loading, emptyList())
+        val dateFilter = eventDate
+            ?.let { getEventDateRange(it, DATE_FORMAT) }
+            ?.let { (startDate, endDate) ->
+                "<=::$endDate||>=::$startDate"
+            }
             getFilteredEventsUseCase.invoke(
                 GetEventsRequest(
                     incidentId = incidentId.toString(),
-                    pagination = "false"
+                    pagination = "false",
+                    date = dateFilter,
                 )
             ).onSuccess {
                 setUsageState(DataState.Success, it.data ?: emptyList())
             }.onFailure {
                 setUsageState(DataState.Error(it.message ?: ""), emptyList())
             }
-        }
     }
 
 //    private suspend fun setUsageRulesState(state: DataState, data: List<Rule>) {
@@ -227,15 +247,15 @@ class UnreviewedFlagsViewModel @Inject constructor(
         }
     }
 
-    fun clearIncident(eventId: Int) {
+    fun clearIncident(incidentId: Int, deviceId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             setClearIncidentState(DataState.Loading)
             clearIncidentUseCase.invoke(
-                eventId, comment = comment.value
+                incidentId, comment = comment.value,
+                deviceId = deviceId
             ).onSuccess {
                 setClearIncidentState(DataState.SuccessWithMessage(it))
-//                getUnreviewedIncidents()
-                getIncidentStatusWise()
+                refreshAll()
             }.onFailure {
                 setClearIncidentState(DataState.Error(it.message ?: ""))
             }

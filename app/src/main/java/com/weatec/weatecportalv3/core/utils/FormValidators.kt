@@ -164,9 +164,59 @@ class MinimumCharacterValidator(private val characterCount: Int, private val err
     }
 }
 
-class ConfirmPasswordValidator(private val isNullable: Boolean = false, private val passWord: String, ) : Validator<String> {
+class PasswordValidator(
+    private val isNullable: Boolean = false,
+    private val fieldName: String = "Password") : Validator<String> {
+
     override fun validate(value: String): ValidationResult {
-        return if ( (isNullable || value.isNotBlank()) && value == passWord) {
+        // null / empty handling
+        if (value.isEmpty()) {
+            return if (isNullable) {
+                ValidationResult(true)
+            } else {
+                ValidationResult(false, "$fieldName is required")
+            }
+        }
+
+        val trimmedValue = value.trim()
+
+        if (trimmedValue.length < 8) {
+            return ValidationResult(
+                false,
+                "$fieldName must be at least 8 characters"
+            )
+        }
+
+        if (!trimmedValue.any { it.isUpperCase() }) {
+            return ValidationResult(
+                false,
+                "$fieldName must contain at least one uppercase letter"
+            )
+        }
+
+        if (!trimmedValue.any { it.isDigit() }) {
+            return ValidationResult(
+                false,
+                "$fieldName must contain at least one number"
+            )
+        }
+
+        // at least one special character
+        if (!trimmedValue.any { !it.isLetterOrDigit() }) {
+            return ValidationResult(
+                false,
+                "$fieldName must contain at least one special character"
+            )
+        }
+
+        return ValidationResult(true)
+    }
+
+}
+
+class ConfirmPasswordValidator(/*private val isNullable: Boolean = false,*/ private val passWord: String, ) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if ( /*(isNullable || value.isNotBlank()) && */value == passWord) {
             ValidationResult(true)
         } else {
             ValidationResult(false, "Password and Confirm Password should match")

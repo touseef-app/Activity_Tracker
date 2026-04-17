@@ -17,6 +17,7 @@ import com.weatec.weatecportalv3.core.utils.formatPhoneNumber
 import com.weatec.weatecportalv3.core.utils.unformatPhoneNumber
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.core.data.DropdownItem
+import com.weatec.weatecportalv3.core.utils.PasswordValidator
 import com.weatec.weatecportalv3.features.my_account.data.api.UpdateMyDetailsRequest
 import com.weatec.weatecportalv3.features.my_account.domain.use_case.GetBillTypesUseCase
 import com.weatec.weatecportalv3.features.my_account.domain.use_case.GetMyContactsUseCase
@@ -184,7 +185,12 @@ class MyAccountViewModel @Inject constructor(
                 return false
             }
 
-            !ConfirmPasswordValidator(true, loginInfo.password).validate(loginInfo.confirmPassword).isValid -> {
+            !PasswordValidator(true, context.getString(R.string.change_password)).validate(loginInfo.password).isValid -> {
+                requestFocus(context.getString(R.string.change_password))
+                return false
+            }
+
+            !ConfirmPasswordValidator(/*true, */loginInfo.password).validate(loginInfo.confirmPassword).isValid -> {
                 requestFocus(context.getString(R.string.verify_password))
                 return false
             }
@@ -214,6 +220,7 @@ class MyAccountViewModel @Inject constructor(
     }
 */
     fun save(context: Context) {
+        validateForm.value = true
         if (!validateForm(context)) {
             return
         }

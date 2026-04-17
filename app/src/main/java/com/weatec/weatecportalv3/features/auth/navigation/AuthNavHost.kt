@@ -8,7 +8,7 @@ import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.features.auth.domain.ForgotPasswordInfo
 import com.weatec.weatecportalv3.features.auth.presentation.forgotpassword.ForgotPassword
 import com.weatec.weatecportalv3.features.auth.presentation.LoginScreen
-import com.weatec.weatecportalv3.features.auth.presentation.reset_password.ResetPassword
+import com.weatec.weatecportalv3.features.auth.presentation.reset_password.ResetPasswordScreen
 import com.weatec.weatecportalv3.features.auth.presentation.otp.OtpScreen
 import com.weatec.weatecportalv3.navigation.AuthNav
 import kotlinx.serialization.json.Json
@@ -56,7 +56,7 @@ fun NavGraphBuilder.authNavGraph(
         composable<ResetPassword> { backStackEntry ->
             val params: ResetPassword = backStackEntry.toRoute()
 
-            ResetPassword(
+            ResetPasswordScreen(
                 token = params.token,
                 navigateToLoginScreen = {
                     navController.navigate(LoginScreen) {

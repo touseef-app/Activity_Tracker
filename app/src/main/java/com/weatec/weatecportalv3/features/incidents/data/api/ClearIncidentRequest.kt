@@ -7,4 +7,6 @@ import kotlinx.serialization.Serializable
 data class ClearIncidentRequest(
     @SerializedName("comment_tx")
     val comment: String?,
+    @SerializedName("device_id")
+    val deviceId: String?,
 )

@@ -63,11 +63,46 @@ import kotlin.collections.isNotEmpty
 import kotlin.collections.orEmpty
 import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.memberProperties
-import androidx.core.net.toUri
 
 @Composable
 fun getStatusBarHeight(): Dp {
     return WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+}
+
+fun getEventDateRange(
+    eventDateStr: String,
+    inputFormat: String = "yyyy-MM-dd HH:mm:ss"
+): Pair<String, String>? {
+
+    return try {
+        val formatter = SimpleDateFormat(inputFormat, Locale.getDefault()).apply {
+            timeZone = TimeZone.getDefault()
+        }
+
+        val eventDate = formatter.parse(eventDateStr) ?: return null
+
+        val calendar = Calendar.getInstance()
+
+        // start date = -1 month
+        calendar.time = eventDate
+        calendar.add(Calendar.MONTH, -1)
+        val startDate = calendar.time
+
+        // end date = +1 month
+        calendar.time = eventDate
+        calendar.add(Calendar.MONTH, 1)
+        val endDate = calendar.time
+
+        val outputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+
+        Pair(
+            outputFormat.format(startDate),
+            outputFormat.format(endDate)
+        )
+
+    } catch (e: Exception) {
+        null
+    }
 }
 
 fun getDatesBetween(startDateStr: String, endDateStr: String): List<String> {
@@ -209,11 +244,37 @@ fun String.toSnakeCase(): String {
         .lowercase()
 }
 
-fun generateRandomPassword(length: Int = 12): String {
+/*fun generateRandomPassword(length: Int = 12): String {
     val allowedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#\$%^&*()-_=+"
     return (1..length)
         .map { allowedChars.random() }
         .joinToString("")
+}*/
+
+fun generateRandomPassword(length: Int = 10): String {
+    require(length >= 8) { "Password length must be at least 8" }
+
+    val uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    val lowercase = "abcdefghijklmnopqrstuvwxyz"
+    val digits = "0123456789"
+    val special = "!@#\$%^&*()-_=+"
+
+    val allChars = uppercase + lowercase + digits + special
+
+    val passwordChars = mutableListOf<Char>().apply {
+        add(uppercase.random())
+        add(lowercase.random())
+        add(digits.random())
+        add(special.random())
+
+        // fill remaining length
+        repeat(length - 4) {
+            add(allChars.random())
+        }
+    }
+
+    // shuffle so pattern is not predictable
+    return passwordChars.shuffled().joinToString("")
 }
 
 fun checkAndRequestStoragePermission(activity: Activity): Boolean {

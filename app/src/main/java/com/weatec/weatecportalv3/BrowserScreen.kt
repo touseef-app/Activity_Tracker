@@ -197,8 +197,7 @@ fun DefaultBrowserPrompt(
 }
 
 fun isUrlAllowed(context: Context, url: String): Boolean {
-    val actualUrl = extractRealUrl(url)
-    val uri = actualUrl.toUri()
+    val uri = url.toUri()
 
     val host = uri.host ?: return false
 

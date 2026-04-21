@@ -144,6 +144,62 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun parseDeepLink(url: String): DeepLinkType {
+        return try {
+            val baseUri = BuildConfig.BASE_URL.toUri()
+            val incomingUri = url.toUri()
+
+            if (baseUri.host != incomingUri.host) {
+                return DeepLinkType.Unknown
+            }
+
+            val pathSegments = incomingUri.pathSegments
+
+            if (
+                pathSegments.size >= 2 &&
+                pathSegments[0] == "incidents" &&
+                pathSegments[1].startsWith("editincident")
+            ) {
+                val id = incomingUri.lastPathSegment?.toIntOrNull()
+                return id?.let { DeepLinkType.EditIncident(it) }
+                    ?: DeepLinkType.Unknown
+            }
+
+            if (
+                pathSegments.size >= 2 &&
+                pathSegments[0] == "myincidents" &&
+                pathSegments[1].startsWith("editmyincident")
+            ) {
+                val id = incomingUri.lastPathSegment?.toIntOrNull()
+                return id?.let { DeepLinkType.EditMyIncident(it) }
+                    ?: DeepLinkType.Unknown
+            }
+
+            if (incomingUri.path?.contains("commentsOnIncident") == true) {
+
+                val incidentId = incomingUri
+                    .getQueryParameter("incidentId")
+                    ?.toIntOrNull()
+
+                val contactLinkId = incomingUri
+                    .getQueryParameter("contactLinkId")
+                    ?.toIntOrNull()
+
+                return incidentId?.let {
+                    DeepLinkType.Comment(
+                        incidentId = it,
+                        contactLinkId = contactLinkId ?: -1
+                    )
+                } ?: DeepLinkType.Unknown
+            }
+
+            DeepLinkType.Unknown
+
+        } catch (e: Exception) {
+            DeepLinkType.Unknown
+        }
+    }
+
     private fun getRefLevels() {
         viewModelScope.launch {
             getRefLevelsUseCase.invoke().onSuccess { result ->

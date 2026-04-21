@@ -1,5 +1,6 @@
 package com.weatec.weatecportalv3.core.domain.state
 
+import com.weatec.weatecportalv3.DeepLinkType
 import com.weatec.weatecportalv3.core.data.api.CurrentUser
 import com.weatec.weatecportalv3.features.auth.data.Permission
 import com.weatec.weatecportalv3.features.settings.data.RefLevel
@@ -13,6 +14,7 @@ object AppState {
     private val _currentUser = MutableStateFlow<CurrentUser?>(null)
     val currentUser: StateFlow<CurrentUser?> = _currentUser
     var incomingUrl: String? = null
+    var deepLink: DeepLinkType = DeepLinkType.Unknown
 
     fun setCurrentUser(currentUser: CurrentUser) {
         _currentUser.value = currentUser

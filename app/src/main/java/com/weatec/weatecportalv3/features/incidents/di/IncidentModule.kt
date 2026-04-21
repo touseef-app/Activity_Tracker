@@ -4,6 +4,7 @@ import android.content.Context
 import com.weatec.weatecportalv3.features.incidents.data.IncidentRepositoryImpl
 import com.weatec.weatecportalv3.features.incidents.data.api.IncidentService
 import com.weatec.weatecportalv3.features.incidents.domain.repository.IncidentRepository
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.AddIncidentCommentUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.ClearIncidentUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.CloseMultipleIncidentsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.CombineIncidentsUseCase
@@ -209,6 +210,12 @@ object IncidentModule {
     @Singleton
     fun provideGetIncidentLogsWOPaginationUseCase(repository: IncidentRepository): GetIncidentLogsWOPaginationUseCase {
         return GetIncidentLogsWOPaginationUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAddIncidentCommentUseCase(repository: IncidentRepository): AddIncidentCommentUseCase {
+        return AddIncidentCommentUseCase(repository)
     }
 
 }

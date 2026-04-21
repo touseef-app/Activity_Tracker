@@ -78,4 +78,6 @@ interface IncidentRepository {
 
     suspend fun getUserContacts(userId: Int, activeYN: String): Result<PaginationResponse<Map<ContactCategory, Contact>>>
 
+    suspend fun addIncidentComment(comment: String, incidentId: Int, contactLinkId: String): Result<String>
+
 }

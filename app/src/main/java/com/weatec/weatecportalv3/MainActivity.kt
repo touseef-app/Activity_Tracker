@@ -63,6 +63,7 @@ import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.features.incidents.navigation.DeepLinkIncidentDetails
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.weatec.weatecportalv3.features.incidents.navigation.DeepLinkCommentOnIncident
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -92,6 +93,8 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
+            AppState.incomingUrl = extractRealUrl(AppState.incomingUrl ?: "")
+            AppState.deepLink = mainViewModel.parseDeepLink(AppState.incomingUrl ?: "")
             val viewState by mainViewModel.mainViewState.collectAsState()
             val insets = WindowInsets.navigationBars.asPaddingValues()
             val navController = rememberNavController() // Create a single NavController here
@@ -142,9 +145,7 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.consumeWindowInsets(insets),
                                 contentWindowInsets = WindowInsets.systemBars
                             ) { p ->
-
-                                val isDeepLink = mainViewModel.isDeepLink(AppState.incomingUrl ?: "")
-                                if (!AppState.incomingUrl.isNullOrEmpty() && !isDeepLink) {
+                                if (!AppState.incomingUrl.isNullOrEmpty() && AppState.deepLink is DeepLinkType.Unknown) {
                                     // If app launched via a URL
                                     if (isUrlAllowed(context = context, AppState.incomingUrl ?: "")) {
                                         BrowserScreen(AppState.incomingUrl ?: "", modifier = Modifier.padding(p))
@@ -165,8 +166,8 @@ class MainActivity : ComponentActivity() {
                                                     modifier = Modifier.background(MaterialTheme.colorScheme.background)
                                                 )
                                             }
-                                            LaunchedEffect(isDeepLink) {
-                                                handleDeepLink(context = context, navController,AppState.incomingUrl ?: "")
+                                            LaunchedEffect(AppState.deepLink) {
+                                                handleDeepLink(context = context, navController,AppState.deepLink)
                                             }
                                         }
 
@@ -178,6 +179,13 @@ class MainActivity : ComponentActivity() {
                                                     modifier = Modifier.background(MaterialTheme.colorScheme.background)
                                                 )
                                             }
+
+                                            LaunchedEffect(AppState.deepLink) {
+                                                if(AppState.deepLink is DeepLinkType.Comment){
+                                                    handleDeepLink(context = context, navController,AppState.deepLink)
+                                                }
+                                            }
+
                                         }
                                     }
                                 }
@@ -226,6 +234,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+/*
     private fun handleDeepLink(context: Context, navController: NavHostController, url: String) {
         val uri = url.toUri()
         val pathSegments = uri.pathSegments
@@ -258,6 +267,26 @@ class MainActivity : ComponentActivity() {
             }
         }
         AppState.incomingUrl = null
+    }
+    */
+
+    private fun handleDeepLink(context: Context, navController: NavHostController, deeplink: DeepLinkType) {
+
+        when (deeplink) {
+            is DeepLinkType.EditIncident -> {
+                navigateToIncident(context = context, navController, deeplink.incidentId)
+            }
+            is DeepLinkType.EditMyIncident -> {
+                navigateToMyIncident(context = context, navController, deeplink.incidentId)
+            }
+            is DeepLinkType.Comment -> {
+                navController.navigate(DeepLinkCommentOnIncident(incidentId = deeplink.incidentId, contactLinkId = deeplink.contactLinkId))
+            }
+            is DeepLinkType.Unknown -> {}
+        }
+
+    AppState.deepLink = DeepLinkType.Unknown
+    AppState.incomingUrl = null
     }
 
     private fun navigateToMyIncident(

@@ -29,6 +29,7 @@ import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerControl
 import com.weatec.weatecportalv3.features.incidents.data.IncidentListFilters
 import com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsViewModel
+import com.weatec.weatecportalv3.features.incidents.presentation.incident_comment.IncidentCommentScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen.IncidentDetailsScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_details_screen.OpenedIncidentInfo
 import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_filters.IncidentListFilterViewModel
@@ -239,6 +240,14 @@ fun NavGraphBuilder.incidentsNavGraph(
                 navController.popBackStack()
                 return@IncidentDetailsScreen null
             })
+        }
+
+        composable<DeepLinkCommentOnIncident> { backStackEntry ->
+            IncidentCommentScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable<MyIncidentsList> { backStackEntry ->

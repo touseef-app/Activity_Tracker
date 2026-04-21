@@ -138,6 +138,12 @@ interface IncidentService {
         @Body body: GetIncidentLogsRequest
     ): Response<ApiResponse<List<IncidentLog>>>
 
+    @POST(EndPoint.INCIDENT_ADD_COMMENT)
+    suspend fun addIncidentComment(
+        @Path("incident_id") incidentId: Int,
+        @Body body: AddIncidentCommentRequest
+    ): Response<ApiResponse<NoData>>
+
     companion object EndPoint {
         const val GET_USER_CONTACTS = "users/get_user_contacts/{user_id}"
         const val GET_FILTERED_INCIDENTS = "incidents/filter"
@@ -164,5 +170,6 @@ interface IncidentService {
         const val COMBINE_INCIDENTS = "incidents/combine_incidents/{incident_id}"
         const val GET_INCIDENT_APP = "incidents/get_incident_app/{incident_id}"
         const val GET_INCIDENT_LOGS = "log/filter"
+        const val INCIDENT_ADD_COMMENT = "incidents/add_comment/{incident_id}"
     }
 }

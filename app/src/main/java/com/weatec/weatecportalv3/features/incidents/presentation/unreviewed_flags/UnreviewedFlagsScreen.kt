@@ -284,6 +284,21 @@ fun UnreviewedFlagsScreen(
                     }
 
                 }
+
+                AnimatedVisibility(
+                    visible = (!viewModel.showLoader.value && ((viewState.statusWiseIncidentCount?.openCount ?: 0) > 0 )  && viewState.unreviewedIncident == null ),
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    NoContentView(
+                        "Failed to fetch incident.",
+                        icon = painterResource(R.drawable.tab_incident),
+                        actionTitle = "Retry",
+                        onRetry = {
+                            viewModel.refreshAll()
+                        })
+                }
+
                 if (viewState.unreviewedIncident != null) {
                     val viewModelMap =
                         remember { mutableStateMapOf<String, EventUsageInfoViewModel>() }

@@ -16,6 +16,7 @@ import com.weatec.weatecportalv3.core.domain.state.AppState
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.utils.UrlValidator
+import com.weatec.weatecportalv3.core.utils.getEventDateRange
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppScrapeDataUseCase
 import com.weatec.weatecportalv3.features.contacts.data.Contact
@@ -35,6 +36,7 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.UpdateIncide
 import com.weatec.weatecportalv3.features.incidents.navigation.DeepLinkIncidentDetails
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentDetails
 import com.weatec.weatecportalv3.features.usage_record.data.Event
+import com.weatec.weatecportalv3.features.usage_record.data.UsageRecordListFilters.Companion.DATE_FORMAT
 import com.weatec.weatecportalv3.features.usage_record.data.api.GetEventsRequest
 import com.weatec.weatecportalv3.features.usage_record.domain.use_case.GetFilteredEventsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -190,25 +192,25 @@ class IncidentDetailsViewModel @Inject constructor(
             setCombineSystemIncidentsState(DataState.Idle, emptyList())
             setAppImageState(DataState.Idle, "", null)
             getDetails(id)
-            getEvents(id)
-            getIncidentApp(id)
+//            getEvents(id)
+//            getIncidentApp(id)
         }
     }
 
     private fun getDetails(id: Int) {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
-            getIncidentDetailsUseCase.invoke(id).onSuccess {
+            getIncidentDetailsUseCase.invoke(id).onSuccess { incident ->
                 incidentNotFound.value = false
-                setDetailsState(it)
-                val isOwnIncident = it.userId == AppState.currentUser.value?.userId
+                setDetailsState(incident)
+                val isOwnIncident = incident.userId == AppState.currentUser.value?.userId
 
                 if (isOwnIncident) {
                     if (!PermissionsManager.canViewModule(Module.MyIncidents.View)) {
                         setHasAccessErrorState("The page you're trying to access has restricted access.")
                         return@launch
                     }
-                    _userId = it.userId
+                    _userId = incident.userId
                 } else {
                     if (!PermissionsManager.canViewModule(Module.LocalIncidents.View)) {
                         val message = if (_userId != null) {
@@ -223,9 +225,9 @@ class IncidentDetailsViewModel @Inject constructor(
                 }
 
 
-                getEvents(id)
+                getEvents(id, incident.eventDate)
                 getIncidentApp(id)
-                if (it.userId != null) {
+                if (incident.userId != null) {
                     getUserContacts()
                 }
                 loadIncidentsToCombine()
@@ -293,13 +295,18 @@ class IncidentDetailsViewModel @Inject constructor(
     }
 
     private var eventsJob: Job? = null
-    private fun getEvents(id: Int) {
+    private fun getEvents(id: Int, eventDate: String?) {
         eventsJob?.cancel()
         eventsJob = viewModelScope.launch {
             setEventsState(DataState.Loading, emptyList())
+            val dateFilter = eventDate
+                ?.let { getEventDateRange(it, DATE_FORMAT) }
+                ?.let { (startDate, endDate) ->
+                    "<=::$endDate||>=::$startDate"
+                }
             getFilteredEventsUseCase.invoke(
                 GetEventsRequest(
-                    incidentId = id.toString(), pagination = "false", perPage = null
+                    incidentId = id.toString(), pagination = "false", perPage = null, date = dateFilter
                 )
             ).onSuccess {
                 setEventsState(DataState.Success, it.data ?: emptyList())

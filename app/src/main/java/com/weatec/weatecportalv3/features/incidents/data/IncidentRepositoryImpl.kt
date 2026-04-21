@@ -7,6 +7,7 @@ import com.weatec.weatecportalv3.core.domain.ContactCategory
 import com.weatec.weatecportalv3.core.domain.repository.BaseRepository
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
+import com.weatec.weatecportalv3.features.incidents.data.api.AddIncidentCommentRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.ClearIncidentRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.CloseMultipleIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.data.api.CombineIncidentsRequest
@@ -241,6 +242,25 @@ class IncidentRepositoryImpl(
                     data = mappedData
                 )
             }
+        )
+    }
+
+    override suspend fun addIncidentComment(
+        comment: String,
+        incidentId: Int,
+        contactLinkId: String
+    ): Result<String> {
+        return getResult(
+            apiCall = {
+                service.addIncidentComment(
+                    incidentId,
+                    body = AddIncidentCommentRequest(
+                        comment = comment,
+                        contactLinkId = contactLinkId
+                    )
+                )
+            },
+            mapper = { it.message },
         )
     }
 

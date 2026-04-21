@@ -109,40 +109,25 @@ fun IncidentCommentScreen(
                 .padding(horizontal = dimensionResource(R.dimen.padding_screens)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
         ) {
+
+            item {  }
+
             item {
-                CustomElevatedCard {
-                    Column(
-                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_cards_content)),
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "Enter Comment", style = titleStyle
-                            )
-
-                        }
-                        AppTextField(
-                            viewModel.newComment.value,
-                            { viewModel.newComment.value = it },
-                            height = 80.dp,
-                            multiLine = true,
-                            borderColor = tintColor,
-                            textStyle = TextStyle(
-                                fontSize = 12.sp, color = tintColor
-                            )
-                        )
-
-
-                    }
-                }
+                AppTextField(
+                    viewModel.newComment.value,
+                    { viewModel.newComment.value = it },
+                    label = stringResource(R.string.enter_comment_click_submit),
+                    height = 80.dp,
+                    multiLine = true,
+                    borderColor = tintColor,
+                    textStyle = TextStyle(
+                        fontSize = 12.sp, color = tintColor
+                    )
+                )
             }
 
             item {
-                AppFilledButton(Modifier.fillMaxWidth(), stringResource(R.string.save)) {
+                AppFilledButton(Modifier.fillMaxWidth(), stringResource(R.string.submit)) {
                     viewModel.addIncidentComment()
                 }
             }

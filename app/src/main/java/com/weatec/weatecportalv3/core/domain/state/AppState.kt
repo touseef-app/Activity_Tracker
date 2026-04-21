@@ -6,6 +6,7 @@ import com.weatec.weatecportalv3.features.auth.data.Permission
 import com.weatec.weatecportalv3.features.settings.data.RefLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 object AppState {
 
@@ -13,8 +14,20 @@ object AppState {
     var userToken: String = ""
     private val _currentUser = MutableStateFlow<CurrentUser?>(null)
     val currentUser: StateFlow<CurrentUser?> = _currentUser
-    var incomingUrl: String? = null
-    var deepLink: DeepLinkType = DeepLinkType.Unknown
+    
+    private val _incomingUrl = MutableStateFlow<String?>(null)
+    val incomingUrl: StateFlow<String?> = _incomingUrl.asStateFlow()
+    
+    fun setIncomingUrl(url: String?) {
+        _incomingUrl.value = url
+    }
+
+    private val _deepLink = MutableStateFlow<DeepLinkType>(DeepLinkType.Unknown)
+    val deepLink: StateFlow<DeepLinkType> = _deepLink.asStateFlow()
+
+    fun setDeepLink(type: DeepLinkType) {
+        _deepLink.value = type
+    }
 
     fun setCurrentUser(currentUser: CurrentUser) {
         _currentUser.value = currentUser

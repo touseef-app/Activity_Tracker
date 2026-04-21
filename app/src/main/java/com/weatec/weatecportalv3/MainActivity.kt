@@ -77,7 +77,8 @@ class MainActivity : ComponentActivity() {
         installSplashScreen().setKeepOnScreenCondition { mainViewModel.mainViewState.value == MainViewState.Default }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        AppState.incomingUrl = intent?.dataString
+        
+        handleIntent(intent)
 
         defaultBrowserLauncher = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
@@ -93,8 +94,6 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            AppState.incomingUrl = extractRealUrl(AppState.incomingUrl ?: "")
-            AppState.deepLink = mainViewModel.parseDeepLink(AppState.incomingUrl ?: "")
             val viewState by mainViewModel.mainViewState.collectAsState()
             val insets = WindowInsets.navigationBars.asPaddingValues()
             val navController = rememberNavController() // Create a single NavController here
@@ -145,12 +144,15 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.consumeWindowInsets(insets),
                                 contentWindowInsets = WindowInsets.systemBars
                             ) { p ->
-                                if (!AppState.incomingUrl.isNullOrEmpty() && AppState.deepLink is DeepLinkType.Unknown) {
+                                val deepLink by AppState.deepLink.collectAsState()
+                                val incomingUrl by AppState.incomingUrl.collectAsState()
+                                
+                                if (!incomingUrl.isNullOrEmpty() && deepLink is DeepLinkType.Unknown) {
                                     // If app launched via a URL
-                                    if (isUrlAllowed(context = context, AppState.incomingUrl ?: "")) {
-                                        BrowserScreen(AppState.incomingUrl ?: "", modifier = Modifier.padding(p))
+                                    if (isUrlAllowed(context = context, incomingUrl ?: "")) {
+                                        BrowserScreen(incomingUrl ?: "", modifier = Modifier.padding(p))
                                     } else {
-                                        BlockedPageScreen(AppState.incomingUrl ?: "")
+                                        BlockedPageScreen(incomingUrl ?: "")
                                     }
                                 } else {
                                     when (viewState) {
@@ -166,8 +168,8 @@ class MainActivity : ComponentActivity() {
                                                     modifier = Modifier.background(MaterialTheme.colorScheme.background)
                                                 )
                                             }
-                                            LaunchedEffect(AppState.deepLink) {
-                                                handleDeepLink(context = context, navController,AppState.deepLink)
+                                            LaunchedEffect(deepLink) {
+                                                handleDeepLink(context = context, navController, deepLink)
                                             }
                                         }
 
@@ -180,9 +182,9 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
 
-                                            LaunchedEffect(AppState.deepLink) {
-                                                if(AppState.deepLink is DeepLinkType.Comment){
-                                                    handleDeepLink(context = context, navController,AppState.deepLink)
+                                            LaunchedEffect(deepLink) {
+                                                if(deepLink is DeepLinkType.Comment){
+                                                    handleDeepLink(context = context, navController, deepLink)
                                                 }
                                             }
 
@@ -234,41 +236,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-/*
-    private fun handleDeepLink(context: Context, navController: NavHostController, url: String) {
-        val uri = url.toUri()
-        val pathSegments = uri.pathSegments
-
-        when {
-            pathSegments.size >= 2 && pathSegments[0] == "incidents" && pathSegments[1].startsWith("editincident") -> {
-                val incidentId = uri.lastPathSegment?.toIntOrNull() ?: return
-                navigateToIncident(context = context, navController, incidentId)
-                /*
-                if(PermissionsManager.canViewModule(Module.LocalIncidents.View)){
-                    navigateToIncident(context = context, navController, incidentId)
-                } else{
-                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_LONG)
-                        .show()
-                }
-                */
-            }
-
-            pathSegments.size >= 2 && pathSegments[0] == "myincidents" && pathSegments[1].startsWith("editmyincident") -> {
-                val incidentId = uri.lastPathSegment?.toIntOrNull() ?: return
-                navigateToMyIncident(context = context, navController, incidentId)
-                /*
-                if(PermissionsManager.canViewModule(Module.MyIncidents.View)){
-                    navigateToMyIncident(context = context, navController, incidentId)
-                } else{
-                    AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_LONG)
-                        .show()
-                }
-                */
-            }
-        }
-        AppState.incomingUrl = null
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
     }
-    */
+
+    private fun handleIntent(intent: Intent?) {
+        val url = intent?.dataString
+        if (url != null) {
+            val realUrl = extractRealUrl(url)
+            AppState.setIncomingUrl(realUrl)
+            AppState.setDeepLink(mainViewModel.parseDeepLink(realUrl))
+        } else {
+            AppState.setIncomingUrl(null)
+            AppState.setDeepLink(DeepLinkType.Unknown)
+        }
+    }
 
     private fun handleDeepLink(context: Context, navController: NavHostController, deeplink: DeepLinkType) {
 
@@ -285,8 +269,8 @@ class MainActivity : ComponentActivity() {
             is DeepLinkType.Unknown -> {}
         }
 
-    AppState.deepLink = DeepLinkType.Unknown
-    AppState.incomingUrl = null
+    AppState.setDeepLink(DeepLinkType.Unknown)
+    AppState.setIncomingUrl(null)
     }
 
     private fun navigateToMyIncident(

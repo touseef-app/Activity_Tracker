@@ -358,6 +358,8 @@
     <string name="create_date">Create Date</string>
     <string name="last_traffic_date">Last Traffic Date</string>
     <string name="close_multiple_incidents">Close Multiple Incidents</string>
+    <string name="submit">Submit</string>
+    <string name="enter_comment_click_submit">Enter your comment and click submit</string>
 
 
     <string name="bad_request_error">We are unable to fetch data based on your request</string>

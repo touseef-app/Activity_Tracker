@@ -33,9 +33,12 @@ import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.AppTextField
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
+import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.core.utils.MinimumCharacterValidator
+import com.weatec.weatecportalv3.core.utils.NotEmptyValidator
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
@@ -50,13 +53,8 @@ fun IncidentCommentScreen(
     var showLoader by remember { mutableStateOf(false) }
     val tintColor = LocalColors.current.textFieldHint
     val context = LocalContext.current
+    val isSubmitted = remember { mutableStateOf(false) }
 
-    val titleStyle = TextStyle(
-        fontFamily = primaryFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        color = tintColor
-    )
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -113,22 +111,23 @@ fun IncidentCommentScreen(
             item {  }
 
             item {
-                AppTextField(
+                FormTextField(
                     viewModel.newComment.value,
                     { viewModel.newComment.value = it },
                     label = stringResource(R.string.enter_comment_click_submit),
                     height = 80.dp,
                     multiLine = true,
-                    borderColor = tintColor,
-                    textStyle = TextStyle(
-                        fontSize = 12.sp, color = tintColor
-                    )
+                    validator = NotEmptyValidator(stringResource(R.string.comment)),
+                    isFormSubmit = isSubmitted.value
                 )
             }
 
             item {
                 AppFilledButton(Modifier.fillMaxWidth(), stringResource(R.string.submit)) {
-                    viewModel.addIncidentComment()
+                    isSubmitted.value = true
+                    if ( NotEmptyValidator("").validate(viewModel.newComment.value).isValid ) {
+                        viewModel.addIncidentComment()
+                    }
                 }
             }
 

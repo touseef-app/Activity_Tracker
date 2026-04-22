@@ -22,6 +22,7 @@
     <string name="my_comments_header">My Comments</string>
     <string name="unreviewed_incident_report">Unreviewed Incident Report</string>
     <string name="comments">Comments</string>
+    <string name="comment">Comment</string>
     <string name="view_more">View More</string>
     <string name="read_more">Read more</string>
     <string name="show_less">Show less</string>

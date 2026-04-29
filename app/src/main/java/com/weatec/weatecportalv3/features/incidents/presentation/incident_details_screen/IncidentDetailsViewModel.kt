@@ -112,9 +112,9 @@ class IncidentDetailsViewModel @Inject constructor(
 //            getEvents(id)
 //            getIncidentApp(id)
         }
-        if (AppState.currentUser.value?.role == UserType.USER.label){
+        /*if (AppState.currentUser.value?.role == UserType.USER.label){
             addOpenedComment(id)
-        }
+        }*/
     }
 
     fun saveIncident(status: IncidentStatus) {

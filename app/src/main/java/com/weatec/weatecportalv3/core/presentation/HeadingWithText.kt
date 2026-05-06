@@ -24,6 +24,7 @@ fun HeadingWithText(
     headingTextStyle: TextStyle? = null,
     textStyle: TextStyle? = null,
     maxLines: Int = Int.MAX_VALUE,
+    isLoadingValue: Boolean = false,
     onTextOverflow: () -> Unit = {}
 ) {
     Column(
@@ -37,20 +38,27 @@ fun HeadingWithText(
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(dimensionResource(R.dimen.heading_text_spacer_size)))
-        Text(
-            text, style = MaterialTheme.typography.labelSmall
-                .merge(textStyle),
-            modifier = Modifier.fillMaxWidth(),
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-            onTextLayout = { textLayoutResult ->
-                if (textLayoutResult.hasVisualOverflow) {
-                    onTextOverflow()
+        if (isLoadingValue){
+            SkeletonBar(
+                modifier = Modifier.fillMaxWidth(0.6f) // looks like text length
+            )
+        } else {
+            Text(
+                text, style = MaterialTheme.typography.labelSmall
+                    .merge(textStyle),
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { textLayoutResult ->
+                    if (textLayoutResult.hasVisualOverflow) {
+                        onTextOverflow()
+                    }
                 }
-            }
-        )
+            )
+        }
     }
 }
+
 
 
 @Preview(showBackground = true)

@@ -92,6 +92,11 @@
     <string name="quick_score_adjustments">Quick Score Adjustments</string>
     <string name="devices_high_scoring">Devices High Scoring</string>
     <string name="scoring_dashboard">Scoring Dashboard</string>
+    <string name="jobs_per_minute">Jobs Per Minute</string>
+    <string name="jobs_past_hour">Jobs Past Hour</string>
+    <string name="failed_jobs">Failed Jobs</string>
+    <string name="failed_jobs_past_7_days">Failed Jobs Past 7 Days</string>
+    <string name="total_processes">Total Processes</string>
     <string name="email_templates">Email Templates</string>
     <string name="app_information">App Information</string>
     <string name="app_data">App Data</string>
@@ -158,6 +163,11 @@
     <string name="personal_info">"Personal Information"</string>
     <string name="short_codes">"Short Codes"</string>
     <string name="sender_name">"Sender Name"</string>
+    <string name="sender_email">"Sender Email"</string>
+    <string name="sent_today">"Sent Today"</string>
+    <string name="failed_today">"Failed Today"</string>
+    <string name="sent_this_week">"Sent This Week"</string>
+    <string name="failed_this_week">"Failed This Week"</string>
     <string name="subject">"Subject"</string>
     <string name="emails_sent">"Emails Sent"</string>
     <string name="type_in_the_email_address_es">"Type in the email address(es) to which you want to send the report. Separate them with a semicolon."</string>
@@ -318,6 +328,9 @@
     <string name="url_keyword">URL/Keyword</string>
     <string name="more_criteria">More Criteria</string>
     <string name="category">Category</string>
+    <string name="evaluator">Evaluator</string>
+    <string name="top_level_category">Top Level Category</string>
+    <string name="category_level">Category Level</string>
 
     <string name="incidents">Local Incidents</string>
     <string name="my_incidents">My Incidents</string>
@@ -420,5 +433,13 @@
     <string name="check_apps">Check Apps</string>
     <string name="enter_app_name_keyword">Enter App Name/App Package name/Keyword</string>
     <string name="type_phone_other_device">Type\nPhone | Other Device</string>
+
+    <string name="message">Message</string>
+    <string name="sms_history">Sms History</string>
+    <string name="id">Id</string>
+
+    <string name="check_rules">Check Rules</string>
+    <string name="rule_id">Rule Id</string>
+    <string name="keywords_url">Keywords/URL</string>
 
 </resources>

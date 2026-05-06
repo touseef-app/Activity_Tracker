@@ -70,13 +70,14 @@ import kotlinx.coroutines.flow.collectLatest
 fun ContactDetailsScreen(
     viewModel: ContactDetailsViewModel = hiltViewModel(),
     contactFormViewModel: ContactFormViewModel = hiltViewModel(),
+    onLinkedUserClick: (Int) -> Unit = {},
     onBackClick: () -> Unit = {},
     onContactDelete: (Contact) -> Unit = {},
     onContactUpdate: () -> Unit = {}
 ) {
 
     val context = LocalContext.current
-    var showLoader by remember { mutableStateOf(true) }
+    var showLoader by remember { mutableStateOf(false) }
     var showDeleteDialog = remember { mutableStateOf(false) }
     val detailsState by viewModel.detailsState.collectAsState()
     val formState by contactFormViewModel.formState.collectAsState()
@@ -85,7 +86,7 @@ fun ContactDetailsScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(formState) {
-        if (formState.statesListState == DataState.Success) {
+        if (formState.statesListState == DataState.Success && detailsState.contact == null) {
             viewModel.getDetails()
         }
     }
@@ -231,7 +232,14 @@ fun ContactDetailsScreen(
 
                     1 -> {
                         if (detailsState.linkedUsersState == DataState.Loading) {
-                            Loader()
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Loader()
+                            }
                         } else if (detailsState.linkedUsers.isEmpty()) {
                             NoContentView("No Users Found", null)
                         } else {
@@ -241,7 +249,9 @@ fun ContactDetailsScreen(
                                 item {}
 
                                 items(detailsState.linkedUsers) { item ->
-                                    UserInfoCard(user = item)
+                                    UserInfoCard(user = item){
+                                        onLinkedUserClick(item.userId ?: -1)
+                                    }
                                 }
 
                                 item {}
@@ -275,9 +285,9 @@ fun ContactDetailsScreen(
 }
 
 @Composable
-private fun UserInfoCard(user: ContactLinkUser /*onClick: () -> Unit*/) {
+private fun UserInfoCard(user: ContactLinkUser, onClick: () -> Unit) {
     CustomElevatedCard(
-//        onClick = onClick
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier

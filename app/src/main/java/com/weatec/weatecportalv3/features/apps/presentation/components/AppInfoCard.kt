@@ -20,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,12 +36,12 @@ import com.weatec.weatecportalv3.core.utils.SideBorder
 import com.weatec.weatecportalv3.core.utils.drawBorder
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.data.AppDeviceCategory
-import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 
 
 @Composable
-fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: CommonDataViewModel, showDeleteButton: Boolean = false,onDelete: (() -> Unit)? = null, onClick: (() -> Unit)?) {
+fun AppInfoCard(app: App, showUserName: Boolean = false, appCommonDataViewModel: AppCommonDataViewModel, showDeleteButton: Boolean = false, onDelete: (() -> Unit)? = null, onClick: (() -> Unit)?) {
 
     CustomElevatedCard(
         onClick = onClick
@@ -135,7 +134,7 @@ fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: Co
             CategoryInfo(
                 category = app.categorization?.otherDevice,
                 title = "Other Device",
-                commonDataViewModel = commonDataViewModel
+                appCommonDataViewModel = appCommonDataViewModel
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
@@ -143,7 +142,7 @@ fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: Co
             CategoryInfo(
                 category = app.categorization?.phone,
                 title = "Phone",
-                commonDataViewModel = commonDataViewModel
+                appCommonDataViewModel = appCommonDataViewModel
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
@@ -152,9 +151,9 @@ fun AppInfoCard(app: App, showUserName: Boolean = false, commonDataViewModel: Co
 }
 
 @Composable
-private fun CategoryInfo(category: AppDeviceCategory?, title: String, commonDataViewModel: CommonDataViewModel) {
+private fun CategoryInfo(category: AppDeviceCategory?, title: String, appCommonDataViewModel: AppCommonDataViewModel) {
 
-    val dataState by commonDataViewModel.dataState.collectAsState()
+    val dataState by appCommonDataViewModel.dataState.collectAsState()
 
     Row(
         modifier = Modifier.fillMaxWidth(),

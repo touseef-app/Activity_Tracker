@@ -30,6 +30,8 @@ data class Incident(
     val userId: Int? = null,
     @SerializedName("device_name_tx")
     val deviceName: String? = null,
+    @SerializedName("devices_device_id")
+    val deviceId: Int? = null,
     @SerializedName("device_category_type_nr")
     val deviceCategoryTypeNr: Int? = null,
     @SerializedName("device_cd")

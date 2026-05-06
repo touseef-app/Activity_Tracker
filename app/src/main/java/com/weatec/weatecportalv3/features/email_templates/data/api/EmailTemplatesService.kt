@@ -4,6 +4,7 @@ import com.weatec.weatecportalv3.core.data.api.ApiResponse
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistory
+import com.weatec.weatecportalv3.features.email_templates.data.EmailHistoryStats
 import com.weatec.weatecportalv3.features.email_templates.data.EmailTemplate
 import retrofit2.Response
 import retrofit2.http.Body
@@ -37,11 +38,15 @@ interface EmailTemplatesService {
         @Body body: GetEmailHistoryRequest,
     ): Response<ApiResponse<PaginationResponse<List<EmailHistory>>>>
 
+    @GET(GET_EMAIL_HISTORY_STATS)
+    suspend fun getEmailHistoryStats(): Response<ApiResponse<EmailHistoryStats>>
+
     companion object EndPoint {
         const val GET_EMAIL_TEMPLATES = "email_templates"
         const val DELETE_EMAIL_TEMPLATE = "email_templates/{id}"
         const val UPDATE_EMAIL_TEMPLATE = "email_templates/{id}"
         const val CREATE_EMAIL_TEMPLATE = "email_templates"
         const val GET_EMAIL_HISTORY = "email_history/filter"
+        const val GET_EMAIL_HISTORY_STATS = "email_history/stats"
     }
 }

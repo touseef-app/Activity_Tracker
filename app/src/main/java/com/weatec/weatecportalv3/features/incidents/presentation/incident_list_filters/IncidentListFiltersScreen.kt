@@ -99,6 +99,27 @@ fun IncidentListFiltersScreen(
                 modifier = Modifier,
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
+                FormTextField(
+                    modifier = Modifier.weight(1f),
+                    value = incidentName ?: "",
+                    onValueChange = { incidentName = it },
+                    label = stringResource(R.string.incident_name) + ":",
+                )
+                FormTextField(
+                    modifier = Modifier.weight(1f),
+                    value = incidentId ?: "",
+                    onValueChange = { it ->
+                        incidentId = it.filter { it.isDigit() }.ifEmpty { null }
+                    },
+                    label = stringResource(R.string.incident_id) + ":",
+                    keyboardType = KeyboardType.Number,
+                )
+            }
+
+            Row(
+                modifier = Modifier,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
 
                 if (!showingMyIncidents) {
                     FormDropdown<User>(
@@ -132,7 +153,28 @@ fun IncidentListFiltersScreen(
                     validator = null,
                 )
             }
+            Row(
+                modifier = Modifier,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+
+                FormTextField(
+                    modifier = Modifier.weight(1f),
+                    value = scoreFrom ?: "",
+                    onValueChange = { scoreFrom = it },
+                    label = stringResource(R.string.score_from) + ":",
+                    keyboardType = KeyboardType.Number,
+                )
+                FormTextField(
+                    modifier = Modifier.weight(1f),
+                    value = scoreTo ?: "",
+                    onValueChange = { scoreTo = it },
+                    label = stringResource(R.string.to) + ":",
+                    keyboardType = KeyboardType.Number,
+                )
+            }
             if (closingMultipleIncidents) {
+                /*
                 Row(
                     modifier = Modifier,
                     horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
@@ -170,6 +212,7 @@ fun IncidentListFiltersScreen(
                         validator = null,
                     )
                 }
+                */
 
                 Row(
                     modifier = Modifier,
@@ -238,6 +281,7 @@ fun IncidentListFiltersScreen(
                     )
                 }
 
+                /*
                 Row(
                     modifier = Modifier,
                     horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
@@ -258,6 +302,7 @@ fun IncidentListFiltersScreen(
                         keyboardType = KeyboardType.Number,
                     )
                 }
+                */
             }
 
             Row(
@@ -287,25 +332,46 @@ fun IncidentListFiltersScreen(
 
             }
 
+
+
             Row(
                 modifier = Modifier,
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
-                FormTextField(
+
+                FormDropdown<Device>(
                     modifier = Modifier.weight(1f),
-                    value = incidentName ?: "",
-                    onValueChange = { incidentName = it },
-                    label = stringResource(R.string.incident_name) + ":",
-                )
-                FormTextField(
-                    modifier = Modifier.weight(1f),
-                    value = incidentId ?: "",
-                    onValueChange = { it ->
-                        incidentId = it.filter { it.isDigit() }.ifEmpty { null }
+                    options = filtersState.devicesList,
+                    selectedOption = deviceName,
+                    onOptionSelected = { deviceName = it },
+                    getLabel = { it.name ?: "" },
+                    label = stringResource(R.string.device_name) + ":",
+                    isLoading = filtersState.devicesState == DataState.Loading,
+                    showClearButton = deviceName != null,
+                    onClearDropDown = {
+                        deviceName = null
                     },
-                    label = stringResource(R.string.incident_id) + ":",
-                    keyboardType = KeyboardType.Number,
+                    placeholder = "Select...",
+                    validator = null,
                 )
+
+                if(closingMultipleIncidents){
+                    FormDropdown<DeviceType>(
+                        modifier = Modifier.weight(1f),
+                        options = filtersState.deviceTypesList,
+                        selectedOption = deviceType,
+                        onOptionSelected = { deviceType = it },
+                        getLabel = { it.name ?: "" },
+                        label = stringResource(R.string.device_type) + ":",
+                        isLoading = filtersState.deviceTypesState == DataState.Loading,
+                        showClearButton = deviceType != null,
+                        onClearDropDown = {
+                            deviceType = null
+                        },
+                        placeholder = "Select...",
+                        validator = null,
+                    )
+                }
             }
 
             FormTextField(

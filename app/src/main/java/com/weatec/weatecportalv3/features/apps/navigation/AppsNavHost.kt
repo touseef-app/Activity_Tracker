@@ -36,7 +36,7 @@ import com.weatec.weatecportalv3.features.apps.presentation.apps_filter_screen.A
 import com.weatec.weatecportalv3.features.apps.presentation.apps_list_screen.AppsListScreen
 import com.weatec.weatecportalv3.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.weatec.weatecportalv3.features.apps.presentation.check_apps.CheckAppsScreen
-import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.EditAppScreen
 import com.weatec.weatecportalv3.features.apps.presentation.unacceptable_incident_setting.UnacceptableIncidentSettingScreen
 import com.weatec.weatecportalv3.features.settings.navigation.EditSettingDetails
@@ -54,11 +54,11 @@ fun NavGraphBuilder.appsNavGraph(
                 navController.getBackStackEntry(AppsGraph)
             }
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
-            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            val appCommonDataViewModel: AppCommonDataViewModel = hiltViewModel(parentEntry)
 
             AppsListScreen(
                 viewModel = viewModel,
-                commonDataViewModel = commonDataViewModel,
+                appCommonDataViewModel = appCommonDataViewModel,
                 onFilterClick = {
                     navController.navigate(AppsFilter)
                 },
@@ -70,7 +70,7 @@ fun NavGraphBuilder.appsNavGraph(
                 },
                 onAppClick = {
                     if (PermissionsManager.canViewModule(Module.Apps.View)) {
-                        commonDataViewModel.getUsersForFilters()
+                        appCommonDataViewModel.getUsersForFilters()
                         if (it.categorization?.otherDevice?.categoryName == "NewApp" || it.categorization?.otherDevice?.categoryId == 163) {
                             navController.navigate(EditApp(it.id ?: 0, isUnCategorizedApp = true))
                         } else {
@@ -104,7 +104,7 @@ fun NavGraphBuilder.appsNavGraph(
                     )
                 },
                 onUserAssignedAppLisClick = {
-                    commonDataViewModel.getUsersForFilters()
+                    appCommonDataViewModel.getUsersForFilters()
                     navController.navigate(FilteredAppsList(userAppList = true))
                 },
                 onAppUsageLengthClick = {
@@ -203,7 +203,7 @@ fun NavGraphBuilder.appsNavGraph(
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppsGraph)
             }
-            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            val appCommonDataViewModel: AppCommonDataViewModel = hiltViewModel(parentEntry)
 
             val parentEntry2 = remember(backStackEntry) {
                 val route = when {
@@ -215,7 +215,7 @@ fun NavGraphBuilder.appsNavGraph(
             val listViewModel: AppsListViewModel = hiltViewModel(parentEntry2)
 
             EditAppScreen(
-                viewModel = hiltViewModel(), commonDataViewModel,
+                viewModel = hiltViewModel(), appCommonDataViewModel,
                 fromDrawer = params.fromDrawer,
                 onBackClick = {
                     navController.popBackStack()
@@ -366,7 +366,7 @@ fun NavGraphBuilder.appsNavGraph(
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppsGraph)
             }
-            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            val appCommonDataViewModel: AppCommonDataViewModel = hiltViewModel(parentEntry)
 
             val args = backStackEntry.toRoute<FilteredAppsList>()
             val parentEntry2 = remember(backStackEntry) {
@@ -380,7 +380,7 @@ fun NavGraphBuilder.appsNavGraph(
 
             AppsListScreen(
                 viewModel = viewModel,
-                commonDataViewModel = commonDataViewModel,
+                appCommonDataViewModel = appCommonDataViewModel,
                 onFilterClick = {
                     if (args.newAppList == true) {
                         navController.navigate(FilteredAppsFilter(newAppList = true))
@@ -395,7 +395,7 @@ fun NavGraphBuilder.appsNavGraph(
                         PermissionsManager.canViewModule(Module.Apps.View)
                     }
                     if (canViewApp) {
-                        commonDataViewModel.getUsersForFilters()
+                        appCommonDataViewModel.getUsersForFilters()
                         if (it.categorization?.otherDevice?.categoryName == "NewApp") {
                             navController.navigate(
                                 EditApp(
@@ -456,11 +456,11 @@ fun NavGraphBuilder.appsNavGraph(
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(AppsGraph)
             }
-            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            val appCommonDataViewModel: AppCommonDataViewModel = hiltViewModel(parentEntry)
             val viewModel: AppGroupsListViewModel = hiltViewModel(parentEntry)
             EditAppGroupScreen(
                 viewModel = hiltViewModel(),
-                commonDataViewModel,
+                appCommonDataViewModel,
                 onGroupUpdate = {
                     viewModel.presetFilters()
                 },
@@ -527,11 +527,11 @@ fun NavGraphBuilder.appsNavGraph(
                 navController.getBackStackEntry(AppsInformationList)
             }
             val viewModel: AppsListViewModel = hiltViewModel(parentEntry)
-            val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
+            val appCommonDataViewModel: AppCommonDataViewModel = hiltViewModel(parentEntry)
 
             AppsInformationListScreen(
                 viewModel = viewModel,
-                commonDataViewModel = commonDataViewModel,
+                appCommonDataViewModel = appCommonDataViewModel,
                 onFilterClick = {
                     navController.navigate(AppsInformationFilter)
                 },

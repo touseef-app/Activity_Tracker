@@ -46,7 +46,7 @@ class EditAppGroupViewModel @Inject constructor(
     private var _dataState = MutableStateFlow(GroupState())
     val dataState = _dataState.asStateFlow()
 
-    var categorizationInfoCardViewModel = mutableStateOf(CategorizationInfoCardViewModel())
+    var categorizationInfoCardViewModel = CategorizationInfoCardViewModel()
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -70,14 +70,14 @@ class EditAppGroupViewModel @Inject constructor(
 
     fun updateAppGroup() {
         viewModelScope.launch {
-            val otherDevicesState = categorizationInfoCardViewModel.value.otherDevicesState
-            val otherMDMState = categorizationInfoCardViewModel.value.otherMDMState
-            val phonesState = categorizationInfoCardViewModel.value.phonesState
-            val phonesMDMState = categorizationInfoCardViewModel.value.phonesMDMState
-            val enableOtherMDMTraffic = categorizationInfoCardViewModel.value.enableOtherMDMTraffic
-            val enablePhonesTraffic = categorizationInfoCardViewModel.value.enablePhonesTraffic
+            val otherDevicesState = categorizationInfoCardViewModel.otherDevicesState
+            val otherMDMState = categorizationInfoCardViewModel.otherMDMState
+            val phonesState = categorizationInfoCardViewModel.phonesState
+            val phonesMDMState = categorizationInfoCardViewModel.phonesMDMState
+            val enableOtherMDMTraffic = categorizationInfoCardViewModel.enableOtherMDMTraffic
+            val enablePhonesTraffic = categorizationInfoCardViewModel.enablePhonesTraffic
             val enablePhonesMDMTraffic =
-                categorizationInfoCardViewModel.value.enablePhonesMDMTraffic
+                categorizationInfoCardViewModel.enablePhonesMDMTraffic
             _uiEvent.emit(DefaultUiEvent.Loading)
             updateAppGroupUseCase.invoke(
                 groupId = appGroupId,
@@ -235,7 +235,7 @@ class EditAppGroupViewModel @Inject constructor(
 //    }
 
     fun updateDataSelection(commonDataState: CommonDataState) {
-        categorizationInfoCardViewModel.value.populateCategoriesData(
+        categorizationInfoCardViewModel.populateCategoriesData(
             commonDataState.appTypesList,
             commonDataState.guidelinesCategoriesList.values.flatten(),
             _dataState.value.appGroupDetail.categorization,

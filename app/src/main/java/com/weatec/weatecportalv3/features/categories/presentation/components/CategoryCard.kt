@@ -59,7 +59,7 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
 
             Row(verticalAlignment = Alignment.Top) {
                 Text(
-                    "${category.topLevelName + ": "} ${category.name ?: ""}",
+                    /*"${category.topLevelName + ": "} */category.name ?: "",
                     style = TextStyle(
                         fontFamily = primaryFontFamily,
                         fontWeight = FontWeight.SemiBold,
@@ -99,6 +99,13 @@ import com.weatec.weatecportalv3.ui.theme.WeatecTheme
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
             ) {
+                category.topLevelName?.let {
+                    HeadingWithText(
+                        modifier = Modifier.weight(1f),
+                        headingText = stringResource(R.string.level),
+                        text = it,
+                    )
+                }
                 category.sourceCategoryId?.let {
                     HeadingWithText(
                         modifier = Modifier.weight(1f),

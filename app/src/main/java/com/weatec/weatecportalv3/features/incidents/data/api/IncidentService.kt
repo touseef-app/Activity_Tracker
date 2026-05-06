@@ -28,6 +28,11 @@ interface IncidentService {
         @Body body: GetIncidentsRequest
     ): Response<ApiResponse<GetIncidentsResponse>>
 
+    @POST(EndPoint.FILTER_WITH_EVENTS)
+    suspend fun getIncidentsFilteredWithEvents(
+        @Body body: GetIncidentsRequest
+    ): Response<ApiResponse<GetIncidentsResponse>>
+
     @GET(EndPoint.GET_INCIDENTS_STATUS)
     suspend fun getIncidentsStatus(): Response<ApiResponse<List<IncidentStatus>>>
 
@@ -171,5 +176,6 @@ interface IncidentService {
         const val GET_INCIDENT_APP = "incidents/get_incident_app/{incident_id}"
         const val GET_INCIDENT_LOGS = "log/filter"
         const val INCIDENT_ADD_COMMENT = "incidents/add_comment/{incident_id}"
+        const val FILTER_WITH_EVENTS = "incidents/filter_with_events"
     }
 }

@@ -24,6 +24,7 @@ import com.weatec.weatecportalv3.features.contacts.presentation.contacts_filter_
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_list_screen.ContactsListScreen
 import com.weatec.weatecportalv3.features.contacts.presentation.contacts_list_screen.ContactsListViewModel
 import com.weatec.weatecportalv3.features.contacts.presentation.new_contact_screen.NewContactScreen
+import com.weatec.weatecportalv3.features.users.navigation.EditUser
 import kotlinx.serialization.json.Json
 
 fun NavGraphBuilder.contactsNavGraph(
@@ -88,7 +89,10 @@ fun NavGraphBuilder.contactsNavGraph(
 
             ContactDetailsScreen(onBackClick = {
                 navController.popBackStack()
-            }, onContactDelete = { contact ->
+            }, onLinkedUserClick = { userId ->
+                navController.navigate(EditUser(userId))
+            },
+                onContactDelete = { contact ->
                 navController.popBackStack()
                 viewModel.contactDeleted(contact.contactId)
             }, onContactUpdate = {

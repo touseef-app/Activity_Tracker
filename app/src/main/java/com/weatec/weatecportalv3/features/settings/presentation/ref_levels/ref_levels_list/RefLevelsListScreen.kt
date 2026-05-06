@@ -166,6 +166,42 @@ private fun RefLevelCard(refLevel: RefLevel, onClick: () -> Unit) {
                     headingText = "Ref Level",
                     text = refLevel.levelDisplayCd ?: "N/A",
                 )
+
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.type),
+                    text = refLevel.levelCd ?: "N/A",
+                )
+            }
+
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+            ) {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Start Number",
+                    text = refLevel.startValue ?: "N/A",
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "End Number",
+                    text = refLevel.endValue ?: "N/A",
+                    maxLines = 5
+                )
+            }
+
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
+            ) {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Create Incident YN",
+                    text = refLevel.createIncidentYN ?: "N/A",
+                )
                 Column(
                     modifier = Modifier.weight(1f)
                 ) {
@@ -192,31 +228,6 @@ private fun RefLevelCard(refLevel: RefLevel, onClick: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_horizontal_buttons)),
-            ) {
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "Start Number",
-                    text = refLevel.startValue ?: "N/A",
-                )
-                HeadingWithText(
-                    modifier = Modifier.weight(1f),
-                    headingText = "End Number",
-                    text = refLevel.endValue ?: "N/A",
-                    maxLines = 5
-                )
-            }
-
-            Spacer(Modifier.height(dimensionResource(R.dimen.padding_between_form_components)))
-
-            HeadingWithText(
-                modifier = Modifier,
-                headingText = "Create Incident YN",
-                text = refLevel.createIncidentYN ?: "N/A",
-            )
         }
     }
 }

@@ -2,6 +2,8 @@ package com.weatec.weatecportalv3.features.system_rules.domain.repository
 
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
+import com.weatec.weatecportalv3.features.system_rules.data.GetSiteRulesRequest
+import com.weatec.weatecportalv3.features.system_rules.data.SiteRulesData
 import com.weatec.weatecportalv3.features.system_rules.data.Rule
 import com.weatec.weatecportalv3.features.system_rules.data.RuleComment
 import com.weatec.weatecportalv3.features.system_rules.data.RuleType
@@ -29,5 +31,7 @@ interface RulesRepository {
     suspend fun deleteRule(request: Rule): Result<NoData>
 
     suspend fun exportRules(): Result<ResponseBody>
+
+    suspend fun getSiteRules(request: GetSiteRulesRequest): Result<SiteRulesData>
 
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,7 +50,7 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.checkAndRequestStoragePermission
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.components.AppInfoCard
-import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.reports.presentation.components.rememberExportLaunchers
 import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog.SendEmailDialog
 
@@ -59,7 +58,7 @@ import com.weatec.weatecportalv3.features.reports.presentation.send_email_dialog
 @Composable
 fun AppListReportScreen(
     viewModel: AppListReportViewModel = hiltViewModel(),
-    commonDataViewModel: CommonDataViewModel,
+    appCommonDataViewModel: AppCommonDataViewModel,
     onBackClick: () -> Unit = {},
     onAppClick: (App) -> Unit = {},
 ) {
@@ -182,7 +181,7 @@ fun AppListReportScreen(
                     }
 
                     items(viewState.apps) { item ->
-                        AppInfoCard(item, true, commonDataViewModel) {
+                        AppInfoCard(item, true, appCommonDataViewModel) {
                             onAppClick(item)
                         }
                     }

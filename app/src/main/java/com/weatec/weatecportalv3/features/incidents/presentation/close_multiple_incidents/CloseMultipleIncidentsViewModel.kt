@@ -12,6 +12,7 @@ import com.weatec.weatecportalv3.features.incidents.data.api.CloseMultipleIncide
 import com.weatec.weatecportalv3.features.incidents.data.api.GetIncidentsRequest
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.CloseMultipleIncidentsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetFilteredIncidentsUseCase
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsFilteredWithEventsUseCase
 import com.weatec.weatecportalv3.features.incidents.navigation.IncidentsFilter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,6 +25,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CloseMultipleIncidentsViewModel @Inject constructor(
     private val getFilteredIncidentsUseCase: GetFilteredIncidentsUseCase,
+    private val getIncidentsFilteredWithEventsUseCase: GetIncidentsFilteredWithEventsUseCase,
     private val closeMultipleIncidentsUseCase: CloseMultipleIncidentsUseCase,
 ) : ViewModel() {
 
@@ -80,10 +82,50 @@ class CloseMultipleIncidentsViewModel @Inject constructor(
         getIncidents()
     }
 
+/*
     private fun getIncidents() {
         viewModelScope.launch {
             _uiEvent.emit(DefaultUiEvent.Loading)
             getFilteredIncidentsUseCase.invoke(
+                GetIncidentsRequest(
+                    status = _selectedFilters.value?.status?.refStatusCd,
+                    incidentName = if (_selectedFilters.value?.incidentName != null) "like:" + _selectedFilters.value?.incidentName else null,
+                    description = if (_selectedFilters.value?.description != null) "like:" + _selectedFilters.value?.description else null,
+                    endDate = _selectedFilters.value?.endDate,
+                    startDate = _selectedFilters.value?.startDate,
+                    incidentId = _selectedFilters.value?.incidentId?.toIntOrNull(),
+                    userName = if (_selectedFilters.value?.user?.userId == -1) "IS_NULL" else _selectedFilters.value?.user?.name,
+//                    userId = _userId,
+                    offset = offset,
+                    congregationGroupName = _selectedFilters.value?.congregation?.name,
+                    scoreNr =
+                        when {
+                            _selectedFilters.value?.scoreFrom != null && _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}||>=::${_selectedFilters.value?.scoreFrom}"
+                            _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}"
+                            _selectedFilters.value?.scoreFrom != null -> ">=::${_selectedFilters.value?.scoreFrom}"
+                            else -> null
+                        },
+                    appName = _selectedFilters.value?.appName,
+                    deviceCd = _selectedFilters.value?.device?.deviceId,
+                    usageTypeCd = _selectedFilters.value?.usageType?.value,
+                    deviceCategoryTypeNr = _selectedFilters.value?.deviceType?.typeId,
+                    source = _selectedFilters.value?.source,
+                )
+            ).onSuccess { result ->
+                _incidents.value += result.data ?: emptyList()
+                total = result.totalRecords ?: 0
+                _uiEvent.emit(DefaultUiEvent.Success)
+            }.onFailure { error ->
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
+*/
+
+    private fun getIncidents() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            getIncidentsFilteredWithEventsUseCase.invoke(
                 GetIncidentsRequest(
                     status = _selectedFilters.value?.status?.refStatusCd,
                     incidentName = if (_selectedFilters.value?.incidentName != null) "like:" + _selectedFilters.value?.incidentName else null,

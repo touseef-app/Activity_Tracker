@@ -55,7 +55,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
@@ -70,7 +69,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
@@ -100,6 +98,7 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 import com.weatec.weatecportalv3.core.utils.FlagColor
 import com.weatec.weatecportalv3.core.utils.UrlValidator
 import com.weatec.weatecportalv3.core.utils.formatDateString
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.CommentCard
 import com.weatec.weatecportalv3.features.incidents.data.Incident
 import com.weatec.weatecportalv3.features.incidents.data.IncidentStatus
@@ -136,10 +135,14 @@ fun IncidentDetailsScreen(
     logsViewModel: IncidentLogsViewModel = hiltViewModel(),
     adjustScoreViewModel: AdjustScoreViewModel = hiltViewModel(),
     commonDataViewModel: CommonDataViewModel = hiltViewModel(LocalContext.current as ComponentActivity),
+    appCommonDataViewModel: AppCommonDataViewModel,
+    onUserClick: (Int) -> Unit,
+    onDeviceClick: (Int) -> Unit,
     onBackClick: () -> Unit = {},
     onNextIncidentClick: suspend (OpenedIncidentInfo) -> OpenedIncidentInfo? = { null },
 ) {
 
+    val commonDataState by appCommonDataViewModel.dataState.collectAsState()
     val dataState by viewModel.dataState.collectAsState()
     val adjustScoreDataState by adjustScoreViewModel.dataState.collectAsState()
     var showLoader by remember { mutableStateOf(false) }
@@ -222,6 +225,16 @@ fun IncidentDetailsScreen(
         EntryPointAccessors.fromApplication(
             context.applicationContext, IncidentUsageInfoViewModelFactoryEntryPoint::class.java
         ).incidentUsageInfoViewModelFactory()
+    }
+
+    LaunchedEffect(commonDataState) {
+        viewModel.updateDataSelection(commonDataState)
+    }
+
+    LaunchedEffect(dataState.incidentApp) {
+        if (dataState.incidentApp != null) {
+            viewModel.updateDataSelection(commonDataState)
+        }
     }
 
     LaunchedEffect(adjustScoreDataState.statusesList) {
@@ -336,7 +349,7 @@ fun IncidentDetailsScreen(
                 }
 
                 item {
-                    IncidentInfoCard(dataState.incident, tintColor, commonDataViewModel)
+                    IncidentInfoCard(dataState.incident, tintColor, commonDataViewModel, onDeviceClick = onDeviceClick, onUserClick = onUserClick)
                 }
 
                 item {
@@ -483,6 +496,10 @@ fun IncidentDetailsScreen(
     ) {
         if (dataState.incidentApp != null) {
             AppInfoDialog(
+                viewModel.categorizationInfoCardViewModel,
+                commonDataState.guidelinesCategoriesList,
+                commonDataState.categoryLevelsList,
+                commonDataState.appTypesList,
                 dataState.incidentApp!!,
                 image = dataState.appImage,
                 imageTitle = viewModel.bitmapTitle.value,
@@ -993,7 +1010,9 @@ private fun IncidentImage(
 private fun IncidentInfoCard(
     incident: Incident,
     tintColor: Color,
-    commonDataViewModel: CommonDataViewModel
+    commonDataViewModel: CommonDataViewModel,
+    onUserClick: (Int) -> Unit = {},
+    onDeviceClick: (Int) -> Unit = {},
 ) {
     CustomElevatedCard(
         colors = CardDefaults.elevatedCardColors(
@@ -1027,12 +1046,26 @@ private fun IncidentInfoCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 IconAndTextRow(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
+                        .clickable(
+                            onClick = {
+                                incident.userId?.let { userId ->
+                                    onUserClick(userId)
+                                }
+                            }
+                        ),
                     incident.userName ?: "",
                     painterResource(R.drawable.ic_name),
                 )
                 IconAndTextRow(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
+                        .clickable(
+                            onClick = {
+                                incident.deviceId?.let { deviceId ->
+                                    onDeviceClick(deviceId)
+                                }
+                            }
+                        ),
                     text = incident.deviceName ?: "",
 //                    icon = painterResource(R.drawable.tab_devices),
                     painterResource(getDeviceIcon(incident, commonDataViewModel.devicesList.value))
@@ -1689,6 +1722,14 @@ private fun EventCard(
 private fun GreetingPreview() {
     WeatecTheme {
         IncidentDetailsScreen(
-            onBackClick = {})
+            onBackClick = {}, onDeviceClick = {}, onUserClick = {},
+            viewModel = TODO(),
+            presetCommentsViewModel = TODO(),
+            logsViewModel = TODO(),
+            adjustScoreViewModel = TODO(),
+            commonDataViewModel = TODO(),
+            appCommonDataViewModel = TODO(),
+            onNextIncidentClick = TODO()
+        )
     }
 }

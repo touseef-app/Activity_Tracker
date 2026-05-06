@@ -22,6 +22,7 @@ import com.weatec.weatecportalv3.features.installer_source.navigation.installerS
 import com.weatec.weatecportalv3.features.my_account.navigation.myAccountNavGraph
 import com.weatec.weatecportalv3.features.scoring_dashboard.navigation.scoringDashboardNavGraph
 import com.weatec.weatecportalv3.features.settings.navigation.settingsNavGraph
+import com.weatec.weatecportalv3.features.sms_history.navigation.smsHistoryNavGraph
 import com.weatec.weatecportalv3.features.system_rules.navigation.rulesNavGraph
 import com.weatec.weatecportalv3.features.usage_record.navigation.usageRecordNavGraph
 import com.weatec.weatecportalv3.features.users.navigation.usersNavGraph
@@ -73,6 +74,8 @@ fun RootNavHost(
         reportsNavGraph(navController)
 
         rulesNavGraph(navController)
+
+        smsHistoryNavGraph(navController)
 
         deviceHighScoringNavGraph(navController)
 

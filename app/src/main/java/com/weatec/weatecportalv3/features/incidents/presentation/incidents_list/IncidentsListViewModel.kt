@@ -104,6 +104,14 @@ class IncidentsListViewModel @Inject constructor(
                     startDate = _selectedFilters.value?.startDate,
                     incidentId = _selectedFilters.value?.incidentId?.toIntOrNull(),
                     userName = if (_selectedFilters.value?.user?.userId == -1) "IS_NULL" else _selectedFilters.value?.user?.name,
+                    deviceCd = _selectedFilters.value?.device?.deviceId,
+                    scoreNr =
+                        when {
+                            _selectedFilters.value?.scoreFrom != null && _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}||>=::${_selectedFilters.value?.scoreFrom}"
+                            _selectedFilters.value?.scoreTo != null -> "<=::${_selectedFilters.value?.scoreTo}"
+                            _selectedFilters.value?.scoreFrom != null -> ">=::${_selectedFilters.value?.scoreFrom}"
+                            else -> null
+                        },
                     userId = _userId,
                     offset = offset
                 )

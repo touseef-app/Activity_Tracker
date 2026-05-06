@@ -23,7 +23,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,26 +40,21 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
-import com.weatec.weatecportalv3.core.domain.state.Module
-import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
-import com.weatec.weatecportalv3.core.presentation.AppDropdown
-import com.weatec.weatecportalv3.core.presentation.AppFilledButton
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.utils.AppToast
 
-import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.apps_list_screen.AppsListViewModel
 import com.weatec.weatecportalv3.features.apps.presentation.components.AppInfoCard
-import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AppsInformationListScreen(
     viewModel: AppsListViewModel = hiltViewModel(),
-    commonDataViewModel: CommonDataViewModel,
+    appCommonDataViewModel: AppCommonDataViewModel,
     onFilterClick: () -> Unit,
     onBackClick: () -> Unit = {},
 ) {
@@ -200,7 +194,7 @@ fun AppsInformationListScreen(
 
             val apps = viewModel.apps.value
             items(apps) { item ->
-                AppInfoCard(item, viewModel.isShowingUserAppList, commonDataViewModel, onClick = null)
+                AppInfoCard(item, viewModel.isShowingUserAppList, appCommonDataViewModel, onClick = null)
             }
 
             item {

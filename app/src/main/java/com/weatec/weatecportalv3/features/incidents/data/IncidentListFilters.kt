@@ -24,7 +24,7 @@ data class IncidentListFilters(
     val source: String? = null,
 ) {
     fun appliedFiltersCount():Int  {
-        val list = listOf(incidentId,incidentName,user,status,description,startDate,endDate)
+        val list = listOf(incidentId,incidentName,user,status,description,startDate,endDate, scoreFrom, scoreTo, appName, congregation, device, usageType, deviceType, source)
         return list.filter { it != null }.size
     }
 

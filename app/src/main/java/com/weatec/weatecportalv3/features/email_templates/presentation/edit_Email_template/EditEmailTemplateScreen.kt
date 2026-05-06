@@ -168,6 +168,12 @@ fun EditEmailTemplateScreen(
                             label = stringResource(R.string.sender_name)
                         )
 
+                        FormTextField(
+                            viewModel.templateSenderEmail.value,
+                            onValueChange = { viewModel.templateSenderEmail.value = it },
+                            label = stringResource(R.string.sender_email)
+                        )
+
                         QuillEditor(
                             viewModel.body.value,
                             {

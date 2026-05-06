@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable object RulesFilter
 
+@Serializable object CheckRules
+
 @Serializable
-data class EditRuleDetails(val ruleId: Int?)
+data class EditRuleDetails(val ruleId: Int?, val isAdding: Boolean = false)
 
 

@@ -10,6 +10,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -26,9 +27,15 @@ fun CategorizationInfoCard(
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
     refCategoryLevelsList: List<RefCategoryLevel>,
     appTypesList: List<AppType>,
-    canUpdateApp: Boolean
+    canUpdateApp: Boolean,
+    forceDisable: Boolean = false
 ) {
 
+    LaunchedEffect(forceDisable) {
+        if (forceDisable && !canUpdateApp){
+            viewModel.enablePhonesTraffic.value = false
+        }
+    }
     CustomElevatedCard(
 
     ) {
@@ -55,6 +62,7 @@ fun CategorizationInfoCard(
                         groupedAppGuidelineCategories = groupedAppGuidelineCategories,
                         refCategoryLevelsList = refCategoryLevelsList,
                         appTypesList = appTypesList,
+                        forceDisable = forceDisable,
                         enabled = canUpdateApp
                     )
                 }
@@ -79,6 +87,7 @@ fun CategorizationInfoCard(
                         appTypesList = appTypesList,
                         enabled = viewModel.enablePhonesTraffic.value,
                         checked = viewModel.enablePhonesTraffic.value,
+                        forceDisable = forceDisable,
                         checkboxLabel = "Phones Traffic",
                         onCheckedChange = {
                             viewModel.enableDisablePhonesTraffic(it)
@@ -112,6 +121,7 @@ fun CategorizationInfoCard(
                         appTypesList = appTypesList,
                         enabled = viewModel.enableOtherMDMTraffic.value,
                         checked = viewModel.enableOtherMDMTraffic.value,
+                        forceDisable = forceDisable,
                         checkboxLabel = "Other MDM Traffic",
                         onCheckedChange = {
                             viewModel.enableDisableOtherMDMTraffic(it)
@@ -139,6 +149,7 @@ fun CategorizationInfoCard(
                         appTypesList = appTypesList,
                         enabled = viewModel.enablePhonesMDMTraffic.value,
                         checked = viewModel.enablePhonesMDMTraffic.value,
+                        forceDisable = forceDisable,
                         checkboxLabel = "Phones MDM Traffic",
                         onCheckedChange = {
                             viewModel.enableDisablePhonesMDMTraffic(it)

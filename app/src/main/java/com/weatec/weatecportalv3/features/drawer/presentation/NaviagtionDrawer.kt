@@ -112,6 +112,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
+import com.weatec.weatecportalv3.features.email_templates.navigation.EmailHistoryList
+import com.weatec.weatecportalv3.features.sms_history.navigation.SmsHistoryList
 
 //fun String.parseNavDestination(): String {
 //    return this.substringBeforeLast("$").substringBefore('@').split(".").last()
@@ -293,6 +295,15 @@ sealed class DrawerItem(val title: Int, @param:DrawableRes val icon: Int, val ro
         R.string.email_templates, R.drawable.ic_email_templates,
 //                com.example.weatec.features.scoring_dashboard.navigation.ScoringDashboard.toString().parseNavDestination(),
         "EmailTemplates"
+    )
+    object EmailHistory : DrawerItem(
+        R.string.email_history, R.drawable.ic_email_templates,
+        "EmailHistory"
+    )
+
+    object SmsHistory : DrawerItem(
+        R.string.sms_history, R.drawable.ic_email_templates,
+        "SmsHistory"
     )
 
     object AppInformation : DrawerItem(
@@ -923,6 +934,26 @@ fun onDrawerItemSelection(
 
         DrawerItem.EmailTemplates -> {
             navController.navigate(EmailTemplates) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.EmailHistory -> {
+            navController.navigate(EmailHistoryList) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        DrawerItem.SmsHistory -> {
+            navController.navigate(SmsHistoryList) {
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }

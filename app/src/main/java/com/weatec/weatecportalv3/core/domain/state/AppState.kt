@@ -308,6 +308,12 @@ sealed class Module(val name: String, val capability: String) {
         object ViewHistory : Module("email_templates", "view_history")
     }
 
+    object SmsHistory {
+        object List : Module("sms_history", "list")
+        object View : Module("sms_history", "view")
+        object Delete : Module("sms_history", "delete")
+    }
+
     object InstallerSource {
         object List : Module("installer_source", "list")
         object Update : Module("installer_source", "update")

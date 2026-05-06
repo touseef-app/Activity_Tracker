@@ -1,6 +1,5 @@
 package com.weatec.weatecportalv3.features.devices.presentation.user_devices
 
-
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,16 +10,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -40,7 +42,6 @@ import com.weatec.weatecportalv3.core.presentation.CustomAlertDialog
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.utils.AppToast
-
 import com.weatec.weatecportalv3.features.devices.data.Device
 import com.weatec.weatecportalv3.features.devices.presentation.components.DeviceInfoCard
 import com.weatec.weatecportalv3.ui.theme.WeatecTheme
@@ -57,9 +58,10 @@ fun UserDevicesList(
     val context = LocalContext.current
     val showDeleteDeviceDialog = remember { mutableStateOf(false) }
     val deviceToDelete = remember { mutableStateOf<Device?>(null) }
+    val listState = rememberLazyListState()
 
     LaunchedEffect(Unit) {
-        viewModel.getUserDevices(userId)
+        viewModel.loadDevices(userId)
     }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -87,6 +89,16 @@ fun UserDevicesList(
         }
     }
 
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        }.collect { index ->
+            if (index == viewModel.devices.value.lastIndex) {
+                viewModel.loadNextPage(userId)
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -100,6 +112,7 @@ fun UserDevicesList(
             )
             {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_content))
@@ -147,6 +160,19 @@ fun UserDevicesList(
                     }
 
                     item {}
+
+                    if (viewModel.showLoader.value && viewModel.devices.value.isNotEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = dimensionResource(R.dimen.padding_between_content)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Loader()
+                            }
+                        }
+                    }
                 }
 
                 if (viewModel.devices.value.isEmpty() && !viewModel.showLoader.value) {
@@ -169,7 +195,8 @@ fun UserDevicesList(
                 }
             }
         }
-        if (viewModel.showLoader.value) {
+
+        if (viewModel.showLoader.value && viewModel.devices.value.isEmpty()) {
             Box(
                 modifier = Modifier
                     .matchParentSize()

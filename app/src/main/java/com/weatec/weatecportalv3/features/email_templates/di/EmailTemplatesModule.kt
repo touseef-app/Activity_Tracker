@@ -5,6 +5,7 @@ import com.weatec.weatecportalv3.features.email_templates.data.EmailTemplatesRep
 import com.weatec.weatecportalv3.features.email_templates.data.api.EmailTemplatesService
 import com.weatec.weatecportalv3.features.email_templates.domain.repository.EmailTemplatesRepository
 import com.weatec.weatecportalv3.features.email_templates.domain.use_case.DeleteEmailTemplateUseCase
+import com.weatec.weatecportalv3.features.email_templates.domain.use_case.GetEmailHistoryStatsUseCase
 import com.weatec.weatecportalv3.features.email_templates.domain.use_case.GetEmailHistoryUseCase
 import com.weatec.weatecportalv3.features.email_templates.domain.use_case.GetEmailTemplatesUseCase
 import com.weatec.weatecportalv3.features.email_templates.domain.use_case.UpdateEmailTemplateUseCase
@@ -54,6 +55,11 @@ object EmailTemplatesModule {
     @Provides
     fun provideGetEmailHistoryUseCase(repository: EmailTemplatesRepository): GetEmailHistoryUseCase {
         return GetEmailHistoryUseCase(repository)
+    }
+
+    @Provides
+    fun provideGetEmailHistoryStatsUseCase(repository: EmailTemplatesRepository): GetEmailHistoryStatsUseCase {
+        return GetEmailHistoryStatsUseCase(repository)
     }
 
 }

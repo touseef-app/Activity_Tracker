@@ -90,6 +90,7 @@ fun EditRuleScreen(
     viewModel: EditRuleViewModel = hiltViewModel(),
     commonDataViewModel: CommonDataViewModel = hiltViewModel(),
     appsListViewModel: AppsListViewModel = hiltViewModel(),
+    isAdding: Boolean,
     onBackClick: () -> Unit = {},
     onRuleDelete: (Rule?) -> Unit = {},
     onRuleUpdate: () -> Unit = {},
@@ -165,7 +166,7 @@ fun EditRuleScreen(
     ) {
 
         NavBar(
-            stringResource(if (viewModel.rule.value?.pointsRuleId != null) R.string.edit_system_rule else R.string.create_system_rule),
+            stringResource(if (isAdding) R.string.create_system_rule else R.string.edit_system_rule),
             onLeftClick = {
                 onBackClick()
             },

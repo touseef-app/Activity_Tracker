@@ -5,6 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ContactLinkUser(
+    @SerializedName("user_id")
+    val userId: Int? = null,
     @SerializedName("user_name_tx")
     val name: String? = null,
     @SerializedName("user_email_tx")

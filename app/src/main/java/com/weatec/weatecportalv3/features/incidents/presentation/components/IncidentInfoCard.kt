@@ -229,7 +229,7 @@ fun getDeviceIcon(incident: Incident, deviceTypes: List<DeviceType>): Int {
     } else if (type?.name?.contains("Unknown", true) == true) {
         R.drawable.ic_question
     } else {
-        R.drawable.tab_devices
+        R.drawable.other_devices
     }
 }
 

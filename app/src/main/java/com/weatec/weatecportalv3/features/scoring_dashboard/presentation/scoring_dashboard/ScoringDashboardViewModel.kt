@@ -1,6 +1,5 @@
 package com.weatec.weatecportalv3.features.scoring_dashboard.presentation.scoring_dashboard
 
-import android.R.attr.data
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.SavedStateHandle
@@ -13,13 +12,14 @@ import com.weatec.weatecportalv3.core.presentation.BarChartData
 import com.weatec.weatecportalv3.core.presentation.PointData
 import com.weatec.weatecportalv3.core.utils.getCurrentDate
 import com.weatec.weatecportalv3.core.utils.getDateDaysAgo
-import com.weatec.weatecportalv3.core.utils.getDatesBetween
 import com.weatec.weatecportalv3.features.devices.domain.use_case.GetDeviceSourcesUseCase
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.DateWiseStats
+import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboardHorizonStats
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboardStats
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.UpdateSyncTimeRequest
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.UptimeInfo
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetDateWiseStatsUseCase
+import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetHorizonStatsUseCase
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetTimeStatsUseCase
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetUptimeUseCase
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.UpdateSyncTimeUseCase
@@ -36,7 +36,6 @@ import kotlinx.coroutines.sync.withLock
 import java.util.TimeZone
 import javax.inject.Inject
 
-
 @HiltViewModel
 class ScoringDashboardViewModel @Inject constructor(
     val savedStateHandle: SavedStateHandle,
@@ -44,6 +43,7 @@ class ScoringDashboardViewModel @Inject constructor(
     private val getTimeStatsUseCase: GetTimeStatsUseCase,
     private val getUptimeUseCase: GetUptimeUseCase,
     private val getDateWiseStatsUseCase: GetDateWiseStatsUseCase,
+    private val getHorizonStatsUseCase: GetHorizonStatsUseCase,
     private val updateSyncTimeUseCase: UpdateSyncTimeUseCase,
 ) : ViewModel() {
 
@@ -69,8 +69,10 @@ class ScoringDashboardViewModel @Inject constructor(
         getTimeStats()
         getUptime()
         getDateWiseStats()
+        getHorizonStats()
     }
 
+    /*
     private fun getChartData(dateWiseState: DateWiseStats): List<BarChartData> {
 
         val receivedEvents: MutableList<PointData> = mutableListOf()
@@ -142,6 +144,79 @@ class ScoringDashboardViewModel @Inject constructor(
         )
 
         return data
+    }
+    */
+    private fun getChartData(dateWiseState: DateWiseStats): List<BarChartData> {
+
+        val receivedEvents = mutableListOf<PointData>()
+        val scoredEvents = mutableListOf<PointData>()
+        val failedEvents = mutableListOf<PointData>()
+        val ignoredEvents = mutableListOf<PointData>()
+
+        // Sort API data by date
+        val sortedList = dateWiseState.stats
+            .filter { !it.date.isNullOrEmpty() }
+            .sortedBy { it.date }
+
+        sortedList.forEach { data ->
+
+            val date = data.date ?: ""
+
+            receivedEvents.add(
+                PointData(
+                    xLabel = date,
+                    yValue = data.totalEventsFetched?.toFloat() ?: 0f
+                )
+            )
+
+            scoredEvents.add(
+                PointData(
+                    xLabel = date,
+                    yValue = data.totalInsertedEvents?.toFloat() ?: 0f
+                )
+            )
+
+            failedEvents.add(
+                PointData(
+                    xLabel = date,
+                    yValue = data.failedEvents?.toFloat() ?: 0f
+                )
+            )
+
+            ignoredEvents.add(
+                PointData(
+                    xLabel = date,
+                    yValue = data.ignoredEvents?.toFloat() ?: 0f
+                )
+            )
+        }
+
+        return listOf(
+            BarChartData(
+                "Received Events",
+                data = receivedEvents,
+                color = Color(0xff00cfe8),
+                infoTitle = "Received"
+            ),
+            BarChartData(
+                "Scored Events",
+                data = scoredEvents,
+                color = Color(0xff28c76f),
+                infoTitle = "Scored"
+            ),
+            BarChartData(
+                "Failed Events",
+                data = failedEvents,
+                color = Color(0xffe94646),
+                infoTitle = "Failed"
+            ),
+            BarChartData(
+                "Ignored Events",
+                data = ignoredEvents,
+                color = Color(0xff9c27b0),
+                infoTitle = "Ignored"
+            )
+        )
     }
 
     fun updateSyncTime(dateTime: String) {
@@ -215,6 +290,19 @@ class ScoringDashboardViewModel @Inject constructor(
         }
     }
 
+    fun getHorizonStats() {
+        viewModelScope.launch {
+            _uiEvent.emit(DefaultUiEvent.Loading)
+            getHorizonStatsUseCase.invoke()
+                .onSuccess {
+                    setHorizonStateState(it)
+                    _uiEvent.emit(DefaultUiEvent.Success)
+                }.onFailure {
+                    _uiEvent.emit(DefaultUiEvent.Error(it.message ?: ""))
+                }
+        }
+    }
+
     private suspend fun setSourcesState(state: DataState, data: List<DropdownItem>) {
         dataStateMutex.withLock {
             _dataState.update {
@@ -247,6 +335,14 @@ class ScoringDashboardViewModel @Inject constructor(
         }
     }
 
+    private suspend fun setHorizonStateState(data: ScoringDashboardHorizonStats?) {
+        dataStateMutex.withLock {
+            _dataState.update {
+                it.copy(horizonStats = data)
+            }
+        }
+    }
+
 }
 
 data class ScoringDashboardState(
@@ -256,7 +352,8 @@ data class ScoringDashboardState(
     val stats: ScoringDashboardStats = ScoringDashboardStats(),
     val uptimeInfo: UptimeInfo = UptimeInfo(),
 
-    val chartData: List<BarChartData>? = null
+    val chartData: List<BarChartData>? = null,
+    val horizonStats: ScoringDashboardHorizonStats? = null
 
 
 )

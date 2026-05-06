@@ -12,6 +12,7 @@ import com.weatec.weatecportalv3.features.system_rules.domain.usecase.GetRuleCom
 import com.weatec.weatecportalv3.features.system_rules.domain.usecase.GetRuleDetailsUseCase
 import com.weatec.weatecportalv3.features.system_rules.domain.usecase.GetRuleTypesUseCase
 import com.weatec.weatecportalv3.features.system_rules.domain.usecase.GetRulesUseCase
+import com.weatec.weatecportalv3.features.system_rules.domain.usecase.GetSiteRulesUseCase
 import com.weatec.weatecportalv3.features.system_rules.domain.usecase.UpdateRuleUseCase
 import dagger.Module
 import dagger.Provides
@@ -89,6 +90,11 @@ object RulesModule {
     @Provides
     fun provideExportRulesUseCase(repository: RulesRepository): ExportRulesUseCase {
         return ExportRulesUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetSiteRulesUseCase(repository: RulesRepository): GetSiteRulesUseCase {
+        return GetSiteRulesUseCase(repository = repository)
     }
 
 }

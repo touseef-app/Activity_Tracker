@@ -55,7 +55,7 @@ import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.features.apps.data.App
 import com.weatec.weatecportalv3.features.apps.presentation.components.AppInfoCard
-import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.collections.lastIndex
@@ -64,7 +64,7 @@ import kotlin.collections.lastIndex
 @Composable
 fun AppsListScreen(
     viewModel: AppsListViewModel = hiltViewModel(),
-    commonDataViewModel: CommonDataViewModel,
+    appCommonDataViewModel: AppCommonDataViewModel,
     onFilterClick: () -> Unit,
     onAddClick: () -> Unit = {},
     onAppGroupsClick: () -> Unit = {},
@@ -317,7 +317,7 @@ fun AppsListScreen(
 
             val apps = viewModel.apps.value
             items(apps) { item ->
-                AppInfoCard(item, viewModel.isShowingUserAppList, commonDataViewModel,
+                AppInfoCard(item, viewModel.isShowingUserAppList, appCommonDataViewModel,
                     showDeleteButton = viewModel.isShowingUserAppList && PermissionsManager.canViewModule(
                         Module.UsersAssignedAppList.Delete
                     ),

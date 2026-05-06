@@ -27,7 +27,7 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel
-class CommonDataViewModel @Inject constructor(
+class AppCommonDataViewModel @Inject constructor(
     val getAppGroupsUseCase: GetAllAppGroupsUseCase,
     val getInstallerSourcesUseCase: GetInstallerSourcesUseCase,
     val getAppGuidelineCategoriesUseCase: GetAllAppGuidelineCategoriesUseCase,

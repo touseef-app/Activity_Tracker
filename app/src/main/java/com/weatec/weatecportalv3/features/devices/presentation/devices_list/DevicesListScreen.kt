@@ -280,6 +280,12 @@ private fun DeviceInfoCard(device: Device, onClick: () -> Unit) {
                 )
             }
 
+            IconAndTextRow(
+                modifier = Modifier.fillMaxWidth(),
+                text = device.createdDate ?: "N/A",
+                icon = painterResource(R.drawable.ic_clock),
+            )
+
         }
     }
 }

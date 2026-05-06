@@ -38,6 +38,7 @@ fun DeviceCategorizationInfo(
     groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
     refCategoryLevelsList: List<RefCategoryLevel>,
     appTypesList: List<AppType>,
+    forceDisable: Boolean,
     enabled: Boolean = false,
     checked: Boolean? = null,
     checkboxLabel: String = "",
@@ -64,7 +65,7 @@ fun DeviceCategorizationInfo(
                 ),
                 modifier = Modifier.padding(end = 4.dp)
             )
-            if (checked != null) {
+            if (checked != null && forceDisable) {
                 AppCheckbox(
                     checked = checked,
                     onCheckedChange = onCheckedChange,

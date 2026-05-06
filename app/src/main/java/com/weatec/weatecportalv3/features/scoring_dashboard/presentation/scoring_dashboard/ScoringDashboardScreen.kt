@@ -1,15 +1,12 @@
 package com.weatec.weatecportalv3.features.scoring_dashboard.presentation.scoring_dashboard
 
-import android.R.attr.label
 import android.icu.util.TimeZone
 import android.widget.Toast
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,14 +25,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,37 +44,31 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.toLowerCase
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.presentation.AppFilledButton
-import com.weatec.weatecportalv3.core.presentation.BarChartData
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.DatePickerTextField
 import com.weatec.weatecportalv3.core.presentation.FormDropdown
 import com.weatec.weatecportalv3.core.presentation.GroupedBarChart
+import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.NavBar
-import com.weatec.weatecportalv3.core.presentation.PointData
 import com.weatec.weatecportalv3.core.presentation.ProgressDialog
 import com.weatec.weatecportalv3.core.utils.AppToast
-import com.weatec.weatecportalv3.core.utils.SideBorder
-import com.weatec.weatecportalv3.core.utils.drawBorder
-import com.weatec.weatecportalv3.core.utils.toSnakeCase
-import com.weatec.weatecportalv3.features.apps.presentation.app_groups.add_app_group_dialog.AddAppGroupDialog
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.incidents.data.IncidentListFilters
-import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboardStats
+import com.weatec.weatecportalv3.features.scoring_dashboard.data.LookupData
+import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboardHorizonStats
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.Stats
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.TimeStats
+import com.weatec.weatecportalv3.features.scoring_dashboard.data.Workload
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
-import java.util.Locale
 
 @Composable
 fun ScoringDashboardScreen(
@@ -180,32 +169,32 @@ fun ScoringDashboardScreen(
                 val events = listOf<EventInfo?>(
                     EventInfo(
                         "Received Today",
-                        dataState.stats.stats?.today?.totalEventsFetched ?: 0,
+                        dataState.stats.stats?.all?.today?.totalEventsFetched ?: 0,
                         painterResource(R.drawable.ic_stats_check)
                     ),
                     EventInfo(
                         "Received (6h)",
-                        dataState.stats.stats?.last6Hours?.totalEventsFetched ?: 0,
+                        dataState.stats.stats?.all?.last6Hours?.totalEventsFetched ?: 0,
                         painterResource(R.drawable.ic_stat_wave)
                     ),
                     EventInfo(
                         "Scored Today",
-                        dataState.stats.stats?.today?.totalInsertedEvents ?: 0,
+                        dataState.stats.stats?.all?.today?.totalInsertedEvents ?: 0,
                         painterResource(R.drawable.ic_stats_check)
                     ),
                     EventInfo(
                         "Scored (6h)",
-                        dataState.stats.stats?.last6Hours?.totalInsertedEvents ?: 0,
+                        dataState.stats.stats?.all?.last6Hours?.totalInsertedEvents ?: 0,
                         painterResource(R.drawable.ic_stat_wave)
                     ),
                     EventInfo(
                         "Ignored today",
-                        dataState.stats.stats?.today?.ignoredEvents ?: 0,
+                        dataState.stats.stats?.all?.today?.ignoredEvents ?: 0,
                         painterResource(R.drawable.ic_stat_fail)
                     ),
                     EventInfo(
                         "Failed Today",
-                        dataState.stats.stats?.today?.failedEvents ?: 0,
+                        dataState.stats.stats?.all?.today?.failedEvents ?: 0,
                         painterResource(R.drawable.ic_stat_fail)
                     )
                 )
@@ -268,7 +257,7 @@ fun ScoringDashboardScreen(
 @Composable
 private fun DataTabs(viewModel: ScoringDashboardViewModel) {
     val titles = listOf(
-        "Event Data", "Source Data", "Lookup Data"
+        "Queue Data", "Event Data", "Source Data", "Lookup Data"
     )
     var tabIndex by remember { mutableIntStateOf(0) }
     val dataState by viewModel.dataState.collectAsState()
@@ -290,31 +279,75 @@ private fun DataTabs(viewModel: ScoringDashboardViewModel) {
         }
         when (tabIndex) {
             0 -> {
-                dataState.stats.stats?.last1Hour?.let {
-                    EventDataView("Last 1 Hour", it)
-                }
-                dataState.stats.stats?.last24Hours?.let {
-                    EventDataView("Last 24 Hours", it)
+                dataState.horizonStats?.let{
+                    QueueDataView(it)
                 }
             }
 
             1 -> {
-                SourceDataView("Everaccountable Data", dataState.stats)
-//                SourceDataView("SA Data",
-//                    ScoringDashboardStats(
-//                        stats = Stats(
-//                            last1Hour = TimeStats(),
-//                            today = TimeStats(),
-//                            yesterday = TimeStats()
-//                        )
-//                    )
-//                )
+                dataState.stats.stats?.all?.last1Hour?.let {
+                    EventDataView("Last 1 Hour", it)
+                }
+                dataState.stats.stats?.all?.last24Hours?.let {
+                    EventDataView("Last 24 Hours", it)
+                }
             }
 
             2 -> {
-                LookupDataView("SA1 Lookups")
-                LookupDataView("SA2 Lookups")
-                LookupDataView("ZVELO Lookups")
+                dataState.stats.stats?.everAccountable?.let { stats ->
+                    SourceDataView("Everaccountable Data", stats)
+                }
+                dataState.stats.stats?.sa?.let { stats ->
+                    SourceDataView("SA Data", stats)
+                }
+            }
+
+            3 -> {
+                LookupDataView(
+                    "SA1 Lookups",
+                    LookupData(
+                        total = dataState.stats.stats?.all?.last1Hour?.totalSa1,
+                        fromApi = dataState.stats.stats?.all?.last1Hour?.categorizationSa1Success,
+                        fromCache = dataState.stats.stats?.all?.last1Hour?.categorizationDbSa1Success,
+                        failed = dataState.stats.stats?.all?.last1Hour?.categorizationSa1Failed
+                    ),
+                    LookupData(
+                        total = dataState.stats.stats?.all?.last24Hours?.totalSa1,
+                        fromApi = dataState.stats.stats?.all?.last24Hours?.categorizationSa1Success,
+                        fromCache = dataState.stats.stats?.all?.last24Hours?.categorizationDbSa1Success,
+                        failed = dataState.stats.stats?.all?.last24Hours?.categorizationSa1Failed
+                    )
+                )
+                LookupDataView(
+                    "SA2 Lookups",
+                    LookupData(
+                        total = dataState.stats.stats?.all?.last1Hour?.totalSa2,
+                        fromApi = dataState.stats.stats?.all?.last1Hour?.categorizationSa2Success,
+                        fromCache = dataState.stats.stats?.all?.last1Hour?.categorizationDbSa2Success,
+                        failed = dataState.stats.stats?.all?.last1Hour?.categorizationSa2Failed
+                    ),
+                    LookupData(
+                        total = dataState.stats.stats?.all?.last24Hours?.totalSa2,
+                        fromApi = dataState.stats.stats?.all?.last24Hours?.categorizationSa2Success,
+                        fromCache = dataState.stats.stats?.all?.last24Hours?.categorizationDbSa2Success,
+                        failed = dataState.stats.stats?.all?.last24Hours?.categorizationSa2Failed
+                    )
+                )
+                LookupDataView(
+                    "ZVELO Lookups",
+                    LookupData(
+                        total = dataState.stats.stats?.all?.last1Hour?.totalZevelo,
+                        fromApi = dataState.stats.stats?.all?.last1Hour?.categorizationZeveloSuccess,
+                        fromCache = dataState.stats.stats?.all?.last1Hour?.categorizationDbZeveloSuccess,
+                        failed = dataState.stats.stats?.all?.last1Hour?.categorizationZeveloFailed
+                    ),
+                    LookupData(
+                        total = dataState.stats.stats?.all?.last24Hours?.totalZevelo,
+                        fromApi = dataState.stats.stats?.all?.last24Hours?.categorizationZeveloSuccess,
+                        fromCache = dataState.stats.stats?.all?.last24Hours?.categorizationDbZeveloSuccess,
+                        failed = dataState.stats.stats?.all?.last24Hours?.categorizationZeveloFailed
+                    )
+                )
             }
         }
     }
@@ -391,7 +424,7 @@ private fun DataChartView(viewModel: ScoringDashboardViewModel) {
 
 
 @Composable
-private fun LookupDataView(title: String) {
+private fun LookupDataView(title: String, lookupLast1Hr: LookupData?, lookupLast24Hr: LookupData?) {
     CustomElevatedCard {
         Column(
             modifier = Modifier
@@ -415,10 +448,40 @@ private fun LookupDataView(title: String) {
                     )
                 )
             }
-            LookupDataViewRow("Total (1h)", "0")
-            LookupDataViewRow("From API (1h)", "0")
-            LookupDataViewRow("From Cache (1h)", "0")
-            LookupDataViewRow("Failed (1h)", "0", color = MaterialTheme.colorScheme.error)
+            lookupLast1Hr?.let { data ->
+
+                Text(
+                    "Last 1 Hour", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+
+                LookupDataViewRow("Total", data.total.toString())
+                LookupDataViewRow("From API", data.fromApi.toString())
+                LookupDataViewRow("From Cache", data.fromCache.toString())
+                LookupDataViewRow("Failed", data.failed.toString(), color = MaterialTheme.colorScheme.error)
+            }
+
+            lookupLast24Hr?.let { data ->
+
+                Text(
+                    "Last 24 Hours", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+
+                LookupDataViewRow("Total", data.total.toString())
+                LookupDataViewRow("From API", data.fromApi.toString())
+                LookupDataViewRow("From Cache", data.fromCache.toString())
+                LookupDataViewRow("Failed", data.failed.toString(), color = MaterialTheme.colorScheme.error)
+            }
+
         }
     }
 }
@@ -442,6 +505,239 @@ private fun LookupDataViewRow(
                 fontSize = 12.sp, fontFamily = primaryFontFamily, color = color
             )
         )
+    }
+}
+
+@Composable
+private fun QueueDataView(stats: ScoringDashboardHorizonStats) {
+    val tintColor = MaterialTheme.colorScheme.onSurface
+    CustomElevatedCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.jobs_per_minute),
+                    text = stats.stats?.jobsPerMinute?.toString() ?: "-",
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    )
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.jobs_past_hour),
+                    text = stats.stats?.jobsPerHour?.toString() ?: "-",
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    )
+                )
+            }
+            Row {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.failed_jobs),
+                    text = stats.stats?.failedJobs?.toString() ?: "-",
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    )
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.failed_jobs_past_7_days),
+                    text = stats.stats?.failedJobsPast7Days?.total?.toString() ?: "-",
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    )
+                )
+            }
+
+            HeadingWithText(
+                modifier = Modifier,
+                headingText = stringResource(R.string.total_processes),
+                text = stats.stats?.processes?.toString() ?: "-",
+                textStyle = TextStyle(
+                    fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                )
+            )
+
+            HorizontalDivider()
+
+            WorkloadView("Current Workload", stats.workload)
+        }
+    }
+}
+
+
+@Composable
+private fun WorkloadView(title: String, workLoad: List<Workload>?) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(),
+//                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+        ) {
+            Text(
+                title, style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = primaryFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Start,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    "Queue", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                     "Jobs", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "Processes", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                     "Wait", style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = primaryFontFamily,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            workLoad?.forEach { data ->
+                WorkloadViewRow(
+                    label = data.name,
+                    jobs = data.length,
+                    process = data.processes,
+                    wait = data.wait
+                )
+            }
+        }
+
+}
+
+@Composable
+private fun WorkloadViewRow(
+    label: String?,
+    jobs: Int?,
+    process: Int?,
+    wait: Int?
+) {
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                label ?: "-", style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = primaryFontFamily,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Start,
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                jobs?.toString() ?: "-", style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = primaryFontFamily,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                ),
+                modifier = Modifier.weight(1f)
+            )
+
+            Text(
+                process?.toString() ?: "-", style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = primaryFontFamily,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                wait?.toString() ?: "-", style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = primaryFontFamily,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                ),
+                modifier = Modifier.weight(1f)
+            )
+
+
+        }
+        /*Row(
+            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+
+            jobs?.let {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Jobs:",
+                    text = it.toString(),
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    )
+                )
+            }
+            process?.let {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Process:",
+                    text = it.toString(),
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    )
+                )
+            }
+            wait?.let {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = "Wait:",
+                    text = it.toString(),
+                    textStyle = TextStyle(
+                        fontFamily = primaryFontFamily, fontSize = 14.sp, color = tintColor
+                    )
+                )
+            }
+        }*/
+
     }
 }
 
@@ -567,7 +863,7 @@ private fun EventDataViewRow(label: String, inserted: Int, received: Int) {
 }
 
 @Composable
-private fun SourceDataView(title: String, stats: ScoringDashboardStats) {
+private fun SourceDataView(title: String, stats: Stats) {
 
     CustomElevatedCard {
         Column(
@@ -592,7 +888,7 @@ private fun SourceDataView(title: String, stats: ScoringDashboardStats) {
                     )
                 )
             }
-            stats.stats?.last1Hour?.let {
+            stats.last1Hour?.let {
                 SourceDataViewRow(
                     "Last Hour",
                     received = "${it.totalEventsFetched ?: 0}",
@@ -602,7 +898,7 @@ private fun SourceDataView(title: String, stats: ScoringDashboardStats) {
                 )
                 HorizontalDivider()
             }
-            stats.stats?.today?.let {
+            stats.today?.let {
                 SourceDataViewRow(
                     "Today",
                     received = "${it.totalEventsFetched ?: 0}",
@@ -612,7 +908,7 @@ private fun SourceDataView(title: String, stats: ScoringDashboardStats) {
                 )
                 HorizontalDivider()
             }
-            stats.stats?.yesterday?.let {
+            stats.yesterday?.let {
                 SourceDataViewRow(
                     "Yesterday",
                     received = "${it.totalEventsFetched ?: 0}",

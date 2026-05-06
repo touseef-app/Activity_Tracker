@@ -120,6 +120,8 @@ dependencies {
     implementation(libs.richeditor.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.animation.core)
     ksp(libs.hilt.android.compiler)
     implementation(libs.image.viewer)
     implementation(libs.sampling.decoder)

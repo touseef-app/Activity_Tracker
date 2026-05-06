@@ -26,6 +26,8 @@ interface IncidentRepository {
 
     suspend fun getFilteredIncidents(params: GetIncidentsRequest):Result<GetIncidentsResponse>
 
+    suspend fun getIncidentsFilteredWithEvents(params: GetIncidentsRequest):Result<GetIncidentsResponse>
+
     suspend fun getIncidentsStatus():Result<List<IncidentStatus>>
 
     suspend fun combineIncident(request: CombineIncidentsRequest):Result<NoData>

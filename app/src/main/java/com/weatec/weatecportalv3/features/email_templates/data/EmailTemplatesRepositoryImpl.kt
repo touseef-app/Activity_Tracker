@@ -24,6 +24,15 @@ class EmailTemplatesRepositoryImpl(
         )
     }
 
+    override suspend fun getEmailHistoryStats(): Result<EmailHistoryStats> {
+        return getResult(
+            apiCall = {
+                service.getEmailHistoryStats()
+            },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun getEmailTemplates(request: GetEmailTemplatesRequest): Result<PaginationResponse<List<EmailTemplate>>> {
         return getResult(
             apiCall = {

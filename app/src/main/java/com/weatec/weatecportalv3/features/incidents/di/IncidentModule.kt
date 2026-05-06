@@ -19,6 +19,7 @@ import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentD
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentLogsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentLogsWOPaginationUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentUserContactsUseCase
+import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsFilteredWithEventsUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsStatusUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetIncidentsToCombineUseCase
 import com.weatec.weatecportalv3.features.incidents.domain.use_case.GetPresetCommentsUseCase
@@ -216,6 +217,12 @@ object IncidentModule {
     @Singleton
     fun provideAddIncidentCommentUseCase(repository: IncidentRepository): AddIncidentCommentUseCase {
         return AddIncidentCommentUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetIncidentsFilteredWithEventsUseCase(repository: IncidentRepository): GetIncidentsFilteredWithEventsUseCase {
+        return GetIncidentsFilteredWithEventsUseCase(repository)
     }
 
 }

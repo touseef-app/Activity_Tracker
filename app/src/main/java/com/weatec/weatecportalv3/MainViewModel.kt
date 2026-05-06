@@ -250,6 +250,10 @@ class MainViewModel @Inject constructor(
                 if (PermissionsManager.canViewModule(Module.InstallerSource.List)) DrawerItem.InstallerSource else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.EmailTemplates.List)) DrawerItem.EmailTemplates else null
+            )+ listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.EmailTemplates.ViewHistory)) DrawerItem.EmailHistory else null
+            )+ listOfNotNull(
+                if (PermissionsManager.canViewModule(Module.SmsHistory.List)) DrawerItem.SmsHistory else null
             ) + listOfNotNull(
                 if (PermissionsManager.canViewModule(Module.CloseMultipleIncidents.List)) DrawerItem.CloseMultipleIncident else null
             ) + listOfNotNull(

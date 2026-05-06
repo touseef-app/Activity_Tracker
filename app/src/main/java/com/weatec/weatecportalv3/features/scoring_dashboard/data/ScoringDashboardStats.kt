@@ -15,7 +15,17 @@ data class ScoringDashboardStats(
     val endTime: String? = null,
 
     @SerializedName("stats")
-    val stats: Stats? = null
+    val stats: StatsRoot? = null
+)
+
+@Serializable
+data class StatsRoot(
+    @SerializedName("SA")
+    val sa: Stats? = null,
+    @SerializedName("Everaccountable")
+    val everAccountable: Stats? = null,
+    @SerializedName("ALL")
+    val all: Stats? = null,
 )
 
 @Serializable
@@ -34,6 +44,14 @@ data class Stats(
 
     @SerializedName("yesterday")
     val yesterday: TimeStats? = null
+)
+
+@Serializable
+data class LookupData(
+    val total: Int? = null,
+    val fromApi: Int? = null,
+    val fromCache: Int? = null,
+    val failed: Int? = null,
 )
 
 @Serializable
@@ -90,5 +108,33 @@ data class TimeStats(
     val totalDeviceState: Int? = null,
 
     @SerializedName("inserted_device_state")
-    val insertedDeviceState: Int? = null
+    val insertedDeviceState: Int? = null,
+
+    @SerializedName("Total_sa1")
+    val totalSa1: Int? = null,
+    @SerializedName("Total_sa2")
+    val totalSa2: Int? = null,
+    @SerializedName("Total_zevelo")
+    val totalZevelo: Int? = null,
+
+    @SerializedName("categorization_sa1_success")
+    val categorizationSa1Success: Int? = null,
+    @SerializedName("categorization_sa2_success")
+    val categorizationSa2Success: Int? = null,
+    @SerializedName("categorization_zevelo_success")
+    val categorizationZeveloSuccess: Int? = null,
+
+    @SerializedName("categorization_db_sa1_success")
+    val categorizationDbSa1Success: Int? = null,
+    @SerializedName("categorization_db_sa2_success")
+    val categorizationDbSa2Success: Int? = null,
+    @SerializedName("categorization_db_zevelo_success")
+    val categorizationDbZeveloSuccess: Int? = null,
+
+    @SerializedName("categorization_sa1_failed")
+    val categorizationSa1Failed: Int? = null,
+    @SerializedName("categorization_sa2_failed")
+    val categorizationSa2Failed: Int? = null,
+    @SerializedName("categorization_zevelo_failed")
+    val categorizationZeveloFailed: Int? = null,
 )

@@ -29,6 +29,7 @@ class EditEmailTemplateViewModel @Inject constructor(
     var templateDescription = mutableStateOf("")
     var templateSubject = mutableStateOf("")
     var templateFrom = mutableStateOf("")
+    var templateSenderEmail = mutableStateOf("")
     var body = mutableStateOf("")
 
     var isPopulated = mutableStateOf(false)
@@ -38,6 +39,8 @@ class EditEmailTemplateViewModel @Inject constructor(
             templateName.value = template.templateName ?: ""
             templateDescription.value = template.templateDescription ?: ""
             templateSubject.value = template.subject ?: ""
+            templateFrom.value = template.senderName ?: ""
+            templateSenderEmail.value = template.senderEmail ?: ""
             body.value = template.body ?: ""
         }
         isPopulated.value = true
@@ -58,6 +61,7 @@ class EditEmailTemplateViewModel @Inject constructor(
             templateDescription = templateDescription.value,
             subject = templateSubject.value,
             senderName = templateFrom.value,
+            senderEmail = templateSenderEmail.value,
             body = body.value
         )
     }

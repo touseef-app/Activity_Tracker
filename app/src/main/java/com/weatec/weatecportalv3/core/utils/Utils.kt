@@ -105,6 +105,24 @@ fun getEventDateRange(
     }
 }
 
+fun formatGraphLabels(value: Float, maxValue: Float): String {
+    return when {
+        maxValue >= 1_000_000f -> {
+            val v = value / 1_000_000f
+            if (v % 1f == 0f) "${v.toInt()}M"
+            else "${"%.1f".format(v)}M"
+        }
+        maxValue >= 100_000f -> {
+            val v = value / 1_000f
+            if (v % 1f == 0f) "${v.toInt()}k"
+            else "${"%.1f".format(v)}k"
+        }
+        else -> {
+            value.toInt().toString()
+        }
+    }
+}
+
 fun getDatesBetween(startDateStr: String, endDateStr: String): List<String> {
     val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     val startDate = formatter.parse(startDateStr)!!

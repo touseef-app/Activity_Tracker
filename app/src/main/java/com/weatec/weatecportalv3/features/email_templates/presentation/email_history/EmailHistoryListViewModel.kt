@@ -7,9 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistory
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistoryFilters
-import com.weatec.weatecportalv3.features.email_templates.data.EmailTemplate
+import com.weatec.weatecportalv3.features.email_templates.data.EmailHistoryStats
 import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailHistoryRequest
-import com.weatec.weatecportalv3.features.email_templates.data.api.GetEmailTemplatesRequest
+import com.weatec.weatecportalv3.features.email_templates.domain.use_case.GetEmailHistoryStatsUseCase
 import com.weatec.weatecportalv3.features.email_templates.domain.use_case.GetEmailHistoryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -17,14 +17,15 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-
 @HiltViewModel
 class EmailHistoryListViewModel @Inject constructor(
     private val getEmailHistoryUseCase: GetEmailHistoryUseCase,
+    private val getEmailHistoryStatsUseCase: GetEmailHistoryStatsUseCase,
 ) : ViewModel() {
 
     val selectedTemplate = mutableStateOf<EmailHistory?>(null)
     val showLoader = mutableStateOf(true)
+    val statsLoader = mutableStateOf(true)
 
     var currentPage: Int = 1
     var totalPages: Int = 1
@@ -38,9 +39,13 @@ class EmailHistoryListViewModel @Inject constructor(
     private var _emailList = mutableStateOf<List<EmailHistory>>(emptyList())
     val emailList: State<List<EmailHistory>> = _emailList
 
+    private var _emailHistoryStats = mutableStateOf<EmailHistoryStats?>(null)
+    val emailHistoryStats: State<EmailHistoryStats?> = _emailHistoryStats
+
     init {
         viewModelScope.launch {
             resetList()
+            getEmailHistoryStats()
         }
     }
 
@@ -87,6 +92,19 @@ class EmailHistoryListViewModel @Inject constructor(
                 _emailList.value += result.data ?: emptyList()
                 _uiEvent.emit(DefaultUiEvent.Success)
             }.onFailure { error ->
+                _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
+            }
+        }
+    }
+
+    private fun getEmailHistoryStats() {
+        viewModelScope.launch {
+            statsLoader.value = true
+            getEmailHistoryStatsUseCase.invoke().onSuccess { result ->
+                _emailHistoryStats.value = result
+                statsLoader.value = false
+            }.onFailure { error ->
+                statsLoader.value = false
                 _uiEvent.emit(DefaultUiEvent.Error(error.message.toString()))
             }
         }

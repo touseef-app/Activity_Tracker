@@ -40,7 +40,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
@@ -55,8 +59,11 @@ import com.weatec.weatecportalv3.core.utils.downloadFile
 import com.weatec.weatecportalv3.core.utils.formatDateString
 import com.weatec.weatecportalv3.core.utils.observeDownload
 import com.weatec.weatecportalv3.core.utils.openPdf
+import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.email_templates.data.EmailHistory
+import com.weatec.weatecportalv3.features.email_templates.data.EmailHistoryStats
 import com.weatec.weatecportalv3.features.email_templates.presentation.PreviewEmailTemplateDialog
+import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -67,6 +74,7 @@ fun EmailHistoryListScreen(
     onBackClick: () -> Unit
 ) {
 
+    val drawerController = LocalDrawerController.current
     val showPreviewDialog = remember { mutableStateOf(false) }
     val context = LocalContext.current
     val listState = rememberLazyListState()
@@ -111,8 +119,10 @@ fun EmailHistoryListScreen(
             stringResource(
                 id = R.string.email_history
             ),
-            onLeftClick = {
+            /*onLeftClick = {
                 onBackClick()
+            },*/ leftIcon = painterResource(R.drawable.hamburger), onLeftClick = {
+                drawerController.open()
             },
             rightView = {
                 Row(
@@ -161,6 +171,9 @@ fun EmailHistoryListScreen(
             ) {
                 item {
                     Spacer(modifier = Modifier.padding(0.dp))
+                }
+                item {
+                    StatsCard(viewModel.emailHistoryStats.value)
                 }
                 val emailTemplatesList = viewModel.emailList.value
                 if (emailTemplatesList.isNotEmpty()) {
@@ -313,3 +326,75 @@ private fun EmailTemplateCard(
         }
     }
 }
+
+@Composable
+private fun StatsCard(emailHistoryStats: EmailHistoryStats?) {
+
+    CustomElevatedCard {
+        Column(
+            modifier = Modifier
+                .padding(dimensionResource(R.dimen.padding_cards_content)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_5))
+        ) {
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.sent_today),
+                    text = emailHistoryStats?.sentToday?.toString() ?: "-",
+                    headingTextStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    ),
+                    textStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    )
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.failed_today),
+                    text = emailHistoryStats?.failedToday?.toString() ?: "-",
+                    headingTextStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    ),
+                    textStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    )
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.sent_this_week),
+                    text = emailHistoryStats?.sentWeek?.toString() ?: "-",
+                    headingTextStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    ),
+                    textStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    )
+                )
+                HeadingWithText(
+                    modifier = Modifier.weight(1f),
+                    headingText = stringResource(R.string.failed_this_week),
+                    text = emailHistoryStats?.failedWeek?.toString() ?: "-",
+                    headingTextStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    ),
+                    textStyle = TextStyle(
+                        textAlign = TextAlign.Center
+                    )
+                )
+            }
+        }
+    }
+}
+

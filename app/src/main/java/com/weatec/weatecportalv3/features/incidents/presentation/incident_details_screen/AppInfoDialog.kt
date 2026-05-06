@@ -2,7 +2,6 @@ package com.weatec.weatecportalv3.features.incidents.presentation.incident_detai
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,14 +20,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -43,20 +39,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormTextField
-import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.features.apps.data.AppDeviceCategory
-import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
+import com.weatec.weatecportalv3.features.apps.data.AppType
+import com.weatec.weatecportalv3.features.apps.presentation.components.CategorizationInfoCard
+import com.weatec.weatecportalv3.features.apps.presentation.components.CategorizationInfoCardViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.incidents.data.IncidentApp
+import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
 import com.weatec.weatecportalv3.ui.theme.LocalColors
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
-
+import kotlin.String
 
 @Composable
 fun AppInfoDialog(
+    categorizationInfoCardViewModel: CategorizationInfoCardViewModel,
+    groupedAppGuidelineCategories: Map<String, List<AppGuidelineCategory>>,
+    refCategoryLevelsList: List<RefCategoryLevel>,
+    appTypesList: List<AppType>,
     app: IncidentApp,
     image: Bitmap? = null,
     imageTitle: String? = null,
@@ -172,6 +175,16 @@ fun AppInfoDialog(
                         isEnabled = false
                     )
 
+                    CategorizationInfoCard(
+                        categorizationInfoCardViewModel,
+                        groupedAppGuidelineCategories,
+                        refCategoryLevelsList,
+                        appTypesList,
+                        canUpdateApp = false,
+                        forceDisable = true
+                    )
+
+                    /*
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
                     ) {
@@ -188,6 +201,7 @@ fun AppInfoDialog(
                             )
                         }
                     }
+                    */
 
                     FormTextField(
                         app.appDescription ?: "",

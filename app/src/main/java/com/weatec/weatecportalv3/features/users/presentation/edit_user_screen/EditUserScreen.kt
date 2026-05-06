@@ -76,7 +76,6 @@ import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NoContentView
 import com.weatec.weatecportalv3.core.utils.AppToast
-
 import com.weatec.weatecportalv3.core.utils.DropDownValidator
 import com.weatec.weatecportalv3.core.utils.MinimumCharacterValidator
 import com.weatec.weatecportalv3.features.users.presentation.component.ChurchDirectoryLogins

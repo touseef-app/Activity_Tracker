@@ -121,6 +121,7 @@ fun EmailTemplatesListScreen(
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
 
+                    /*
                     if (PermissionsManager.canViewModule(Module.EmailTemplates.ViewHistory)) {
                         AppOutlinedFilledButton(
                             modifier = Modifier.height(30.dp), text = "Email History",
@@ -134,6 +135,7 @@ fun EmailTemplatesListScreen(
                             onEmailHistoryClick()
                         }
                     }
+                    */
                     if (PermissionsManager.canViewModule(Module.EmailTemplates.Store)) {
                         IconButton(
                             {

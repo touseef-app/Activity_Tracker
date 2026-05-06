@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,9 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,12 +33,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.weatec.weatecportalv3.R
-import com.weatec.weatecportalv3.core.data.DataState
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
-import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.FormTextField
 import com.weatec.weatecportalv3.core.presentation.Loader
 import com.weatec.weatecportalv3.core.presentation.NavBar
@@ -52,25 +46,21 @@ import com.weatec.weatecportalv3.core.presentation.TonalButton
 import com.weatec.weatecportalv3.core.utils.AppToast
 
 import com.weatec.weatecportalv3.core.utils.MinimumCharacterValidator
-import com.weatec.weatecportalv3.features.settings.data.RefCategoryLevel
-import com.weatec.weatecportalv3.features.apps.data.AppGuidelineCategory
-import com.weatec.weatecportalv3.features.apps.data.AppType
 import com.weatec.weatecportalv3.features.apps.presentation.components.CategorizationInfoCard
-import com.weatec.weatecportalv3.features.apps.presentation.components.DeviceCategorizationInfo
 import com.weatec.weatecportalv3.features.apps.presentation.components.SelectableAppCard
-import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.apps.presentation.select_app_dialog.SelectAppDialog
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun EditAppGroupScreen(
     viewModel: EditAppGroupViewModel,
-    commonDataViewModel: CommonDataViewModel,
+    appCommonDataViewModel: AppCommonDataViewModel,
     onGroupUpdate: () -> Unit,
     onBackClick: () -> Unit,
 ) {
     val dataState by viewModel.dataState.collectAsState()
-    val commonDataState by commonDataViewModel.dataState.collectAsState()
+    val commonDataState by appCommonDataViewModel.dataState.collectAsState()
 
     val context = LocalContext.current
     val listState = rememberLazyListState()
@@ -189,7 +179,7 @@ fun EditAppGroupScreen(
 
             item {
                 CategorizationInfoCard(
-                    viewModel.categorizationInfoCardViewModel.value,
+                    viewModel.categorizationInfoCardViewModel,
                     commonDataState.guidelinesCategoriesList,
                     commonDataState.categoryLevelsList,
                     commonDataState.appTypesList,

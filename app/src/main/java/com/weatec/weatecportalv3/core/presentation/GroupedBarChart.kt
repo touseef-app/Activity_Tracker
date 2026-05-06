@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.weatec.weatecportalv3.core.utils.formatGraphLabels
 import com.weatec.weatecportalv3.ui.theme.primaryFontFamily
 import kotlin.collections.first
 import kotlin.collections.firstOrNull
@@ -430,7 +431,7 @@ private fun ScrollableGroupBarChart(
                     // draw label (value)
                     drawContext.canvas.nativeCanvas.apply {
                         drawText(
-                            (i * (maxValue / ySteps)).toInt().toString(),
+                            formatGraphLabels(value = (i * (maxValue / ySteps)), maxValue = maxValue),
                             chartW - 30f, // align left
                             y + 6.sp.toPx() / 2, // vertical centering
                             Paint().apply {

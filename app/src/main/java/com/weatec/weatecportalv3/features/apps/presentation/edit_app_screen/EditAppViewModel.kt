@@ -487,7 +487,7 @@ class EditAppViewModel @Inject constructor(
 
     private fun setPhoneEventsCountState(data: Int) {
         _dataState.update {
-            it.copy(phoneEventsCount = data)
+            it.copy(phoneEventsCount = data, loadingPhoneEventsCount = false)
         }
     }
 
@@ -516,7 +516,7 @@ class EditAppViewModel @Inject constructor(
 
     private fun setOtherDeviceEventsCountState(data: Int) {
         _dataState.update {
-            it.copy(otherDeviceEventsCount = data)
+            it.copy(otherDeviceEventsCount = data, loadingOtherDeviceEventsCount = false)
         }
     }
 
@@ -598,7 +598,9 @@ data class DataState(
     val appInstallerSourcesList: List<InstallerSource> = emptyList(),
 
     val phoneEventsCount: Int = 0,
+    val loadingPhoneEventsCount: Boolean = true,
     val otherDeviceEventsCount: Int = 0,
+    val loadingOtherDeviceEventsCount: Boolean = true,
 
     val sameCategoryAppsListState: DataState = DataState.NoDataFound,
     val sameCategoryAppsList: List<App> = emptyList(),

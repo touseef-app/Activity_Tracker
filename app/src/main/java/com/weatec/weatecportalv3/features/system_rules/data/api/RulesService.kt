@@ -3,6 +3,8 @@ package com.weatec.weatecportalv3.features.system_rules.data.api
 import com.weatec.weatecportalv3.core.data.api.ApiResponse
 import com.weatec.weatecportalv3.core.data.api.NoData
 import com.weatec.weatecportalv3.core.data.api.PaginationResponse
+import com.weatec.weatecportalv3.features.system_rules.data.GetSiteRulesRequest
+import com.weatec.weatecportalv3.features.system_rules.data.SiteRulesData
 import com.weatec.weatecportalv3.features.system_rules.data.Rule
 import com.weatec.weatecportalv3.features.system_rules.data.RuleComment
 import com.weatec.weatecportalv3.features.system_rules.data.RuleType
@@ -44,6 +46,9 @@ interface RulesService {
     @POST(EndPoint.EXPORT_RULE)
     suspend fun exportRules(): Response<ResponseBody>
 
+    @POST(EndPoint.CHECK_SITE)
+    suspend fun checkSiteRules(@Body body: GetSiteRulesRequest): Response<ApiResponse<SiteRulesData>>
+
     private object EndPoint {
         const val GET_RULES = "rules/filter"
         const val GET_RULE_TYPES = "rule_type?pagination=false"
@@ -53,5 +58,6 @@ interface RulesService {
         const val CREATE_RULE = "rules"
         const val UPDATE_RULE = "rules/{rule_id}"
         const val EXPORT_RULE = "rules/export_rules"
+        const val CHECK_SITE = "rules/check_site"
     }
 }

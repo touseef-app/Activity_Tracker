@@ -44,4 +44,11 @@ class ScoringDashboardRepositoryImpl(
         )
     }
 
+    override suspend fun getHorizonStats(): Result<ScoringDashboardHorizonStats> {
+        return getResult(
+            apiCall = { service.getHorizonStats() },
+            mapper = { it.data }
+        )
+    }
+
 }

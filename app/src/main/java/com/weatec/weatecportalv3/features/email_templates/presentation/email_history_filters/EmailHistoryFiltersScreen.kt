@@ -100,7 +100,7 @@ fun EmailHistoryFiltersScreen(
                 FormTextField(
                     modifier = Modifier.weight(1f),
                     value = status ?: "",
-                    onValueChange = { subject = it },
+                    onValueChange = { status = it },
                     label = stringResource(R.string.status) + ":",
                 )
             }

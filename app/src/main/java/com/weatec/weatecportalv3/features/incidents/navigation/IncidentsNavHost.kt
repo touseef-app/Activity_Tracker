@@ -23,8 +23,10 @@ import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.presentation.NavBar
 import com.weatec.weatecportalv3.core.presentation.NoAccessView
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.AppCommonDataViewModel
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard.DashboardViewModel
 import com.weatec.weatecportalv3.features.dashboard.presentation.dashboard_comments_screen.DashboardCommentsViewModel
+import com.weatec.weatecportalv3.features.devices.navigation.DeviceDetails
 import com.weatec.weatecportalv3.features.drawer.presentation.LocalDrawerController
 import com.weatec.weatecportalv3.features.incidents.data.IncidentListFilters
 import com.weatec.weatecportalv3.features.incidents.presentation.close_multiple_incidents.CloseMultipleIncidentsScreen
@@ -37,6 +39,7 @@ import com.weatec.weatecportalv3.features.incidents.presentation.incident_list_f
 import com.weatec.weatecportalv3.features.incidents.presentation.incidents_list.IncidentsListScreen
 import com.weatec.weatecportalv3.features.incidents.presentation.incidents_list.IncidentsListViewModel
 import com.weatec.weatecportalv3.features.incidents.presentation.unreviewed_flags.UnreviewedFlagsScreen
+import com.weatec.weatecportalv3.features.users.navigation.EditUser
 import com.weatec.weatecportalv3.navigation.TabsNav
 
 fun NavGraphBuilder.incidentsTabNavGraph(
@@ -154,8 +157,11 @@ fun NavGraphBuilder.incidentsNavGraph(
                 navController.getBackStackEntry(TabsNav)
             }
             val dashboardViewModel: DashboardViewModel = hiltViewModel(parentEntry3)
+            val appCommonDataViewModel: AppCommonDataViewModel = hiltViewModel(parentEntry3)
 
-            IncidentDetailsScreen(onBackClick = {
+            IncidentDetailsScreen(
+                appCommonDataViewModel = appCommonDataViewModel,
+                onBackClick = {
                 navController.popBackStack()
             }, onNextIncidentClick = { obj ->
                 // check if details were opened from dashboard or Dashboard comments screen
@@ -230,16 +236,36 @@ fun NavGraphBuilder.incidentsNavGraph(
                     }
                 }
                 return@IncidentDetailsScreen null
-            })
+            },
+                onDeviceClick = { deviceId ->
+                    navController.navigate(DeviceDetails(deviceId))
+                },
+                onUserClick = { userId ->
+                    navController.navigate(EditUser(userId))
+                })
         }
 
         composable<DeepLinkIncidentDetails> { backStackEntry ->
-            IncidentDetailsScreen(onBackClick = {
+
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(TabsNav)
+            }
+            val appCommonDataViewModel: AppCommonDataViewModel = hiltViewModel(parentEntry)
+
+            IncidentDetailsScreen(
+                appCommonDataViewModel = appCommonDataViewModel,
+                onBackClick = {
                 navController.popBackStack()
             }, onNextIncidentClick = { _ ->
                 navController.popBackStack()
                 return@IncidentDetailsScreen null
-            })
+            },
+                onDeviceClick = {
+
+                },
+                onUserClick = {
+
+                })
         }
 
         composable<DeepLinkCommentOnIncident> { backStackEntry ->

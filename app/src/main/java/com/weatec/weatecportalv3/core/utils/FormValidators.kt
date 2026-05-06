@@ -224,6 +224,16 @@ class ConfirmPasswordValidator(/*private val isNullable: Boolean = false,*/ priv
     }
 }
 
+class AtLeastOneRequiredValidator(private val fieldName: String, private val otherValue: String, private val otherFieldName: String) : Validator<String> {
+    override fun validate(value: String): ValidationResult {
+        return if (value.isNotEmpty() || otherValue.isNotEmpty()) {
+            ValidationResult(true)
+        } else {
+            ValidationResult(false, "select at least one from $fieldName or $otherFieldName")
+        }
+    }
+}
+
 class OtpValidator : Validator<String> {
     override fun validate(value: String): ValidationResult {
         return if (value.length == 5) {

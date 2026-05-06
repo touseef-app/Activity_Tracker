@@ -83,6 +83,13 @@ class IncidentRepositoryImpl(
 
     }
 
+    override suspend fun getIncidentsFilteredWithEvents(params: GetIncidentsRequest): Result<GetIncidentsResponse> {
+        return getResult(
+            apiCall = { service.getIncidentsFilteredWithEvents(params) },
+            mapper = { it.data }
+        )
+    }
+
     override suspend fun getIncidentsStatus(): Result<List<IncidentStatus>> {
         return getResult(
             apiCall = { service.getIncidentsStatus() },

@@ -12,6 +12,7 @@ data class EmailTemplate(
     @SerializedName("alt_body") val altBody: String? = null,
     @SerializedName("body") val body: String? = null,
     @SerializedName("sender_name") val senderName: String? = null,
+    @SerializedName("sender_email") val senderEmail: String? = null,
     @SerializedName("bcc") val bcc: String? = null,
     @SerializedName("cc") val cc: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,

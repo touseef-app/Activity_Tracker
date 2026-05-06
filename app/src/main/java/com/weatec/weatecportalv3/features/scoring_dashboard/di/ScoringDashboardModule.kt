@@ -5,6 +5,7 @@ import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboar
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.api.ScoringDashboardService
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.repository.ScoringDashboardRepository
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetDateWiseStatsUseCase
+import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetHorizonStatsUseCase
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetTimeStatsUseCase
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.GetUptimeUseCase
 import com.weatec.weatecportalv3.features.scoring_dashboard.domain.use_case.UpdateSyncTimeUseCase
@@ -57,6 +58,11 @@ object ScoringDashboardModule {
     @Provides
     fun provideUpdateSyncTimeUseCase(repository: ScoringDashboardRepository): UpdateSyncTimeUseCase {
         return UpdateSyncTimeUseCase(repository = repository)
+    }
+
+    @Provides
+    fun provideGetHorizonStatsUseCase(repository: ScoringDashboardRepository): GetHorizonStatsUseCase {
+        return GetHorizonStatsUseCase(repository = repository)
     }
 
 

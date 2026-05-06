@@ -18,6 +18,12 @@ data class GetDevicesRequest(
     var assignment: String? = null,
     @SerializedName("devices,name_tx")
     var name: String? = null,
+    @SerializedName("dea,subscription_tx")
+    var subscriptionName: String? = null,
+    @SerializedName("dea,external_user_email")
+    var subscriptionEmail: String? = null,
+    @SerializedName("devices,device_tx")
+    var deviceId: String? = null,
     @SerializedName("global_search")
     var globalSearch: String? = null,
     @SerializedName("per_page")

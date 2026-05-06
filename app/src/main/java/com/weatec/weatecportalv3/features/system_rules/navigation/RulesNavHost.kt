@@ -11,13 +11,17 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
 import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
 import com.weatec.weatecportalv3.core.utils.AppToast
+import com.weatec.weatecportalv3.features.apps.navigation.EditApp
 
 import com.weatec.weatecportalv3.features.categories.navigation.CategoriesList
 import com.weatec.weatecportalv3.features.system_rules.presentation.CommonDataViewModel
+import com.weatec.weatecportalv3.features.system_rules.presentation.check_rules.CheckRulesScreen
+import com.weatec.weatecportalv3.features.system_rules.presentation.check_rules.CheckRulesViewModel
 import com.weatec.weatecportalv3.features.system_rules.presentation.edit_rule_screen.EditRuleScreen
 import com.weatec.weatecportalv3.features.system_rules.presentation.rules_list_filters.RulesListFiltersScreen
 import com.weatec.weatecportalv3.features.system_rules.presentation.rules_list_screen.RulesListScreen
@@ -39,7 +43,9 @@ fun NavGraphBuilder.rulesNavGraph(
             RulesListScreen(viewModel = viewModel, onFilterClick = {
                 navController.navigate(RulesFilter)
             }, onAddClick = {
-                navController.navigate(EditRuleDetails(null))
+                navController.navigate(EditRuleDetails(null, true))
+            }, onCheckRulesClick = {
+                navController.navigate(CheckRules)
             }, onRuleClick = {
                 if (PermissionsManager.canViewModule(Module.Contacts.View)) {
                     navController.navigate(EditRuleDetails(it.pointsRuleId))
@@ -81,13 +87,15 @@ fun NavGraphBuilder.rulesNavGraph(
         }
 
         composable<EditRuleDetails> { backStackEntry ->
+            val params: EditRuleDetails = backStackEntry.toRoute()
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(RulesGraph)
             }
             val commonDataViewModel: CommonDataViewModel = hiltViewModel(parentEntry)
             val viewModel: RulesListViewModel = hiltViewModel(parentEntry)
 
-            EditRuleScreen(commonDataViewModel = commonDataViewModel, onBackClick = {
+            EditRuleScreen(commonDataViewModel = commonDataViewModel,
+                isAdding = params.isAdding, onBackClick = {
                 navController.popBackStack()
             }, onRuleDelete = {}, onRuleUpdate = {
                 viewModel.presetFilters()
@@ -103,6 +111,29 @@ fun NavGraphBuilder.rulesNavGraph(
                     restoreState = true
                 }
             })
+        }
+
+        composable<CheckRules> { backStackEntry ->
+            val context = LocalContext.current
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(RulesGraph)
+            }
+            val viewModel: CheckRulesViewModel = hiltViewModel(parentEntry)
+
+            CheckRulesScreen(
+                viewModel = viewModel,
+                onRuleClick = {
+                    if (PermissionsManager.canViewModule(Module.Contacts.View)) {
+                        navController.navigate(EditRuleDetails(it))
+                    } else {
+                        AppToast.makeText(context, R.string.access_denied_message, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
 
     }

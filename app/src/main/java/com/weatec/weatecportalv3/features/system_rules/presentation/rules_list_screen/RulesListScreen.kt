@@ -50,6 +50,8 @@ import com.weatec.weatecportalv3.R
 import com.weatec.weatecportalv3.core.data.DefaultUiEvent
 import com.weatec.weatecportalv3.core.domain.state.Module
 import com.weatec.weatecportalv3.core.domain.state.PermissionsManager
+import com.weatec.weatecportalv3.core.presentation.AppFilledButton
+import com.weatec.weatecportalv3.core.presentation.AppOutlinedFilledButton
 import com.weatec.weatecportalv3.core.presentation.CustomElevatedCard
 import com.weatec.weatecportalv3.core.presentation.HeadingWithText
 import com.weatec.weatecportalv3.core.presentation.Loader
@@ -68,6 +70,7 @@ fun RulesListScreen(
     viewModel: RulesListViewModel = hiltViewModel(),
     onFilterClick: () -> Unit,
     onAddClick: () -> Unit,
+    onCheckRulesClick: () -> Unit,
     onRuleClick: (Rule) -> Unit
 ) {
     val drawerController = LocalDrawerController.current
@@ -226,6 +229,11 @@ fun RulesListScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.padding(0.dp))
+            }
+            item {
+                AppOutlinedFilledButton(Modifier.fillMaxWidth(), text = stringResource(R.string.check_rules)) {
+                    onCheckRulesClick()
+                }
             }
             val listData = viewModel.listData.value
             items(listData) { item ->

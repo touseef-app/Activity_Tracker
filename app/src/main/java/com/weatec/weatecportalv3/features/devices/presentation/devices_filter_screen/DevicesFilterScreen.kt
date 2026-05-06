@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.devices.presentation.devices_filter_s
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +38,9 @@ fun DevicesFilterScreen(
     var platform = remember { mutableStateOf(filters.devicePlatform) }
     var assignment = remember { mutableStateOf(filters.deviceAssignment) }
     val deviceType = remember { mutableStateOf(filters.deviceType) }
+    val deviceId = remember { mutableStateOf(filters.deviceId) }
+    val subscriptionName = remember { mutableStateOf(filters.subscriptionName) }
+    val subscriptionEmail = remember { mutableStateOf(filters.subscriptionEmail) }
 
     CustomDialog(
         primaryButtonTitle = "Search", onPrimaryClick = {
@@ -46,7 +50,10 @@ fun DevicesFilterScreen(
                     deviceSource = source.value,
                     devicePlatform = platform.value,
                     deviceAssignment = assignment.value,
-                    deviceType = deviceType.value
+                    deviceType = deviceType.value,
+                    deviceId = deviceId.value,
+                    subscriptionName = subscriptionName.value,
+                    subscriptionEmail = subscriptionEmail.value
                 )
             )
         }, secondaryButtonTitle = "Reset", onSecondaryClick = {
@@ -57,11 +64,40 @@ fun DevicesFilterScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
         ) {
 
-            FormTextField(
-                name.value ?: "",
-                { name.value = if (it.isEmpty()) null else it },
-                label = stringResource(R.string.device_name) + ":",
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                FormTextField(
+                    deviceId.value ?: "",
+                    { deviceId.value = it.ifEmpty { null } },
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.device_id) + ":",
+                )
+                FormTextField(
+                    name.value ?: "",
+                    { name.value = it.ifEmpty { null } },
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.device_name) + ":",
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_between_form_components))
+            ) {
+                FormTextField(
+                    subscriptionName.value ?: "",
+                    { subscriptionName.value = it.ifEmpty { null } },
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.subscription_name) + ":",
+                )
+                FormTextField(
+                    subscriptionEmail.value ?: "",
+                    { subscriptionEmail.value = it.ifEmpty { null } },
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.subscription_email) + ":",
+                )
+            }
+
             FormDropdown<DropdownItem>(
                 options = filtersState.sourcesList,
                 selectedOption = source.value,

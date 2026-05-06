@@ -2,6 +2,7 @@ package com.weatec.weatecportalv3.features.scoring_dashboard.data.api
 
 import com.weatec.weatecportalv3.core.data.api.ApiResponse
 import com.weatec.weatecportalv3.core.data.api.NoData
+import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboardHorizonStats
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.DateWiseStats
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.ScoringDashboardStats
 import com.weatec.weatecportalv3.features.scoring_dashboard.data.UpdateSyncTimeRequest
@@ -27,6 +28,9 @@ interface ScoringDashboardService {
         @Query("end_date") endDate: String,
     ): Response<ApiResponse<DateWiseStats>>
 
+    @GET(EndPoint.HORIZON_STATS)
+    suspend fun getHorizonStats(): Response<ApiResponse<ScoringDashboardHorizonStats>>
+
     @PUT(EndPoint.UPDATE_SYNC_TIME)
     suspend fun updateSyncTime(@Body params: UpdateSyncTimeRequest): Response<ApiResponse<NoData>>
 
@@ -35,5 +39,6 @@ interface ScoringDashboardService {
         const val GET_UP_TIME = "scoring_dashboard/get_uptime"
         const val GET_DATEWISE_STATS = "scoring_dashboard/get_datewise_stats"
         const val UPDATE_SYNC_TIME = "scoring_dashboard/update_sync_time"
+        const val HORIZON_STATS = "scoring_dashboard/horizon_stats"
     }
 }

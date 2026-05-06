@@ -7,6 +7,8 @@ import kotlinx.serialization.Serializable
 data class EventCategory(
     @SerializedName("event_id")
     val eventId: Int? = null,
+    @SerializedName("category_id")
+    val categoryId: Int? = null,
     @SerializedName("ref_category_name_tx")
     val name: String? = null,
     @SerializedName("category_level_cd")

@@ -99,7 +99,7 @@ import java.nio.charset.StandardCharsets
 @Composable
 fun EditAppScreen(
     viewModel: EditAppViewModel,
-    commonDataViewModel: CommonDataViewModel,
+    appCommonDataViewModel: AppCommonDataViewModel,
     fromDrawer: Boolean = false,
     onBackClick: () -> Unit,
     onAppDelete: (App) -> Unit,
@@ -109,7 +109,7 @@ fun EditAppScreen(
 
     val drawerController = LocalDrawerController.current
     val dataState by viewModel.dataState.collectAsState()
-    val commonDataState by commonDataViewModel.dataState.collectAsState()
+    val commonDataState by appCommonDataViewModel.dataState.collectAsState()
     val isShowingUserAppList by viewModel.isShowingUserAppList.collectAsState()
     val isFromNewAppSearch by viewModel.isFromNewAppSearch.collectAsState()
     val isNewApp by viewModel.isNewApp.collectAsState()
@@ -201,7 +201,7 @@ fun EditAppScreen(
                     if (!isShowingUserAppList && PermissionsManager.canViewModule(Module.Apps.AssignAppSpecificUser)) {
                         IconButton(
                             onClick = {
-                                commonDataViewModel.getUsersForFilters()
+                                appCommonDataViewModel.getUsersForFilters()
                                 viewModel.onAssignToUserClick()
                             },
                             modifier = Modifier.size(25.dp)
@@ -334,7 +334,7 @@ fun EditAppScreen(
                 AppInfoCard(
                     dataState.appInfo,
                     viewModel,
-                    commonDataViewModel
+                    appCommonDataViewModel
                 )
             }
 
@@ -426,7 +426,7 @@ fun EditAppScreen(
         AddAppGroupDialog(onBackClick = {
             showAddDialog.value = false
         }, onCreate = {
-            commonDataViewModel.getAppGroupsList()
+            appCommonDataViewModel.getAppGroupsList()
             showAddDialog.value = false
         })
     }
@@ -479,9 +479,9 @@ fun EditAppScreen(
 private fun AppInfoCard(
     info: App,
     viewModel: EditAppViewModel,
-    commonDataViewModel: CommonDataViewModel,
+    appCommonDataViewModel: AppCommonDataViewModel,
 ) {
-    val dataState by commonDataViewModel.dataState.collectAsState()
+    val dataState by appCommonDataViewModel.dataState.collectAsState()
     val isShowingUserAppList by viewModel.isShowingUserAppList.collectAsState()
 
     CustomElevatedCard(
@@ -675,15 +675,18 @@ private fun UsageCountInfoCard(viewModel: EditAppViewModel) {
                         stringResource(R.string.last_month_usage_count),
                         style = MaterialTheme.typography.labelSmall,
                     )
+
                     Row {
                         HeadingWithText(
                             modifier = Modifier.weight(1f),
                             headingText = stringResource(R.string.phones),
+                            isLoadingValue = dataState.loadingPhoneEventsCount,
                             text = "${dataState.phoneEventsCount}",
                         )
                         HeadingWithText(
                             modifier = Modifier.weight(1f),
                             headingText = stringResource(R.string.other_devices),
+                            isLoadingValue = dataState.loadingOtherDeviceEventsCount,
                             text = "${dataState.otherDeviceEventsCount}",
                         )
                     }

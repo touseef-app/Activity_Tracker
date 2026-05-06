@@ -19,6 +19,8 @@ import com.weatec.weatecportalv3.core.utils.UrlValidator
 import com.weatec.weatecportalv3.core.utils.getEventDateRange
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GenerateAppImageUseCase
 import com.weatec.weatecportalv3.features.apps.domain.usecase.GetAppScrapeDataUseCase
+import com.weatec.weatecportalv3.features.apps.presentation.components.CategorizationInfoCardViewModel
+import com.weatec.weatecportalv3.features.apps.presentation.edit_app_screen.CommonDataState
 import com.weatec.weatecportalv3.features.contacts.data.Contact
 import com.weatec.weatecportalv3.features.dashboard.data.api.CommentData
 import com.weatec.weatecportalv3.features.incidents.data.Incident
@@ -65,6 +67,8 @@ class IncidentDetailsViewModel @Inject constructor(
     private val generateAppImageUseCase: GenerateAppImageUseCase,
     private val getAppScrapeDataUseCase: GetAppScrapeDataUseCase,
 ) : ViewModel() {
+
+    var categorizationInfoCardViewModel = CategorizationInfoCardViewModel()
 
     private val _uiEvent = MutableSharedFlow<DefaultUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
@@ -176,6 +180,15 @@ class IncidentDetailsViewModel @Inject constructor(
             setCommentsState(DataState.Idle, emptyList())
             getComments()
         }
+    }
+
+    fun updateDataSelection(commonDataState: CommonDataState) {
+        categorizationInfoCardViewModel.populateCategoriesData(
+            commonDataState.appTypesList,
+            commonDataState.guidelinesCategoriesList.values.flatten(),
+            _dataState.value.incidentApp?.categorization,
+            onChange = { info -> }
+        )
     }
 
     fun loadIncident(id: Int, commentId: Int?) {

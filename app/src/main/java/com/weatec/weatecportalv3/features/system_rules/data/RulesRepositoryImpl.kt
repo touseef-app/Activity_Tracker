@@ -100,4 +100,11 @@ class RulesRepositoryImpl(
         }
     }
 
+    override suspend fun getSiteRules(request: GetSiteRulesRequest): Result<SiteRulesData> {
+        return getResult(
+            apiCall = { service.checkSiteRules(request) },
+            mapper = { it.data }
+        )
+    }
+
 }

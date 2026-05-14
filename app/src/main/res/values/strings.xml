@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Activity Tracker</string>
+    <string name="accessibility_service_label">Screen Text Monitor</string>
+    <string name="accessibility_service_description">Monitors on-screen text to help parents understand app usage. Do not enable on devices where privacy is required.</string>
 </resources>

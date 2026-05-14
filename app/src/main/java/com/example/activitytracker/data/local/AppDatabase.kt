@@ -6,17 +6,20 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.activitytracker.data.local.dao.AppUsageDailyDao
 import com.example.activitytracker.data.local.dao.AppUsageSessionDao
+import com.example.activitytracker.data.local.dao.ScreenTextEventDao
 import com.example.activitytracker.data.local.entity.AppUsageDailyEntity
 import com.example.activitytracker.data.local.entity.AppUsageSessionEntity
+import com.example.activitytracker.data.local.entity.ScreenTextEventEntity
 
 @Database(
-    entities = [AppUsageSessionEntity::class, AppUsageDailyEntity::class],
-    version = 1,
+    entities = [AppUsageSessionEntity::class, AppUsageDailyEntity::class, ScreenTextEventEntity::class],
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun appUsageSessionDao(): AppUsageSessionDao
     abstract fun appUsageDailyDao(): AppUsageDailyDao
+    abstract fun screenTextEventDao(): ScreenTextEventDao
 
     companion object {
         fun create(context: Context): AppDatabase {
@@ -24,7 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
                 context,
                 AppDatabase::class.java,
                 "activity_tracker.db"
-            ).build()
+            ).fallbackToDestructiveMigration().build()
         }
     }
 }

@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit
 object UsageWorkScheduler {
     const val COLLECT_WORK_NAME = "collect_usage_periodic"
     const val UPLOAD_WORK_NAME = "upload_usage_periodic"
+    const val SCREEN_TEXT_UPLOAD_WORK_NAME = "upload_screen_text_periodic"
 
     fun enqueuePeriodic(context: Context) {
         val workManager = WorkManager.getInstance(context)
@@ -41,6 +42,20 @@ object UsageWorkScheduler {
             UPLOAD_WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
             uploadRequest
+        )
+
+        val screenTextUploadRequest = PeriodicWorkRequestBuilder<ScreenTextUploadWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true)
+                    .build()
+            )
+            .build()
+        workManager.enqueueUniquePeriodicWork(
+            SCREEN_TEXT_UPLOAD_WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            screenTextUploadRequest
         )
     }
 
